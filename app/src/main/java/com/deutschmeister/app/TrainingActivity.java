@@ -565,4 +565,3 @@ protected void onActivityResult(
     }
 }
 
-}
