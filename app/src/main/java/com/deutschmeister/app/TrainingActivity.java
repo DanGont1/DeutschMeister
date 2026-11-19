@@ -53,6 +53,8 @@ public class TrainingActivity extends Activity {
     private String expectedAnswer = "";
 
     private int currentIndex = -1;
+    
+private boolean reviewOnly = false;
 
     private AdaptiveEngine adaptiveEngine;
     private SharedPreferences progress;
@@ -62,6 +64,11 @@ public class TrainingActivity extends Activity {
         super.onCreate(savedInstanceState);
 
         adaptiveEngine = new AdaptiveEngine(this);
+        
+reviewOnly = getIntent().getBooleanExtra(
+        "review_only",
+        false
+);
 
         progress = getSharedPreferences(
                 "deutschmeister_progress",
