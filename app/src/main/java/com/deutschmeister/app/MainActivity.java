@@ -145,10 +145,18 @@ public class MainActivity extends Activity {
                 v -> showComingSoon("Wiederholungen")
         );
 
-        addButton(
-                "📊 Mein Fortschritt",
-                v -> showComingSoon("Fortschritt")
-        );
+        
+addButton(
+        "📊 Mein Fortschritt",
+        v -> {
+            Intent intent = new Intent(
+                    MainActivity.this,
+                    ProgressActivity.class
+            );
+            startActivity(intent);
+        }
+);
+
 
         addText(
                 "Lerne intelligent. Wiederhole gezielt. "
