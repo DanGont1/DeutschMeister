@@ -1,0 +1,76 @@
+
+{
+  "version": 1,
+  "level": "B2-Beruf",
+  "variants": [
+    {
+      "unitId": "FB001",
+      "exercises": [
+        {
+          "context": "Arbeitszeiten",
+          "prompt": "Ergänzen Sie die Meinungsäußerung.",
+          "sentence": "__________ sind flexible Arbeitszeiten sinnvoll.",
+          "answer": "Meiner Meinung nach"
+        },
+        {
+          "context": "Weiterbildung",
+          "prompt": "Ergänzen Sie die Meinungsäußerung.",
+          "sentence": "__________ sollten alle Mitarbeiter regelmäßig an Schulungen teilnehmen.",
+          "answer": "Meiner Meinung nach"
+        },
+        {
+          "context": "Homeoffice",
+          "prompt": "Ergänzen Sie die Meinungsäußerung.",
+          "sentence": "__________ bietet Homeoffice viele Vorteile.",
+          "answer": "Meiner Meinung nach"
+        }
+      ]
+    },
+    {
+      "unitId": "EM003",
+      "exercises": [
+        {
+          "context": "Lieferverzögerung",
+          "prompt": "Formulieren Sie eine passende Entschuldigung.",
+          "sentence": "__________ für die entstandenen Unannehmlichkeiten.",
+          "answer": "Wir entschuldigen uns"
+        },
+        {
+          "context": "Beschädigte Ware",
+          "prompt": "Ergänzen Sie die Entschuldigung.",
+          "sentence": "__________ für die Beschädigung der Ware.",
+          "answer": "Wir entschuldigen uns"
+        },
+        {
+          "context": "Fehlerhafte Rechnung",
+          "prompt": "Ergänzen Sie die Entschuldigung.",
+          "sentence": "__________ für den Fehler in Ihrer Rechnung.",
+          "answer": "Wir entschuldigen uns"
+        }
+      ]
+    },
+    {
+      "unitId": "SB001",
+      "exercises": [
+        {
+          "context": "Lieferung",
+          "prompt": "Ergänzen Sie den Satz mit obwohl.",
+          "sentence": "__________ die Lieferung verspätet ist, bleibt der Kunde freundlich.",
+          "answer": "Obwohl"
+        },
+        {
+          "context": "Weiterbildung",
+          "prompt": "Ergänzen Sie den Satz mit obwohl.",
+          "sentence": "__________ die Schulung lange dauert, nehmen alle Mitarbeiter teil.",
+          "answer": "Obwohl"
+        },
+        {
+          "context": "Arbeitsbelastung",
+          "prompt": "Ergänzen Sie den Satz mit obwohl.",
+          "sentence": "__________ viel Arbeit vorhanden ist, bleibt das Team motiviert.",
+          "answer": "Obwohl"
+        }
+      ]
+    }
+  ]
+}
