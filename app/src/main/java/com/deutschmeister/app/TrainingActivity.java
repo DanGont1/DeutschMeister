@@ -189,12 +189,16 @@ reviewOnly = getIntent().getBooleanExtra(
         int dueIndex =
                 adaptiveEngine.findDueUnit(units);
 
-        if (dueIndex >= 0) {
-            currentIndex = dueIndex;
-        } else {
-            currentIndex =
-                    adaptiveEngine.findNewUnit(units);
-        }
+        
+if (dueIndex >= 0) {
+    currentIndex = dueIndex;
+} else if (reviewOnly) {
+    currentIndex = -1;
+} else {
+    currentIndex =
+            adaptiveEngine.findNewUnit(units);
+}
+
 
         if (currentIndex < 0) {
             showSessionComplete();
