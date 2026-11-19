@@ -37,6 +37,9 @@ public class TrainingActivity extends Activity {
     private final int MUTED =
             Color.rgb(184, 197, 215);
 
+    private final int GREEN =
+            Color.rgb(100, 220, 150);
+
     private JSONArray units;
     private JSONObject currentUnit;
 
@@ -49,13 +52,16 @@ public class TrainingActivity extends Activity {
 
     private String expectedAnswer = "";
 
-    private int currentIndex = 0;
+    private int currentIndex = -1;
 
+    private AdaptiveEngine adaptiveEngine;
     private SharedPreferences progress;
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
+
+        adaptiveEngine = new AdaptiveEngine(this);
 
         progress = getSharedPreferences(
                 "deutschmeister_progress",
@@ -64,9 +70,11 @@ public class TrainingActivity extends Activity {
 
         try {
             loadLibrary();
-            showNextExercise();
+            selectNextExercise();
         } catch (Exception e) {
-            showError("Bibliothek konnte nicht geladen werden.");
+            showError(
+                    "Bibliothek konnte nicht geladen werden."
+            );
         }
     }
 
@@ -99,11 +107,6 @@ public class TrainingActivity extends Activity {
                     "Bibliothek ist leer"
             );
         }
-
-        currentIndex = progress.getInt(
-                "training_index",
-                0
-        ) % units.length();
     }
 
     private void createScreen() {
@@ -174,7 +177,27 @@ public class TrainingActivity extends Activity {
         return button;
     }
 
-    private void showNextExercise() {
+    private void selectNextExercise() {
+
+        int dueIndex =
+                adaptiveEngine.findDueUnit(units);
+
+        if (dueIndex >= 0) {
+            currentIndex = dueIndex;
+        } else {
+            currentIndex =
+                    adaptiveEngine.findNewUnit(units);
+        }
+
+        if (currentIndex < 0) {
+            showSessionComplete();
+            return;
+        }
+
+        showExercise();
+    }
+
+    private void showExercise() {
 
         try {
 
@@ -202,6 +225,7 @@ public class TrainingActivity extends Activity {
                     new StringBuilder();
 
             for (int i = 3; i < words.length; i++) {
+
                 if (i > 3) {
                     remaining.append(" ");
                 }
@@ -224,9 +248,24 @@ public class TrainingActivity extends Activity {
             ).setGravity(Gravity.CENTER);
 
             addText(
-                    "B2-BERUF TRAINING",
+                    "ADAPTIVES B2-BERUF TRAINING",
                     16,
                     MUTED,
+                    true
+            );
+
+            String unitId =
+                    currentUnit.optString("id");
+
+            boolean due =
+                    adaptiveEngine.isDue(unitId);
+
+            addText(
+                    due
+                            ? "🔄 Wiederholung"
+                            : "✨ Neue Lerneinheit",
+                    16,
+                    GOLD,
                     true
             );
 
@@ -291,7 +330,7 @@ public class TrainingActivity extends Activity {
 
             nextButton = addButton(
                     "Nächste Aufgabe →",
-                    v -> nextExercise()
+                    v -> selectNextExercise()
             );
 
             nextButton.setVisibility(View.GONE);
@@ -348,6 +387,11 @@ public class TrainingActivity extends Activity {
                 .putInt(key, previous + 1)
                 .apply();
 
+        adaptiveEngine.recordAnswer(
+                unitId,
+                exactMatch
+        );
+
         if (exactMatch) {
 
             feedback.setText(
@@ -355,9 +399,7 @@ public class TrainingActivity extends Activity {
                     "Ihre Antwort entspricht der Musterlösung."
             );
 
-            feedback.setTextColor(
-                    Color.rgb(100, 220, 150)
-            );
+            feedback.setTextColor(GREEN);
 
         } else {
 
@@ -366,8 +408,10 @@ public class TrainingActivity extends Activity {
                     expectedAnswer +
                     "\n\nIhre Antwort:\n" +
                     userAnswer +
-                    "\n\nEine abweichende Formulierung " +
-                    "ist nicht automatisch grammatisch falsch."
+                    "\n\nDiese Antwort stimmt nicht " +
+                    "mit der Musterlösung überein. " +
+                    "Das bedeutet nicht automatisch, " +
+                    "dass sie grammatisch falsch ist."
             );
 
             feedback.setTextColor(GOLD);
@@ -379,19 +423,50 @@ public class TrainingActivity extends Activity {
         nextButton.setVisibility(View.VISIBLE);
     }
 
-    private void nextExercise() {
+    private void showSessionComplete() {
 
-        currentIndex =
-                (currentIndex + 1) % units.length();
+        createScreen();
 
-        progress.edit()
-                .putInt(
-                        "training_index",
-                        currentIndex
-                )
-                .apply();
+        addText(
+                "DEUTSCHMEISTER",
+                27,
+                GOLD,
+                true
+        ).setGravity(Gravity.CENTER);
 
-        showNextExercise();
+        addText(
+                "✓ Training abgeschlossen",
+                23,
+                GREEN,
+                true
+        );
+
+        addText(
+                "Aktuell sind keine neuen oder " +
+                "fälligen Übungen verfügbar.",
+                17,
+                Color.WHITE,
+                false
+        );
+
+        addText(
+                "Die nächsten Wiederholungen " +
+                "werden automatisch nach dem " +
+                "Lernintervall freigegeben.",
+                16,
+                MUTED,
+                false
+        );
+
+        addButton(
+                "Erneut prüfen",
+                v -> selectNextExercise()
+        );
+
+        addButton(
+                "← Zurück zum Menü",
+                v -> finish()
+        );
     }
 
     private void showError(String message) {
