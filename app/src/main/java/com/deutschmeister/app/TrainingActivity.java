@@ -369,6 +369,11 @@ public class TrainingActivity extends Activity {
 
             String unitId =
                     currentUnit.optString("id");
+            
+boolean personalExercise =
+        "personal".equals(
+                currentUnit.optString("source")
+        );
 
             JSONObject variant =
                     variantManager.getNextVariant(unitId);
@@ -411,28 +416,44 @@ public class TrainingActivity extends Activity {
                 explanation =
                         variant.optString("explanation");
 
-            } else {
+            
+} else {
 
-                prompt =
-                        "Schreiben Sie einen vollständigen "
-                        + "Satz zum Thema: "
-                        + currentUnit.optString("title");
+    if (personalExercise) {
 
-                context = currentUnit.optString(
-                        "category"
-                );
+        expectedAnswer =
+                currentUnit.optString("example");
 
-                hint =
-                        "Verwenden Sie diese Struktur: "
-                        + currentUnit.optString(
-                                "structure"
-                        );
+        prompt =
+                "Präge dir das Wort oder den Satz ein. "
+                + "Blende den Text anschließend aus "
+                + "und schreibe ihn aus dem Gedächtnis.";
 
-                expectedAnswer =
-                        currentUnit.optString("example");
+        context = "Meine Lernsammlung";
 
-                acceptedAnswers.put(expectedAnswer);
-            }
+        hint = expectedAnswer;
+
+    } else {
+
+        prompt =
+                "Schreiben Sie einen vollständigen "
+                + "Satz zum Thema: "
+                + currentUnit.optString("title");
+
+        context =
+                currentUnit.optString("category");
+
+        hint =
+                "Verwenden Sie diese Struktur: "
+                + currentUnit.optString("structure");
+
+        expectedAnswer =
+                currentUnit.optString("example");
+    }
+
+    acceptedAnswers.put(expectedAnswer);
+}
+
 
             createScreen();
 
@@ -499,12 +520,42 @@ public class TrainingActivity extends Activity {
                     true
             );
 
-            addText(
-                    hint,
-                    16,
-                    MUTED,
-                    false
-            );
+            
+if (personalExercise) {
+
+    TextView studyText = addText(
+            hint,
+            21,
+            GREEN,
+            true
+    );
+
+    Button hideButton = addButton(
+            "🙈 Ausblenden & üben",
+            v -> {
+                studyText.setVisibility(View.GONE);
+            }
+    );
+
+    hideButton.setOnClickListener(v -> {
+
+        studyText.setVisibility(View.GONE);
+        hideButton.setVisibility(View.GONE);
+
+        answerInput.requestFocus();
+
+    });
+
+} else {
+
+    addText(
+            hint,
+            16,
+            MUTED,
+            false
+    );
+}
+
 
             addText(
                     "DEIN VOLLSTÄNDIGER SATZ:",
