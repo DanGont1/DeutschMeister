@@ -140,10 +140,24 @@ public class MainActivity extends Activity {
         }
 );
 
-        addButton(
-                "🔄 Wiederholungen",
-                v -> showComingSoon("Wiederholungen")
-        );
+        
+addButton(
+        "🔄 Wiederholungen",
+        v -> {
+            Intent intent = new Intent(
+                    MainActivity.this,
+                    TrainingActivity.class
+            );
+
+            intent.putExtra(
+                    "review_only",
+                    true
+            );
+
+            startActivity(intent);
+        }
+);
+
 
         
 addButton(
