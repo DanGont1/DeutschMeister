@@ -560,8 +560,11 @@ protected void onActivityResult(
                 answerInput.setSelection(
                         answerInput.getText().length()
                 );
+            
             }
         }
     }
 }
+}
+
 
