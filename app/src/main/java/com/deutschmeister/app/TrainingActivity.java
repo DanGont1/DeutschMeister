@@ -378,10 +378,15 @@ boolean personalExercise =
         "personal".equals(
                 currentUnit.optString("source")
         );
+             
+JSONObject guidedExercise =
+        guidedManager.getNextGuidedExercise(
+                unitId
+        );
 
             JSONObject variant =
                     variantManager.getNextVariant(unitId);
-
+            
             String prompt;
             String context;
             String hint;
