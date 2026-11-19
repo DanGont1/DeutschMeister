@@ -1,8 +1,9 @@
 
 {
-  "libraryVersion": 1,
+  "libraryVersion": 2,
   "language": "de",
   "level": "B2-Beruf",
+  "totalUnits": 50,
   "units": [
     {
       "id": "FB001",
@@ -14,12 +15,264 @@
       "difficulty": 1
     },
     {
+      "id": "FB002",
+      "category": "forumsbeitrag",
+      "title": "Ein Thema einleiten",
+      "structure": "Habt ihr schon gehört, dass ...?",
+      "example": "Habt ihr schon gehört, dass unsere Firma neue Arbeitszeiten einführen möchte?",
+      "skill": "introduction",
+      "difficulty": 1
+    },
+    {
+      "id": "FB003",
+      "category": "forumsbeitrag",
+      "title": "Zustimmung ausdrücken",
+      "structure": "Ich bin der Ansicht, dass ...",
+      "example": "Ich bin der Ansicht, dass regelmäßige Weiterbildungen wichtig sind.",
+      "skill": "agreement",
+      "difficulty": 1
+    },
+    {
+      "id": "FB004",
+      "category": "forumsbeitrag",
+      "title": "Ablehnung ausdrücken",
+      "structure": "Ich halte es nicht für sinnvoll, ...",
+      "example": "Ich halte es nicht für sinnvoll, die Pausen zu verkürzen.",
+      "skill": "disagreement",
+      "difficulty": 2
+    },
+    {
+      "id": "FB005",
+      "category": "forumsbeitrag",
+      "title": "Vorteile nennen",
+      "structure": "Ein großer Vorteil besteht darin, dass ...",
+      "example": "Ein großer Vorteil besteht darin, dass die Mitarbeiter flexibler arbeiten können.",
+      "skill": "advantages",
+      "difficulty": 2
+    },
+    {
+      "id": "FB006",
+      "category": "forumsbeitrag",
+      "title": "Nachteile nennen",
+      "structure": "Ein möglicher Nachteil wäre, dass ...",
+      "example": "Ein möglicher Nachteil wäre, dass zusätzliche Kosten entstehen.",
+      "skill": "disadvantages",
+      "difficulty": 2
+    },
+    {
+      "id": "FB007",
+      "category": "forumsbeitrag",
+      "title": "Begründung geben",
+      "structure": "Das liegt vor allem daran, dass ...",
+      "example": "Das liegt vor allem daran, dass viele Mitarbeiter lange Arbeitswege haben.",
+      "skill": "reasoning",
+      "difficulty": 2
+    },
+    {
+      "id": "FB008",
+      "category": "forumsbeitrag",
+      "title": "Beispiel nennen",
+      "structure": "Ein gutes Beispiel dafür ist ...",
+      "example": "Ein gutes Beispiel dafür ist die Einführung flexibler Arbeitszeiten.",
+      "skill": "examples",
+      "difficulty": 1
+    },
+    {
+      "id": "FB009",
+      "category": "forumsbeitrag",
+      "title": "Gegensatz formulieren",
+      "structure": "Einerseits ..., andererseits ...",
+      "example": "Einerseits spart das Unternehmen Geld, andererseits steigt die Arbeitsbelastung.",
+      "skill": "contrast",
+      "difficulty": 2
+    },
+    {
+      "id": "FB010",
+      "category": "forumsbeitrag",
+      "title": "Vorschlag machen",
+      "structure": "Ich würde vorschlagen, dass ...",
+      "example": "Ich würde vorschlagen, dass wir gemeinsam nach einer Lösung suchen.",
+      "skill": "suggestion",
+      "difficulty": 2
+    },
+    {
+      "id": "FB011",
+      "category": "forumsbeitrag",
+      "title": "Alternative anbieten",
+      "structure": "Eine mögliche Alternative wäre, ...",
+      "example": "Eine mögliche Alternative wäre, die Weiterbildung online anzubieten.",
+      "skill": "alternative",
+      "difficulty": 2
+    },
+    {
+      "id": "FB012",
+      "category": "forumsbeitrag",
+      "title": "Bedingung formulieren",
+      "structure": "Vorausgesetzt, dass ...",
+      "example": "Vorausgesetzt, dass genügend Personal vorhanden ist, könnte das Projekt starten.",
+      "skill": "condition",
+      "difficulty": 3
+    },
+    {
+      "id": "FB013",
+      "category": "forumsbeitrag",
+      "title": "Folgen beschreiben",
+      "structure": "Das könnte dazu führen, dass ...",
+      "example": "Das könnte dazu führen, dass die Mitarbeiter motivierter sind.",
+      "skill": "consequences",
+      "difficulty": 2
+    },
+    {
+      "id": "FB014",
+      "category": "forumsbeitrag",
+      "title": "Zusammenfassung",
+      "structure": "Zusammenfassend lässt sich sagen, dass ...",
+      "example": "Zusammenfassend lässt sich sagen, dass beide Lösungen Vorteile haben.",
+      "skill": "summary",
+      "difficulty": 3
+    },
+    {
+      "id": "FB015",
+      "category": "forumsbeitrag",
+      "title": "Diskussion abschließen",
+      "structure": "Wie seht ihr das?",
+      "example": "Ich bin gespannt auf eure Meinungen. Wie seht ihr das?",
+      "skill": "conclusion",
+      "difficulty": 1
+    },
+    {
       "id": "EM001",
       "category": "email_beschwerde",
-      "title": "Entschuldigung formulieren",
+      "title": "Nachricht bestätigen",
+      "structure": "Vielen Dank für Ihre Nachricht.",
+      "example": "Vielen Dank für Ihre Nachricht bezüglich Ihrer Bestellung.",
+      "skill": "acknowledgement",
+      "difficulty": 1
+    },
+    {
+      "id": "EM002",
+      "category": "email_beschwerde",
+      "title": "Bedauern ausdrücken",
+      "structure": "Wir bedauern sehr, dass ...",
+      "example": "Wir bedauern sehr, dass Sie mit unserem Service nicht zufrieden sind.",
+      "skill": "regret",
+      "difficulty": 1
+    },
+    {
+      "id": "EM003",
+      "category": "email_beschwerde",
+      "title": "Entschuldigung",
       "structure": "Wir entschuldigen uns für ...",
       "example": "Wir entschuldigen uns für die entstandenen Unannehmlichkeiten.",
       "skill": "apology",
+      "difficulty": 1
+    },
+    {
+      "id": "EM004",
+      "category": "email_beschwerde",
+      "title": "Verständnis zeigen",
+      "structure": "Wir können gut nachvollziehen, dass ...",
+      "example": "Wir können gut nachvollziehen, dass diese Verzögerung ärgerlich für Sie ist.",
+      "skill": "empathy",
+      "difficulty": 2
+    },
+    {
+      "id": "EM005",
+      "category": "email_beschwerde",
+      "title": "Ursache erklären",
+      "structure": "Der Grund dafür ist, dass ...",
+      "example": "Der Grund dafür ist, dass es bei unserem Lieferanten zu Engpässen gekommen ist.",
+      "skill": "explanation",
+      "difficulty": 2
+    },
+    {
+      "id": "EM006",
+      "category": "email_beschwerde",
+      "title": "Problem untersuchen",
+      "structure": "Wir werden den Vorfall umgehend prüfen.",
+      "example": "Wir werden den Vorfall umgehend prüfen und Sie über das Ergebnis informieren.",
+      "skill": "investigation",
+      "difficulty": 2
+    },
+    {
+      "id": "EM007",
+      "category": "email_beschwerde",
+      "title": "Lösung versprechen",
+      "structure": "Wir werden uns darum kümmern, dass ...",
+      "example": "Wir werden uns darum kümmern, dass Sie die Ersatzware schnellstmöglich erhalten.",
+      "skill": "resolution",
+      "difficulty": 2
+    },
+    {
+      "id": "EM008",
+      "category": "email_beschwerde",
+      "title": "Ersatz anbieten",
+      "structure": "Gerne bieten wir Ihnen ... an.",
+      "example": "Gerne bieten wir Ihnen eine kostenlose Ersatzlieferung an.",
+      "skill": "compensation",
+      "difficulty": 1
+    },
+    {
+      "id": "EM009",
+      "category": "email_beschwerde",
+      "title": "Rückerstattung",
+      "structure": "Selbstverständlich erstatten wir Ihnen ...",
+      "example": "Selbstverständlich erstatten wir Ihnen die entstandenen Versandkosten.",
+      "skill": "refund",
+      "difficulty": 2
+    },
+    {
+      "id": "EM010",
+      "category": "email_beschwerde",
+      "title": "Termin vereinbaren",
+      "structure": "Wir möchten Ihnen folgenden Termin anbieten: ...",
+      "example": "Wir möchten Ihnen folgenden Termin anbieten: Montag um 10 Uhr.",
+      "skill": "appointment",
+      "difficulty": 1
+    },
+    {
+      "id": "EM011",
+      "category": "email_beschwerde",
+      "title": "Um Geduld bitten",
+      "structure": "Wir bitten Sie noch um etwas Geduld.",
+      "example": "Wir bitten Sie noch um etwas Geduld, während wir den Sachverhalt prüfen.",
+      "skill": "patience",
+      "difficulty": 2
+    },
+    {
+      "id": "EM012",
+      "category": "email_beschwerde",
+      "title": "Weitere Informationen",
+      "structure": "Für die weitere Bearbeitung benötigen wir ...",
+      "example": "Für die weitere Bearbeitung benötigen wir Ihre Bestellnummer.",
+      "skill": "information_request",
+      "difficulty": 2
+    },
+    {
+      "id": "EM013",
+      "category": "email_beschwerde",
+      "title": "Zukünftige Probleme vermeiden",
+      "structure": "Damit sich dieser Fehler nicht wiederholt, ...",
+      "example": "Damit sich dieser Fehler nicht wiederholt, werden wir unsere Abläufe überprüfen.",
+      "skill": "prevention",
+      "difficulty": 3
+    },
+    {
+      "id": "EM014",
+      "category": "email_beschwerde",
+      "title": "Verständnis erbitten",
+      "structure": "Wir bitten um Ihr Verständnis.",
+      "example": "Wir bitten um Ihr Verständnis für die entstandene Verzögerung.",
+      "skill": "understanding",
+      "difficulty": 1
+    },
+    {
+      "id": "EM015",
+      "category": "email_beschwerde",
+      "title": "E-Mail abschließen",
+      "structure": "Für weitere Fragen stehen wir Ihnen gerne zur Verfügung.",
+      "example": "Für weitere Fragen stehen wir Ihnen jederzeit gerne zur Verfügung.",
+      "skill": "closing",
       "difficulty": 1
     },
     {
@@ -32,12 +285,174 @@
       "difficulty": 2
     },
     {
+      "id": "SB002",
+      "category": "sprachbausteine",
+      "title": "Trotzdem",
+      "structure": "... . Trotzdem ...",
+      "example": "Die Lieferung hat sich verspätet. Trotzdem ist der Kunde zufrieden.",
+      "skill": "contrast",
+      "difficulty": 2
+    },
+    {
+      "id": "SB003",
+      "category": "sprachbausteine",
+      "title": "Damit",
+      "structure": "... , damit ...",
+      "example": "Wir organisieren eine Schulung, damit alle Mitarbeiter die neuen Regeln kennen.",
+      "skill": "purpose",
+      "difficulty": 2
+    },
+    {
+      "id": "SB004",
+      "category": "sprachbausteine",
+      "title": "Um ... zu",
+      "structure": "Um ... zu ..., ...",
+      "example": "Um Kosten zu sparen, möchte die Firma neue Geräte anschaffen.",
+      "skill": "infinitive",
+      "difficulty": 2
+    },
+    {
+      "id": "SB005",
+      "category": "sprachbausteine",
+      "title": "Passiv Präsens",
+      "structure": "... wird/werden ... Partizip II.",
+      "example": "Die Bestellung wird heute bearbeitet.",
+      "skill": "passive_present",
+      "difficulty": 2
+    },
+    {
+      "id": "SB006",
+      "category": "sprachbausteine",
+      "title": "Passiv Präteritum",
+      "structure": "... wurde/wurden ... Partizip II.",
+      "example": "Die Ware wurde gestern verschickt.",
+      "skill": "passive_past",
+      "difficulty": 3
+    },
+    {
+      "id": "SB007",
+      "category": "sprachbausteine",
+      "title": "Konjunktiv II",
+      "structure": "Es wäre besser, wenn ...",
+      "example": "Es wäre besser, wenn wir die Mitarbeiter früher informieren würden.",
+      "skill": "subjunctive",
+      "difficulty": 3
+    },
+    {
+      "id": "SB008",
+      "category": "sprachbausteine",
+      "title": "Relativsätze",
+      "structure": "Nomen + Relativpronomen + ...",
+      "example": "Die Mitarbeiter, die an der Schulung teilnehmen, erhalten ein Zertifikat.",
+      "skill": "relative_clauses",
+      "difficulty": 2
+    },
+    {
+      "id": "SB009",
+      "category": "sprachbausteine",
+      "title": "Je ... desto",
+      "structure": "Je ..., desto ...",
+      "example": "Je besser die Kommunikation ist, desto weniger Fehler entstehen.",
+      "skill": "comparison",
+      "difficulty": 3
+    },
+    {
+      "id": "SB010",
+      "category": "sprachbausteine",
+      "title": "Nachdem",
+      "structure": "Nachdem ..., ...",
+      "example": "Nachdem die Mitarbeiter die Schulung abgeschlossen hatten, erhielten sie ihre Zertifikate.",
+      "skill": "temporal_clauses",
+      "difficulty": 3
+    },
+    {
       "id": "BS001",
       "category": "business_situation",
       "title": "Lieferverzögerung",
       "structure": "Wir werden uns umgehend darum kümmern.",
       "example": "Wir werden uns umgehend um Ihr Anliegen kümmern.",
       "skill": "customer_service",
+      "difficulty": 2
+    },
+    {
+      "id": "BS002",
+      "category": "business_situation",
+      "title": "Beschädigte Ware",
+      "structure": "Wir bieten Ihnen eine Ersatzlieferung an.",
+      "example": "Da die Ware beschädigt angekommen ist, bieten wir Ihnen eine kostenlose Ersatzlieferung an.",
+      "skill": "damaged_goods",
+      "difficulty": 2
+    },
+    {
+      "id": "BS003",
+      "category": "business_situation",
+      "title": "Weiterbildung",
+      "structure": "Die Teilnahme an der Weiterbildung ermöglicht es uns, ...",
+      "example": "Die Teilnahme an der Weiterbildung ermöglicht es uns, unsere Kenntnisse zu erweitern.",
+      "skill": "professional_training",
+      "difficulty": 2
+    },
+    {
+      "id": "BS004",
+      "category": "business_situation",
+      "title": "Arbeitszeiten",
+      "structure": "Eine flexible Arbeitszeitregelung hätte den Vorteil, dass ...",
+      "example": "Eine flexible Arbeitszeitregelung hätte den Vorteil, dass Beruf und Familie besser vereinbart werden könnten.",
+      "skill": "working_hours",
+      "difficulty": 3
+    },
+    {
+      "id": "BS005",
+      "category": "business_situation",
+      "title": "Teamkonflikt",
+      "structure": "Wir sollten gemeinsam nach einer Lösung suchen.",
+      "example": "Um den Konflikt zu lösen, sollten wir gemeinsam nach einer Lösung suchen.",
+      "skill": "conflict_resolution",
+      "difficulty": 2
+    },
+    {
+      "id": "BS006",
+      "category": "business_situation",
+      "title": "Personalmangel",
+      "structure": "Aufgrund des Personalmangels kommt es zu ...",
+      "example": "Aufgrund des Personalmangels kommt es zu längeren Wartezeiten.",
+      "skill": "staff_shortage",
+      "difficulty": 2
+    },
+    {
+      "id": "BS007",
+      "category": "business_situation",
+      "title": "Neue Software",
+      "structure": "Die Einführung der neuen Software soll dazu beitragen, ...",
+      "example": "Die Einführung der neuen Software soll dazu beitragen, die Arbeitsabläufe zu verbessern.",
+      "skill": "digitalization",
+      "difficulty": 3
+    },
+    {
+      "id": "BS008",
+      "category": "business_situation",
+      "title": "Kundenzufriedenheit",
+      "structure": "Um die Kundenzufriedenheit zu erhöhen, sollten wir ...",
+      "example": "Um die Kundenzufriedenheit zu erhöhen, sollten wir schneller auf Beschwerden reagieren.",
+      "skill": "customer_satisfaction",
+      "difficulty": 2
+    },
+    {
+      "id": "BS009",
+      "category": "business_situation",
+      "title": "Arbeitssicherheit",
+      "structure": "Es ist unbedingt erforderlich, dass ...",
+      "example": "Es ist unbedingt erforderlich, dass alle Sicherheitsvorschriften eingehalten werden.",
+      "skill": "workplace_safety",
+      "difficulty": 3
+    },
+    {
+      "id": "BS010",
+      "category": "business_situation",
+      "title": "Umweltschutz",
+      "structure": "Durch diese Maßnahme könnten wir ...",
+      "example": "Durch diese Maßnahme könnten wir den Energieverbrauch deutlich reduzieren.",
+      "skill": "sustainability",
       "difficulty": 2
     }
   ]
