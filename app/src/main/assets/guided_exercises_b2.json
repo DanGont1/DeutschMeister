@@ -1,0 +1,94 @@
+
+{
+  "version": 1,
+  "language": "de",
+  "mode": "guided_training",
+  "exercises": [
+    {
+      "id": "G001",
+      "unitId": "FB003",
+      "title": "Ablehnung ausdrücken",
+      "structure": "Ich halte es nicht für sinnvoll, ...",
+      "explanation": "Mit dieser Formulierung drückst du höflich aus, dass du einen Vorschlag nicht sinnvoll findest.",
+      "grammarTip": "Nach 'für sinnvoll' kannst du eine Infinitivgruppe mit 'zu' verwenden.",
+      "situations": [
+        {
+          "id": "G001_A",
+          "context": "Deine Firma möchte die Pausen abschaffen.",
+          "wordHelp": [
+            "die Pausen",
+            "abschaffen"
+          ],
+          "modelAnswer": "Ich halte es nicht für sinnvoll, die Pausen abzuschaffen."
+        },
+        {
+          "id": "G001_B",
+          "context": "Deine Firma möchte verpflichtende Überstunden einführen.",
+          "wordHelp": [
+            "verpflichtende Überstunden",
+            "einführen"
+          ],
+          "modelAnswer": "Ich halte es nicht für sinnvoll, verpflichtende Überstunden einzuführen."
+        }
+      ]
+    },
+    {
+      "id": "G002",
+      "unitId": "FB001",
+      "title": "Meinung ausdrücken",
+      "structure": "Meiner Meinung nach ...",
+      "explanation": "Mit 'Meiner Meinung nach' sagst du, was du persönlich über eine Situation denkst.",
+      "grammarTip": "Nach 'Meiner Meinung nach' steht das konjugierte Verb normalerweise an zweiter Stelle.",
+      "situations": [
+        {
+          "id": "G002_A",
+          "context": "Deine Firma möchte Homeoffice anbieten.",
+          "wordHelp": [
+            "Homeoffice",
+            "eine gute Möglichkeit",
+            "sein"
+          ],
+          "modelAnswer": "Meiner Meinung nach ist Homeoffice eine gute Möglichkeit."
+        },
+        {
+          "id": "G002_B",
+          "context": "Alle Mitarbeiter sollen regelmäßig an Weiterbildungen teilnehmen.",
+          "wordHelp": [
+            "regelmäßige Weiterbildungen",
+            "wichtig",
+            "sein"
+          ],
+          "modelAnswer": "Meiner Meinung nach sind regelmäßige Weiterbildungen wichtig."
+        }
+      ]
+    },
+    {
+      "id": "G003",
+      "unitId": "EM003",
+      "title": "Sich entschuldigen",
+      "structure": "Wir möchten uns für ... entschuldigen.",
+      "explanation": "Diese Formulierung wird häufig in geschäftlichen E-Mails verwendet, um sich höflich zu entschuldigen.",
+      "grammarTip": "Die reflexive Konstruktion lautet 'sich für etwas entschuldigen'. Nach 'für' steht der Akkusativ.",
+      "situations": [
+        {
+          "id": "G003_A",
+          "context": "Ein Kunde hat seine Lieferung zu spät erhalten.",
+          "wordHelp": [
+            "die verspätete Lieferung",
+            "uns entschuldigen"
+          ],
+          "modelAnswer": "Wir möchten uns für die verspätete Lieferung entschuldigen."
+        },
+        {
+          "id": "G003_B",
+          "context": "Ein Kunde musste lange auf eine Antwort warten.",
+          "wordHelp": [
+            "die lange Wartezeit",
+            "uns entschuldigen"
+          ],
+          "modelAnswer": "Wir möchten uns für die lange Wartezeit entschuldigen."
+        }
+      ]
+    }
+  ]
+}
