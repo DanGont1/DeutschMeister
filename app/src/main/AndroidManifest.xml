@@ -12,6 +12,10 @@
         <activity
             android:name=".TrainingActivity"
             android:exported="false" />
+        
+<activity
+    android:name=".ProgressActivity"
+    android:exported="false" />
 
         <activity
             android:name=".MainActivity"
