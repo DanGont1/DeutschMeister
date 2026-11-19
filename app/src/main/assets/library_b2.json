@@ -1,0 +1,44 @@
+
+{
+  "libraryVersion": 1,
+  "language": "de",
+  "level": "B2-Beruf",
+  "units": [
+    {
+      "id": "FB001",
+      "category": "forumsbeitrag",
+      "title": "Meinung ausdrücken",
+      "structure": "Meiner Meinung nach ...",
+      "example": "Meiner Meinung nach ist diese Maßnahme sinnvoll.",
+      "skill": "opinion",
+      "difficulty": 1
+    },
+    {
+      "id": "EM001",
+      "category": "email_beschwerde",
+      "title": "Entschuldigung formulieren",
+      "structure": "Wir entschuldigen uns für ...",
+      "example": "Wir entschuldigen uns für die entstandenen Unannehmlichkeiten.",
+      "skill": "apology",
+      "difficulty": 1
+    },
+    {
+      "id": "SB001",
+      "category": "sprachbausteine",
+      "title": "Obwohl",
+      "structure": "Obwohl ..., ...",
+      "example": "Obwohl die Lieferung verspätet ist, bleibt der Kunde freundlich.",
+      "skill": "concession",
+      "difficulty": 2
+    },
+    {
+      "id": "BS001",
+      "category": "business_situation",
+      "title": "Lieferverzögerung",
+      "structure": "Wir werden uns umgehend darum kümmern.",
+      "example": "Wir werden uns umgehend um Ihr Anliegen kümmern.",
+      "skill": "customer_service",
+      "difficulty": 2
+    }
+  ]
+}
