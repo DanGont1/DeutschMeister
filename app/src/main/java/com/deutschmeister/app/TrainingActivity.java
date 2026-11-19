@@ -345,8 +345,6 @@ if (variant != null) {
                     true
             );
 
-            String unitId =
-                    currentUnit.optString("id");
 
             boolean due =
                     adaptiveEngine.isDue(unitId);
@@ -480,6 +478,9 @@ addButton(
                 normalize(userAnswer).equals(
                         normalize(expectedAnswer)
                 );
+        
+String unitId =
+        currentUnit.optString("id");
 
     
         String key = exactMatch
