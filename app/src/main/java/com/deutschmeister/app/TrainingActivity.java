@@ -142,8 +142,7 @@ PersonalExerciseRepository repository =
 units = repository.combineLibraries(
         officialUnits
 );
-
-
+        }
         if (units.length() == 0) {
             throw new IllegalStateException(
                     "Bibliothek ist leer"
