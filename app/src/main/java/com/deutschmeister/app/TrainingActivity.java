@@ -505,5 +505,64 @@ addButton(
                 "Zurück",
                 v -> finish()
         );
+   
+   }
+    
+private void startVoiceRecognition() {
+
+    Intent intent =
+            VoiceInputHelper.createGermanVoiceIntent();
+
+    try {
+        startActivityForResult(
+                intent,
+                VoiceInputHelper.VOICE_REQUEST_CODE
+        );
+    } catch (android.content.ActivityNotFoundException e) {
+
+        Toast.makeText(
+                this,
+                "Spracherkennung ist nicht verfügbar.",
+                Toast.LENGTH_LONG
+        ).show();
     }
+}
+
+@Override
+protected void onActivityResult(
+        int requestCode,
+        int resultCode,
+        Intent data) {
+
+    super.onActivityResult(
+            requestCode,
+            resultCode,
+            data
+    );
+
+    if (requestCode ==
+            VoiceInputHelper.VOICE_REQUEST_CODE
+            && resultCode == RESULT_OK
+            && data != null) {
+
+        ArrayList<String> results =
+                data.getStringArrayListExtra(
+                        RecognizerIntent.EXTRA_RESULTS
+                );
+
+        if (results != null && !results.isEmpty()) {
+
+            if (answerInput != null
+                    && answerInput.isEnabled()) {
+
+                answerInput.setText(results.get(0));
+
+                answerInput.setSelection(
+                        answerInput.getText().length()
+                );
+            }
+        }
+    }
+}
+
 }
