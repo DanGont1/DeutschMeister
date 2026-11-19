@@ -171,6 +171,17 @@ addButton(
         }
 );
 
+addButton(
+        "➕ Eigene Wörter & Sätze",
+        v -> {
+            Intent intent = new Intent(
+                    MainActivity.this,
+                    PersonalLibraryActivity.class
+            );
+            startActivity(intent);
+        }
+);
+        
 
         addText(
                 "Lerne intelligent. Wiederhole gezielt. "
