@@ -17,6 +17,10 @@
     android:name=".ProgressActivity"
     android:exported="false" />
 
+<activity
+    android:name=".PersonalLibraryActivity"
+    android:exported="false" />
+
         <activity
             android:name=".MainActivity"
             android:exported="true">
