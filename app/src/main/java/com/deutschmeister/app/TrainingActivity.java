@@ -498,32 +498,75 @@ String unitId =
                 exactMatch
         );
 
-        if (exactMatch) {
+        
+AnswerAnalyzer.Result analysis =
+        AnswerAnalyzer.analyze(
+                userAnswer,
+                expectedAnswer
+        );
 
-            feedback.setText(
-                    "✓ Richtig!\n\n" +
-                    "Ihre Antwort entspricht der Musterlösung."
-            );
+feedback.setText("");
 
-            feedback.setTextColor(GREEN);
+addText(
+        "DEINE ANTWORT:",
+        15,
+        MUTED,
+        true
+);
 
-        } else {
+TextView actualView = addText(
+        "",
+        20,
+        Color.WHITE,
+        true
+);
 
-            feedback.setText(
-                    "Musterlösung:\n" +
-                    expectedAnswer +
-                    "\n\nIhre Antwort:\n" +
-                    userAnswer +
-                    "\n\nDiese Antwort stimmt nicht " +
-                    "mit der Musterlösung überein. " +
-                    "Das bedeutet nicht automatisch, " +
-                    "dass sie grammatisch falsch ist."
-            );
+actualView.setText(
+        ColorFeedback.colorActual(
+                expectedAnswer,
+                userAnswer
+        )
+);
 
-            feedback.setTextColor(GOLD);
-        }
+addText(
+        "MUSTERLÖSUNG:",
+        15,
+        MUTED,
+        true
+);
 
-        answerInput.setEnabled(false);
+TextView expectedView = addText(
+        "",
+        20,
+        Color.WHITE,
+        true
+);
+
+expectedView.setText(
+        ColorFeedback.colorExpected(
+                expectedAnswer,
+                userAnswer
+        )
+);
+
+if (analysis.exactMatch) {
+
+    feedback.setText(
+            "✓ Richtig! Sehr gut gemacht."
+    );
+
+    feedback.setTextColor(GREEN);
+
+} else {
+
+    feedback.setText(
+            "🔎 Unterschied zur Musterlösung\n\n"
+            + analysis.feedback
+    );
+
+    feedback.setTextColor(GOLD);
+}
+
         checkButton.setEnabled(false);
 
         nextButton.setVisibility(View.VISIBLE);
