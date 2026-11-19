@@ -16,6 +16,34 @@ android {
         versionName "1.0"
     }
 
+    signingConfigs {
+        release {
+            storeFile file(
+                System.getenv("SIGNING_KEY_FILE")
+                    ?: "DeutschMeister-release.jks"
+            )
+
+            storePassword System.getenv(
+                "SIGNING_PASSWORD"
+            )
+
+            keyAlias "deutschmeister"
+
+            keyPassword System.getenv(
+                "SIGNING_PASSWORD"
+            )
+        }
+    }
+
+    buildTypes {
+        release {
+            minifyEnabled false
+            shrinkResources false
+
+            signingConfig signingConfigs.release
+        }
+    }
+
     compileOptions {
         sourceCompatibility JavaVersion.VERSION_17
         targetCompatibility JavaVersion.VERSION_17
