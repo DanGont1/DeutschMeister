@@ -1,28 +1,50 @@
 
 {
-  "version": 1,
+  "version": 2,
   "level": "B2-Beruf",
+  "exerciseMode": "full_sentence",
   "variants": [
     {
       "unitId": "FB001",
       "exercises": [
         {
+          "type": "full_sentence",
           "context": "Arbeitszeiten",
-          "prompt": "Ergänzen Sie die Meinungsäußerung.",
-          "sentence": "__________ sind flexible Arbeitszeiten sinnvoll.",
-          "answer": "Meiner Meinung nach"
+          "prompt": "Ihre Firma möchte flexible Arbeitszeiten einführen. Schreiben Sie einen vollständigen Satz und äußern Sie Ihre Meinung.",
+          "sentence": "Verwenden Sie: Meiner Meinung nach",
+          "answer": "Meiner Meinung nach sind flexible Arbeitszeiten sinnvoll.",
+          "acceptedAnswers": [
+            "Meiner Meinung nach sind flexible Arbeitszeiten sinnvoll.",
+            "Meiner Meinung nach bieten flexible Arbeitszeiten viele Vorteile."
+          ],
+          "grammarFocus": "Verbposition im Hauptsatz",
+          "explanation": "Nach Meiner Meinung nach steht das konjugierte Verb an zweiter Position."
         },
         {
+          "type": "full_sentence",
           "context": "Weiterbildung",
-          "prompt": "Ergänzen Sie die Meinungsäußerung.",
-          "sentence": "__________ sollten alle Mitarbeiter regelmäßig an Schulungen teilnehmen.",
-          "answer": "Meiner Meinung nach"
+          "prompt": "Alle Mitarbeiter sollen regelmäßig an Weiterbildungen teilnehmen. Schreiben Sie einen vollständigen Satz mit Ihrer Meinung.",
+          "sentence": "Verwenden Sie: Meiner Meinung nach",
+          "answer": "Meiner Meinung nach sollten alle Mitarbeiter regelmäßig an Weiterbildungen teilnehmen.",
+          "acceptedAnswers": [
+            "Meiner Meinung nach sollten alle Mitarbeiter regelmäßig an Weiterbildungen teilnehmen.",
+            "Meiner Meinung nach sind regelmäßige Weiterbildungen für alle Mitarbeiter wichtig."
+          ],
+          "grammarFocus": "Meinung ausdrücken",
+          "explanation": "Meiner Meinung nach eignet sich dazu, eine persönliche Meinung sachlich auszudrücken."
         },
         {
+          "type": "full_sentence",
           "context": "Homeoffice",
-          "prompt": "Ergänzen Sie die Meinungsäußerung.",
-          "sentence": "__________ bietet Homeoffice viele Vorteile.",
-          "answer": "Meiner Meinung nach"
+          "prompt": "Ihr Arbeitgeber möchte Homeoffice anbieten. Formulieren Sie einen vollständigen Satz und nennen Sie einen Vorteil.",
+          "sentence": "Verwenden Sie: Meiner Meinung nach",
+          "answer": "Meiner Meinung nach bietet Homeoffice viele Vorteile.",
+          "acceptedAnswers": [
+            "Meiner Meinung nach bietet Homeoffice viele Vorteile.",
+            "Meiner Meinung nach können Mitarbeiter im Homeoffice flexibler arbeiten."
+          ],
+          "grammarFocus": "Verbposition",
+          "explanation": "In einem deutschen Hauptsatz steht das konjugierte Verb normalerweise an zweiter Position."
         }
       ]
     },
@@ -30,22 +52,43 @@
       "unitId": "EM003",
       "exercises": [
         {
+          "type": "full_sentence",
           "context": "Lieferverzögerung",
-          "prompt": "Formulieren Sie eine passende Entschuldigung.",
-          "sentence": "__________ für die entstandenen Unannehmlichkeiten.",
-          "answer": "Wir entschuldigen uns"
+          "prompt": "Ein Kunde hat seine Bestellung zu spät erhalten. Schreiben Sie einen vollständigen Satz, in dem Sie sich höflich entschuldigen.",
+          "sentence": "Verwenden Sie: Wir entschuldigen uns",
+          "answer": "Wir entschuldigen uns für die entstandenen Unannehmlichkeiten.",
+          "acceptedAnswers": [
+            "Wir entschuldigen uns für die entstandenen Unannehmlichkeiten.",
+            "Wir entschuldigen uns für die verspätete Lieferung."
+          ],
+          "grammarFocus": "Sich entschuldigen für",
+          "explanation": "Das Verb sich entschuldigen wird mit für und dem Akkusativ verwendet."
         },
         {
+          "type": "full_sentence",
           "context": "Beschädigte Ware",
-          "prompt": "Ergänzen Sie die Entschuldigung.",
-          "sentence": "__________ für die Beschädigung der Ware.",
-          "answer": "Wir entschuldigen uns"
+          "prompt": "Ein Kunde hat beschädigte Ware erhalten. Schreiben Sie eine höfliche Entschuldigung in einem vollständigen Satz.",
+          "sentence": "Verwenden Sie: Wir entschuldigen uns",
+          "answer": "Wir entschuldigen uns für die Beschädigung der Ware.",
+          "acceptedAnswers": [
+            "Wir entschuldigen uns für die Beschädigung der Ware.",
+            "Wir entschuldigen uns dafür, dass die Ware beschädigt angekommen ist."
+          ],
+          "grammarFocus": "Formelle Entschuldigung",
+          "explanation": "Bei einer geschäftlichen Beschwerde sollte die Entschuldigung höflich, eindeutig und sachlich sein."
         },
         {
+          "type": "full_sentence",
           "context": "Fehlerhafte Rechnung",
-          "prompt": "Ergänzen Sie die Entschuldigung.",
-          "sentence": "__________ für den Fehler in Ihrer Rechnung.",
-          "answer": "Wir entschuldigen uns"
+          "prompt": "Ein Kunde hat eine fehlerhafte Rechnung erhalten. Formulieren Sie eine vollständige Entschuldigung.",
+          "sentence": "Verwenden Sie: Wir entschuldigen uns",
+          "answer": "Wir entschuldigen uns für den Fehler in Ihrer Rechnung.",
+          "acceptedAnswers": [
+            "Wir entschuldigen uns für den Fehler in Ihrer Rechnung.",
+            "Wir entschuldigen uns für die fehlerhafte Rechnung."
+          ],
+          "grammarFocus": "Formelle Kundenkommunikation",
+          "explanation": "In einer formellen E-Mail verwendet man die höfliche Anrede Ihr oder Ihre."
         }
       ]
     },
@@ -53,22 +96,43 @@
       "unitId": "SB001",
       "exercises": [
         {
+          "type": "full_sentence",
           "context": "Lieferung",
-          "prompt": "Ergänzen Sie den Satz mit obwohl.",
-          "sentence": "__________ die Lieferung verspätet ist, bleibt der Kunde freundlich.",
-          "answer": "Obwohl"
+          "prompt": "Die Lieferung kommt zu spät. Der Kunde bleibt freundlich. Verbinden Sie beide Informationen zu einem vollständigen Satz mit obwohl.",
+          "sentence": "Verwenden Sie: obwohl",
+          "answer": "Obwohl die Lieferung verspätet ist, bleibt der Kunde freundlich.",
+          "acceptedAnswers": [
+            "Obwohl die Lieferung verspätet ist, bleibt der Kunde freundlich.",
+            "Der Kunde bleibt freundlich, obwohl die Lieferung verspätet ist."
+          ],
+          "grammarFocus": "Nebensatz mit obwohl",
+          "explanation": "Nach obwohl steht das konjugierte Verb am Ende des Nebensatzes."
         },
         {
+          "type": "full_sentence",
           "context": "Weiterbildung",
-          "prompt": "Ergänzen Sie den Satz mit obwohl.",
-          "sentence": "__________ die Schulung lange dauert, nehmen alle Mitarbeiter teil.",
-          "answer": "Obwohl"
+          "prompt": "Die Schulung dauert lange. Alle Mitarbeiter nehmen teil. Verbinden Sie beide Aussagen zu einem vollständigen Satz mit obwohl.",
+          "sentence": "Verwenden Sie: obwohl",
+          "answer": "Obwohl die Schulung lange dauert, nehmen alle Mitarbeiter teil.",
+          "acceptedAnswers": [
+            "Obwohl die Schulung lange dauert, nehmen alle Mitarbeiter teil.",
+            "Alle Mitarbeiter nehmen teil, obwohl die Schulung lange dauert."
+          ],
+          "grammarFocus": "Satzstellung",
+          "explanation": "Steht der obwohl-Nebensatz am Anfang, folgt danach unmittelbar das konjugierte Verb des Hauptsatzes."
         },
         {
+          "type": "full_sentence",
           "context": "Arbeitsbelastung",
-          "prompt": "Ergänzen Sie den Satz mit obwohl.",
-          "sentence": "__________ viel Arbeit vorhanden ist, bleibt das Team motiviert.",
-          "answer": "Obwohl"
+          "prompt": "Es gibt viel Arbeit. Das Team bleibt motiviert. Schreiben Sie einen vollständigen Satz mit obwohl.",
+          "sentence": "Verwenden Sie: obwohl",
+          "answer": "Obwohl viel Arbeit vorhanden ist, bleibt das Team motiviert.",
+          "acceptedAnswers": [
+            "Obwohl viel Arbeit vorhanden ist, bleibt das Team motiviert.",
+            "Das Team bleibt motiviert, obwohl viel Arbeit vorhanden ist."
+          ],
+          "grammarFocus": "Konzessive Nebensätze",
+          "explanation": "Obwohl beschreibt einen Gegensatz zwischen zwei Sachverhalten."
         }
       ]
     }
