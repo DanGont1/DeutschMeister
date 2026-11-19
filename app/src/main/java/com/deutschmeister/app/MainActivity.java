@@ -12,7 +12,7 @@ import android.widget.LinearLayout;
 import android.widget.ScrollView;
 import android.widget.TextView;
 import android.widget.Toast;
-
+import android.content.Intent;
 import org.json.JSONArray;
 import org.json.JSONObject;
 
@@ -130,9 +130,15 @@ public class MainActivity extends Activity {
         );
 
         addButton(
-                "✍️ Training",
-                v -> showComingSoon("Training")
-        );
+        "✍️ Training",
+        v -> {
+            Intent intent = new Intent(
+                    MainActivity.this,
+                    TrainingActivity.class
+            );
+            startActivity(intent);
+        }
+);
 
         addButton(
                 "🔄 Wiederholungen",
