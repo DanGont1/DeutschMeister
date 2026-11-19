@@ -238,22 +238,67 @@ units = repository.combineLibraries(
         return -1;
     }
 
-    private int findNewExercise() {
+    
+private int findNewExercise() {
 
-        for (int i = 0; i < units.length(); i++) {
+    int officialIndex = -1;
+    int personalIndex = -1;
 
-            JSONObject unit = units.optJSONObject(i);
+    for (int i = 0; i < units.length(); i++) {
 
-            if (unit == null) {
-                continue;
+        JSONObject unit = units.optJSONObject(i);
+
+        if (unit == null) {
+            continue;
+        }
+
+        String id = unit.optString("id");
+
+        if (sessionSeen.contains(id)
+                || !adaptiveEngine.isNew(id)) {
+            continue;
+        }
+
+        if ("personal".equals(
+                unit.optString("source"))) {
+
+            if (personalIndex < 0) {
+                personalIndex = i;
             }
 
-            String id = unit.optString("id");
+        } else {
 
-            if (!sessionSeen.contains(id)
-                    && adaptiveEngine.isNew(id)) {
-                return i;
+            if (officialIndex < 0) {
+                officialIndex = i;
             }
+        }
+    }
+
+    if (personalIndex < 0) {
+        return officialIndex;
+    }
+
+    if (officialIndex < 0) {
+        return personalIndex;
+    }
+
+    int selection = progress.getInt(
+            "personal_selection_counter",
+            0
+    );
+
+    progress.edit()
+            .putInt(
+                    "personal_selection_counter",
+                    selection + 1
+            )
+            .apply();
+
+    return selection % 2 == 0
+            ? officialIndex
+            : personalIndex;
+}
+
         }
 
         return -1;
