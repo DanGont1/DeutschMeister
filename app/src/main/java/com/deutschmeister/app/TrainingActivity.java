@@ -132,8 +132,17 @@ public class TrainingActivity extends Activity {
                     )
             );
 
-            units = root.getJSONArray("units");
-        }
+            
+JSONArray officialUnits =
+        root.getJSONArray("units");
+
+PersonalExerciseRepository repository =
+        new PersonalExerciseRepository(this);
+
+units = repository.combineLibraries(
+        officialUnits
+);
+
 
         if (units.length() == 0) {
             throw new IllegalStateException(
