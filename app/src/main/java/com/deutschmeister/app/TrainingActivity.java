@@ -189,20 +189,59 @@ reviewOnly = getIntent().getBooleanExtra(
         return button;
     }
 
-    private void selectNextExercise() {
+    
+private void selectNextExercise() {
 
-        int dueIndex =
-                adaptiveEngine.findDueUnit(units);
+    int dueIndex =
+            adaptiveEngine.findDueUnit(units);
 
-        
-if (dueIndex >= 0) {
-    currentIndex = dueIndex;
-} else if (reviewOnly) {
-    currentIndex = -1;
-} else {
-    currentIndex =
+    int newIndex =
             adaptiveEngine.findNewUnit(units);
+
+    if (reviewOnly) {
+
+        currentIndex = dueIndex;
+
+    } else {
+
+        int step = progress.getInt(
+                "adaptive_selection_step",
+                0
+        );
+
+        if (step % 3 == 2 && dueIndex >= 0) {
+
+            currentIndex = dueIndex;
+
+        } else if (newIndex >= 0) {
+
+            currentIndex = newIndex;
+
+        } else {
+
+            currentIndex = dueIndex;
+        }
+
+        if (currentIndex >= 0) {
+
+            progress.edit()
+                    .putInt(
+                            "adaptive_selection_step",
+                            step + 1
+                    )
+                    .apply();
+        }
+    }
+
+    if (currentIndex < 0) {
+
+        showSessionComplete();
+        return;
+    }
+
+    showExercise();
 }
+
 
 
         if (currentIndex < 0) {
