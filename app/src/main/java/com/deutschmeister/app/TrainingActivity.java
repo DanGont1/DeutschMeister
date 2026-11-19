@@ -65,7 +65,8 @@ public class TrainingActivity extends Activity {
     private Button voiceButton;
 
     private AdaptiveEngine adaptiveEngine;
-    private ExerciseVariantManager variantManager;
+    private ExerciseVariantManager variantManager; 
+    private GuidedExerciseManager guidedManager;
 
     private SharedPreferences progress;
 
@@ -88,6 +89,9 @@ public class TrainingActivity extends Activity {
 
         variantManager =
                 new ExerciseVariantManager(this);
+        
+guidedManager =
+        new GuidedExerciseManager(this);
 
         progress = getSharedPreferences(
                 "deutschmeister_progress",
