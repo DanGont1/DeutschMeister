@@ -3,10 +3,15 @@ package com.deutschmeister.app;
 
 import android.app.Activity;
 import android.os.Bundle;
-import android.graphics.Color;
-import android.graphics.Typeface;
+import android.content.Intent;
 import android.content.SharedPreferences;
 import android.content.res.ColorStateList;
+import android.graphics.Color;
+import android.graphics.Typeface;
+import android.speech.RecognizerIntent;
+import android.text.SpannableStringBuilder;
+import android.text.Spanned;
+import android.text.style.ForegroundColorSpan;
 import android.view.Gravity;
 import android.view.View;
 import android.widget.Button;
@@ -14,11 +19,7 @@ import android.widget.EditText;
 import android.widget.LinearLayout;
 import android.widget.ScrollView;
 import android.widget.TextView;
-import android.text.SpannableStringBuilder;
-import android.content.Intent;
-import android.speech.RecognizerIntent;
 import android.widget.Toast;
-import java.util.ArrayList;
 
 import org.json.JSONArray;
 import org.json.JSONObject;
@@ -26,27 +27,35 @@ import org.json.JSONObject;
 import java.io.ByteArrayOutputStream;
 import java.io.InputStream;
 import java.nio.charset.StandardCharsets;
+import java.util.ArrayList;
+import java.util.HashSet;
 import java.util.Locale;
+import java.util.Set;
 
 public class TrainingActivity extends Activity {
 
-    private final int BACKGROUND =
+    private static final int BACKGROUND =
             Color.rgb(12, 23, 43);
 
-    private final int CARD =
+    private static final int CARD =
             Color.rgb(25, 42, 67);
 
-    private final int GOLD =
+    private static final int GOLD =
             Color.rgb(255, 198, 69);
 
-    private final int MUTED =
+    private static final int MUTED =
             Color.rgb(184, 197, 215);
 
-    private final int GREEN =
+    private static final int GREEN =
             Color.rgb(100, 220, 150);
+
+    private static final int RED =
+            Color.rgb(255, 105, 105);
 
     private JSONArray units;
     private JSONObject currentUnit;
+
+    private JSONArray acceptedAnswers;
 
     private LinearLayout container;
     private EditText answerInput;
@@ -54,35 +63,39 @@ public class TrainingActivity extends Activity {
 
     private Button checkButton;
     private Button nextButton;
-
-    private String expectedAnswer = "";
-
-    private int currentIndex = -1;
-    
-private boolean reviewOnly = false;
+    private Button voiceButton;
 
     private AdaptiveEngine adaptiveEngine;
-    
-private ExerciseVariantManager variantManager;
+    private ExerciseVariantManager variantManager;
 
     private SharedPreferences progress;
 
+    private final Set<String> sessionSeen =
+            new HashSet<>();
+
+    private String expectedAnswer = "";
+    private String explanation = "";
+
+    private int currentIndex = -1;
+
+    private boolean reviewOnly = false;
+    private boolean answerChecked = false;
+
     @Override
-    protected void onCreate(Bundle savedInstanceState) {
-        super.onCreate(savedInstanceState);
+    protected void onCreate(Bundle state) {
+        super.onCreate(state);
 
         adaptiveEngine = new AdaptiveEngine(this);
-        
-variantManager = new ExerciseVariantManager(this);
-
-reviewOnly = getIntent().getBooleanExtra(
-        "review_only",
-        false
-);
+        variantManager = new ExerciseVariantManager(this);
 
         progress = getSharedPreferences(
                 "deutschmeister_progress",
                 MODE_PRIVATE
+        );
+
+        reviewOnly = getIntent().getBooleanExtra(
+                "review_only",
+                false
         );
 
         try {
@@ -97,10 +110,13 @@ reviewOnly = getIntent().getBooleanExtra(
 
     private void loadLibrary() throws Exception {
 
-        try (InputStream input =
-                     getAssets().open("library_b2.json");
-             ByteArrayOutputStream output =
-                     new ByteArrayOutputStream()) {
+        try (
+            InputStream input =
+                    getAssets().open("library_b2.json");
+
+            ByteArrayOutputStream output =
+                    new ByteArrayOutputStream()
+        ) {
 
             byte[] buffer = new byte[4096];
             int count;
@@ -109,12 +125,12 @@ reviewOnly = getIntent().getBooleanExtra(
                 output.write(buffer, 0, count);
             }
 
-            String json = new String(
-                    output.toByteArray(),
-                    StandardCharsets.UTF_8
+            JSONObject root = new JSONObject(
+                    new String(
+                            output.toByteArray(),
+                            StandardCharsets.UTF_8
+                    )
             );
-
-            JSONObject root = new JSONObject(json);
 
             units = root.getJSONArray("units");
         }
@@ -133,8 +149,11 @@ reviewOnly = getIntent().getBooleanExtra(
         scroll.setBackgroundColor(BACKGROUND);
 
         container = new LinearLayout(this);
-        container.setOrientation(LinearLayout.VERTICAL);
-        container.setPadding(24, 32, 24, 32);
+        container.setOrientation(
+                LinearLayout.VERTICAL
+        );
+
+        container.setPadding(24, 32, 24, 40);
 
         scroll.addView(container);
         setContentView(scroll);
@@ -147,6 +166,7 @@ reviewOnly = getIntent().getBooleanExtra(
             boolean bold) {
 
         TextView text = new TextView(this);
+
         text.setText(value);
         text.setTextSize(size);
         text.setTextColor(color);
@@ -160,7 +180,6 @@ reviewOnly = getIntent().getBooleanExtra(
         }
 
         container.addView(text);
-
         return text;
     }
 
@@ -180,149 +199,181 @@ reviewOnly = getIntent().getBooleanExtra(
         );
 
         LinearLayout.LayoutParams params =
-                new LinearLayout.LayoutParams(
-                        -1,
-                        -2
-                );
+                new LinearLayout.LayoutParams(-1, -2);
 
         params.setMargins(0, 12, 0, 12);
 
         container.addView(button, params);
-
         button.setOnClickListener(listener);
 
         return button;
     }
 
-    
-private void selectNextExercise() {
+    private int findDueExercise() {
 
-    int dueIndex =
-            adaptiveEngine.findDueUnit(units);
+        for (int i = 0; i < units.length(); i++) {
 
-    int newIndex =
-            adaptiveEngine.findNewUnit(units);
+            JSONObject unit = units.optJSONObject(i);
 
-    if (reviewOnly) {
+            if (unit == null) {
+                continue;
+            }
 
-        currentIndex = dueIndex;
+            String id = unit.optString("id");
 
-    } else {
+            if (!sessionSeen.contains(id)
+                    && adaptiveEngine.isDue(id)) {
+                return i;
+            }
+        }
 
-        int step = progress.getInt(
-                "adaptive_selection_step",
-                0
-        );
+        return -1;
+    }
 
-        if (step % 3 == 2 && dueIndex >= 0) {
+    private int findNewExercise() {
+
+        for (int i = 0; i < units.length(); i++) {
+
+            JSONObject unit = units.optJSONObject(i);
+
+            if (unit == null) {
+                continue;
+            }
+
+            String id = unit.optString("id");
+
+            if (!sessionSeen.contains(id)
+                    && adaptiveEngine.isNew(id)) {
+                return i;
+            }
+        }
+
+        return -1;
+    }
+
+    private void selectNextExercise() {
+
+        int dueIndex = findDueExercise();
+        int newIndex = findNewExercise();
+
+        if (reviewOnly) {
 
             currentIndex = dueIndex;
-
-        } else if (newIndex >= 0) {
-
-            currentIndex = newIndex;
 
         } else {
 
-            currentIndex = dueIndex;
+            int step = progress.getInt(
+                    "adaptive_selection_step",
+                    0
+            );
+
+            if (step % 3 == 2 && dueIndex >= 0) {
+
+                currentIndex = dueIndex;
+
+            } else if (newIndex >= 0) {
+
+                currentIndex = newIndex;
+
+            } else {
+
+                currentIndex = dueIndex;
+            }
+
+            if (currentIndex >= 0) {
+
+                progress.edit()
+                        .putInt(
+                                "adaptive_selection_step",
+                                step + 1
+                        )
+                        .apply();
+            }
         }
 
-        if (currentIndex >= 0) {
-
-            progress.edit()
-                    .putInt(
-                            "adaptive_selection_step",
-                            step + 1
-                    )
-                    .apply();
+        if (currentIndex < 0) {
+            showSessionComplete();
+            return;
         }
+
+        showExercise();
     }
-
-    if (currentIndex < 0) {
-
-        showSessionComplete();
-        return;
-    }
-
-    showExercise();
-}
-
 
     private void showExercise() {
 
         try {
 
+            answerChecked = false;
+
             currentUnit =
                     units.getJSONObject(currentIndex);
 
-            
-String unitId =
-        currentUnit.optString("id");
+            String unitId =
+                    currentUnit.optString("id");
 
-JSONObject variant =
-        variantManager.getNextVariant(unitId);
+            JSONObject variant =
+                    variantManager.getNextVariant(unitId);
 
-String exerciseSentence;
-String exercisePrompt;
-String exerciseContext;
+            String prompt;
+            String context;
+            String hint;
 
-if (variant != null) {
+            acceptedAnswers = new JSONArray();
+            explanation = "";
 
-    exerciseSentence =
-            variant.optString("sentence");
+            if (variant != null) {
 
-    expectedAnswer =
-            variant.optString("answer");
+                prompt = variant.optString(
+                        "prompt",
+                        "Schreiben Sie einen ganzen Satz."
+                );
 
-    exercisePrompt =
-            variant.optString(
-                    "prompt",
-                    "Ergänzen Sie den Satz:"
-            );
+                context = variant.optString("context");
 
-    exerciseContext =
-            variant.optString("context");
+                hint = variant.optString("sentence");
 
-} else {
+                expectedAnswer =
+                        variant.optString("answer");
 
-    String example =
-            currentUnit.optString("example");
+                JSONArray alternatives =
+                        variant.optJSONArray(
+                                "acceptedAnswers"
+                        );
 
-    String[] words =
-            example.trim().split("\\s+");
+                if (alternatives != null) {
 
-    if (words.length < 4) {
-        throw new IllegalArgumentException(
-                "Beispielsatz zu kurz"
-        );
-    }
+                    acceptedAnswers = alternatives;
 
-    expectedAnswer =
-            words[0] + " " +
-            words[1] + " " +
-            words[2];
+                } else {
 
-    StringBuilder remaining =
-            new StringBuilder();
+                    acceptedAnswers.put(expectedAnswer);
+                }
 
-    for (int i = 3; i < words.length; i++) {
+                explanation =
+                        variant.optString("explanation");
 
-        if (i > 3) {
-            remaining.append(" ");
-        }
+            } else {
 
-        remaining.append(words[i]);
-    }
+                prompt =
+                        "Schreiben Sie einen vollständigen "
+                        + "Satz zum Thema: "
+                        + currentUnit.optString("title");
 
-    exerciseSentence =
-            "__________ " + remaining;
+                context = currentUnit.optString(
+                        "category"
+                );
 
-    exercisePrompt =
-            "Ergänzen Sie den Satz:";
+                hint =
+                        "Verwenden Sie diese Struktur: "
+                        + currentUnit.optString(
+                                "structure"
+                        );
 
-    exerciseContext = "";
-}
+                expectedAnswer =
+                        currentUnit.optString("example");
 
+                acceptedAnswers.put(expectedAnswer);
+            }
 
             createScreen();
 
@@ -345,7 +396,6 @@ if (variant != null) {
                     true
             );
 
-
             boolean due =
                     adaptiveEngine.isDue(unitId);
 
@@ -359,9 +409,8 @@ if (variant != null) {
             );
 
             addText(
-                    "Einheit " +
-                    (currentIndex + 1) +
-                    " von " + units.length(),
+                    "Einheit " + (currentIndex + 1)
+                    + " von " + units.length(),
                     14,
                     MUTED,
                     false
@@ -374,52 +423,67 @@ if (variant != null) {
                     true
             );
 
-            
-if (!exerciseContext.isEmpty()) {
-    addText(
-            "Situation: " + exerciseContext,
-            15,
-            MUTED,
-            false
-    );
-}
+            if (!context.isEmpty()) {
 
-addText(
-        exercisePrompt,
-        17,
-        GOLD,
-        true
-);
+                addText(
+                        "Situation: " + context,
+                        15,
+                        MUTED,
+                        false
+                );
+            }
 
-addText(
-        exerciseSentence,
-        20,
-        Color.WHITE,
-        false
-);
+            addText(
+                    prompt,
+                    18,
+                    GOLD,
+                    true
+            );
 
+            addText(
+                    hint,
+                    16,
+                    MUTED,
+                    false
+            );
+
+            addText(
+                    "DEIN VOLLSTÄNDIGER SATZ:",
+                    15,
+                    GOLD,
+                    true
+            );
 
             answerInput = new EditText(this);
 
             answerInput.setHint(
-                    "Schreiben Sie Ihre Antwort ..."
+                    "Schreibe deinen vollständigen "
+                    + "Satz auf Deutsch ..."
             );
 
             answerInput.setHintTextColor(MUTED);
             answerInput.setTextColor(Color.WHITE);
+
             answerInput.setSingleLine(false);
-            answerInput.setMinLines(2);
+            answerInput.setMinLines(4);
+            answerInput.setGravity(Gravity.TOP);
+
+            answerInput.setInputType(
+                    android.text.InputType.TYPE_CLASS_TEXT
+                    | android.text.InputType.TYPE_TEXT_FLAG_MULTI_LINE
+                    | android.text.InputType.TYPE_TEXT_FLAG_CAP_SENTENCES
+            );
 
             answerInput.setBackgroundTintList(
                     ColorStateList.valueOf(GOLD)
             );
 
             container.addView(answerInput);
-             
-addButton(
-        "🎤 Antwort sprechen",
-        v -> startVoiceRecognition()
-);
+
+            voiceButton = addButton(
+                    "🎤 Antwort sprechen",
+                    v -> startVoiceRecognition()
+            );
 
             feedback = addText(
                     "",
@@ -427,6 +491,8 @@ addButton(
                     Color.WHITE,
                     false
             );
+
+            feedback.setVisibility(View.GONE);
 
             checkButton = addButton(
                     "Antwort überprüfen",
@@ -448,9 +514,13 @@ addButton(
         }
     }
 
-    private String normalize(String text) {
+    private String normalize(String value) {
 
-        return text
+        if (value == null) {
+            return "";
+        }
+
+        return value
                 .toLowerCase(Locale.GERMAN)
                 .replaceAll("\\s+", " ")
                 .trim()
@@ -458,115 +528,287 @@ addButton(
                 .trim();
     }
 
+    private String findAcceptedAnswer(String answer) {
+
+        for (int i = 0; i < acceptedAnswers.length(); i++) {
+
+            String candidate =
+                    acceptedAnswers.optString(i);
+
+            if (normalize(answer).equals(
+                    normalize(candidate))) {
+
+                return candidate;
+            }
+        }
+
+        return null;
+    }
+
+    private int matchingWords(
+            String first,
+            String second) {
+
+        String a = normalize(first);
+        String b = normalize(second);
+
+        String[] left = a.split(" ");
+        String[] right = b.split(" ");
+
+        int[][] dp =
+                new int[left.length + 1][right.length + 1];
+
+        for (int i = left.length - 1; i >= 0; i--) {
+
+            for (int j = right.length - 1; j >= 0; j--) {
+
+                if (left[i].equals(right[j])) {
+
+                    dp[i][j] =
+                            1 + dp[i + 1][j + 1];
+
+                } else {
+
+                    dp[i][j] = Math.max(
+                            dp[i + 1][j],
+                            dp[i][j + 1]
+                    );
+                }
+            }
+        }
+
+        return dp[0][0];
+    }
+
+    private String closestModel(String answer) {
+
+        String closest = expectedAnswer;
+        int bestScore = -1;
+
+        for (int i = 0; i < acceptedAnswers.length(); i++) {
+
+            String candidate =
+                    acceptedAnswers.optString(i);
+
+            int score =
+                    matchingWords(candidate, answer);
+
+            if (score > bestScore) {
+
+                bestScore = score;
+                closest = candidate;
+            }
+        }
+
+        return closest;
+    }
+
+    private void appendColoredHeading(
+            SpannableStringBuilder builder,
+            String heading,
+            int color) {
+
+        int start = builder.length();
+
+        builder.append(heading);
+
+        builder.setSpan(
+                new ForegroundColorSpan(color),
+                start,
+                builder.length(),
+                Spanned.SPAN_EXCLUSIVE_EXCLUSIVE
+        );
+    }
+
     private void checkAnswer() {
+
+        if (answerChecked) {
+            return;
+        }
 
         String userAnswer =
                 answerInput.getText().toString().trim();
 
         if (userAnswer.isEmpty()) {
 
+            feedback.setVisibility(View.VISIBLE);
+
             feedback.setText(
-                    "Bitte schreiben Sie zuerst eine Antwort."
+                    "Bitte schreibe zuerst einen Satz."
             );
 
             feedback.setTextColor(GOLD);
-
             return;
         }
 
-        boolean exactMatch =
-                normalize(userAnswer).equals(
-                        normalize(expectedAnswer)
+        String unitId =
+                currentUnit.optString("id");
+
+        String accepted =
+                findAcceptedAnswer(userAnswer);
+
+        boolean correct = accepted != null;
+
+        String model = correct
+                ? accepted
+                : closestModel(userAnswer);
+
+        SpannableStringBuilder result =
+                new SpannableStringBuilder();
+
+        if (correct) {
+
+            appendColoredHeading(
+                    result,
+                    "✓ RICHTIG!\n\n",
+                    GREEN
+            );
+
+            appendColoredHeading(
+                    result,
+                    "DEINE ANTWORT:\n",
+                    MUTED
+            );
+
+            result.append(
+                    ColorFeedback.colorActual(
+                            model,
+                            userAnswer
+                    )
+            );
+
+            result.append("\n\n");
+
+            appendColoredHeading(
+                    result,
+                    "MUSTERLÖSUNG:\n",
+                    MUTED
+            );
+
+            result.append(
+                    ColorFeedback.colorExpected(
+                            model,
+                            userAnswer
+                    )
+            );
+
+            int previous = progress.getInt(
+                    "correct_" + unitId,
+                    0
+            );
+
+            progress.edit()
+                    .putInt(
+                            "correct_" + unitId,
+                            previous + 1
+                    )
+                    .apply();
+
+            adaptiveEngine.recordAnswer(
+                    unitId,
+                    true
+            );
+
+        } else {
+
+            appendColoredHeading(
+                    result,
+                    "⚠ ABWEICHENDE FORMULIERUNG\n\n",
+                    GOLD
+            );
+
+            appendColoredHeading(
+                    result,
+                    "DEINE ANTWORT:\n",
+                    MUTED
+            );
+
+            result.append(
+                    ColorFeedback.colorActual(
+                            model,
+                            userAnswer
+                    )
+            );
+
+            result.append("\n\n");
+
+            appendColoredHeading(
+                    result,
+                    "MUSTERLÖSUNG:\n",
+                    MUTED
+            );
+
+            result.append(
+                    ColorFeedback.colorExpected(
+                            model,
+                            userAnswer
+                    )
+            );
+
+            AnswerAnalyzer.Result analysis =
+                    AnswerAnalyzer.analyze(
+                            userAnswer,
+                            model
+                    );
+
+            if (analysis.missingCount > 0
+                    || analysis.extraCount > 0) {
+
+                result.append(
+                        "\n\nDie markierten Wörter "
+                        + "unterscheiden sich "
+                        + "von der Musterlösung."
                 );
-        
-String unitId =
-        currentUnit.optString("id");
+            }
 
-    
-        String key = exactMatch
-                ? "correct_" + unitId
-                : "incorrect_" + unitId;
+            result.append(
+                    "\n\nDein Satz wurde nicht als "
+                    + "hinterlegte Lösung erkannt. "
+                    + "Er kann trotzdem richtig sein."
+            );
 
-        int previous = progress.getInt(key, 0);
+            int previous = progress.getInt(
+                    "unverified_" + unitId,
+                    0
+            );
 
-        progress.edit()
-                .putInt(key, previous + 1)
-                .apply();
+            progress.edit()
+                    .putInt(
+                            "unverified_" + unitId,
+                            previous + 1
+                    )
+                    .apply();
 
-        adaptiveEngine.recordAnswer(
-                unitId,
-                exactMatch
-        );
+            // Keine automatische Bestrafung:
+            // Eine andere Formulierung ist nicht
+            // automatisch grammatisch falsch.
+        }
 
-        
-AnswerAnalyzer.Result analysis =
-        AnswerAnalyzer.analyze(
-                userAnswer,
-                expectedAnswer
-        );
+        if (!explanation.isEmpty()) {
 
-feedback.setText("");
+            result.append("\n\n");
 
-addText(
-        "DEINE ANTWORT:",
-        15,
-        MUTED,
-        true
-);
+            appendColoredHeading(
+                    result,
+                    "GRAMMATIK / ERKLÄRUNG:\n",
+                    GOLD
+            );
 
-TextView actualView = addText(
-        "",
-        20,
-        Color.WHITE,
-        true
-);
+            result.append(explanation);
+        }
 
-actualView.setText(
-        ColorFeedback.colorActual(
-                expectedAnswer,
-                userAnswer
-        )
-);
+        feedback.setTextColor(Color.WHITE);
+        feedback.setText(result);
+        feedback.setVisibility(View.VISIBLE);
 
-addText(
-        "MUSTERLÖSUNG:",
-        15,
-        MUTED,
-        true
-);
+        // Dieselbe Einheit nicht mehrfach
+        // in dieser Sitzung anzeigen.
+        sessionSeen.add(unitId);
 
-TextView expectedView = addText(
-        "",
-        20,
-        Color.WHITE,
-        true
-);
+        answerChecked = true;
 
-expectedView.setText(
-        ColorFeedback.colorExpected(
-                expectedAnswer,
-                userAnswer
-        )
-);
-
-if (analysis.exactMatch) {
-
-    feedback.setText(
-            "✓ Richtig! Sehr gut gemacht."
-    );
-
-    feedback.setTextColor(GREEN);
-
-} else {
-
-    feedback.setText(
-            "🔎 Unterschied zur Musterlösung\n\n"
-            + analysis.feedback
-    );
-
-    feedback.setTextColor(GOLD);
-}
-
+        answerInput.setEnabled(false);
+        voiceButton.setEnabled(false);
         checkButton.setEnabled(false);
 
         nextButton.setVisibility(View.VISIBLE);
@@ -584,32 +826,31 @@ if (analysis.exactMatch) {
         ).setGravity(Gravity.CENTER);
 
         addText(
-                "✓ Training abgeschlossen",
+                reviewOnly
+                        ? "✓ Wiederholungen abgeschlossen"
+                        : "✓ Training abgeschlossen",
                 23,
                 GREEN,
                 true
         );
 
         addText(
-                "Aktuell sind keine neuen oder " +
-                "fälligen Übungen verfügbar.",
+                "Für diese Sitzung sind keine "
+                + "weiteren passenden Übungen "
+                + "verfügbar.",
                 17,
                 Color.WHITE,
                 false
         );
 
         addText(
-                "Die nächsten Wiederholungen " +
-                "werden automatisch nach dem " +
-                "Lernintervall freigegeben.",
+                "Weitere Aufgaben werden "
+                + "beim nächsten Training oder "
+                + "nach dem Wiederholungsintervall "
+                + "verfügbar.",
                 16,
                 MUTED,
                 false
-        );
-
-        addButton(
-                "Erneut prüfen",
-                v -> selectNextExercise()
         );
 
         addButton(
@@ -625,7 +866,7 @@ if (analysis.exactMatch) {
         addText(
                 message,
                 18,
-                Color.RED,
+                RED,
                 true
         );
 
@@ -633,66 +874,72 @@ if (analysis.exactMatch) {
                 "Zurück",
                 v -> finish()
         );
-   
-   }
-    
-private void startVoiceRecognition() {
-
-    Intent intent =
-            VoiceInputHelper.createGermanVoiceIntent();
-
-    try {
-        startActivityForResult(
-                intent,
-                VoiceInputHelper.VOICE_REQUEST_CODE
-        );
-    } catch (android.content.ActivityNotFoundException e) {
-
-        Toast.makeText(
-                this,
-                "Spracherkennung ist nicht verfügbar.",
-                Toast.LENGTH_LONG
-        ).show();
     }
-}
 
-@Override
-protected void onActivityResult(
-        int requestCode,
-        int resultCode,
-        Intent data) {
+    private void startVoiceRecognition() {
 
-    super.onActivityResult(
-            requestCode,
-            resultCode,
-            data
-    );
+        if (answerChecked) {
+            return;
+        }
 
-    if (requestCode ==
-            VoiceInputHelper.VOICE_REQUEST_CODE
-            && resultCode == RESULT_OK
-            && data != null) {
+        Intent intent =
+                VoiceInputHelper.createGermanVoiceIntent();
 
-        ArrayList<String> results =
-                data.getStringArrayListExtra(
-                        RecognizerIntent.EXTRA_RESULTS
-                );
+        try {
 
-        if (results != null && !results.isEmpty()) {
+            startActivityForResult(
+                    intent,
+                    VoiceInputHelper.VOICE_REQUEST_CODE
+            );
 
-            if (answerInput != null
+        } catch (
+                android.content.ActivityNotFoundException e
+        ) {
+
+            Toast.makeText(
+                    this,
+                    "Spracherkennung ist nicht verfügbar.",
+                    Toast.LENGTH_LONG
+            ).show();
+        }
+    }
+
+    @Override
+    protected void onActivityResult(
+            int requestCode,
+            int resultCode,
+            Intent data) {
+
+        super.onActivityResult(
+                requestCode,
+                resultCode,
+                data
+        );
+
+        if (requestCode ==
+                VoiceInputHelper.VOICE_REQUEST_CODE
+                && resultCode == RESULT_OK
+                && data != null) {
+
+            ArrayList<String> results =
+                    data.getStringArrayListExtra(
+                            RecognizerIntent.EXTRA_RESULTS
+                    );
+
+            if (results != null
+                    && !results.isEmpty()
+                    && !answerChecked
+                    && answerInput != null
                     && answerInput.isEnabled()) {
 
-                answerInput.setText(results.get(0));
+                answerInput.setText(
+                        results.get(0)
+                );
 
                 answerInput.setSelection(
                         answerInput.getText().length()
                 );
-            
             }
         }
     }
 }
-}
-
-
