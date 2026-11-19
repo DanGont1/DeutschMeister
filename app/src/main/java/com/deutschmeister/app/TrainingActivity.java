@@ -15,6 +15,11 @@ import android.widget.LinearLayout;
 import android.widget.ScrollView;
 import android.widget.TextView;
 
+import android.content.Intent;
+import android.speech.RecognizerIntent;
+import android.widget.Toast;
+import java.util.ArrayList;
+
 import org.json.JSONArray;
 import org.json.JSONObject;
 
@@ -326,6 +331,11 @@ if (dueIndex >= 0) {
             );
 
             container.addView(answerInput);
+             
+addButton(
+        "🎤 Antwort sprechen",
+        v -> startVoiceRecognition()
+);
 
             feedback = addText(
                     "",
