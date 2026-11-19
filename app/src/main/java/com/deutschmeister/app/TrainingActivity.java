@@ -243,15 +243,6 @@ private void selectNextExercise() {
 }
 
 
-
-        if (currentIndex < 0) {
-            showSessionComplete();
-            return;
-        }
-
-        showExercise();
-    }
-
     private void showExercise() {
 
         try {
