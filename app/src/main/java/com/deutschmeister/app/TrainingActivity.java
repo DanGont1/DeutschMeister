@@ -54,7 +54,6 @@ public class TrainingActivity extends Activity {
 
     private JSONArray units;
     private JSONObject currentUnit;
-
     private JSONArray acceptedAnswers;
 
     private LinearLayout container;
@@ -86,7 +85,9 @@ public class TrainingActivity extends Activity {
         super.onCreate(state);
 
         adaptiveEngine = new AdaptiveEngine(this);
-        variantManager = new ExerciseVariantManager(this);
+
+        variantManager =
+                new ExerciseVariantManager(this);
 
         progress = getSharedPreferences(
                 "deutschmeister_progress",
@@ -101,6 +102,7 @@ public class TrainingActivity extends Activity {
         try {
             loadLibrary();
             selectNextExercise();
+
         } catch (Exception e) {
             showError(
                     "Bibliothek konnte nicht geladen werden."
@@ -132,17 +134,17 @@ public class TrainingActivity extends Activity {
                     )
             );
 
-            
-JSONArray officialUnits =
-        root.getJSONArray("units");
+            JSONArray officialUnits =
+                    root.getJSONArray("units");
 
-PersonalExerciseRepository repository =
-        new PersonalExerciseRepository(this);
+            PersonalExerciseRepository repository =
+                    new PersonalExerciseRepository(this);
 
-units = repository.combineLibraries(
-        officialUnits
-);
+            units = repository.combineLibraries(
+                    officialUnits
+            );
         }
+
         if (units.length() == 0) {
             throw new IllegalStateException(
                     "Bibliothek ist leer"
@@ -153,10 +155,12 @@ units = repository.combineLibraries(
     private void createScreen() {
 
         ScrollView scroll = new ScrollView(this);
+
         scroll.setFillViewport(true);
         scroll.setBackgroundColor(BACKGROUND);
 
         container = new LinearLayout(this);
+
         container.setOrientation(
                 LinearLayout.VERTICAL
         );
@@ -164,6 +168,7 @@ units = repository.combineLibraries(
         container.setPadding(24, 32, 24, 40);
 
         scroll.addView(container);
+
         setContentView(scroll);
     }
 
@@ -178,6 +183,7 @@ units = repository.combineLibraries(
         text.setText(value);
         text.setTextSize(size);
         text.setTextColor(color);
+
         text.setPadding(8, 12, 8, 12);
 
         if (bold) {
@@ -188,6 +194,7 @@ units = repository.combineLibraries(
         }
 
         container.addView(text);
+
         return text;
     }
 
@@ -200,6 +207,7 @@ units = repository.combineLibraries(
         button.setText(title);
         button.setTextSize(16);
         button.setAllCaps(false);
+
         button.setTextColor(Color.WHITE);
 
         button.setBackgroundTintList(
@@ -207,11 +215,15 @@ units = repository.combineLibraries(
         );
 
         LinearLayout.LayoutParams params =
-                new LinearLayout.LayoutParams(-1, -2);
+                new LinearLayout.LayoutParams(
+                        -1,
+                        -2
+                );
 
         params.setMargins(0, 12, 0, 12);
 
         container.addView(button, params);
+
         button.setOnClickListener(listener);
 
         return button;
@@ -238,70 +250,64 @@ units = repository.combineLibraries(
         return -1;
     }
 
-    
-private int findNewExercise() {
+    private int findNewExercise() {
 
-    int officialIndex = -1;
-    int personalIndex = -1;
+        int officialIndex = -1;
+        int personalIndex = -1;
 
-    for (int i = 0; i < units.length(); i++) {
+        for (int i = 0; i < units.length(); i++) {
 
-        JSONObject unit = units.optJSONObject(i);
+            JSONObject unit = units.optJSONObject(i);
 
-        if (unit == null) {
-            continue;
-        }
-
-        String id = unit.optString("id");
-
-        if (sessionSeen.contains(id)
-                || !adaptiveEngine.isNew(id)) {
-            continue;
-        }
-
-        if ("personal".equals(
-                unit.optString("source"))) {
-
-            if (personalIndex < 0) {
-                personalIndex = i;
+            if (unit == null) {
+                continue;
             }
 
-        } else {
+            String id = unit.optString("id");
 
-            if (officialIndex < 0) {
-                officialIndex = i;
+            if (sessionSeen.contains(id)
+                    || !adaptiveEngine.isNew(id)) {
+                continue;
+            }
+
+            if ("personal".equals(
+                    unit.optString("source"))) {
+
+                if (personalIndex < 0) {
+                    personalIndex = i;
+                }
+
+            } else {
+
+                if (officialIndex < 0) {
+                    officialIndex = i;
+                }
             }
         }
-    }
 
-    if (personalIndex < 0) {
-        return officialIndex;
-    }
-
-    if (officialIndex < 0) {
-        return personalIndex;
-    }
-
-    int selection = progress.getInt(
-            "personal_selection_counter",
-            0
-    );
-
-    progress.edit()
-            .putInt(
-                    "personal_selection_counter",
-                    selection + 1
-            )
-            .apply();
-
-    return selection % 2 == 0
-            ? officialIndex
-            : personalIndex;
-}
-
+        if (personalIndex < 0) {
+            return officialIndex;
         }
 
-        return -1;
+        if (officialIndex < 0) {
+            return personalIndex;
+        }
+
+        int selection = progress.getInt(
+                "personal_selection_counter",
+                0
+        );
+
+        progress.edit()
+                .putInt(
+                        "personal_selection_counter",
+                        selection + 1
+                )
+                .apply();
+
+        return selection % 2 == 0
+                ? officialIndex
+                : personalIndex;
     }
 
     private void selectNextExercise() {
@@ -581,9 +587,12 @@ private int findNewExercise() {
                 .trim();
     }
 
-    private String findAcceptedAnswer(String answer) {
+    private String findAcceptedAnswer(
+            String answer) {
 
-        for (int i = 0; i < acceptedAnswers.length(); i++) {
+        for (int i = 0;
+             i < acceptedAnswers.length();
+             i++) {
 
             String candidate =
                     acceptedAnswers.optString(i);
@@ -608,12 +617,19 @@ private int findNewExercise() {
         String[] left = a.split(" ");
         String[] right = b.split(" ");
 
-        int[][] dp =
-                new int[left.length + 1][right.length + 1];
+        int[][] dp = new int[
+                left.length + 1
+        ][
+                right.length + 1
+        ];
 
-        for (int i = left.length - 1; i >= 0; i--) {
+        for (int i = left.length - 1;
+             i >= 0;
+             i--) {
 
-            for (int j = right.length - 1; j >= 0; j--) {
+            for (int j = right.length - 1;
+                 j >= 0;
+                 j--) {
 
                 if (left[i].equals(right[j])) {
 
@@ -638,7 +654,9 @@ private int findNewExercise() {
         String closest = expectedAnswer;
         int bestScore = -1;
 
-        for (int i = 0; i < acceptedAnswers.length(); i++) {
+        for (int i = 0;
+             i < acceptedAnswers.length();
+             i++) {
 
             String candidate =
                     acceptedAnswers.optString(i);
@@ -691,6 +709,7 @@ private int findNewExercise() {
             );
 
             feedback.setTextColor(GOLD);
+
             return;
         }
 
@@ -831,10 +850,6 @@ private int findNewExercise() {
                             previous + 1
                     )
                     .apply();
-
-            // Keine automatische Bestrafung:
-            // Eine andere Formulierung ist nicht
-            // automatisch grammatisch falsch.
         }
 
         if (!explanation.isEmpty()) {
@@ -854,8 +869,6 @@ private int findNewExercise() {
         feedback.setText(result);
         feedback.setVisibility(View.VISIBLE);
 
-        // Dieselbe Einheit nicht mehrfach
-        // in dieser Sitzung anzeigen.
         sessionSeen.add(unitId);
 
         answerChecked = true;
