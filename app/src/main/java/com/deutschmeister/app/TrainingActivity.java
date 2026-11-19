@@ -62,6 +62,9 @@ public class TrainingActivity extends Activity {
 private boolean reviewOnly = false;
 
     private AdaptiveEngine adaptiveEngine;
+    
+private ExerciseVariantManager variantManager;
+
     private SharedPreferences progress;
 
     @Override
@@ -70,6 +73,8 @@ private boolean reviewOnly = false;
 
         adaptiveEngine = new AdaptiveEngine(this);
         
+variantManager = new ExerciseVariantManager(this);
+
 reviewOnly = getIntent().getBooleanExtra(
         "review_only",
         false
@@ -250,34 +255,74 @@ private void selectNextExercise() {
             currentUnit =
                     units.getJSONObject(currentIndex);
 
-            String example =
-                    currentUnit.optString("example");
+            
+String unitId =
+        currentUnit.optString("id");
 
-            String[] words =
-                    example.trim().split("\\s+");
+JSONObject variant =
+        variantManager.getNextVariant(unitId);
 
-            if (words.length < 4) {
-                throw new IllegalArgumentException(
-                        "Beispielsatz zu kurz"
-                );
-            }
+String exerciseSentence;
+String exercisePrompt;
+String exerciseContext;
 
-            expectedAnswer =
-                    words[0] + " " +
-                    words[1] + " " +
-                    words[2];
+if (variant != null) {
 
-            StringBuilder remaining =
-                    new StringBuilder();
+    exerciseSentence =
+            variant.optString("sentence");
 
-            for (int i = 3; i < words.length; i++) {
+    expectedAnswer =
+            variant.optString("answer");
 
-                if (i > 3) {
-                    remaining.append(" ");
-                }
+    exercisePrompt =
+            variant.optString(
+                    "prompt",
+                    "Ergänzen Sie den Satz:"
+            );
 
-                remaining.append(words[i]);
-            }
+    exerciseContext =
+            variant.optString("context");
+
+} else {
+
+    String example =
+            currentUnit.optString("example");
+
+    String[] words =
+            example.trim().split("\\s+");
+
+    if (words.length < 4) {
+        throw new IllegalArgumentException(
+                "Beispielsatz zu kurz"
+        );
+    }
+
+    expectedAnswer =
+            words[0] + " " +
+            words[1] + " " +
+            words[2];
+
+    StringBuilder remaining =
+            new StringBuilder();
+
+    for (int i = 3; i < words.length; i++) {
+
+        if (i > 3) {
+            remaining.append(" ");
+        }
+
+        remaining.append(words[i]);
+    }
+
+    exerciseSentence =
+            "__________ " + remaining;
+
+    exercisePrompt =
+            "Ergänzen Sie den Satz:";
+
+    exerciseContext = "";
+}
+
 
             createScreen();
 
@@ -331,19 +376,30 @@ private void selectNextExercise() {
                     true
             );
 
-            addText(
-                    "Ergänzen Sie den Satz:",
-                    17,
-                    GOLD,
-                    true
-            );
+            
+if (!exerciseContext.isEmpty()) {
+    addText(
+            "Situation: " + exerciseContext,
+            15,
+            MUTED,
+            false
+    );
+}
 
-            addText(
-                    "__________ " + remaining,
-                    20,
-                    Color.WHITE,
-                    false
-            );
+addText(
+        exercisePrompt,
+        17,
+        GOLD,
+        true
+);
+
+addText(
+        exerciseSentence,
+        20,
+        Color.WHITE,
+        false
+);
+
 
             answerInput = new EditText(this);
 
@@ -425,9 +481,7 @@ addButton(
                         normalize(expectedAnswer)
                 );
 
-        String unitId =
-                currentUnit.optString("id");
-
+    
         String key = exactMatch
                 ? "correct_" + unitId
                 : "incorrect_" + unitId;
