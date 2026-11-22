@@ -43,6 +43,7 @@ public class LearningActivity extends Activity {
     private static final int VOICE_REQUEST=447;
     private static final long DAY=86400000L;
     private LinearLayout root;
+    private ScrollView learningScroll;
     private static final int BORDER=Color.rgb(63,82,108), WHITE=Color.rgb(239,243,249);
     private boolean menuVisible=true;
     private int dp(int n){return Math.round(n*getResources().getDisplayMetrics().density);}
@@ -76,7 +77,8 @@ public class LearningActivity extends Activity {
         }
     }
     private void createScreen(){
-        ScrollView sc=new ScrollView(this);sc.setFillViewport(true);sc.setBackgroundColor(BG);
+        ScrollView sc=new ScrollView(this);sc.setFillViewport(false);sc.setBackgroundColor(BG);
+        learningScroll=sc;
         sc.setVerticalScrollBarEnabled(false);
         root=new LinearLayout(this);root.setOrientation(LinearLayout.VERTICAL);
         root.setPadding(dp(18),dp(20),dp(18),dp(26));sc.addView(root);setContentView(sc);
@@ -188,6 +190,12 @@ public class LearningActivity extends Activity {
             cursor.setSize(3,48);input.setTextCursorDrawable(cursor);
         }
         writingSurface.addView(input,new FrameLayout.LayoutParams(-1,-2));
+        input.setOnFocusChangeListener((v,focused)->{if(focused)ensureWritingVisible();});
+        if(learningScroll!=null){
+            learningScroll.addOnLayoutChangeListener((v,l,t,r,b,ol,ot,or_,ob)->{
+                if(input!=null && input.hasFocus() && b-t!=ob-ot)ensureWritingVisible();
+            });
+        }
         promptText=new TextView(this);
         promptText.setTextSize(21);promptText.setTypeface(Typeface.DEFAULT);
         promptText.setGravity(Gravity.TOP|Gravity.START);
@@ -213,6 +221,18 @@ public class LearningActivity extends Activity {
         refreshGuide();
         bottomBack(v->showMenu());
     }
+    /** Repositions the answer when the keyboard appears, without hiding the prompt. */
+    private void ensureWritingVisible(){
+        final EditText editor=input;final ScrollView scroll=learningScroll;
+        if(editor==null || scroll==null)return;
+        scroll.postDelayed(()->{
+            if(editor!=input || !editor.hasFocus() || editor.getWindowToken()==null)return;
+            android.graphics.Rect area=new android.graphics.Rect(0,0,
+                    Math.max(1,editor.getWidth()),Math.max(dp(65),editor.getHeight()));
+            scroll.requestChildRectangleOnScreen(editor,area,true);
+        },120);
+    }
+
     private void refreshGuide(){
         if(promptText==null || input==null)return;
         String expected=model();

@@ -56,6 +56,7 @@ public class QuickTrainingActivity extends Activity {
     private final ArrayList<JSONObject> cards=new ArrayList<>();
     private SharedPreferences progress,settings;
     private LinearLayout root;
+    private ScrollView exerciseScroll;
     private Button toolbarHelp, toolbarStop;
     private EditText input;
     private TextView painted,clock,questionClock,feedback,helpLabel,streakLabel;
@@ -156,11 +157,12 @@ public class QuickTrainingActivity extends Activity {
         outer.addView(header,new LinearLayout.LayoutParams(-1,-2));
         View divider=new View(this);divider.setBackgroundColor(BORDER);
         outer.addView(divider,new LinearLayout.LayoutParams(-1,dp(1)));
-        ScrollView sc=new ScrollView(this);sc.setFillViewport(true);sc.setClipToPadding(false);
+        ScrollView sc=new ScrollView(this);sc.setFillViewport(false);sc.setClipToPadding(false);
+        exerciseScroll=sc;
         sc.setVerticalScrollBarEnabled(false);
         outer.addView(sc,new LinearLayout.LayoutParams(-1,0,1));
         root=new LinearLayout(this);root.setOrientation(LinearLayout.VERTICAL);
-        root.setGravity(Gravity.CENTER_VERTICAL);root.setPadding(dp(18),dp(18),dp(18),dp(24));
+        root.setGravity(Gravity.TOP);root.setPadding(dp(18),dp(12),dp(18),dp(90));
         sc.addView(root);setContentView(outer);
     }
     private TextView label(String value,int size,int color){
@@ -222,9 +224,21 @@ public class QuickTrainingActivity extends Activity {
                 android.text.InputType.TYPE_TEXT_FLAG_NO_SUGGESTIONS);
         input.setBackgroundTintList(ColorStateList.valueOf(GOLD));
         frame.addView(input,new FrameLayout.LayoutParams(-1,-2));
+        // Keep the editable sentence visible after the IME resizes the screen.
+        input.setOnFocusChangeListener((v, focused) -> {
+            if (focused) ensureAnswerVisible();
+        });
+        if (exerciseScroll != null) {
+            exerciseScroll.addOnLayoutChangeListener((v,left,top,right,bottom,oldLeft,oldTop,oldRight,oldBottom)->{
+                if (input != null && input.hasFocus() && (bottom-top)!=(oldBottom-oldTop)) {
+                    ensureAnswerVisible();
+                }
+            });
+        }
         input.addTextChangedListener(new TextWatcher(){
             public void beforeTextChanged(CharSequence s,int st,int cnt,int after){}
-            public void onTextChanged(CharSequence s,int st,int before,int cnt){updateLetters(s.toString());}
+            public void onTextChanged(CharSequence s,int st,int before,int cnt){updateLetters(s.toString());
+                if (input!=null && input.hasFocus()) ensureAnswerVisible();}
             public void afterTextChanged(Editable e){}
         });
         // Actions remain in the fixed header and do not take space from the exercise.
@@ -235,6 +249,19 @@ public class QuickTrainingActivity extends Activity {
         updateLetters("");
         if(!manuallyStopped)runQuestionTimer();
     }
+    /** Scrolls the active answer above the software keyboard without moving the fixed header. */
+    private void ensureAnswerVisible(){
+        final ScrollView scroll=exerciseScroll;
+        final EditText editor=input;
+        if(scroll==null || editor==null)return;
+        scroll.postDelayed(()->{
+            if(editor!=input || !editor.hasFocus() || editor.getWindowToken()==null)return;
+            android.graphics.Rect area=new android.graphics.Rect(0,0,
+                    Math.max(1,editor.getWidth()),Math.max(dp(60),editor.getHeight()));
+            scroll.requestChildRectangleOnScreen(editor,area,true);
+        },120);
+    }
+
     private String testLevelName(){
         switch(testNumber){case 1:return "Aufwärmen · A1–B1";case 2:return "A2–B1";case 3:return "B1–B2";case 4:return "B2–C1";default:return "Gemischte Wiederholung";}
     }
