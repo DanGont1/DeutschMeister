@@ -70,7 +70,19 @@ public class LearningActivity extends Activity {
             byte[] b=new byte[4096]; int n;
             while((n=in.read(b))!=-1) out.write(b,0,n);
             lessons=new JSONObject(new String(out.toByteArray(),StandardCharsets.UTF_8)).getJSONArray("lessons");
+            try(PersonalLibraryDatabase db=new PersonalLibraryDatabase(this);android.database.Cursor cur=db.getAllMaterials()){
+                int idCol=cur.getColumnIndexOrThrow("id"),contentCol=cur.getColumnIndexOrThrow("content");
+                while(cur.moveToNext()){
+                    String content=cur.getString(contentCol).trim();if(content.isEmpty())continue;
+                    JSONObject personal=new JSONObject();personal.put("id","PERSONAL_"+cur.getLong(idCol));
+                    personal.put("mode","A");personal.put("level","B1");
+                    personal.put("title","Meine Sammlung • eigener Satz");
+                    personal.put("explain","Selbst gespeicherter Eintrag. Schreibe ihn ab und übe später ohne Vorlage.");
+                    personal.put("model",content);personal.put("translation","");personal.put("accepted",new JSONArray());lessons.put(personal);
+                }
+            }catch(Exception ignored){}
             if(getIntent().getBooleanExtra("review_only",false))start("R");
+            else if(getIntent().hasExtra("practice_card_id"))startSelected(getIntent().getStringExtra("practice_card_id"));
             else showMenu();
         } catch(Exception ex) {
             createScreen();label("Die Lernbibliothek konnte nicht geladen werden: "+ex.getMessage(),17,RED);
@@ -105,7 +117,8 @@ public class LearningActivity extends Activity {
         button("B • Fragen: leicht → schwierig",v->start("B"));
         button("C • Forum / Redemittel / E-Mail",v->start("C"));
         button("🔄 Wiederholen und festigen",v->start("R"));
-        button("📖 Grammatik A1–C1 (Übersicht)",v->grammar());
+        button("📚 Grammatik / Verben / Wortschatz / Redemittel",v->startActivity(new Intent(this,KnowledgeLibraryActivity.class)));
+        button("📊 Lernfortschritt und Fehleranalyse",v->startActivity(new Intent(this,LearningAnalyticsActivity.class)));
         bottomBack(v->backToQuick());
     }
     private String germanTitle(String t){
@@ -115,6 +128,16 @@ public class LearningActivity extends Activity {
     private String id(JSONObject c){return c.optString("id");}
     private long due(JSONObject c){return memory.getLong("due_"+id(c),0);}
     private int streak(JSONObject c){return memory.getInt("success_"+id(c),0);}
+    private void startSelected(String cardId){
+        for(int i=0;i<lessons.length();i++){
+            JSONObject c=lessons.optJSONObject(i);
+            if(c!=null&&cardId.equals(c.optString("id"))){
+                mode=c.optString("mode","A");used.clear();batch.clear();batch.add(c);
+                index=0;phase=0;passes=0;assisted=0;render();return;
+            }
+        }
+        showMenu();
+    }
     private void start(String m){mode=m;used.clear();newBatch();}
     private void newBatch(){
         batch.clear();index=0;phase=0;passes=0;assisted=0;
@@ -335,20 +358,7 @@ public class LearningActivity extends Activity {
         button("→ Fünf weitere Aufgaben",v->newBatch());
         bottomBack(v->showMenu());
     }
-    private void grammar(){
-        menuVisible=false;createScreen();
-        label("📖 Grammatik A1–C1",23,GOLD);
-        label("Diese Übersicht enthält die bisher erstellten Regeln. Sie ist noch kein vollständiges Grammatikwerk.",16,MUTED);
-        for(String level:new String[]{"A1","A2","B1","B2","C1"}){
-            label("NIVEL "+level,18,GOLD);
-            for(int i=0;i<lessons.length();i++){
-                JSONObject c=lessons.optJSONObject(i);
-                if(c!=null && level.equals(c.optString("level")))
-                    label("• "+c.optString("title")+"\n"+c.optString("explain"),15,Color.WHITE);
-            }
-        }
-        bottomBack(v->showMenu());
-    }
+    private void grammar(){startActivity(new Intent(this,KnowledgeLibraryActivity.class));}
     private void voice(){
         if(completed)return;
         Intent i=new Intent(RecognizerIntent.ACTION_RECOGNIZE_SPEECH);

@@ -60,7 +60,7 @@ public final class AdaptiveStudyEngine {
         return Math.max(System.currentTimeMillis()+MINUTE,cal.getTimeInMillis());
     }
     public void record(String id,boolean correct,boolean usedHelp,boolean shownModel,
-                       boolean timeout,int elapsedSeconds,String typed,String expected,String topic){
+                       boolean timeout,int elapsedSeconds,String typed,String expected,String topic,String level){
         CardState s=state(id);
         int currentStep=step();
         boolean copied=correct && shownModel;
@@ -70,6 +70,14 @@ public final class AdaptiveStudyEngine {
         int[] intervals={1,1,3,7,14,30,45};
         long due=independent?nextDay(intervals[Math.min(streak,intervals.length-1)]):0;
         SharedPreferences.Editor edit=memory.edit();
+        // Non-destructive daily counters for charts, shared by all timed tests.
+        String date=new java.text.SimpleDateFormat("yyyyMMdd",Locale.GERMAN).format(new java.util.Date());
+        String lvl=(level==null||level.isEmpty())?"B1":level;
+        if(!(lvl.equals("A1")||lvl.equals("A2")||lvl.equals("B1")||lvl.equals("B2")||lvl.equals("C1")))lvl="B1";
+        String base="daily."+date+"."+lvl+".";
+        String metric=independent?"independent":copied?"copied":correct?"assisted":"errors";
+        edit.putInt(base+metric,memory.getInt(base+metric,0)+1);
+        edit.putInt("daily."+date+".total",memory.getInt("daily."+date+".total",0)+1);
         if(!correct){
             String category=topic==null?"":topic.toLowerCase(Locale.GERMAN).trim();
             if(!category.isEmpty()){

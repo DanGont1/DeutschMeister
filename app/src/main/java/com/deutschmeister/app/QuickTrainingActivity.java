@@ -95,6 +95,16 @@ public class QuickTrainingActivity extends Activity {
             }
 
         }catch(Exception e){makeScreen();label("Die Übungen konnten nicht geladen werden.",20,RED);return;}
+        try(PersonalLibraryDatabase db=new PersonalLibraryDatabase(this);android.database.Cursor cur=db.getAllMaterials()){
+            int idCol=cur.getColumnIndexOrThrow("id"),contentCol=cur.getColumnIndexOrThrow("content");
+            while(cur.moveToNext()){
+                String content=cur.getString(contentCol).trim();if(content.isEmpty())continue;
+                JSONObject personal=new JSONObject();personal.put("id","PERSONAL_"+cur.getLong(idCol));
+                personal.put("mode","A");personal.put("level","B1");personal.put("title","Meine Sammlung");
+                personal.put("explain","Persönlicher Lerneintrag.");personal.put("model",content);personal.put("accepted",new JSONArray());
+                cards.add(personal);
+            }
+        }catch(Exception ignored){}
         if(cards.isEmpty()){makeScreen();label("Keine Übungen verfügbar.",20,RED);return;}
         if(settings.getBoolean("sound",true)){
             try{tone=new ToneGenerator(AudioManager.STREAM_MUSIC,45);}catch(Exception ignored){}
@@ -396,7 +406,7 @@ public class QuickTrainingActivity extends Activity {
         String id=card().optString("id");
         adaptive.record(id,ok,assisted,withModel,timedOut,
                 (int)((SystemClock.elapsedRealtime()-questionStartAt)/1000L),
-                input==null?"":input.getText().toString(),expected,card().optString("title"));
+                input==null?"":input.getText().toString(),expected,card().optString("title"),card().optString("level"));
         if(ok){
             correctCount++;if(!assisted&&!withModel){cleanCount++;progress.edit().putInt("clean_"+id,progress.getInt("clean_"+id,0)+1).apply();}
             progress.edit().putInt("ok_"+id,progress.getInt("ok_"+id,0)+1).apply();
