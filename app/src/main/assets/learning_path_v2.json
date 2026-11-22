@@ -1,0 +1,446 @@
+{
+  "version": 1,
+  "lessons": [
+    {
+      "id": "A01",
+      "mode": "A",
+      "title": "vermeiden — a evita",
+      "explain": "Verbul vermeiden este tranzitiv: vermeiden + Akkusativ. La prezent: ich vermeide, du vermeidest, er vermeidet. Cu möchten folosim infinitivul la final.",
+      "model": "Ich möchte Fehler vermeiden.",
+      "translation": "Vreau să evit greșelile.",
+      "tasks": [
+        {
+          "prompt": "Completează: Ich möchte Fehler _____.",
+          "answer": "vermeiden",
+          "choices": "vermeiden / vermieden / vermeidet"
+        },
+        {
+          "prompt": "Pune în ordine: Stress / möchte / ich / vermeiden",
+          "answer": "Ich möchte Stress vermeiden."
+        },
+        {
+          "prompt": "Tradu: Vreau să evit greșelile.",
+          "answer": "Ich möchte Fehler vermeiden."
+        }
+      ]
+    },
+    {
+      "id": "A02",
+      "mode": "A",
+      "title": "sich bewerben — a candida",
+      "explain": "sich bewerben um + Akkusativ: Ich bewerbe mich um eine Stelle. La Perfekt: ich habe mich um ... beworben.",
+      "model": "Ich bewerbe mich um eine Stelle.",
+      "translation": "Candidez pentru un post.",
+      "tasks": [
+        {
+          "prompt": "Completează: Ich bewerbe ____ um eine Stelle.",
+          "answer": "mich",
+          "choices": "mir / mich / sich"
+        },
+        {
+          "prompt": "Pune în ordine: um eine Stelle / bewerbe / mich / ich",
+          "answer": "Ich bewerbe mich um eine Stelle."
+        },
+        {
+          "prompt": "Transformă la Perfekt: Ich bewerbe mich um eine Stelle.",
+          "answer": "Ich habe mich um eine Stelle beworben."
+        }
+      ]
+    },
+    {
+      "id": "A03",
+      "mode": "A",
+      "title": "weil — deoarece",
+      "explain": "weil introduce o propoziție subordonată; verbul conjugat se află la sfârșitul acesteia.",
+      "model": "Ich lerne Deutsch, weil ich hier arbeite.",
+      "translation": "Învăț germană deoarece lucrez aici.",
+      "tasks": [
+        {
+          "prompt": "Completează: Ich bleibe zu Hause, weil ich krank ___.",
+          "answer": "bin",
+          "choices": "bin / bist / ist"
+        },
+        {
+          "prompt": "Ordonează: weil / ich / arbeiten / muss",
+          "answer": "weil ich arbeiten muss"
+        },
+        {
+          "prompt": "Tradu: Învăț germană deoarece locuiesc în Germania.",
+          "answer": "Ich lerne Deutsch, weil ich in Deutschland wohne."
+        }
+      ]
+    },
+    {
+      "id": "A04",
+      "mode": "A",
+      "title": "obwohl — deși",
+      "explain": "obwohl introduce o propoziție subordonată, iar verbul conjugat stă la final. După subordonata plasată prima urmează verbul principal.",
+      "model": "Obwohl ich müde bin, lerne ich Deutsch.",
+      "translation": "Deși sunt obosit, învăț germană.",
+      "tasks": [
+        {
+          "prompt": "Completează: Obwohl ich müde ___, lerne ich.",
+          "answer": "bin",
+          "choices": "bin / bist / habe"
+        },
+        {
+          "prompt": "Pune în ordine: obwohl / müde / bin / ich",
+          "answer": "obwohl ich müde bin"
+        },
+        {
+          "prompt": "Tradu: Deși sunt obosit, merg la muncă.",
+          "answer": "Obwohl ich müde bin, gehe ich zur Arbeit."
+        }
+      ]
+    },
+    {
+      "id": "B01",
+      "mode": "B",
+      "title": "Ușor 1 • Prezentare",
+      "explain": "Întrebarea Wie heißt du? cere numele. Folosim ich heiße + numele. Pentru răspunsuri personale, compară modelul și autoevaluează dacă numele diferă.",
+      "model": "Ich heiße Alex.",
+      "translation": "Mă numesc Alex.",
+      "tasks": [
+        {
+          "prompt": "Completează: Ich ____ Alex.",
+          "answer": "heiße",
+          "choices": "heiße / heißen / heißt"
+        },
+        {
+          "prompt": "Răspunde cu numele din model: Wie heißt du?",
+          "answer": "Ich heiße Alex."
+        },
+        {
+          "prompt": "Răspunde complet folosind numele Alex.",
+          "answer": "Ich heiße Alex."
+        }
+      ]
+    },
+    {
+      "id": "B02",
+      "mode": "B",
+      "title": "Ușor 2 • Locul de reședință",
+      "explain": "wohnen = a locui. Ich wohne in + oraș, de exemplu Düsseldorf.",
+      "model": "Ich wohne in Düsseldorf.",
+      "translation": "Locuiesc în Düsseldorf.",
+      "tasks": [
+        {
+          "prompt": "Completează: Ich ____ in Düsseldorf.",
+          "answer": "wohne",
+          "choices": "wohne / wohnt / wohnst"
+        },
+        {
+          "prompt": "Răspunde: Wo wohnst du? (Düsseldorf)",
+          "answer": "Ich wohne in Düsseldorf."
+        },
+        {
+          "prompt": "Tradu: Locuiesc în Düsseldorf.",
+          "answer": "Ich wohne in Düsseldorf."
+        }
+      ]
+    },
+    {
+      "id": "B03",
+      "mode": "B",
+      "title": "Ușor 3 • Activități",
+      "explain": "lernen + Akkusativ: Ich lerne Deutsch. Verb conjugat la poziția a doua.",
+      "model": "Ich lerne Deutsch.",
+      "translation": "Învăț germană.",
+      "tasks": [
+        {
+          "prompt": "Completează: Ich ___ Deutsch.",
+          "answer": "lerne",
+          "choices": "lerne / lernst / lernt"
+        },
+        {
+          "prompt": "Răspunde: Was lernst du?",
+          "answer": "Ich lerne Deutsch."
+        },
+        {
+          "prompt": "Tradu: Învăț germană.",
+          "answer": "Ich lerne Deutsch."
+        }
+      ]
+    },
+    {
+      "id": "B04",
+      "mode": "B",
+      "title": "Mediu 1 • Motivație",
+      "explain": "Răspundem cu weil și punem verbul conjugat la sfârșitul propoziției subordonate.",
+      "model": "Ich lerne Deutsch, weil ich eine Arbeit finden möchte.",
+      "translation": "Învăț germană deoarece vreau să găsesc un loc de muncă.",
+      "tasks": [
+        {
+          "prompt": "Completează: ... weil ich eine Arbeit finden _____.",
+          "answer": "möchte",
+          "choices": "möchte / möchten / möchtest"
+        },
+        {
+          "prompt": "Ordonează: weil / ich / Deutsch / lernen / möchte",
+          "answer": "weil ich Deutsch lernen möchte"
+        },
+        {
+          "prompt": "De ce înveți germană? Răspunde folosind modelul.",
+          "answer": "Ich lerne Deutsch, weil ich eine Arbeit finden möchte."
+        }
+      ]
+    },
+    {
+      "id": "B05",
+      "mode": "B",
+      "title": "Mediu 2 • Experiență",
+      "explain": "Perfekt cu haben: Ich habe ... gearbeitet. Expresia seit zwei Jahren folosește prezentul pentru o activitate care continuă.",
+      "model": "Ich habe zwei Jahre im Bau gearbeitet.",
+      "translation": "Am lucrat doi ani în construcții.",
+      "tasks": [
+        {
+          "prompt": "Completează: Ich ___ zwei Jahre gearbeitet.",
+          "answer": "habe",
+          "choices": "habe / bin / hat"
+        },
+        {
+          "prompt": "Ordonează: zwei Jahre / habe / ich / gearbeitet",
+          "answer": "Ich habe zwei Jahre gearbeitet."
+        },
+        {
+          "prompt": "Spune unde ai lucrat, folosind modelul.",
+          "answer": "Ich habe zwei Jahre im Bau gearbeitet."
+        }
+      ]
+    },
+    {
+      "id": "B06",
+      "mode": "B",
+      "title": "Mediu 3 • Preferințe",
+      "explain": "Ich würde gern + infinitiv exprimă o dorință politicoasă. Verbul la infinitiv merge la final.",
+      "model": "Ich würde gern in einem Team arbeiten.",
+      "translation": "Mi-ar plăcea să lucrez într-o echipă.",
+      "tasks": [
+        {
+          "prompt": "Completează: Ich ___ gern im Team arbeiten.",
+          "answer": "würde",
+          "choices": "würde / werde / wurde"
+        },
+        {
+          "prompt": "Pune în ordine: gern / würde / ich / arbeiten",
+          "answer": "Ich würde gern arbeiten."
+        },
+        {
+          "prompt": "Tradu: Mi-ar plăcea să lucrez într-o echipă.",
+          "answer": "Ich würde gern in einem Team arbeiten."
+        }
+      ]
+    },
+    {
+      "id": "B07",
+      "mode": "B",
+      "title": "Greu 1 • Argument",
+      "explain": "Meiner Meinung nach este un complement de propoziție: verbul conjugat urmează imediat.",
+      "model": "Meiner Meinung nach sind flexible Arbeitszeiten sinnvoll.",
+      "translation": "După părerea mea, programul flexibil este util.",
+      "tasks": [
+        {
+          "prompt": "Completează: Meiner Meinung nach ___ Pausen wichtig.",
+          "answer": "sind",
+          "choices": "sind / ist / sein"
+        },
+        {
+          "prompt": "Construiește despre program flexibil: Meiner Meinung nach ...",
+          "answer": "Meiner Meinung nach sind flexible Arbeitszeiten sinnvoll."
+        },
+        {
+          "prompt": "Scrie o opinie despre programul flexibil folosind modelul.",
+          "answer": "Meiner Meinung nach sind flexible Arbeitszeiten sinnvoll."
+        }
+      ]
+    },
+    {
+      "id": "B08",
+      "mode": "B",
+      "title": "Greu 2 • Contrast",
+      "explain": "obwohl exprimă un contrast. Subordonata are verbul la final.",
+      "model": "Obwohl die Arbeit anstrengend ist, bleibe ich motiviert.",
+      "translation": "Deși munca este solicitantă, rămân motivat.",
+      "tasks": [
+        {
+          "prompt": "Completează: Obwohl die Arbeit anstrengend ___, ...",
+          "answer": "ist",
+          "choices": "ist / sind / sein"
+        },
+        {
+          "prompt": "Completează: Obwohl die Arbeit anstrengend ist, ___ ich motiviert.",
+          "answer": "bleibe",
+          "choices": "bleibe / bleiben / bleibt"
+        },
+        {
+          "prompt": "Tradu: Deși munca este solicitantă, rămân motivat.",
+          "answer": "Obwohl die Arbeit anstrengend ist, bleibe ich motiviert."
+        }
+      ]
+    },
+    {
+      "id": "B09",
+      "mode": "B",
+      "title": "Greu 3 • Condițional",
+      "explain": "Wenn introduce o condiție și verbul conjugat se mută la finalul subordonatei. würde + infinitiv exprimă o situație ipotetică.",
+      "model": "Wenn ich mehr Zeit hätte, würde ich jeden Tag lernen.",
+      "translation": "Dacă aș avea mai mult timp, aș învăța zilnic.",
+      "tasks": [
+        {
+          "prompt": "Completează: Wenn ich mehr Zeit ___, ...",
+          "answer": "hätte",
+          "choices": "hätte / habe / hat"
+        },
+        {
+          "prompt": "Completează: ..., ___ ich jeden Tag lernen.",
+          "answer": "würde",
+          "choices": "würde / werde / wurde"
+        },
+        {
+          "prompt": "Tradu: Dacă aș avea mai mult timp, aș învăța zilnic.",
+          "answer": "Wenn ich mehr Zeit hätte, würde ich jeden Tag lernen."
+        }
+      ]
+    },
+    {
+      "id": "C01",
+      "mode": "C",
+      "title": "Forum • Meiner Meinung nach",
+      "explain": "Redemittel pentru exprimarea opiniei. După Meiner Meinung nach, verbul conjugat stă la poziția a doua.",
+      "model": "Meiner Meinung nach sind flexible Arbeitszeiten sinnvoll.",
+      "translation": "După părerea mea, programul flexibil este util.",
+      "tasks": [
+        {
+          "prompt": "Completează: Meiner Meinung nach ___ Pausen wichtig.",
+          "answer": "sind",
+          "choices": "sind / ist / sein"
+        },
+        {
+          "prompt": "Formulează opinia despre Homeoffice.",
+          "answer": "Meiner Meinung nach ist Homeoffice sinnvoll."
+        },
+        {
+          "prompt": "Formulează opinia despre programul flexibil.",
+          "answer": "Meiner Meinung nach sind flexible Arbeitszeiten sinnvoll."
+        }
+      ]
+    },
+    {
+      "id": "C02",
+      "mode": "C",
+      "title": "Forum • Vorteil",
+      "explain": "Ein Vorteil besteht darin, dass ... introduce un avantaj; în propoziția cu dass verbul conjugat stă la final.",
+      "model": "Ein Vorteil besteht darin, dass wir Zeit sparen.",
+      "translation": "Un avantaj constă în faptul că economisim timp.",
+      "tasks": [
+        {
+          "prompt": "Completează: Ein Vorteil besteht darin, ___ wir Zeit sparen.",
+          "answer": "dass",
+          "choices": "dass / weil / obwohl"
+        },
+        {
+          "prompt": "Ordonează: dass / wir / Zeit / sparen",
+          "answer": "dass wir Zeit sparen"
+        },
+        {
+          "prompt": "Construiește un avantaj al Homeoffice folosind modelul.",
+          "answer": "Ein Vorteil besteht darin, dass wir Zeit sparen."
+        }
+      ]
+    },
+    {
+      "id": "C03",
+      "mode": "C",
+      "title": "Forum • Nachteil",
+      "explain": "Ein Nachteil ist, dass ... introduce un dezavantaj. La finalul subordonatei vine verbul conjugat.",
+      "model": "Ein Nachteil ist, dass der Kontakt zu Kollegen fehlt.",
+      "translation": "Un dezavantaj este că lipsește contactul cu colegii.",
+      "tasks": [
+        {
+          "prompt": "Completează: Ein Nachteil ist, ___ ...",
+          "answer": "dass",
+          "choices": "dass / denn / aber"
+        },
+        {
+          "prompt": "Ordonează: dass / der Kontakt / fehlt",
+          "answer": "dass der Kontakt fehlt"
+        },
+        {
+          "prompt": "Formulează un dezavantaj folosind modelul.",
+          "answer": "Ein Nachteil ist, dass der Kontakt zu Kollegen fehlt."
+        }
+      ]
+    },
+    {
+      "id": "C04",
+      "mode": "C",
+      "title": "Forum • Zusammenfassung",
+      "explain": "Zusammenfassend lässt sich sagen, dass ... introduce concluzia într-un forum profesional.",
+      "model": "Zusammenfassend lässt sich sagen, dass die Vorteile überwiegen.",
+      "translation": "În concluzie, se poate spune că avantajele predomină.",
+      "tasks": [
+        {
+          "prompt": "Completează: Zusammenfassend ___ sich sagen, ...",
+          "answer": "lässt",
+          "choices": "lässt / lassen / lasse"
+        },
+        {
+          "prompt": "Completează: ..., ___ die Vorteile überwiegen.",
+          "answer": "dass",
+          "choices": "dass / wenn / ob"
+        },
+        {
+          "prompt": "Scrie concluzia folosind modelul.",
+          "answer": "Zusammenfassend lässt sich sagen, dass die Vorteile überwiegen."
+        }
+      ]
+    },
+    {
+      "id": "C05",
+      "mode": "C",
+      "title": "E-Mail • Entschuldigung",
+      "explain": "sich entschuldigen für + Akkusativ. Pentru un client: Wir möchten uns für ... entschuldigen.",
+      "model": "Wir möchten uns für die verspätete Lieferung entschuldigen.",
+      "translation": "Dorim să ne cerem scuze pentru livrarea întârziată.",
+      "tasks": [
+        {
+          "prompt": "Completează: Wir möchten ___ für die Verspätung entschuldigen.",
+          "answer": "uns",
+          "choices": "uns / euch / sich"
+        },
+        {
+          "prompt": "Completează: Wir möchten uns ___ die Verspätung entschuldigen.",
+          "answer": "für",
+          "choices": "für / bei / an"
+        },
+        {
+          "prompt": "Scrie o scuză pentru livrarea întârziată.",
+          "answer": "Wir möchten uns für die verspätete Lieferung entschuldigen."
+        }
+      ]
+    },
+    {
+      "id": "C06",
+      "mode": "C",
+      "title": "E-Mail • Lösung anbieten",
+      "explain": "Wir bieten Ihnen ... an este o formulare profesională pentru a oferi o soluție. Verbul separabil anbieten se desparte la prezent.",
+      "model": "Wir bieten Ihnen einen Ersatz an.",
+      "translation": "Vă oferim un produs de schimb.",
+      "tasks": [
+        {
+          "prompt": "Completează: Wir bieten Ihnen einen Ersatz ___.",
+          "answer": "an",
+          "choices": "an / auf / aus"
+        },
+        {
+          "prompt": "Ordonează: einen Ersatz / Ihnen / bieten / wir / an",
+          "answer": "Wir bieten Ihnen einen Ersatz an."
+        },
+        {
+          "prompt": "Oferă clientului un produs de schimb.",
+          "answer": "Wir bieten Ihnen einen Ersatz an."
+        }
+      ]
+    }
+  ]
+}
