@@ -7,6 +7,11 @@ import android.content.res.ColorStateList;
 import android.graphics.Color;
 import android.os.Bundle;
 import android.speech.RecognizerIntent;
+import android.text.Editable;
+import android.text.SpannableString;
+import android.text.Spanned;
+import android.text.TextWatcher;
+import android.text.style.ForegroundColorSpan;
 import android.view.Gravity;
 import android.view.View;
 import android.widget.Button;
@@ -25,24 +30,25 @@ import java.util.HashSet;
 import java.util.Locale;
 import java.util.Set;
 
-/** A completely local study-book workflow: see, copy, hide, recall, spaced review. */
+/** Offline book-style training. No network, API or AI. */
 public class LearningActivity extends Activity {
     private static final int BG=Color.rgb(12,23,43), CARD=Color.rgb(25,42,67);
     private static final int GOLD=Color.rgb(255,198,69), MUTED=Color.rgb(184,197,215);
-    private static final int GREEN=Color.rgb(100,220,150), RED=Color.rgb(255,120,120);
+    private static final int GREEN=Color.rgb(100,220,150), RED=Color.rgb(255,112,112);
     private static final int VOICE_REQUEST=447;
     private static final long DAY=86400000L;
     private LinearLayout root;
-    private EditText answerField;
-    private TextView resultText;
+    private EditText input;
+    private TextView promptText, guideText, feedback;
+    private Button continueButton;
     private JSONArray lessons;
     private SharedPreferences memory;
     private String mode="A";
     private final ArrayList<JSONObject> batch=new ArrayList<>();
     private final Set<String> used=new HashSet<>();
-    private int position=0, phase=0, passed=0, attempted=0;
-    // phase 0 = study, 1 = copy with model, 2 = independent recall.
-    private boolean checked=false, answerShown=false;
+    private int index=0, phase=0, passes=0, assisted=0, hintChars=0;
+    // phase 0: visible trace, 1: recall with character hints, 2: independent test.
+    private boolean completed=false, receivedHelp=false, showingFirstLetter=false;
 
     @Override public void onCreate(Bundle saved) {
         super.onCreate(saved);
@@ -50,201 +56,226 @@ public class LearningActivity extends Activity {
         try (InputStream in=getAssets().open("learning_path_v21.json");
              ByteArrayOutputStream out=new ByteArrayOutputStream()) {
             byte[] b=new byte[4096]; int n;
-            while((n=in.read(b))!=-1)out.write(b,0,n);
+            while((n=in.read(b))!=-1) out.write(b,0,n);
             lessons=new JSONObject(new String(out.toByteArray(),StandardCharsets.UTF_8)).getJSONArray("lessons");
-            showMenu();
-        } catch (Exception ex) { startScreen(); text("Nu pot încărca biblioteca: "+ex.getMessage(),18,RED); }
+            if(getIntent().getBooleanExtra("review_only",false))start("R");
+            else showMenu();
+        } catch(Exception ex) {
+            createScreen();label("Biblioteca nu poate fi încărcată: "+ex.getMessage(),17,RED);
+        }
     }
-    private void startScreen(){
-        ScrollView scroll=new ScrollView(this);scroll.setFillViewport(true);scroll.setBackgroundColor(BG);
-        root=new LinearLayout(this);root.setOrientation(LinearLayout.VERTICAL);root.setPadding(24,28,24,50);
-        scroll.addView(root);setContentView(scroll);
+    private void createScreen(){
+        ScrollView sc=new ScrollView(this);sc.setFillViewport(true);sc.setBackgroundColor(BG);
+        root=new LinearLayout(this);root.setOrientation(LinearLayout.VERTICAL);root.setPadding(24,32,24,45);
+        sc.addView(root);setContentView(sc);
     }
-    private TextView text(String value,int size,int color){
-        TextView v=new TextView(this);v.setText(value);v.setTextSize(size);v.setTextColor(color);
-        v.setPadding(8,11,8,11);root.addView(v);return v;
+    private TextView label(String s,int size,int color){
+        TextView t=new TextView(this);t.setText(s);t.setTextSize(size);t.setTextColor(color);
+        t.setPadding(8,11,8,11);root.addView(t);return t;
     }
-    private Button button(String value,View.OnClickListener action){
-        Button b=new Button(this);b.setText(value);b.setAllCaps(false);b.setTextColor(Color.WHITE);
+    private Button button(String name,View.OnClickListener listener){
+        Button b=new Button(this);b.setText(name);b.setAllCaps(false);b.setTextColor(Color.WHITE);
         b.setBackgroundTintList(ColorStateList.valueOf(CARD));
-        LinearLayout.LayoutParams p=new LinearLayout.LayoutParams(-1,-2);p.setMargins(0,7,0,7);
-        root.addView(b,p);b.setOnClickListener(action);return b;
+        LinearLayout.LayoutParams lp=new LinearLayout.LayoutParams(-1,-2);lp.setMargins(0,8,0,8);
+        root.addView(b,lp);b.setOnClickListener(listener);return b;
     }
     private void showMenu(){
-        startScreen();text("DEUTSCHMEISTER",27,GOLD).setGravity(Gravity.CENTER);
-        text("📖 Învață • Copiază • Scrie fără ajutor • Repetă",17,Color.WHITE);
-        text("O carte interactivă, fără internet și fără AI. Progresul este salvat local.",15,MUTED);
+        createScreen();label("DEUTSCHMEISTER",27,GOLD).setGravity(Gravity.CENTER);
+        label("📖 Înveți → Scrii ghidat → Scrii singur → Repeți",17,Color.WHITE);
+        label("Fără grabă. Totul funcționează offline. Alege o secțiune:",15,MUTED);
         button("A • Vocabular și gramatică",v->start("A"));
-        button("B • Întrebări simple → medii → grele",v->start("B"));
-        button("C • Forum, Redemittel, E-Mail",v->start("C"));
-        button("🔄 Repetări programate",v->start("R"));
-        button("📖 Catalog gramatical A1–C1",v->showGrammar());
-        text("În fiecare rundă studiezi până la 5 situații, apoi revii la ele fără model. Dacă uiți, vezi răspunsul și încerci din nou.",15,MUTED);
+        button("B • Întrebări ușoare → dificile",v->start("B"));
+        button("C • Forum / Redemittel / E-Mail",v->start("C"));
+        button("🔄 Repetări din memorie",v->start("R"));
+        button("📖 Reguli A1–C1 (catalog)",v->grammar());
+        button("← Înapoi",v->finish());
     }
-    private String key(JSONObject card){return card.optString("id");}
-    private int success(JSONObject card){return memory.getInt("success_"+key(card),0);}
-    private long due(JSONObject card){return memory.getLong("due_"+key(card),0);}
-    private boolean eligible(JSONObject card,long now){
-        long dueTime=due(card);return dueTime==0 || dueTime<=now;
-    }
-    private void start(String selected){mode=selected;used.clear();loadBatch();}
-    private void loadBatch(){
-        batch.clear();position=0;phase=0;passed=0;attempted=0;
+    private String id(JSONObject c){return c.optString("id");}
+    private long due(JSONObject c){return memory.getLong("due_"+id(c),0);}
+    private int streak(JSONObject c){return memory.getInt("success_"+id(c),0);}
+    private void start(String m){mode=m;used.clear();newBatch();}
+    private void newBatch(){
+        batch.clear();index=0;phase=0;passes=0;assisted=0;
         long now=System.currentTimeMillis();
-        // First select revisions; then new items, preserving easy-to-hard order within each group.
+        // Reviews first, then new cards. Retain author-curated progression within a level.
         for(int pass=0;pass<2 && batch.size()<5;pass++){
             for(int i=0;i<lessons.length() && batch.size()<5;i++){
-                JSONObject card=lessons.optJSONObject(i);if(card==null)continue;
-                if(!mode.equals("R") && !mode.equals(card.optString("mode")))continue;
-                if(mode.equals("R") && due(card)==0)continue;
-                if(used.contains(key(card)) || !eligible(card,now))continue;
-                boolean old=due(card)>0;
+                JSONObject c=lessons.optJSONObject(i);if(c==null)continue;
+                if(!mode.equals("R") && !mode.equals(c.optString("mode")))continue;
+                if(mode.equals("R") && due(c)==0)continue;
+                if(used.contains(id(c)) || (due(c)>now))continue;
+                boolean old=due(c)>0;
                 if((pass==0)!=old)continue;
-                batch.add(card);used.add(key(card));
+                used.add(id(c));batch.add(c);
             }
         }
         if(batch.isEmpty()){
-            startScreen();button("← Meniu",v->showMenu());
-            text("Nu mai sunt exerciții scadente în acest modul.",21,GREEN);
-            text("Cele învățate vor reveni la intervalul programat. Poți alege alt modul.",16,MUTED);
+            createScreen();button("← Module",v->showMenu());
+            label("✓ Nu există exerciții disponibile momentan.",21,GREEN);
+            label("Cele bifate revin când le vine rândul. Poți alege alt modul.",16,MUTED);
         }else render();
     }
-    private JSONObject card(){return batch.get(position);}
-    private String currentModel(){return card().optString("model");}
-    private void render(){
-        checked=false;answerShown=false;answerField=null;resultText=null;
-        startScreen();button("← Module",v->showMenu());
-        JSONObject c=card();
-        text("📘 "+c.optString("title"),23,GOLD);
-        text("Situația "+(position+1)+"/"+batch.size()+" • "+(phase==0?"1. Înțelege":phase==1?"2. Copiază modelul":"3. Din memorie"),16,MUTED);
-        text("EXPLICAȚIE",14,GOLD);
-        text(c.optString("explain"),16,Color.WHITE);
-        if(phase==0){
-            text("MODEL ÎN GERMANĂ",14,GOLD);text(currentModel(),22,GREEN);
-            text(c.optString("translation"),17,MUTED);
-            text("Citește și înțelege propoziția. În următorul pas o vei scrie cu modelul vizibil.",16,Color.WHITE);
-            button("Am înțeles → Copiez",v->{phase=1;render();});
-            return;
-        }
-        if(phase==1){
-            text("MODEL VIZIBIL",14,GOLD);text(currentModel(),21,GREEN);
-            text(c.optString("translation"),16,MUTED);
-            text("Copiază exact propoziția de mai sus. Nu este un test.",16,Color.WHITE);
-        } else {
-            text("ACUM FĂRĂ MODEL",15,GOLD);
-            text(c.optString("translation"),18,Color.WHITE);
-            text("Scrie propoziția în germană, fără să te uiți la model.",16,MUTED);
-        }
-        answerField=new EditText(this);answerField.setTextColor(Color.WHITE);
-        answerField.setHintTextColor(MUTED);answerField.setHint("Scrie răspunsul aici...");
-        answerField.setMinLines(3);answerField.setSingleLine(false);
-        answerField.setInputType(android.text.InputType.TYPE_CLASS_TEXT|
-                android.text.InputType.TYPE_TEXT_FLAG_MULTI_LINE|
-                android.text.InputType.TYPE_TEXT_FLAG_CAP_SENTENCES);
-        root.addView(answerField);
-        button("🎤 Dictează (dacă este disponibil offline)",v->voice());
-        resultText=text("",16,Color.WHITE);resultText.setVisibility(View.GONE);
-        button("✓ Verifică",v->check());
-        if(phase==2)button("👀 Nu-mi amintesc • Arată modelul",v->reveal());
-    }
-    private String normalize(String s){
-        return (s==null?"":s).toLowerCase(Locale.GERMAN).trim()
-                .replaceAll("[.!?,;:]+$","").replaceAll("\\s+"," ");
-    }
-    private boolean matches(String response,JSONObject item){
-        if(normalize(response).equals(normalize(item.optString("model"))))return true;
-        JSONArray alternatives=item.optJSONArray("accepted");
-        if(alternatives!=null)for(int i=0;i<alternatives.length();i++)
-            if(normalize(response).equals(normalize(alternatives.optString(i))))return true;
+    private JSONObject card(){return batch.get(index);}
+    private String model(){return card().optString("model");}
+    private String normalize(String s){return (s==null?"":s).toLowerCase(Locale.GERMAN).trim()
+        .replaceAll("[.!?,;:]+$","").replaceAll("\\s+"," ");}
+    private boolean correct(String typed){
+        if(normalize(typed).equals(normalize(model())))return true;
+        JSONArray a=card().optJSONArray("accepted");
+        if(a!=null)for(int i=0;i<a.length();i++)if(normalize(typed).equals(normalize(a.optString(i))))return true;
         return false;
     }
-    private void check(){
-        if(checked || answerField==null)return;
-        String response=answerField.getText().toString().trim();
-        if(response.isEmpty()){Toast.makeText(this,"Scrie propoziția sau folosește microfonul.",Toast.LENGTH_SHORT).show();return;}
-        boolean correct=matches(response,card());
-        resultText.setVisibility(View.VISIBLE);
-        if(correct){
-            checked=true;answerField.setEnabled(false);
-            if(phase==1){
-                resultText.setTextColor(GREEN);resultText.setText("✓ Copiat corect. Următoarea situație!");
-                button("Continuă →",v->advanceCopy());
-            }else{
-                resultText.setTextColor(GREEN);
-                if(answerShown){
-                    resultText.setText("✓ Ai reușit după ajutor. Repetăm fără model într-o rundă viitoare.");
-                    schedule(false);
-                }else{
-                    resultText.setText("✓ Bravo! Scris corect din memorie. Lecția este bifată.");
-                    schedule(true);
-                }
-                attempted++;
-                button("Continuă →",v->advanceRecall());
-            }
+    private int commonPrefix(String typed,String expected){
+        int n=Math.min(typed.length(),expected.length());int i=0;
+        while(i<n && Character.toLowerCase(typed.charAt(i))==Character.toLowerCase(expected.charAt(i)))i++;
+        return i;
+    }
+    private void render(){
+        completed=false;receivedHelp=false;hintChars=0;showingFirstLetter=false;
+        createScreen();button("← Module",v->showMenu());
+        JSONObject c=card();
+        label("DEUTSCHMEISTER",24,GOLD).setGravity(Gravity.CENTER);
+        label("📘 "+c.optString("title"),22,Color.WHITE);
+        label("Situație "+(index+1)+"/"+batch.size()+"  •  "+
+            (phase==0?"1/3 • Cu model":phase==1?"2/3 • Cu ajutor":"3/3 • Din memorie"),16,GOLD);
+        label(c.optString("translation"),18,Color.WHITE);
+        label("REGULĂ: "+c.optString("explain"),15,MUTED);
+        if(phase==0)label("Scrie propoziția de mai jos. Literele corecte devin verzi pe măsură ce tastezi.",16,MUTED);
+        else if(phase==1)label("Încearcă din memorie. Apeși AJUTOR doar dacă te blochezi.",16,MUTED);
+        else label("Verificarea finală: scrie fără să vezi modelul. Dacă folosești ajutor, o vei repeta.",16,MUTED);
+        label("DEIN VOLLSTÄNDIGER SATZ:",16,GOLD);
+        promptText=label("",21,MUTED);
+        input=new EditText(this);input.setTextSize(20);input.setTextColor(Color.WHITE);
+        input.setHintTextColor(MUTED);input.setHint("Scrie aici, de la primul cuvânt...");
+        input.setSingleLine(false);input.setMinLines(3);
+        input.setInputType(android.text.InputType.TYPE_CLASS_TEXT|
+                android.text.InputType.TYPE_TEXT_FLAG_MULTI_LINE|
+                android.text.InputType.TYPE_TEXT_FLAG_CAP_SENTENCES);
+        root.addView(input);
+        input.addTextChangedListener(new TextWatcher(){
+            @Override public void beforeTextChanged(CharSequence s,int start,int count,int after){}
+            @Override public void onTextChanged(CharSequence s,int start,int before,int count){refreshGuide();}
+            @Override public void afterTextChanged(Editable e){}
+        });
+        button("🎤 Dictează (motor offline instalat)",v->voice());
+        if(phase>0)button("💡 Ajutor • arată următoarea literă",v->help());
+        feedback=label("",16,GOLD);feedback.setVisibility(View.GONE);
+        continueButton=button("✓ Verifică propoziția",v->verify());
+        refreshGuide();
+    }
+    private void refreshGuide(){
+        if(promptText==null || input==null)return;
+        String expected=model();String typed=input.getText().toString();
+        int matches=commonPrefix(typed,expected);
+        if(phase==0){
+            SpannableString sp=new SpannableString(expected);
+            if(matches>0)sp.setSpan(new ForegroundColorSpan(GREEN),0,matches,Spanned.SPAN_EXCLUSIVE_EXCLUSIVE);
+            promptText.setText(sp);
         }else{
-            resultText.setTextColor(GOLD);
-            resultText.setText("Nu coincide cu modelul salvat. Compară atent: "+currentModel()+
-                "\n\nDacă ai scris altă propoziție corectă, aplicația offline nu o poate confirma întotdeauna. Poți corecta și verifica din nou.");
-            answerShown=true; // Showing a correction means this is not independent recall.
+            if(typed.length()>matches){
+                showingFirstLetter=true;
+                int at=Math.min(matches,expected.length()-1);
+                promptText.setText("Nu se potrivește aici. Următoarea literă: "+expected.charAt(at));
+                promptText.setTextColor(RED);
+            }else if(hintChars>0){
+                int visible=Math.min(expected.length(),Math.max(hintChars,matches));
+                promptText.setText("Indiciu: "+expected.substring(0,visible)+"…");
+                promptText.setTextColor(GOLD);
+            }else if(typed.isEmpty() && phase==1){
+                promptText.setText("Începe cu: "+expected.charAt(0));
+                promptText.setTextColor(MUTED);
+            }else if(matches>0){
+                promptText.setText("✓ "+matches+" litere corecte la început");
+                promptText.setTextColor(GREEN);
+            }else{
+                promptText.setText("Model ascuns • încearcă singur");
+                promptText.setTextColor(MUTED);
+            }
         }
     }
-    private void reveal(){
-        answerShown=true;resultText.setVisibility(View.VISIBLE);resultText.setTextColor(GOLD);
-        resultText.setText("MODEL: "+currentModel()+"\n\n"+card().optString("explain")+
-                "\n\nRescrie acum propoziția. Nu este o penalizare.");
+    private void help(){
+        if(completed)return;
+        receivedHelp=true;
+        String exp=model();String typed=input.getText().toString();
+        int prefix=commonPrefix(typed,exp);
+        hintChars=Math.min(exp.length(),Math.max(hintChars+1,prefix+1));
+        refreshGuide();
     }
-    private void advanceCopy(){
-        position++;
-        if(position>=batch.size()){phase=2;position=0;}
+    private void verify(){
+        if(completed)return;
+        String typed=input.getText().toString().trim();
+        if(typed.isEmpty()){Toast.makeText(this,"Scrie mai întâi propoziția.",Toast.LENGTH_SHORT).show();return;}
+        feedback.setVisibility(View.VISIBLE);
+        if(!correct(typed)){
+            receivedHelp=true;
+            int p=commonPrefix(typed,model());
+            String hint=p<model().length()?"La poziția "+(p+1)+" trebuie «"+model().charAt(p)+"». ":"";
+            feedback.setText("Mai încearcă. "+hint+"Folosește AJUTOR dacă ai nevoie.");
+            feedback.setTextColor(GOLD);
+            refreshGuide();
+            return;
+        }
+        completed=true;input.setEnabled(false);
+        if(phase==2){
+            if(!receivedHelp){passes++;save(true);feedback.setText("✅ Reușit FĂRĂ AJUTOR! Bifat și programat pentru repetare.");}
+            else{assisted++;save(false);feedback.setText("✓ Corect, dar cu ajutor. Revine la antrenament, fără bifă finală.");}
+        }else feedback.setText(phase==0?"✓ Copiat corect! Acum următoarea situație.":"✓ Corect! Continuăm, apoi verificăm din memorie.");
+        feedback.setTextColor(GREEN);
+        continueButton.setText("Următoarea →");
+        continueButton.setOnClickListener(v->advance());
+    }
+    private void advance(){
+        index++;
+        if(index>=batch.size()){
+            index=0;phase++;
+            if(phase>2){summary();return;}
+        }
         render();
     }
-    private void advanceRecall(){
-        position++;
-        if(position>=batch.size())showResults();else render();
+    private void save(boolean independent){
+        JSONObject c=card();
+        int nextStreak=independent?Math.min(5,streak(c)+1):0;
+        long delay=independent?(nextStreak==1?DAY:nextStreak==2?3*DAY:
+                              nextStreak==3?7*DAY:nextStreak==4?14*DAY:30*DAY):0;
+        memory.edit().putInt("success_"+id(c),nextStreak)
+                .putLong("due_"+id(c),System.currentTimeMillis()+delay).apply();
     }
-    private void schedule(boolean independent){
-        JSONObject c=card();int streak=independent?Math.min(5,success(c)+1):0;
-        long delay=independent?(streak==1?DAY:streak==2?3*DAY:streak==3?7*DAY:14*DAY):0;
-        // When assisted, schedule for next session, but not in the current batch.
-        long next=System.currentTimeMillis()+delay;
-        memory.edit().putInt("success_"+key(c),streak)
-                .putLong("due_"+key(c),next).apply();
-        if(independent)passed++;
-    }
-    private void showResults(){
-        startScreen();text("✅ Runda terminată",25,GOLD);
-        text("Scrise independent: "+passed+" din "+attempted,20,GREEN);
-        text("Propozițiile bifate revin după 1, 3, 7 sau 14 zile. Cele făcute cu ajutor revin în sesiunea următoare.",16,MUTED);
-        button("→ Alte 5 situații",v->loadBatch());
+    private void summary(){
+        createScreen();label("✅ Runda completă",25,GOLD);
+        label("Scrise independent: "+passes+" / "+batch.size(),20,GREEN);
+        label("Cu ajutor: "+assisted,18,Color.WHITE);
+        label("Ce ai făcut singur revine după 1, 3, 7, 14 sau 30 de zile. Ce ai făcut cu ajutor revine în următoarea sesiune.",16,MUTED);
+        button("→ Alte cinci situații",v->newBatch());
         button("← Module",v->showMenu());
     }
-    private void showGrammar(){
-        startScreen();button("← Meniu",v->showMenu());
-        text("📖 Gramatică A1–C1",24,GOLD);
-        text("Catalog de teme și reguli incluse în lecțiile offline. Lista este o bază inițială, nu un manual complet C1.",16,MUTED);
+    private void grammar(){
+        createScreen();button("← Module",v->showMenu());
+        label("📖 Reguli A1–C1",23,GOLD);
+        label("Catalogul actual cuprinde doar lecțiile deja scrise. Nu este încă o gramatică exhaustivă.",16,MUTED);
         for(String level:new String[]{"A1","A2","B1","B2","C1"}){
-            text("NIVEL "+level,19,GOLD);
+            label("NIVEL "+level,18,GOLD);
             for(int i=0;i<lessons.length();i++){
-                JSONObject o=lessons.optJSONObject(i);
-                if(o!=null && level.equals(o.optString("level")))
-                    text("• "+o.optString("title")+"\n"+o.optString("explain"),15,Color.WHITE);
+                JSONObject c=lessons.optJSONObject(i);
+                if(c!=null && level.equals(c.optString("level")))
+                    label("• "+c.optString("title")+"\n"+c.optString("explain"),15,Color.WHITE);
             }
         }
     }
     private void voice(){
+        if(completed)return;
         Intent i=new Intent(RecognizerIntent.ACTION_RECOGNIZE_SPEECH);
         i.putExtra(RecognizerIntent.EXTRA_LANGUAGE_MODEL,RecognizerIntent.LANGUAGE_MODEL_FREE_FORM);
         i.putExtra(RecognizerIntent.EXTRA_LANGUAGE,"de-DE");
         i.putExtra(RecognizerIntent.EXTRA_PREFER_OFFLINE,true);
-        try{startActivityForResult(i,VOICE_REQUEST);}catch(Exception e){
-            Toast.makeText(this,"Motor vocal offline indisponibil pe acest telefon.",Toast.LENGTH_LONG).show();
+        try{startActivityForResult(i,VOICE_REQUEST);}catch(Exception ex){
+            Toast.makeText(this,"Nu există motor de recunoaștere offline instalat.",Toast.LENGTH_LONG).show();
         }
     }
-    @Override protected void onActivityResult(int request,int code,Intent data){
-        super.onActivityResult(request,code,data);
-        if(request==VOICE_REQUEST && code==RESULT_OK && data!=null && answerField!=null && answerField.isEnabled()){
-            ArrayList<String> heard=data.getStringArrayListExtra(RecognizerIntent.EXTRA_RESULTS);
-            if(heard!=null&&!heard.isEmpty())answerField.setText(heard.get(0));
+    @Override protected void onActivityResult(int request,int result,Intent data){
+        super.onActivityResult(request,result,data);
+        if(request==VOICE_REQUEST && result==RESULT_OK && data!=null && input!=null && input.isEnabled()){
+            ArrayList<String> found=data.getStringArrayListExtra(RecognizerIntent.EXTRA_RESULTS);
+            if(found!=null && !found.isEmpty())input.setText(found.get(0));
         }
     }
 }
