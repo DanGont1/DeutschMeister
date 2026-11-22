@@ -1,0 +1,197 @@
+{
+  "version": 34,
+  "entries": [
+    {
+      "id": "K001",
+      "level": "A1",
+      "title": "Nominativ – Subjekt",
+      "explain": "Wer oder was? Der Nominativ kennzeichnet typischerweise das Subjekt. Artikel: der, die, das; ein, eine, ein.",
+      "example": "Der Mitarbeiter arbeitet.",
+      "tags": "nominativ subjekt artikel"
+    },
+    {
+      "id": "K002",
+      "level": "A1",
+      "title": "Akkusativ – direktes Objekt",
+      "explain": "Wen oder was? Maskulin: den/einen; feminin: die/eine; neutral: das/ein.",
+      "example": "Ich sehe den Mitarbeiter.",
+      "tags": "akkusativ objekt artikel"
+    },
+    {
+      "id": "K003",
+      "level": "A1",
+      "title": "Dativ – indirektes Objekt",
+      "explain": "Wem? Maskulin/neutrum: dem/einem; feminin: der/einer; Plural: den + oft -n.",
+      "example": "Ich helfe dem Kollegen.",
+      "tags": "dativ objekt artikel"
+    },
+    {
+      "id": "K004",
+      "level": "A2",
+      "title": "Genitiv – Zugehörigkeit",
+      "explain": "Wessen? Maskulin/neutrum: des/eines, Nomen häufig mit -(e)s; feminin: der/einer.",
+      "example": "Das ist das Auto des Chefs.",
+      "tags": "genitiv artikel besitz"
+    },
+    {
+      "id": "K005",
+      "level": "A2",
+      "title": "Akkusativpräpositionen",
+      "explain": "Durch, für, gegen, ohne und um verlangen den Akkusativ.",
+      "example": "Ich bewerbe mich um einen Arbeitsplatz.",
+      "tags": "akkusativ präposition"
+    },
+    {
+      "id": "K006",
+      "level": "A2",
+      "title": "Dativpräpositionen",
+      "explain": "Aus, außer, bei, mit, nach, seit, von und zu verlangen den Dativ.",
+      "example": "Ich fahre mit dem Bus zur Arbeit.",
+      "tags": "dativ präposition"
+    },
+    {
+      "id": "K007",
+      "level": "B1",
+      "title": "Wechselpräpositionen: Wo?",
+      "explain": "An, auf, hinter, in, neben, über, unter, vor und zwischen stehen bei einer Ortsangabe (Wo?) typischerweise mit Dativ.",
+      "example": "Die Unterlagen liegen auf dem Tisch.",
+      "tags": "wechselpräposition dativ wo"
+    },
+    {
+      "id": "K008",
+      "level": "B1",
+      "title": "Wechselpräpositionen: Wohin?",
+      "explain": "Dieselben Präpositionen stehen bei Richtung bzw. Ortswechsel (Wohin?) typischerweise mit Akkusativ.",
+      "example": "Ich lege die Unterlagen auf den Tisch.",
+      "tags": "wechselpräposition akk wohin"
+    },
+    {
+      "id": "K009",
+      "level": "B1",
+      "title": "Verben mit Dativ",
+      "explain": "Helfen, danken, gefallen, gehören und antworten verlangen in ihrer Grundverwendung ein Dativobjekt.",
+      "example": "Ich danke meiner Kollegin.",
+      "tags": "dativ verben"
+    },
+    {
+      "id": "K010",
+      "level": "B1",
+      "title": "Verben mit Akkusativ",
+      "explain": "Brauchen, sehen, finden und besuchen haben häufig ein Akkusativobjekt.",
+      "example": "Ich besuche einen Deutschkurs.",
+      "tags": "akkusativ verben"
+    },
+    {
+      "id": "K011",
+      "level": "B1",
+      "title": "Reflexive Verben",
+      "explain": "Reflexivpronomen können Akkusativ (mich) oder Dativ (mir) sein.",
+      "example": "Ich wasche mir die Hände.",
+      "tags": "reflexiv dativ akk"
+    },
+    {
+      "id": "K012",
+      "level": "B1",
+      "title": "Nebensatz mit weil",
+      "explain": "In einem Nebensatz mit weil steht das finite Verb am Ende.",
+      "example": "Ich lerne Deutsch, weil ich eine Prüfung habe.",
+      "tags": "weil nebensatz verb"
+    },
+    {
+      "id": "K013",
+      "level": "B1",
+      "title": "Relativsätze",
+      "explain": "Das Relativpronomen übernimmt seinen Kasus aus der Funktion im Relativsatz.",
+      "example": "Das ist der Kollege, dem ich helfe.",
+      "tags": "relativsatz dativ"
+    },
+    {
+      "id": "K014",
+      "level": "B2",
+      "title": "Genitivpräpositionen",
+      "explain": "Wegen, trotz, während, aufgrund, innerhalb und außerhalb können mit dem Genitiv stehen; Register und regionale Variation beachten.",
+      "example": "Trotz des Regens komme ich pünktlich.",
+      "tags": "genitiv präposition b2"
+    },
+    {
+      "id": "K015",
+      "level": "B2",
+      "title": "Passiv Präsens",
+      "explain": "Vorgangspassiv: werden + Partizip II. Das Agens kann mit von + Dativ genannt werden.",
+      "example": "Die Rechnung wird vom Büro geprüft.",
+      "tags": "passiv von dativ"
+    },
+    {
+      "id": "K016",
+      "level": "B2",
+      "title": "Konjunktiv II",
+      "explain": "Für hypothetische Aussagen: würde + Infinitiv oder spezielle Konjunktivformen.",
+      "example": "Wenn ich mehr Zeit hätte, würde ich mehr lernen.",
+      "tags": "konjunktiv II"
+    },
+    {
+      "id": "K017",
+      "level": "B2",
+      "title": "Nominalisierung",
+      "explain": "Verben und Adjektive werden zu Nomen; der Kasus ergibt sich aus ihrer Funktion.",
+      "example": "Die Verbesserung der Arbeitsbedingungen ist wichtig.",
+      "tags": "nominalisierung genitiv"
+    },
+    {
+      "id": "K018",
+      "level": "B2",
+      "title": "Verb mit Präpositionalobjekt",
+      "explain": "Viele Verben verlangen eine bestimmte Präposition und einen bestimmten Kasus.",
+      "example": "Ich interessiere mich für eine Weiterbildung.",
+      "tags": "präpositionalobjekt für akk"
+    },
+    {
+      "id": "K019",
+      "level": "B2",
+      "title": "Indirekte Rede",
+      "explain": "Konjunktiv I wird besonders zur Wiedergabe fremder Aussagen verwendet.",
+      "example": "Der Kunde sagt, er sei zufrieden.",
+      "tags": "konjunktiv I indirekte rede"
+    },
+    {
+      "id": "K020",
+      "level": "C1",
+      "title": "Partizipialattribut",
+      "explain": "Partizipien können als erweiterte Attribute vor dem Substantiv verwendet werden.",
+      "example": "Die gestern eingegangene Bewerbung wird geprüft.",
+      "tags": "partizipialattribut"
+    },
+    {
+      "id": "K021",
+      "level": "C1",
+      "title": "Funktionsverbgefüge",
+      "explain": "In formellen Texten treten Verbindungen aus Nomen und Verben auf.",
+      "example": "Wir ziehen eine Änderung in Betracht.",
+      "tags": "funktionsverbgefüge formell"
+    },
+    {
+      "id": "K022",
+      "level": "C1",
+      "title": "Nominalstil in formeller Sprache",
+      "explain": "Nominale Formulierungen sind in Fachtexten häufig, nicht immer leichter verständlich.",
+      "example": "Aufgrund der verspäteten Lieferung wurde eine Erstattung veranlasst.",
+      "tags": "nominalstil genitiv"
+    },
+    {
+      "id": "K023",
+      "level": "C1",
+      "title": "Konsekutive Verknüpfung",
+      "explain": "Folglich, demzufolge und somit verbinden Ursache und Ergebnis im Hauptsatz.",
+      "example": "Die Unterlagen fehlen; folglich verzögert sich die Bearbeitung.",
+      "tags": "konnektoren konsektiv"
+    },
+    {
+      "id": "K024",
+      "level": "B2",
+      "title": "Stellung der Objekte",
+      "explain": "Die Objektfolge hängt von Pronomen, Kasus, Bekanntheit und Betonung ab; keine starre Universalregel.",
+      "example": "Ich gebe meiner Kollegin den Schlüssel.",
+      "tags": "dativ akk wortstellung"
+    }
+  ]
+}
