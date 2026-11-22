@@ -16,6 +16,12 @@ import android.widget.ScrollView;
 import android.widget.Spinner;
 import android.widget.TextView;
 import android.view.Gravity;
+import android.app.TimePickerDialog;
+import android.Manifest;
+import android.os.Build;
+import android.content.pm.PackageManager;
+import android.widget.NumberPicker;
+import android.widget.Toast;
 import android.speech.tts.TextToSpeech;
 import android.speech.tts.Voice;
 import java.util.ArrayList;
@@ -31,6 +37,9 @@ public class SettingsActivity extends Activity {
     private final ArrayList<String> voiceIds=new ArrayList<>();
     private final ArrayList<String> voiceLabels=new ArrayList<>();
     private android.widget.SeekBar speedBar,pitchBar;
+    private LinearLayout notificationTimes;
+    private int dailyTests;
+    private final ArrayList<String> times=new ArrayList<>();
     private int dp(int v){return Math.round(v*getResources().getDisplayMetrics().density);}
     private GradientDrawable bg(int fill,int radius){GradientDrawable d=new GradientDrawable();d.setColor(fill);d.setCornerRadius(dp(radius));d.setStroke(dp(1),BORDER);return d;}
     @Override public void onCreate(Bundle b){
@@ -81,9 +90,61 @@ public class SettingsActivity extends Activity {
         spinner.setAdapter(adapter);card.addView(spinner,new LinearLayout.LayoutParams(-1,dp(62)));
         String lang=prefs.getString("translation","de");spinner.setSelection("ro".equals(lang)?1:"en".equals(lang)?2:0);
         text(pane,"Weitere Sprachen können später als Offline-Pakete ergänzt werden.",13,Color.rgb(174,189,206),false);
+        buildTestSettings(pane);
         Button save=action("✓ Einstellungen speichern");pane.addView(save);
-        save.setOnClickListener(v->{prefs.edit().putString("translation",spinner.getSelectedItemPosition()==1?"ro":spinner.getSelectedItemPosition()==2?"en":"de").apply();saveVoicePreferences();finish();});
+        save.setOnClickListener(v->{prefs.edit().putString("translation",spinner.getSelectedItemPosition()==1?"ro":spinner.getSelectedItemPosition()==2?"en":"de").apply();saveVoicePreferences();NotificationScheduler.scheduleAll(this);finish();});
         Button back=action("← Zurück");pane.addView(back);back.setOnClickListener(v->finish());
+    }
+    private void buildTestSettings(LinearLayout pane){
+        text(pane,"TÄGLICHE TESTS",18,GOLD,true);
+        text(pane,"4 Tests: Aufwärmen (5 Min.), A2–B1, B1–B2 und B2–C1 (je 20 Min.). Weitere Tests wiederholen gemischte Inhalte.",15,WHITE,false);
+        dailyTests=Math.max(4,Math.min(8,prefs.getInt("daily_tests",4)));
+        TextView amount=new TextView(this);amount.setTextColor(WHITE);amount.setTextSize(17);amount.setText("Tests pro Tag: "+dailyTests);pane.addView(amount);
+        android.widget.SeekBar count=new android.widget.SeekBar(this);
+        count.setMax(4);count.setProgress(dailyTests-4);count.setProgressTintList(ColorStateList.valueOf(GOLD));pane.addView(count);
+        notificationTimes=new LinearLayout(this);notificationTimes.setOrientation(LinearLayout.VERTICAL);pane.addView(notificationTimes);
+        count.setOnSeekBarChangeListener(new android.widget.SeekBar.OnSeekBarChangeListener(){
+            public void onStartTrackingTouch(android.widget.SeekBar b){}
+            public void onStopTrackingTouch(android.widget.SeekBar b){}
+            public void onProgressChanged(android.widget.SeekBar b,int v,boolean user){
+                dailyTests=4+v;amount.setText("Tests pro Tag: "+dailyTests);
+                prefs.edit().putInt("daily_tests",dailyTests).apply();renderNotificationTimes();
+            }
+        });
+        toggle(pane,"🔔 Erinnerungen aktivieren","notifications",false);
+        text(pane,"Die Erinnerungen funktionieren offline. Android kann die Zustellung wegen Energiesparfunktionen verzögern.",14,WHITE,false);
+        Button permissions=action("🔔 Benachrichtigungen erlauben");pane.addView(permissions);
+        permissions.setOnClickListener(v->{
+            if(Build.VERSION.SDK_INT>=33 && checkSelfPermission(Manifest.permission.POST_NOTIFICATIONS)!=PackageManager.PERMISSION_GRANTED)
+                requestPermissions(new String[]{Manifest.permission.POST_NOTIFICATIONS},55);
+            else Toast.makeText(this,"Benachrichtigungen sind bereits erlaubt oder nicht erforderlich.",Toast.LENGTH_LONG).show();
+        });
+        renderNotificationTimes();
+    }
+    private String defaultTime(int i){
+        String[] defaults={"09:00","12:00","16:00","20:00","21:00","21:30","22:00","22:30"};
+        return defaults[Math.min(i,defaults.length-1)];
+    }
+    private void renderNotificationTimes(){
+        if(notificationTimes==null)return;
+        notificationTimes.removeAllViews();
+        text(notificationTimes,"ERINNERUNGSZEITEN",16,GOLD,true);
+        for(int i=0;i<dailyTests;i++){
+            final int idx=i;
+            String current=prefs.getString("notification_time_"+i,defaultTime(i));
+            Button b=action("Test "+(i+1)+"    🕒 "+current);
+            notificationTimes.addView(b);
+            b.setOnClickListener(v->{
+                String[] split=prefs.getString("notification_time_"+idx,defaultTime(idx)).split(":");
+                int h=Integer.parseInt(split[0]),m=Integer.parseInt(split[1]);
+                new TimePickerDialog(this,(view,hour,minute)->{
+                    String time=String.format(Locale.GERMAN,"%02d:%02d",hour,minute);
+                    prefs.edit().putString("notification_time_"+idx,time).apply();
+                    b.setText("Test "+(idx+1)+"    🕒 "+time);
+                    NotificationScheduler.scheduleAll(this);
+                },h,m,true).show();
+            });
+        }
     }
     private void updateVoiceSpinner(){
         ArrayAdapter<String> adapter=new ArrayAdapter<String>(this,android.R.layout.simple_spinner_item,voiceLabels){
@@ -157,6 +218,9 @@ public class SettingsActivity extends Activity {
         CheckBox cb=new CheckBox(this);cb.setText(title);cb.setTextSize(16);cb.setTextColor(WHITE);
         cb.setButtonTintList(ColorStateList.valueOf(GOLD));cb.setPadding(dp(4),dp(10),dp(4),dp(10));
         cb.setChecked(prefs.getBoolean(key,def));p.addView(cb);
-        cb.setOnCheckedChangeListener((button,checked)->prefs.edit().putBoolean(key,checked).apply());
+        cb.setOnCheckedChangeListener((button,checked)->{
+            prefs.edit().putBoolean(key,checked).apply();
+            if("notifications".equals(key))NotificationScheduler.scheduleAll(this);
+        });
     }
 }

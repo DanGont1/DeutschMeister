@@ -32,6 +32,9 @@ import android.widget.LinearLayout;
 import android.widget.ScrollView;
 import android.widget.TextView;
 import android.widget.Toast;
+import android.widget.LinearLayout.LayoutParams;
+import java.util.HashMap;
+import java.util.Map;
 import org.json.JSONArray;
 import org.json.JSONObject;
 import java.io.ByteArrayOutputStream;
@@ -48,12 +51,12 @@ public class QuickTrainingActivity extends Activity {
     private static final int BG=Color.rgb(10,17,31), CARD=Color.rgb(29,43,63), GOLD=Color.rgb(215,177,105);
     private static final int BORDER=Color.rgb(63,82,108), WHITE=Color.rgb(239,243,249), ACCENT=Color.rgb(104,160,205);
     private static final int GREEN=Color.rgb(113,204,167), RED=Color.rgb(238,125,132), MUTED=Color.rgb(174,189,206);
-    private static final long SESSION_MS=20*60*1000L;
+    private static final long LONG_SESSION_MS=20*60*1000L;
     private final Handler handler=new Handler(Looper.getMainLooper());
     private final ArrayList<JSONObject> cards=new ArrayList<>();
     private SharedPreferences progress,settings;
     private LinearLayout root;
-    private Button toolbarHelp;
+    private Button toolbarHelp, toolbarStop;
     private EditText input;
     private TextView painted,clock,questionClock,feedback,helpLabel,streakLabel;
     private Button check,help;
@@ -63,7 +66,12 @@ public class QuickTrainingActivity extends Activity {
     private boolean ttsReady=false,finished=false,assisted=false,questionEnded=false,withModel=false;
     private int questionIndex=0,correctCount=0,cleanCount=0,highWater=0,bonusSeconds=0,currentSeconds=0,lastBeep=-1;
     private int baseSeconds=10;
-    private long remainingSession=SESSION_MS,questionEndsAt=0;
+    private long remainingSession=LONG_SESSION_MS,questionEndsAt=0;
+    private boolean manuallyStopped=false;
+    private int testNumber=1,testCount=4;
+    private int[] testPalette={Color.rgb(108,180,158),Color.rgb(111,169,211),Color.rgb(215,177,105),Color.rgb(204,128,139)};
+    private final ArrayList<JSONObject> testCards=new ArrayList<>();
+    private final Map<String,Integer> missedInSession=new HashMap<>();
     private boolean timersInitialized=false, timerPaused=false;
     private long pausedQuestionRemaining=0;
     private String expected="";
@@ -79,20 +87,47 @@ public class QuickTrainingActivity extends Activity {
             for(int i=0;i<all.length();i++){
                 JSONObject c=all.optJSONObject(i);if(c!=null && !c.optString("model").isEmpty())cards.add(c);
             }
-            // Unseen / difficult items come earlier within the same difficulty band.
-            Collections.sort(cards,(a,b)->{
-                int la=rank(a.optString("level")),lb=rank(b.optString("level"));
-                if(la!=lb)return Integer.compare(la,lb);
-                return Integer.compare(progress.getInt("ok_"+a.optString("id"),0),progress.getInt("ok_"+b.optString("id"),0));
-            });
+
         }catch(Exception e){makeScreen();label("Die Übungen konnten nicht geladen werden.",20,RED);return;}
         if(cards.isEmpty()){makeScreen();label("Keine Übungen verfügbar.",20,RED);return;}
         if(settings.getBoolean("sound",true)){
             try{tone=new ToneGenerator(AudioManager.STREAM_MUSIC,45);}catch(Exception ignored){}
         }
         initializeSpeech();
+        configureTest();
         startSessionTimer();nextQuestion();
         timersInitialized=true;
+    }
+    private String today(){return new java.text.SimpleDateFormat("yyyyMMdd",Locale.GERMAN).format(new java.util.Date());}
+    private int colorForTest(){return testPalette[Math.min(3,testNumber-1)];}
+    private boolean allowed(JSONObject c,int n){
+        int level=rank(c.optString("level"));
+        if(n==1)return level<=2; // 5-minute warm-up, mostly A1–B1
+        if(n==2)return level>=1 && level<=2;
+        if(n==3)return level>=2 && level<=3;
+        if(n==4)return level>=3 && level<=4;
+        return true; // extra tests: mixed revision
+    }
+    private void configureTest(){
+        testCount=Math.max(4,Math.min(8,settings.getInt("daily_tests",4)));
+        String date=today();
+        testNumber=Math.min(testCount,progress.getInt("completed_"+date,0)+1);
+        remainingSession=(testNumber==1?5:20)*60*1000L;
+        testCards.clear();
+        for(JSONObject c:cards)if(allowed(c,testNumber))testCards.add(c);
+        // Previously missed units and units not yet recalled independently come first.
+        Collections.sort(testCards,(a,b)->{
+            int s1=priority(a),s2=priority(b);
+            if(s1!=s2)return Integer.compare(s2,s1);
+            return Integer.compare(rank(a.optString("level")),rank(b.optString("level")));
+        });
+        if(testCards.isEmpty())testCards.addAll(cards);
+    }
+    private int priority(JSONObject c){
+        String id=c.optString("id");
+        int miss=progress.getInt("miss_"+id,0);
+        int recalled=progress.getInt("clean_"+id,0);
+        return Math.min(25,miss)*3-Math.min(25,recalled)*2+(progress.getInt("ok_"+id,0)==0?5:0);
     }
     private int rank(String l){if(l.startsWith("A1"))return 0;if(l.startsWith("A2"))return 1;if(l.startsWith("B1"))return 2;if(l.startsWith("B2"))return 3;return 4;}
     private GradientDrawable shape(int fill,int stroke,int radius){
@@ -113,8 +148,9 @@ public class QuickTrainingActivity extends Activity {
         toolbarHelp=smallIcon("💡","Nächster Buchstabe",v->showHelp());
         Button toolbarSettings=smallIcon("⚙","Einstellungen",v->startActivity(new Intent(this,SettingsActivity.class)));
         Button toolbarMenu=smallIcon("☰","Menü",v->startActivity(new Intent(this,LearningActivity.class)));
-        for(Button b:new Button[]{toolbarHelp,toolbarSettings,toolbarMenu}){
-            LinearLayout.LayoutParams bp=new LinearLayout.LayoutParams(dp(39),dp(39));
+        toolbarStop=smallIcon(manuallyStopped?"▶":"⏸","Training pausieren oder fortsetzen",v->toggleStop());
+        for(Button b:new Button[]{toolbarStop,toolbarHelp,toolbarSettings,toolbarMenu}){
+            LinearLayout.LayoutParams bp=new LinearLayout.LayoutParams(dp(35),dp(37));
             bp.setMargins(dp(5),0,0,0);header.addView(b,bp);
         }
         outer.addView(header,new LinearLayout.LayoutParams(-1,-2));
@@ -152,7 +188,7 @@ public class QuickTrainingActivity extends Activity {
         }.start();
     }
     private String fmt(long ms){long sec=Math.max(0,(ms+999)/1000);return String.format(Locale.GERMAN,"%02d:%02d",sec/60,sec%60);}
-    private JSONObject card(){return cards.get(questionIndex%cards.size());}
+    private JSONObject card(){return testCards.get(questionIndex%testCards.size());}
     private int calculateBaseSeconds(JSONObject c){
         // Time increases with sentence length and level, then is clamped.
         int level=rank(c.optString("level"));int words=c.optString("model").trim().split("\\s+").length;
@@ -166,6 +202,7 @@ public class QuickTrainingActivity extends Activity {
         baseSeconds=calculateBaseSeconds(card());
         bonusSeconds=0;highWater=0;lastBeep=-1;assisted=false;questionEnded=false;
         makeScreen();
+        label("TEST "+testNumber+" / "+testCount+"   •   "+testLevelName()+"   •   "+(testNumber==1?"5":"20")+" Min.",17,colorForTest());
         clock=label("⏱ Training  •  "+fmt(remainingSession),17,GOLD);
         questionClock=label("⏳ Antwortzeit  "+baseSeconds+" s",18,WHITE);
         streakLabel=label("Aufgabe "+(questionIndex+1)+"  •  Richtig: "+correctCount+"  •  Ohne Hilfe: "+cleanCount,14,MUTED);
@@ -196,7 +233,25 @@ public class QuickTrainingActivity extends Activity {
         feedback=label("",17,GOLD);feedback.setVisibility(View.GONE);
         check=button("✓ Satz prüfen",v->verify());
         updateLetters("");
-        runQuestionTimer();
+        if(!manuallyStopped)runQuestionTimer();
+    }
+    private String testLevelName(){
+        switch(testNumber){case 1:return "Aufwärmen · A1–B1";case 2:return "A2–B1";case 3:return "B1–B2";case 4:return "B2–C1";default:return "Gemischte Wiederholung";}
+    }
+    private void toggleStop(){
+        if(finished)return;
+        if(!manuallyStopped){
+            manuallyStopped=true;
+            timerPaused=true;
+            if(globalTimer!=null)globalTimer.cancel();
+            if(perQuestionTimer!=null){pausedQuestionRemaining=Math.max(0,questionEndsAt-SystemClock.elapsedRealtime());perQuestionTimer.cancel();}
+            Toast.makeText(this,"Training angehalten. Mit ▶ fortsetzen.",Toast.LENGTH_SHORT).show();
+        }else{
+            manuallyStopped=false;timerPaused=false;
+            startSessionTimer();
+            if(!questionEnded){if(pausedQuestionRemaining<=0)timeout();else startQuestionCountdown(pausedQuestionRemaining);}
+        }
+        if(toolbarStop!=null)toolbarStop.setText(manuallyStopped?"▶":"⏸");
     }
     private int prefix(String s){
         int n=Math.min(s.length(),expected.length()),i=0;
@@ -279,7 +334,7 @@ public class QuickTrainingActivity extends Activity {
         }
     }
     private void showHelp(){
-        if(questionEnded||finished||input==null)return;
+        if(questionEnded||finished||input==null||manuallyStopped)return;
         assisted=true;
         int p=prefix(input.getText().toString());
         if(p>=expected.length()){helpLabel.setText("Der Satz ist vollständig.");}
@@ -293,7 +348,7 @@ public class QuickTrainingActivity extends Activity {
         return false;
     }
     private void verify(){
-        if(questionEnded||finished)return;
+        if(questionEnded||finished||manuallyStopped)return;
         String answer=input.getText().toString();
         if(answer.trim().isEmpty()){Toast.makeText(this,"Bitte schreibe zuerst einen Satz.",Toast.LENGTH_SHORT).show();return;}
         endQuestion(accepted(answer),false);
@@ -304,11 +359,12 @@ public class QuickTrainingActivity extends Activity {
         if(input!=null)input.setEnabled(false);if(help!=null)help.setEnabled(false);if(check!=null)check.setEnabled(false);
         String id=card().optString("id");
         if(ok){
-            correctCount++;if(!assisted&&!withModel)cleanCount++;
+            correctCount++;if(!assisted&&!withModel){cleanCount++;progress.edit().putInt("clean_"+id,progress.getInt("clean_"+id,0)+1).apply();}
             progress.edit().putInt("ok_"+id,progress.getInt("ok_"+id,0)+1).apply();
             feedback.setText(withModel?"✓ Gut abgeschrieben! Beim nächsten Mal ohne Vorlage.":assisted?"✓ Richtig! Mit Hilfe gelernt.":"✓ Super! Sehr gut gemacht!");
             feedback.setTextColor(GREEN);speak(assisted?"Gut gemacht!":"Super! Sehr gut!");
         }else{
+            missedInSession.put(id,missedInSession.getOrDefault(id,0)+1);
             progress.edit().putInt("miss_"+id,progress.getInt("miss_"+id,0)+1).apply();
             feedback.setText((timedOut?"⏰ Die Zeit ist abgelaufen. ":"Noch einmal üben. ")+
                 "\nMusterlösung: "+expected+
@@ -316,8 +372,19 @@ public class QuickTrainingActivity extends Activity {
             feedback.setTextColor(GOLD);speak(timedOut?"Die Zeit ist abgelaufen. Weiter geht's!":"Versuch es noch einmal!");
         }
         feedback.setVisibility(View.VISIBLE);
-        button("Weiter →",v->{questionIndex++;nextQuestion();});
+        button("Weiter →",v->{questionIndex++;if(questionIndex%4==0)insertWeakRevision();nextQuestion();});
         // Manual Weiter avoids advancing while a menu or settings screen is open.
+    }
+    private void insertWeakRevision(){
+        // Repeat a failed unit later, not immediately, and also in subsequent days.
+        if(missedInSession.isEmpty()||testCards.isEmpty())return;
+        String chosen=null;int max=0;
+        for(Map.Entry<String,Integer> e:missedInSession.entrySet())if(e.getValue()>max){max=e.getValue();chosen=e.getKey();}
+        if(chosen==null)return;
+        for(JSONObject c:testCards)if(chosen.equals(c.optString("id"))){
+            int pos=(questionIndex+1)%testCards.size();
+            testCards.add(pos,c);missedInSession.remove(chosen);break;
+        }
     }
     private String explanation(){
         String lang=settings.getString("translation","de");
@@ -327,9 +394,11 @@ public class QuickTrainingActivity extends Activity {
     }
     private void finishSession(boolean elapsed){
         if(finished)return;finished=true;
+        if(elapsed){String d=today();int done=progress.getInt("completed_"+d,0);
+            if(done<testNumber)progress.edit().putInt("completed_"+d,testNumber).apply();}
         if(globalTimer!=null)globalTimer.cancel();if(perQuestionTimer!=null)perQuestionTimer.cancel();
         makeScreen();
-        label(elapsed?"🏁 20 Minuten geschafft!":"Training beendet",24,GREEN);
+        label(elapsed?"🏁 Test "+testNumber+" abgeschlossen!":"Training beendet",24,GREEN);
         label("Aufgaben: "+(questionIndex+(questionEnded?1:0))+
                 "\nRichtige Antworten: "+correctCount+"\nOhne Hilfe: "+cleanCount,20,Color.WHITE);
         boolean perfect=elapsed && cleanCount==questionIndex+(questionEnded?1:0) && cleanCount>0;
@@ -339,7 +408,7 @@ public class QuickTrainingActivity extends Activity {
             speak("Fantastisch! Du hast es geschafft!");
         }
         button("☰ Menü",v->startActivity(new Intent(this,LearningActivity.class)));
-        button("Erneut trainieren",v->{startActivity(new Intent(this,QuickTrainingActivity.class));finish();});
+        button(testNumber<testCount?"Nächsten Test starten →":"Zusatztraining starten →",v->{startActivity(new Intent(this,QuickTrainingActivity.class));finish();});
     }
     private class CelebrationView extends View{
         private final Paint paint=new Paint(3);private final int[] colors={GOLD,GREEN,RED,Color.CYAN,Color.MAGENTA};
@@ -368,7 +437,7 @@ public class QuickTrainingActivity extends Activity {
         settings=getSharedPreferences("deutschmeister_settings",MODE_PRIVATE);
         initializeSpeech();
         if(ttsReady)applyVoiceSettings();
-        if(timersInitialized && timerPaused && !finished){
+        if(timersInitialized && timerPaused && !finished && !manuallyStopped){
             timerPaused=false;
             startSessionTimer();
             if(!questionEnded){
