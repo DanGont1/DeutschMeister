@@ -9,13 +9,17 @@ import android.os.Bundle;
 import android.speech.RecognizerIntent;
 import android.text.Editable;
 import android.text.SpannableString;
+import android.text.SpannableStringBuilder;
 import android.text.Spanned;
 import android.text.TextWatcher;
 import android.text.style.ForegroundColorSpan;
+import android.graphics.Typeface;
+import android.graphics.drawable.GradientDrawable;
 import android.view.Gravity;
 import android.view.View;
 import android.widget.Button;
 import android.widget.EditText;
+import android.widget.FrameLayout;
 import android.widget.LinearLayout;
 import android.widget.ScrollView;
 import android.widget.TextView;
@@ -39,7 +43,7 @@ public class LearningActivity extends Activity {
     private static final long DAY=86400000L;
     private LinearLayout root;
     private EditText input;
-    private TextView promptText, guideText, feedback;
+    private TextView promptText, guideText, feedback, helpText;
     private Button continueButton;
     private JSONArray lessons;
     private SharedPreferences memory;
@@ -138,67 +142,112 @@ public class LearningActivity extends Activity {
         label("📘 "+c.optString("title"),22,Color.WHITE);
         label("Situație "+(index+1)+"/"+batch.size()+"  •  "+
             (phase==0?"1/3 • Cu model":phase==1?"2/3 • Cu ajutor":"3/3 • Din memorie"),16,GOLD);
-        label(c.optString("translation"),18,Color.WHITE);
-        label("REGULĂ: "+c.optString("explain"),15,MUTED);
         if(phase==0)label("Scrie propoziția de mai jos. Literele corecte devin verzi pe măsură ce tastezi.",16,MUTED);
         else if(phase==1)label("Încearcă din memorie. Apeși AJUTOR doar dacă te blochezi.",16,MUTED);
         else label("Verificarea finală: scrie fără să vezi modelul. Dacă folosești ajutor, o vei repeta.",16,MUTED);
         label("DEIN VOLLSTÄNDIGER SATZ:",16,GOLD);
-        promptText=label("",21,MUTED);
-        input=new EditText(this);input.setTextSize(20);input.setTextColor(Color.WHITE);
-        input.setHintTextColor(MUTED);input.setHint("Scrie aici, de la primul cuvânt...");
+        // The learner sees exactly ONE writing line. A transparent editor accepts text,
+        // and a non-interactive label paints typed letters green/red over that editor.
+        // Both children share the same font, spacing, padding and width.
+        FrameLayout writingSurface=new FrameLayout(this);
+        LinearLayout.LayoutParams surfaceParams=new LinearLayout.LayoutParams(-1,-2);
+        surfaceParams.setMargins(8,8,8,8);
+        root.addView(writingSurface,surfaceParams);
+        input=new EditText(this);
+        input.setTextSize(21);input.setTypeface(Typeface.DEFAULT);
+        input.setTextColor(Color.TRANSPARENT);
+        input.setHint("");
         input.setSingleLine(false);input.setMinLines(3);
+        input.setGravity(Gravity.TOP|Gravity.START);
+        input.setPadding(0,12,0,14);
+        input.setIncludeFontPadding(true);
+        input.setBackgroundTintList(ColorStateList.valueOf(GOLD));
         input.setInputType(android.text.InputType.TYPE_CLASS_TEXT|
                 android.text.InputType.TYPE_TEXT_FLAG_MULTI_LINE|
-                android.text.InputType.TYPE_TEXT_FLAG_CAP_SENTENCES);
-        root.addView(input);
+                android.text.InputType.TYPE_TEXT_FLAG_NO_SUGGESTIONS);
+        input.setHorizontallyScrolling(false);
+        if(android.os.Build.VERSION.SDK_INT>=29){
+            GradientDrawable cursor=new GradientDrawable();cursor.setColor(GOLD);
+            cursor.setSize(3,48);input.setTextCursorDrawable(cursor);
+        }
+        writingSurface.addView(input,new FrameLayout.LayoutParams(-1,-2));
+        promptText=new TextView(this);
+        promptText.setTextSize(21);promptText.setTypeface(Typeface.DEFAULT);
+        promptText.setGravity(Gravity.TOP|Gravity.START);
+        promptText.setPadding(0,12,0,14);
+        promptText.setIncludeFontPadding(true);
+        promptText.setTextColor(MUTED);
+        promptText.setClickable(false);promptText.setFocusable(false);
+        // Draw the text in the same editor area, but let ALL touches reach EditText.
+        writingSurface.addView(promptText,new FrameLayout.LayoutParams(-1,-2));
+        promptText.setOnTouchListener((v,event)->false);
+        promptText.setImportantForAccessibility(View.IMPORTANT_FOR_ACCESSIBILITY_NO);
+        helpText=label("",15,GOLD);
+        helpText.setVisibility(View.GONE);
         input.addTextChangedListener(new TextWatcher(){
             @Override public void beforeTextChanged(CharSequence s,int start,int count,int after){}
             @Override public void onTextChanged(CharSequence s,int start,int before,int count){refreshGuide();}
             @Override public void afterTextChanged(Editable e){}
         });
-        button("🎤 Dictează (motor offline instalat)",v->voice());
-        if(phase>0)button("💡 Ajutor • arată următoarea literă",v->help());
+        button("🎤 Diktieren (offline)",v->voice());
+        if(phase>0)button("💡 Hilfe • Nächster Buchstabe",v->help());
         feedback=label("",16,GOLD);feedback.setVisibility(View.GONE);
         continueButton=button("✓ Verifică propoziția",v->verify());
         refreshGuide();
     }
     private void refreshGuide(){
         if(promptText==null || input==null)return;
-        String expected=model();String typed=input.getText().toString();
-        int matches=commonPrefix(typed,expected);
+        String expected=model();
+        String typed=input.getText().toString();
+        SpannableStringBuilder out=new SpannableStringBuilder();
         if(phase==0){
-            SpannableString sp=new SpannableString(expected);
-            if(matches>0)sp.setSpan(new ForegroundColorSpan(GREEN),0,matches,Spanned.SPAN_EXCLUSIVE_EXCLUSIVE);
-            promptText.setText(sp);
+            // Model text stays in its ONLY location, in gray. Each typed character
+            // replaces its corresponding model position visually.
+            int length=Math.max(expected.length(),typed.length());
+            for(int i=0;i<length;i++){
+                boolean hasTyped=i<typed.length();
+                char shown=hasTyped?typed.charAt(i):expected.charAt(i);
+                boolean right=hasTyped && i<expected.length() &&
+                      Character.toLowerCase(shown)==Character.toLowerCase(expected.charAt(i));
+                int color=hasTyped?(right?GREEN:RED):MUTED;
+                appendCharacter(out,shown,color);
+            }
         }else{
-            if(typed.length()>matches){
-                showingFirstLetter=true;
-                int at=Math.min(matches,expected.length()-1);
-                promptText.setText("Nu se potrivește aici. Următoarea literă: "+expected.charAt(at));
-                promptText.setTextColor(RED);
-            }else if(hintChars>0){
-                int visible=Math.min(expected.length(),Math.max(hintChars,matches));
-                promptText.setText("Indiciu: "+expected.substring(0,visible)+"…");
-                promptText.setTextColor(GOLD);
-            }else if(typed.isEmpty() && phase==1){
-                promptText.setText("Începe cu: "+expected.charAt(0));
-                promptText.setTextColor(MUTED);
-            }else if(matches>0){
-                promptText.setText("✓ "+matches+" litere corecte la început");
-                promptText.setTextColor(GREEN);
+            // No ghost sentence in recall/test mode: only the learner's typed
+            // letters are visible, in place, colored immediately.
+            for(int i=0;i<typed.length();i++){
+                char ch=typed.charAt(i);
+                boolean right=i<expected.length() &&
+                     Character.toLowerCase(ch)==Character.toLowerCase(expected.charAt(i));
+                appendCharacter(out,ch,right?GREEN:RED);
+            }
+            // A small, explicit character clue is added only after tapping Hilfe.
+            // It never reveals the whole solution and does not fill the editor.
+            if(hintChars>0){
+                int prefix=commonPrefix(typed,expected);
+                if(prefix<expected.length()){
+                    char next=expected.charAt(prefix);
+                    helpText.setText("💡 Nächster Buchstabe: " +
+                        (next==' ' ? "␣ (Leerzeichen)" : String.valueOf(next)));
+                    helpText.setVisibility(View.VISIBLE);
+                }else{
+                    helpText.setVisibility(View.GONE);
+                }
             }else{
-                promptText.setText("Model ascuns • încearcă singur");
-                promptText.setTextColor(MUTED);
+                helpText.setVisibility(View.GONE);
             }
         }
+        promptText.setText(out);
+    }
+    private void appendCharacter(SpannableStringBuilder out,char ch,int color){
+        int from=out.length();out.append(ch);
+        out.setSpan(new ForegroundColorSpan(color),from,out.length(),
+                    Spanned.SPAN_EXCLUSIVE_EXCLUSIVE);
     }
     private void help(){
         if(completed)return;
         receivedHelp=true;
-        String exp=model();String typed=input.getText().toString();
-        int prefix=commonPrefix(typed,exp);
-        hintChars=Math.min(exp.length(),Math.max(hintChars+1,prefix+1));
+        hintChars++;
         refreshGuide();
     }
     private void verify(){
@@ -210,7 +259,7 @@ public class LearningActivity extends Activity {
             receivedHelp=true;
             int p=commonPrefix(typed,model());
             String hint=p<model().length()?"La poziția "+(p+1)+" trebuie «"+model().charAt(p)+"». ":"";
-            feedback.setText("Mai încearcă. "+hint+"Folosește AJUTOR dacă ai nevoie.");
+            feedback.setText("Noch einmal! "+hint+"\nREGULĂ: "+card().optString("explain")+"\nTRADUCERE: "+card().optString("translation"));
             feedback.setTextColor(GOLD);
             refreshGuide();
             return;
@@ -221,7 +270,7 @@ public class LearningActivity extends Activity {
             else{assisted++;save(false);feedback.setText("✓ Corect, dar cu ajutor. Revine la antrenament, fără bifă finală.");}
         }else feedback.setText(phase==0?"✓ Copiat corect! Acum următoarea situație.":"✓ Corect! Continuăm, apoi verificăm din memorie.");
         feedback.setTextColor(GREEN);
-        continueButton.setText("Următoarea →");
+        continueButton.setText("Weiter →");
         continueButton.setOnClickListener(v->advance());
     }
     private void advance(){
