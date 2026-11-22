@@ -31,7 +31,7 @@ public class PersonalLibraryActivity extends Activity {
     private LinearLayout root,results;
     private EditText materialInput,search;
     private int dp(int n){return Math.round(n*getResources().getDisplayMetrics().density);}
-    @Override public void onCreate(Bundle b){super.onCreate(b);database=new PersonalLibraryDatabase(this);engine=new PersonalKnowledgeEngine(this);showLibrary();}
+    @Override public void onCreate(Bundle b){super.onCreate(b);database=new PersonalLibraryDatabase(this);engine=new PersonalKnowledgeEngine(this);if(getIntent().getBooleanExtra("show_review",false))showReview();else showLibrary();}
     private GradientDrawable panel(){GradientDrawable d=new GradientDrawable();d.setColor(CARD);d.setCornerRadius(dp(12));d.setStroke(dp(1),BORDER);return d;}
     private TextView text(LinearLayout p,String value,int size,int color,boolean bold){
         TextView t=new TextView(this);t.setText(value);t.setTextColor(color);t.setTextSize(size);t.setPadding(dp(7),dp(8),dp(7),dp(8));
@@ -58,7 +58,9 @@ public class PersonalLibraryActivity extends Activity {
         search=field(root,"🔎 In eigenen Einträgen suchen ...",false);
         results=new LinearLayout(this);results.setOrientation(LinearLayout.VERTICAL);root.addView(results);
         search.addTextChangedListener(new TextWatcher(){public void beforeTextChanged(CharSequence s,int st,int n,int a){}public void onTextChanged(CharSequence s,int st,int b,int c){render(s.toString());}public void afterTextChanged(Editable e){}});
-        render("");button(root,"← Zurück",v->finish());
+        render("");
+        button(root,"🔎 Nicht erkannte Sätze",v->showReview());
+        button(root,"← Zurück",v->finish());
     }
     private void saveMaterial(){
         final String original=materialInput.getText().toString().trim();
@@ -67,11 +69,25 @@ public class PersonalLibraryActivity extends Activity {
         LinearLayout frame=new LinearLayout(this);frame.setOrientation(LinearLayout.VERTICAL);frame.setPadding(dp(16),dp(6),dp(16),dp(6));
         text(frame,"ORIGINAL (unverändert):\n"+original,17,TEXT,true);
         text(frame,"Automatisch erkannt: "+a.level+(a.confident?" (geschätzt)":" (unsicher)")+"\nVerb: "+(a.verb.isEmpty()?"nicht erkannt":a.verb)+"\nGrammatik: "+a.grammar+"\nKasus: "+a.caseName+"\n"+a.caseReason+"\nRegister: "+a.register+"\nBereich: "+a.category,14,MUTED,false);
+        if(!a.confident || "Grundstruktur".equals(a.grammar) || (a.caseName.startsWith("nicht eindeutig") && a.caseReason.contains("Wechsel"))){
+            text(frame,"⚠ Nicht sicher erkannt: "+(a.verb.isEmpty()?"Verb nicht erkannt; ":"")
+                +(a.caseName.startsWith("nicht eindeutig")?"Kasus nicht eindeutig; ":"")
+                +"Grammatik/Niveau bitte prüfen. Der Satz kommt in die Prüfliste.",14,GOLD,true);
+        }
         text(frame,"Geprüfte neue Varianten: "+engine.variants(original).size()+". Der Originalsatz bleibt unverändert.",13,GOLD,false);
         new AlertDialog.Builder(this).setTitle("Automatisch einordnen und speichern").setView(frame)
             .setPositiveButton("Speichern",(dialog,which)->{
                 long id=database.addMaterial(original);
-                if(id>0)showLibrary();
+                if(id>0){
+                    if(!a.confident || "Grundstruktur".equals(a.grammar)
+                        || (a.caseName.startsWith("nicht eindeutig") && a.caseReason.contains("Wechsel"))){
+                        String reason=(a.verb.isEmpty()?"Verb nicht sicher erkannt. ":"")
+                            +(a.caseName.startsWith("nicht eindeutig")?"Kasus nicht eindeutig. ":"")
+                            +"Erkannte Grammatik: "+a.grammar+". Niveau geschätzt: "+a.level;
+                        ReviewJournal.add(this,id,original,reason);
+                    }
+                    showLibrary();
+                }
                 else new AlertDialog.Builder(this).setMessage("Speichern fehlgeschlagen.").setPositiveButton("OK",null).show();
             }).setNegativeButton("Abbrechen",null).show();
     }
@@ -103,6 +119,24 @@ public class PersonalLibraryActivity extends Activity {
             }
         }catch(Exception ex){text(results,"Fehler beim Laden der Sammlung.",15,MUTED,false);}
         if(count==0)text(results,"Keine passenden Einträge.",15,MUTED,false);
+    }
+    private void showReview(){
+        ScrollView scroll=new ScrollView(this);scroll.setBackgroundColor(BG);
+        root=new LinearLayout(this);root.setOrientation(LinearLayout.VERTICAL);
+        root.setPadding(dp(20),dp(25),dp(20),dp(30));scroll.addView(root);setContentView(scroll);
+        text(root,"DEUTSCHMEISTER",18,GOLD,true).setGravity(Gravity.CENTER);
+        text(root,"🔎 Nicht erkannte Sätze",23,TEXT,true);
+        text(root,"Hier stehen Sätze, bei denen die Offline-Regeln keine sichere Zuordnung gefunden haben. Die Originale bleiben unverändert.",14,MUTED,false);
+        java.util.List<ReviewJournal.Entry> items=ReviewJournal.all(this);
+        text(root,items.size()+" offene Einträge",15,GOLD,true);
+        for(ReviewJournal.Entry e:items){
+            LinearLayout card=new LinearLayout(this);card.setOrientation(LinearLayout.VERTICAL);
+            card.setPadding(dp(12),dp(10),dp(12),dp(10));card.setBackground(panel());
+            LinearLayout.LayoutParams lp=new LinearLayout.LayoutParams(-1,-2);lp.setMargins(0,dp(8),0,dp(8));root.addView(card,lp);
+            text(card,e.sentence,17,TEXT,true);text(card,e.reason,14,MUTED,false);
+            button(card,"✓ Als geprüft markieren",v->{ReviewJournal.remove(this,e.id);showReview();});
+        }
+        button(root,"← Zurück",v->{getIntent().removeExtra("show_review");showLibrary();});
     }
     @Override protected void onDestroy(){if(database!=null)database.close();super.onDestroy();}
 }

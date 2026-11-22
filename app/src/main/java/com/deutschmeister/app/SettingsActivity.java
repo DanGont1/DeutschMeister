@@ -1,6 +1,11 @@
 package com.deutschmeister.app;
 
 import android.app.Activity;
+import android.app.AlertDialog;
+import android.content.Intent;
+import android.net.Uri;
+import java.io.InputStream;
+import java.io.OutputStream;
 import android.content.SharedPreferences;
 import android.content.res.ColorStateList;
 import android.graphics.Color;
@@ -30,6 +35,7 @@ import java.util.Locale;
 
 /** User preferences. All controls and labels are German. */
 public class SettingsActivity extends Activity {
+    private static final int EXPORT_CODE=791, IMPORT_CODE=792;
     private final int BG=Color.rgb(10,17,31),GOLD=Color.rgb(215,177,105),CARD=Color.rgb(29,43,63),BORDER=Color.rgb(74,95,120),WHITE=Color.rgb(239,243,249);
     private SharedPreferences prefs;
     private TextToSpeech previewTts;
@@ -91,9 +97,54 @@ public class SettingsActivity extends Activity {
         String lang=prefs.getString("translation","de");spinner.setSelection("ro".equals(lang)?1:"en".equals(lang)?2:0);
         text(pane,"Weitere Sprachen können später als Offline-Pakete ergänzt werden.",13,Color.rgb(174,189,206),false);
         buildTestSettings(pane);
+        text(pane,"DATENSICHERUNG UND ANALYSE",18,GOLD,true);
+        text(pane,"Sichere deine persönlichen Sätze, Lernstände, Wiederholungen und Einstellungen als lokale JSON-Datei. Kein Internet nötig.",14,WHITE,false);
+        Button export=action("💾 Backup erstellen");pane.addView(export);export.setOnClickListener(v->createBackup());
+        Button restore=action("📂 Backup wiederherstellen");pane.addView(restore);restore.setOnClickListener(v->chooseBackup());
+        Button journal=action("🔎 Nicht erkannte Sätze • Prüfliste");pane.addView(journal);
+        journal.setOnClickListener(v->{Intent i=new Intent(this,PersonalLibraryActivity.class);i.putExtra("show_review",true);startActivity(i);});
         Button save=action("✓ Einstellungen speichern");pane.addView(save);
         save.setOnClickListener(v->{prefs.edit().putString("translation",spinner.getSelectedItemPosition()==1?"ro":spinner.getSelectedItemPosition()==2?"en":"de").apply();saveVoicePreferences();NotificationScheduler.scheduleAll(this);finish();});
         Button back=action("← Zurück");pane.addView(back);back.setOnClickListener(v->finish());
+    }
+    private void createBackup(){
+        Intent intent=new Intent(Intent.ACTION_CREATE_DOCUMENT);
+        intent.addCategory(Intent.CATEGORY_OPENABLE);intent.setType("application/json");
+        intent.putExtra(Intent.EXTRA_TITLE,"DeutschMeister_Backup.json");
+        startActivityForResult(intent,EXPORT_CODE);
+    }
+    private void chooseBackup(){
+        Intent intent=new Intent(Intent.ACTION_OPEN_DOCUMENT);intent.addCategory(Intent.CATEGORY_OPENABLE);
+        intent.setType("application/json");startActivityForResult(intent,IMPORT_CODE);
+    }
+    @Override protected void onActivityResult(int request,int result,Intent data){
+        super.onActivityResult(request,result,data);
+        if(result!=RESULT_OK||data==null||data.getData()==null)return;
+        Uri uri=data.getData();
+        if(request==EXPORT_CODE){
+            try(OutputStream out=getContentResolver().openOutputStream(uri)){
+                if(out==null)throw new Exception("Datei konnte nicht geöffnet werden");
+                byte[] bytes=LocalBackup.exportData(this).toString(2).getBytes(java.nio.charset.StandardCharsets.UTF_8);
+                out.write(bytes);out.flush();
+                Toast.makeText(this,"Backup gespeichert ("+bytes.length+" Bytes).",Toast.LENGTH_LONG).show();
+            }catch(Exception e){new AlertDialog.Builder(this).setTitle("Backup fehlgeschlagen").setMessage(e.getMessage()).setPositiveButton("OK",null).show();}
+        }else if(request==IMPORT_CODE){
+            try(InputStream in=getContentResolver().openInputStream(uri)){
+                if(in==null)throw new Exception("Datei konnte nicht gelesen werden");
+                java.io.ByteArrayOutputStream out=new java.io.ByteArrayOutputStream();byte[] b=new byte[8192];int n;
+                while((n=in.read(b))!=-1){if(out.size()+n>12_000_000)throw new Exception("Backup ist zu groß");out.write(b,0,n);}
+                final org.json.JSONObject json=new org.json.JSONObject(new String(out.toByteArray(),java.nio.charset.StandardCharsets.UTF_8));
+                LocalBackup.validate(json);
+                new AlertDialog.Builder(this).setTitle("Backup wiederherstellen?")
+                  .setMessage("Achtung: Bestehende persönliche Einträge und Lernstände werden durch die Daten aus dieser Datei ersetzt. Die App danach neu öffnen.")
+                  .setNegativeButton("Abbrechen",null)
+                  .setPositiveButton("Wiederherstellen",(d,w)->{
+                      try{LocalBackup.restoreData(this,json);NotificationScheduler.scheduleAll(this);
+                          Toast.makeText(this,"Wiederhergestellt. Bitte App neu starten.",Toast.LENGTH_LONG).show();finish();
+                      }catch(Exception e){new AlertDialog.Builder(this).setTitle("Wiederherstellung fehlgeschlagen").setMessage(e.getMessage()).setPositiveButton("OK",null).show();}
+                  }).show();
+            }catch(Exception e){new AlertDialog.Builder(this).setTitle("Ungültiges Backup").setMessage(e.getMessage()).setPositiveButton("OK",null).show();}
+        }
     }
     private void buildTestSettings(LinearLayout pane){
         text(pane,"TÄGLICHE TESTS",18,GOLD,true);
