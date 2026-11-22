@@ -64,19 +64,18 @@ public class PersonalLibraryActivity extends Activity {
         final String original=materialInput.getText().toString().trim();
         if(original.isEmpty()){materialInput.setError("Bitte einen Text eingeben.");return;}
         PersonalKnowledgeEngine.Analysis a=engine.analyze(original);
-        final String[] options={"Automatisch ("+a.level+")","A1","A2","B1","B2","C1"};
         LinearLayout frame=new LinearLayout(this);frame.setOrientation(LinearLayout.VERTICAL);frame.setPadding(dp(16),dp(6),dp(16),dp(6));
         text(frame,"ORIGINAL (unverändert):\n"+original,17,TEXT,true);
-        text(frame,"Niveau: "+a.level+(a.confident?" (Schätzung)":" (unsicher)")+"\nVerb: "+(a.verb.isEmpty()?"nicht erkannt":a.verb)+"\nGrammatik: "+a.grammar+"\nRegister: "+a.register+"\nBereich: "+a.category,14,MUTED,false);
-        text(frame,"Generierbare geprüfte Varianten: "+engine.variants(original).size()+". Der Originalsatz wird nicht automatisch korrigiert.",13,GOLD,false);
-        Spinner spinner=new Spinner(this);ArrayAdapter<String> adapter=new ArrayAdapter<>(this,android.R.layout.simple_spinner_dropdown_item,options);spinner.setAdapter(adapter);frame.addView(spinner);
-        new AlertDialog.Builder(this).setTitle("Eintrag speichern").setView(frame)
+        text(frame,"Automatisch erkannt: "+a.level+(a.confident?" (geschätzt)":" (unsicher)")+"\nVerb: "+(a.verb.isEmpty()?"nicht erkannt":a.verb)+"\nGrammatik: "+a.grammar+"\nKasus: "+a.caseName+"\n"+a.caseReason+"\nRegister: "+a.register+"\nBereich: "+a.category,14,MUTED,false);
+        text(frame,"Geprüfte neue Varianten: "+engine.variants(original).size()+". Der Originalsatz bleibt unverändert.",13,GOLD,false);
+        new AlertDialog.Builder(this).setTitle("Automatisch einordnen und speichern").setView(frame)
             .setPositiveButton("Speichern",(dialog,which)->{
                 long id=database.addMaterial(original);
-                if(id>0){int chosen=spinner.getSelectedItemPosition();if(chosen>0)engine.setLevel(id,options[chosen]);showLibrary();}
+                if(id>0)showLibrary();
                 else new AlertDialog.Builder(this).setMessage("Speichern fehlgeschlagen.").setPositiveButton("OK",null).show();
             }).setNegativeButton("Abbrechen",null).show();
     }
+
     private void render(String filter){if(results==null)return;results.removeAllViews();int count=0;
         try(Cursor cur=database.getAllMaterials()){
             int idCol=cur.getColumnIndexOrThrow("id"),contentCol=cur.getColumnIndexOrThrow("content");
@@ -89,7 +88,13 @@ public class PersonalLibraryActivity extends Activity {
                 LinearLayout.LayoutParams cp=new LinearLayout.LayoutParams(-1,-2);cp.setMargins(0,dp(8),0,dp(8));results.addView(card,cp);
                 text(card,lvl+" • "+a.category+" • "+a.register,14,GOLD,true);
                 text(card,original,18,TEXT,true);
-                text(card,"Verb: "+(a.verb.isEmpty()?"–":a.verb)+"  |  "+a.grammar+"\n"+(engine.isOverridden(id)?"Niveau manuell bestätigt":"Niveau automatisch geschätzt")+" • "+engine.variants(original).size()+" geprüfte Varianten",13,MUTED,false);
+                text(card,"Verb: "+(a.verb.isEmpty()?"–":a.verb)+"  |  "+a.grammar+"\nKasus: "+a.caseName+"\n"+(engine.isOverridden(id)?"Niveau manuell bestätigt":"Niveau automatisch geschätzt")+" • "+engine.variants(original).size()+" geprüfte Varianten",13,MUTED,false);
+                button(card,"⚙ Niveau korrigieren (optional)",v->{
+                    String[] levels={"A1","A2","B1","B2","C1"};
+                    new AlertDialog.Builder(this).setTitle("Niveau für diesen Satz festlegen")
+                    .setItems(levels,(dialog,selected)->{engine.setLevel(id,levels[selected]);render(search.getText().toString());})
+                    .setNegativeButton("Abbrechen",null).show();
+                });
                 button(card,"✍ Original üben",v->{Intent i=new Intent(this,LearningActivity.class);i.putExtra("practice_card_id","PERSONAL_"+id);startActivity(i);});
                 if(!engine.variants(original).isEmpty())button(card,"🔁 Varianten anzeigen",v->new AlertDialog.Builder(this).setTitle("Geprüfte Varianten").setItems(engine.variants(original).toArray(new String[0]),(dialog,n)->{
                     Intent i=new Intent(this,LearningActivity.class);i.putExtra("practice_card_id","PVAR_"+id+"_"+(n+1));startActivity(i);

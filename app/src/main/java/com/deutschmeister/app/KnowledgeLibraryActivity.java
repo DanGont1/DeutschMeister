@@ -28,13 +28,19 @@ import java.util.Locale;
 public final class KnowledgeLibraryActivity extends Activity {
     private static final int BG=Color.rgb(10,17,31), PANEL=Color.rgb(29,43,63), BORDER=Color.rgb(63,82,108), GOLD=Color.rgb(215,177,105), WHITE=Color.rgb(239,243,249), MUTED=Color.rgb(174,189,206), GREEN=Color.rgb(113,204,167);
     private JSONArray entries=new JSONArray();
+    private JSONArray cases=new JSONArray();
     private LinearLayout root, results;
     private String section="", level="";
     private int dp(int n){return Math.round(n*getResources().getDisplayMetrics().density);}
     @Override public void onCreate(Bundle b){super.onCreate(b);try(InputStream in=getAssets().open("knowledge_library_v32.json");ByteArrayOutputStream out=new ByteArrayOutputStream()){
         byte[] buf=new byte[4096];int n;while((n=in.read(buf))!=-1)out.write(buf,0,n);
         entries=new JSONObject(new String(out.toByteArray(),StandardCharsets.UTF_8)).getJSONArray("entries");
-    }catch(Exception e){}showIndex();}
+    }catch(Exception e){}
+        try(InputStream in=getAssets().open("grammar_cases_v34.json");ByteArrayOutputStream out=new ByteArrayOutputStream()){
+            byte[] b=new byte[4096];int n;while((n=in.read(b))!=-1)out.write(b,0,n);
+            cases=new JSONObject(new String(out.toByteArray(),StandardCharsets.UTF_8)).getJSONArray("entries");
+        }catch(Exception ignored){}
+        if(getIntent().getBooleanExtra("open_cases",false))showCases();else showIndex();}
     private GradientDrawable shape(){GradientDrawable d=new GradientDrawable();d.setColor(PANEL);d.setCornerRadius(dp(11));d.setStroke(dp(1),BORDER);return d;}
     private void screen(String title){ScrollView scroll=new ScrollView(this);scroll.setFillViewport(false);scroll.setBackgroundColor(BG);
         root=new LinearLayout(this);root.setOrientation(LinearLayout.VERTICAL);root.setPadding(dp(18),dp(26),dp(18),dp(35));scroll.addView(root);setContentView(scroll);
@@ -47,11 +53,33 @@ public final class KnowledgeLibraryActivity extends Activity {
     private void showIndex(){section="";level="";screen("📖 Wissensbibliothek A1–C1");text(root,"Wähle einen Bereich. In jedem Bereich kannst du suchen und Beispielsätze öffnen.",15,MUTED,false);
         text(root,"GRAMMATIK NACH NIVEAU",15,GOLD,true);
         for(String lvl:new String[]{"A1","A2","B1","B2","C1"})btn(root,lvl+"  •  "+count("Grammatik",lvl)+" Regeln",v->showSection("Grammatik",lvl));
+        btn(root,"⚖ Kasus, Artikel & Satzbau • Regeln und Beispiele",v->showCases());
         text(root,"WORTSCHATZ UND PRÜFUNG",15,GOLD,true);
         for(String k:new String[]{"Verben","Wortschatz","Forum-Redemittel","Beschwerde/E-Mail"})btn(root,k+"  •  "+count(k,"")+" Einträge",v->showSection(k,""));
         btn(root,"➕ Eigene Wörter und Sätze",v->startActivity(new Intent(this,PersonalLibraryActivity.class)));
         btn(root,"Meine Sammlung • eigene Wörter und Sätze",v->showPersonal());
         btn(root,"← Zurück",v->finish());}
+    private void showCases(){section="Kasus";level="";screen("⚖ Kasus, Artikel & Satzbau");
+        text(root,"Regeln auf Deutsch. Die Erkennung deiner Sätze verwendet eindeutige Muster; bei Zweifeln bleibt der Kasus offen.",14,MUTED,false);
+        EditText search=new EditText(this);search.setSingleLine(true);search.setTextColor(WHITE);search.setHintTextColor(MUTED);
+        search.setHint("🔎 Akkusativ, Dativ, Genitiv, Präposition ...");root.addView(search);
+        results=new LinearLayout(this);results.setOrientation(LinearLayout.VERTICAL);root.addView(results);
+        search.addTextChangedListener(new TextWatcher(){public void beforeTextChanged(CharSequence s,int st,int c,int a){}public void onTextChanged(CharSequence s,int st,int b,int c){renderCases(s.toString());}public void afterTextChanged(Editable e){}});
+        renderCases("");btn(root,"← Zurück zur Übersicht",v->showIndex());
+    }
+    private void renderCases(String q){results.removeAllViews();int matches=0;
+        for(int i=0;i<cases.length();i++){JSONObject e=cases.optJSONObject(i);if(e==null)continue;
+            String hay=(e.optString("title")+" "+e.optString("explain")+" "+e.optString("example")+" "+e.optString("tags")).toLowerCase(Locale.GERMAN);
+            if(!hay.contains(q.toLowerCase(Locale.GERMAN)))continue;matches++;
+            LinearLayout card=new LinearLayout(this);card.setOrientation(LinearLayout.VERTICAL);card.setPadding(dp(10),dp(8),dp(10),dp(8));card.setBackground(shape());
+            LinearLayout.LayoutParams cp=new LinearLayout.LayoutParams(-1,-2);cp.setMargins(0,dp(7),0,dp(7));results.addView(card,cp);
+            text(card,e.optString("level")+" • "+e.optString("title"),17,GOLD,true);
+            text(card,e.optString("explain"),15,MUTED,false);
+            text(card,"Beispiel: "+e.optString("example"),16,WHITE,false);
+            btn(card,"✍ Satz üben",v->{Intent in=new Intent(this,LearningActivity.class);in.putExtra("practice_card_id","RULE34_"+e.optString("id"));startActivity(in);});
+        }
+        if(matches==0)text(results,"Keine Einträge gefunden.",15,MUTED,false);
+    }
     private void showPersonal(){section="Meine Sammlung";level="";screen("📘 Meine Sammlung");
         text(root,"Eigene Einträge aus deinem Gerät. Neue Sätze kannst du im Bereich Eigene Wörter & Sätze hinzufügen.",14,MUTED,false);
         EditText search=new EditText(this);search.setSingleLine(true);search.setTextColor(WHITE);search.setHintTextColor(MUTED);search.setHint("Suchen ...");root.addView(search);
@@ -115,7 +143,7 @@ public final class KnowledgeLibraryActivity extends Activity {
                     ||("Forum-Redemittel".equals(section)&&"Forum".equals(a.category))
                     ||("Beschwerde/E-Mail".equals(section)&&"formell".equals(a.register));
                 if(!relevant)continue;
-                String hay=(original+" "+lv+" "+a.verb+" "+a.grammar+" "+a.register).toLowerCase(Locale.GERMAN);
+                String hay=(original+" "+lv+" "+a.verb+" "+a.grammar+" "+a.caseName+" "+a.register).toLowerCase(Locale.GERMAN);
                 if(!hay.contains(query.toLowerCase(Locale.GERMAN)))continue;
                 found++;
                 LinearLayout card=new LinearLayout(this);card.setOrientation(LinearLayout.VERTICAL);card.setPadding(dp(8),dp(7),dp(8),dp(7));card.setBackground(shape());

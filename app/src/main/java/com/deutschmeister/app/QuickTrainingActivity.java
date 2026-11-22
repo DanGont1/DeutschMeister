@@ -95,6 +95,20 @@ public class QuickTrainingActivity extends Activity {
             }
 
         }catch(Exception e){makeScreen();label("Die Übungen konnten nicht geladen werden.",20,RED);return;}
+        try(InputStream gi=getAssets().open("grammar_cases_v34.json");ByteArrayOutputStream go=new ByteArrayOutputStream()){
+            byte[] buf=new byte[4096];int count;while((count=gi.read(buf))!=-1)go.write(buf,0,count);
+            JSONArray rules=new JSONObject(new String(go.toByteArray(),StandardCharsets.UTF_8)).getJSONArray("entries");
+            for(int k=0;k<rules.length();k++){
+                JSONObject rule=rules.optJSONObject(k);if(rule==null)continue;
+                JSONObject exercise=new JSONObject();
+                exercise.put("id","RULE34_"+rule.optString("id"));
+                exercise.put("mode","A");exercise.put("level",rule.optString("level"));
+                exercise.put("title",rule.optString("title"));exercise.put("explain",rule.optString("explain"));
+                exercise.put("model",rule.optString("example"));exercise.put("translation","");
+                exercise.put("accepted",new JSONArray());
+                cards.put(exercise);
+            }
+        }catch(Exception ignored){}
         PersonalKnowledgeEngine personalEngine=new PersonalKnowledgeEngine(this);
         try(PersonalLibraryDatabase db=new PersonalLibraryDatabase(this);android.database.Cursor cur=db.getAllMaterials()){
             int idCol=cur.getColumnIndexOrThrow("id"),contentCol=cur.getColumnIndexOrThrow("content");

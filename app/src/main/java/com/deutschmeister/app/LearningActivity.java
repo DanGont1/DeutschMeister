@@ -70,6 +70,20 @@ public class LearningActivity extends Activity {
             byte[] b=new byte[4096]; int n;
             while((n=in.read(b))!=-1) out.write(b,0,n);
             lessons=new JSONObject(new String(out.toByteArray(),StandardCharsets.UTF_8)).getJSONArray("lessons");
+        try(InputStream gi=getAssets().open("grammar_cases_v34.json");ByteArrayOutputStream go=new ByteArrayOutputStream()){
+            byte[] buf=new byte[4096];int count;while((count=gi.read(buf))!=-1)go.write(buf,0,count);
+            JSONArray rules=new JSONObject(new String(go.toByteArray(),StandardCharsets.UTF_8)).getJSONArray("entries");
+            for(int k=0;k<rules.length();k++){
+                JSONObject rule=rules.optJSONObject(k);if(rule==null)continue;
+                JSONObject exercise=new JSONObject();
+                exercise.put("id","RULE34_"+rule.optString("id"));
+                exercise.put("mode","A");exercise.put("level",rule.optString("level"));
+                exercise.put("title",rule.optString("title"));exercise.put("explain",rule.optString("explain"));
+                exercise.put("model",rule.optString("example"));exercise.put("translation","");
+                exercise.put("accepted",new JSONArray());
+                lessons.put(exercise);
+            }
+        }catch(Exception ignored){}
             PersonalKnowledgeEngine personalEngine=new PersonalKnowledgeEngine(this);
             try(PersonalLibraryDatabase db=new PersonalLibraryDatabase(this);android.database.Cursor cur=db.getAllMaterials()){
                 int idCol=cur.getColumnIndexOrThrow("id"),contentCol=cur.getColumnIndexOrThrow("content");
@@ -114,6 +128,7 @@ public class LearningActivity extends Activity {
         button("C • Forum / Redemittel / E-Mail",v->start("C"));
         button("🔄 Wiederholen und festigen",v->start("R"));
         button("📚 Grammatik / Verben / Wortschatz / Redemittel",v->startActivity(new Intent(this,KnowledgeLibraryActivity.class)));
+        button("⚖ Kasus, Artikel & Satzbau",v->{Intent i=new Intent(this,KnowledgeLibraryActivity.class);i.putExtra("open_cases",true);startActivity(i);});
         button("➕ Eigene Wörter und Sätze",v->startActivity(new Intent(this,PersonalLibraryActivity.class)));
         button("📊 Lernfortschritt und Fehleranalyse",v->startActivity(new Intent(this,LearningAnalyticsActivity.class)));
         bottomBack(v->backToQuick());

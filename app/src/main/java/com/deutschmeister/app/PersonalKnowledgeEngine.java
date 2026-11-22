@@ -16,6 +16,7 @@ public final class PersonalKnowledgeEngine {
     public PersonalKnowledgeEngine(Context c){prefs=c.getSharedPreferences("personal_knowledge_v33",Context.MODE_PRIVATE);}
     public static final class Analysis {
         public String level="A1", register="neutral", verb="", grammar="Grundstruktur", category="Alltag";
+        public String caseName="nicht eindeutig", caseReason="", tags="";
         public boolean confident=false;
         public String detail="Keine sichere grammatische Zuordnung. Niveau bitte überprüfen.";
     }
@@ -43,6 +44,31 @@ public final class PersonalKnowledgeEngine {
         if(has(s,"\\b(sich bewerben|beworben|bewerbe|bewirbt)\\b"))raise(a,2,"Reflexives Verb / Präposition");
         if(has(s,"\\b(meiner meinung nach|ich bin der ansicht|zusammenfassend|ein wesentlicher vorteil)\\b")){raise(a,3,"Redemittel: Meinung und Argumentation");a.category="Forum";}
         if(has(s,"\\b(ich wohne|ich heiße|ich bin|ich habe|ich lerne)\\b") && rank(a.level)==0){a.grammar="Präsens / einfacher Hauptsatz";a.confident=true;}
+        // Kasus: only assign when a distinct, curated indicator is present.
+        // A preposition such as "in" alone is not sufficient: Wechselpräposition!
+        if(has(s,"\\b(mit|bei|seit|von|zu|aus|nach|gegenüber)\\s+(dem|der|einem|einer|meinem|meiner|dir|mir|ihm|ihr)\\b")) {
+            a.caseName="Dativ"; a.caseReason="Dativpräposition mit erkennbarem Artikel oder Pronomen";
+        } else if(has(s,"\\b(für|durch|ohne|gegen|um)\\s+(den|einen|meinen|ihn|mich|dich)\\b")) {
+            a.caseName="Akkusativ"; a.caseReason="Akkusativpräposition mit erkennbarem Artikel oder Pronomen";
+        } else if(has(s,"\\b(wegen|während|trotz|aufgrund|innerhalb|außerhalb)\\s+(des|eines|meines|dieses)\\b")) {
+            a.caseName="Genitiv"; a.caseReason="Genitivpräposition mit eindeutigem Genitivartikel";
+            raise(a,2,"Genitivkonstruktion");
+        } else if(has(s,"\\b(in|auf|an|unter|über|vor|hinter|neben|zwischen)\\s+(dem|der|einem|einer)\\b")) {
+            a.caseName="Dativ"; a.caseReason="Wechselpräposition mit sichtbarer Dativform (Ort)";
+        } else if(has(s,"\\b(in|auf|an|unter|über|vor|hinter|neben|zwischen)\\s+(den|einen|meinen)\\b")) {
+            a.caseName="Akkusativ (wahrscheinlich)"; a.caseReason="Wechselpräposition mit Akkusativform; Kontext prüfen";
+        }
+        if(has(s,"\\b(in|auf|an|unter|über|vor|hinter|neben|zwischen)\\b") && a.caseName.equals("nicht eindeutig")) {
+            a.caseReason="Wechselpräposition erkannt. Ohne eindeutigen Artikel und Kontext kein sicherer Kasus.";
+        }
+        if(has(s,"\\b(der|die|das|ein|eine|ich|du|er|sie|wir)\\b") && a.caseName.equals("nicht eindeutig") && a.caseReason.isEmpty()) {
+            a.caseReason="Nominativ/Akkusativ ohne Satzanalyse nicht sicher unterscheidbar.";
+        }
+        if(has(s,"\\b(ich wohne in|ich lebe in)\\s+[A-ZÄÖÜ]\\p{L}+")) {
+            a.caseName="Dativ (lokativ, ohne sichtbare Endung)";
+            a.caseReason="Wohnen in + Ort: Dativ bei statischer Ortsangabe; Ortsname ohne Artikel zeigt keine Kasusendung.";
+        }
+        a.tags=a.grammar+" "+a.caseName+" "+a.verb+" "+a.category;
         if(s.split("\\s+").length>16 && rank(a.level)<2)raise(a,2,"Längerer Satz (Niveau nur geschätzt)");
         return a;
     }
