@@ -1,37 +1,21 @@
 <?xml version="1.0" encoding="utf-8"?>
 <manifest xmlns:android="http://schemas.android.com/apk/res/android">
-
-    <application
-        android:allowBackup="true"
-        android:label="DeutschMeister"
+    <application android:allowBackup="true" android:label="DeutschMeister"
         android:icon="@drawable/deutschmeister_icon"
         android:roundIcon="@drawable/deutschmeister_icon"
         android:supportsRtl="true"
         android:theme="@android:style/Theme.Material.Light.NoActionBar">
-
-        <activity
-            android:name=".TrainingActivity"
-            android:exported="false" />
-        
-<activity
-    android:name=".ProgressActivity"
-    android:exported="false" />
-
-<activity
-    android:name=".PersonalLibraryActivity"
-    android:exported="false" />
-
-        <activity
-            android:name=".MainActivity"
-            android:exported="true">
-
+        <activity android:name=".QuickTrainingActivity" android:exported="true">
             <intent-filter>
-                <action android:name="android.intent.action.MAIN" />
-                <category android:name="android.intent.category.LAUNCHER" />
+                <action android:name="android.intent.action.MAIN"/>
+                <category android:name="android.intent.category.LAUNCHER"/>
             </intent-filter>
-
         </activity>
-
+        <activity android:name=".SettingsActivity" android:exported="false" />
+        <activity android:name=".LearningActivity" android:exported="false" />
+        <activity android:name=".TrainingActivity" android:exported="false" />
+        <activity android:name=".ProgressActivity" android:exported="false" />
+        <activity android:name=".PersonalLibraryActivity" android:exported="false" />
+        <activity android:name=".MainActivity" android:exported="false" />
     </application>
-
 </manifest>
