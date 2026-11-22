@@ -1,6 +1,7 @@
 package com.deutschmeister.app;
 
 import android.app.Activity;
+import android.app.AlertDialog;
 import android.content.Intent;
 import android.content.SharedPreferences;
 import android.content.res.ColorStateList;
@@ -65,7 +66,7 @@ public class LearningActivity extends Activity {
             if(getIntent().getBooleanExtra("review_only",false))start("R");
             else showMenu();
         } catch(Exception ex) {
-            createScreen();label("Biblioteca nu poate fi încărcată: "+ex.getMessage(),17,RED);
+            createScreen();label("Die Lernbibliothek konnte nicht geladen werden: "+ex.getMessage(),17,RED);
         }
     }
     private void createScreen(){
@@ -85,14 +86,14 @@ public class LearningActivity extends Activity {
     }
     private void showMenu(){
         createScreen();label("DEUTSCHMEISTER",27,GOLD).setGravity(Gravity.CENTER);
-        label("📖 Înveți → Scrii ghidat → Scrii singur → Repeți",17,Color.WHITE);
-        label("Fără grabă. Totul funcționează offline. Alege o secțiune:",15,MUTED);
-        button("A • Vocabular și gramatică",v->start("A"));
-        button("B • Întrebări ușoare → dificile",v->start("B"));
+        label("📖 Lernen → Abschreiben → Selbst schreiben → Wiederholen",17,Color.WHITE);
+        label("Lerne in deinem Tempo. Alle Übungen funktionieren offline. Wähle einen Bereich:",15,MUTED);
+        button("A • Wortschatz und Grammatik",v->start("A"));
+        button("B • Fragen: leicht → schwierig",v->start("B"));
         button("C • Forum / Redemittel / E-Mail",v->start("C"));
-        button("🔄 Repetări din memorie",v->start("R"));
-        button("📖 Reguli A1–C1 (catalog)",v->grammar());
-        button("← Înapoi",v->finish());
+        button("🔄 Wiederholen und festigen",v->start("R"));
+        button("📖 Grammatik A1–C1 (Übersicht)",v->grammar());
+        button("← Zurück",v->finish());
     }
     private String id(JSONObject c){return c.optString("id");}
     private long due(JSONObject c){return memory.getLong("due_"+id(c),0);}
@@ -115,8 +116,8 @@ public class LearningActivity extends Activity {
         }
         if(batch.isEmpty()){
             createScreen();button("← Module",v->showMenu());
-            label("✓ Nu există exerciții disponibile momentan.",21,GREEN);
-            label("Cele bifate revin când le vine rândul. Poți alege alt modul.",16,MUTED);
+            label("✓ Zurzeit sind keine Übungen verfügbar.",21,GREEN);
+            label("Gelernte Sätze werden später wiederholt. Du kannst einen anderen Bereich wählen.",16,MUTED);
         }else render();
     }
     private JSONObject card(){return batch.get(index);}
@@ -140,11 +141,11 @@ public class LearningActivity extends Activity {
         JSONObject c=card();
         label("DEUTSCHMEISTER",24,GOLD).setGravity(Gravity.CENTER);
         label("📘 "+c.optString("title"),22,Color.WHITE);
-        label("Situație "+(index+1)+"/"+batch.size()+"  •  "+
-            (phase==0?"1/3 • Cu model":phase==1?"2/3 • Cu ajutor":"3/3 • Din memorie"),16,GOLD);
-        if(phase==0)label("Scrie propoziția de mai jos. Literele corecte devin verzi pe măsură ce tastezi.",16,MUTED);
-        else if(phase==1)label("Încearcă din memorie. Apeși AJUTOR doar dacă te blochezi.",16,MUTED);
-        else label("Verificarea finală: scrie fără să vezi modelul. Dacă folosești ajutor, o vei repeta.",16,MUTED);
+        label("Aufgabe "+(index+1)+"/"+batch.size()+"  •  "+
+            (phase==0?"1/3 • Mit Vorlage":phase==1?"2/3 • Mit Hilfe":"3/3 • Aus dem Gedächtnis"),16,GOLD);
+        if(phase==0)label("Schreibe den Satz ab. Richtige Buchstaben werden grün, falsche rot.",16,MUTED);
+        else if(phase==1)label("Schreibe aus dem Gedächtnis. Wenn du nicht weiterweißt, tippe auf Hilfe.",16,MUTED);
+        else label("Abschlusstest: Schreibe ohne Vorlage. Mit Hilfe wird der Satz erneut geübt.",16,MUTED);
         label("DEIN VOLLSTÄNDIGER SATZ:",16,GOLD);
         // The learner sees exactly ONE writing line. A transparent editor accepts text,
         // and a non-interactive label paints typed letters green/red over that editor.
@@ -189,10 +190,10 @@ public class LearningActivity extends Activity {
             @Override public void onTextChanged(CharSequence s,int start,int before,int count){refreshGuide();}
             @Override public void afterTextChanged(Editable e){}
         });
-        button("🎤 Diktieren (offline)",v->voice());
+        button("🎤 Satz diktieren (offline)",v->voice());
         if(phase>0)button("💡 Hilfe • Nächster Buchstabe",v->help());
         feedback=label("",16,GOLD);feedback.setVisibility(View.GONE);
-        continueButton=button("✓ Verifică propoziția",v->verify());
+        continueButton=button("✓ Satz prüfen",v->verify());
         refreshGuide();
     }
     private void refreshGuide(){
@@ -253,22 +254,22 @@ public class LearningActivity extends Activity {
     private void verify(){
         if(completed)return;
         String typed=input.getText().toString().trim();
-        if(typed.isEmpty()){Toast.makeText(this,"Scrie mai întâi propoziția.",Toast.LENGTH_SHORT).show();return;}
+        if(typed.isEmpty()){Toast.makeText(this,"Schreibe zuerst einen Satz.",Toast.LENGTH_SHORT).show();return;}
         feedback.setVisibility(View.VISIBLE);
         if(!correct(typed)){
             receivedHelp=true;
             int p=commonPrefix(typed,model());
-            String hint=p<model().length()?"La poziția "+(p+1)+" trebuie «"+model().charAt(p)+"». ":"";
-            feedback.setText("Noch einmal! "+hint+"\nREGULĂ: "+card().optString("explain")+"\nTRADUCERE: "+card().optString("translation"));
+            String hint=p<model().length()?"An Position "+(p+1)+" steht «"+model().charAt(p)+"». ":"";
+            feedback.setText("Noch einmal! "+hint+"\nREGEL (RO): "+card().optString("explain")+"\nÜBERSETZUNG (RO): "+card().optString("translation"));
             feedback.setTextColor(GOLD);
             refreshGuide();
             return;
         }
         completed=true;input.setEnabled(false);
         if(phase==2){
-            if(!receivedHelp){passes++;save(true);feedback.setText("✅ Reușit FĂRĂ AJUTOR! Bifat și programat pentru repetare.");}
-            else{assisted++;save(false);feedback.setText("✓ Corect, dar cu ajutor. Revine la antrenament, fără bifă finală.");}
-        }else feedback.setText(phase==0?"✓ Copiat corect! Acum următoarea situație.":"✓ Corect! Continuăm, apoi verificăm din memorie.");
+            if(!receivedHelp){passes++;save(true);feedback.setText("✅ Ohne Hilfe geschafft! Die Wiederholung ist geplant.");}
+            else{assisted++;save(false);feedback.setText("✓ Richtig, aber mit Hilfe. Der Satz kommt noch einmal.");}
+        }else feedback.setText(phase==0?"✓ Richtig abgeschrieben! Weiter zur nächsten Aufgabe.":"✓ Richtig! Danach überprüfen wir dein Gedächtnis.");
         feedback.setTextColor(GREEN);
         continueButton.setText("Weiter →");
         continueButton.setOnClickListener(v->advance());
@@ -290,17 +291,17 @@ public class LearningActivity extends Activity {
                 .putLong("due_"+id(c),System.currentTimeMillis()+delay).apply();
     }
     private void summary(){
-        createScreen();label("✅ Runda completă",25,GOLD);
-        label("Scrise independent: "+passes+" / "+batch.size(),20,GREEN);
-        label("Cu ajutor: "+assisted,18,Color.WHITE);
-        label("Ce ai făcut singur revine după 1, 3, 7, 14 sau 30 de zile. Ce ai făcut cu ajutor revine în următoarea sesiune.",16,MUTED);
-        button("→ Alte cinci situații",v->newBatch());
+        createScreen();label("✅ Übungsrunde abgeschlossen",25,GOLD);
+        label("Ohne Hilfe geschrieben: "+passes+" / "+batch.size(),20,GREEN);
+        label("Mit Hilfe: "+assisted,18,Color.WHITE);
+        label("Selbstständig gelöste Sätze kommen nach 1, 3, 7, 14 oder 30 Tagen wieder. Sätze mit Hilfe übst du erneut.",16,MUTED);
+        button("→ Fünf weitere Aufgaben",v->newBatch());
         button("← Module",v->showMenu());
     }
     private void grammar(){
         createScreen();button("← Module",v->showMenu());
-        label("📖 Reguli A1–C1",23,GOLD);
-        label("Catalogul actual cuprinde doar lecțiile deja scrise. Nu este încă o gramatică exhaustivă.",16,MUTED);
+        label("📖 Grammatik A1–C1",23,GOLD);
+        label("Diese Übersicht enthält die bisher erstellten Regeln. Sie ist noch kein vollständiges Grammatikwerk.",16,MUTED);
         for(String level:new String[]{"A1","A2","B1","B2","C1"}){
             label("NIVEL "+level,18,GOLD);
             for(int i=0;i<lessons.length();i++){
@@ -315,16 +316,48 @@ public class LearningActivity extends Activity {
         Intent i=new Intent(RecognizerIntent.ACTION_RECOGNIZE_SPEECH);
         i.putExtra(RecognizerIntent.EXTRA_LANGUAGE_MODEL,RecognizerIntent.LANGUAGE_MODEL_FREE_FORM);
         i.putExtra(RecognizerIntent.EXTRA_LANGUAGE,"de-DE");
+        i.putExtra(RecognizerIntent.EXTRA_LANGUAGE_PREFERENCE,"de-DE");
+        i.putExtra(RecognizerIntent.EXTRA_MAX_RESULTS,5);
         i.putExtra(RecognizerIntent.EXTRA_PREFER_OFFLINE,true);
-        try{startActivityForResult(i,VOICE_REQUEST);}catch(Exception ex){
-            Toast.makeText(this,"Nu există motor de recunoaștere offline instalat.",Toast.LENGTH_LONG).show();
+        try {startActivityForResult(i,VOICE_REQUEST);} catch(Exception ex) {
+            Toast.makeText(this,"Keine Offline-Spracherkennung verfügbar. Deutsches Sprachpaket prüfen.",Toast.LENGTH_LONG).show();
         }
+    }
+    /** Speech-to-text is an estimate, not a reliable assessment of pronunciation.
+        Show alternatives and let the learner confirm what was actually said. */
+    private void chooseSpeechResult(ArrayList<String> raw){
+        ArrayList<String> options=new ArrayList<>();
+        for(String s:raw){
+            if(s==null||s.trim().isEmpty())continue;
+            boolean duplicate=false;
+            for(String old:options)if(normalize(old).equals(normalize(s)))duplicate=true;
+            if(!duplicate)options.add(s.trim());
+        }
+        if(options.isEmpty())return;
+        // Matching a saved answer is used only to prioritize a speech hypothesis;
+        // never silently replace the user's speech by the model answer.
+        int matching=-1;
+        for(int n=0;n<options.size();n++)if(correct(options.get(n))){matching=n;break;}
+        if(matching>0){String candidate=options.remove(matching);options.add(0,candidate);}
+        String[] choices=options.toArray(new String[0]);
+        new AlertDialog.Builder(this)
+            .setTitle("Was wurde erkannt?")
+            .setMessage("Die Spracherkennung kann Fehler machen. Wähle deinen gesprochenen Satz. Du kannst den Text danach korrigieren.")
+            .setSingleChoiceItems(choices,0,(dialog,which)->{
+                // The selection itself does not grade anything.
+                input.setText(choices[which]);
+                input.setSelection(input.length());
+                dialog.dismiss();
+                Toast.makeText(this,"Text prüfen oder korrigieren, dann auf „Satz prüfen“ tippen.",Toast.LENGTH_LONG).show();
+            })
+            .setNegativeButton("Abbrechen",(dialog,which)->dialog.dismiss())
+            .show();
     }
     @Override protected void onActivityResult(int request,int result,Intent data){
         super.onActivityResult(request,result,data);
         if(request==VOICE_REQUEST && result==RESULT_OK && data!=null && input!=null && input.isEnabled()){
             ArrayList<String> found=data.getStringArrayListExtra(RecognizerIntent.EXTRA_RESULTS);
-            if(found!=null && !found.isEmpty())input.setText(found.get(0));
+            if(found!=null && !found.isEmpty())chooseSpeechResult(found);
         }
     }
 }
