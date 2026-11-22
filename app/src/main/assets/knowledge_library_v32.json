@@ -1,0 +1,2215 @@
+{
+  "version": 32,
+  "entries": [
+    {
+      "id": "KB0001",
+      "kind": "Grammatik",
+      "level": "A1",
+      "title": "Präsens: sein",
+      "explain": "ich bin, du bist, er ist, wir sind, ihr seid, sie sind.",
+      "example": "Ich bin heute zu Hause.",
+      "translation": "",
+      "tags": ""
+    },
+    {
+      "id": "KB0002",
+      "kind": "Grammatik",
+      "level": "A1",
+      "title": "Präsens: haben",
+      "explain": "ich habe, du hast, er hat, wir haben, ihr habt, sie haben.",
+      "example": "Wir haben heute Zeit.",
+      "translation": "",
+      "tags": ""
+    },
+    {
+      "id": "KB0003",
+      "kind": "Grammatik",
+      "level": "A1",
+      "title": "Präsens: regelmäßige Verben",
+      "explain": "Viele Verben haben die Endungen -e, -st, -t, -en, -t, -en.",
+      "example": "Ich lerne jeden Tag Deutsch.",
+      "translation": "",
+      "tags": ""
+    },
+    {
+      "id": "KB0004",
+      "kind": "Grammatik",
+      "level": "A1",
+      "title": "Verbposition im Hauptsatz",
+      "explain": "Das konjugierte Verb steht im Aussagesatz normalerweise an Position zwei.",
+      "example": "Heute arbeite ich zu Hause.",
+      "translation": "",
+      "tags": ""
+    },
+    {
+      "id": "KB0005",
+      "kind": "Grammatik",
+      "level": "A1",
+      "title": "W-Fragen",
+      "explain": "Das Fragewort steht vorn, danach folgt das konjugierte Verb.",
+      "example": "Wann beginnt der Unterricht?",
+      "translation": "",
+      "tags": ""
+    },
+    {
+      "id": "KB0006",
+      "kind": "Grammatik",
+      "level": "A1",
+      "title": "Ja-Nein-Fragen",
+      "explain": "Das konjugierte Verb steht am Anfang.",
+      "example": "Hast du morgen Zeit?",
+      "translation": "",
+      "tags": ""
+    },
+    {
+      "id": "KB0007",
+      "kind": "Grammatik",
+      "level": "A1",
+      "title": "Bestimmter Artikel",
+      "explain": "der: maskulin; die: feminin; das: neutral; Plural: die.",
+      "example": "Der Kurs beginnt heute.",
+      "translation": "",
+      "tags": ""
+    },
+    {
+      "id": "KB0008",
+      "kind": "Grammatik",
+      "level": "A1",
+      "title": "Unbestimmter Artikel",
+      "explain": "ein, eine und ein begleiten Nomen im Singular.",
+      "example": "Ich habe eine Frage.",
+      "translation": "",
+      "tags": ""
+    },
+    {
+      "id": "KB0009",
+      "kind": "Grammatik",
+      "level": "A1",
+      "title": "Pluralformen",
+      "explain": "Pluralformen sind unterschiedlich; lerne Nomen mit Artikel und Plural.",
+      "example": "Die Kollegen sind freundlich.",
+      "translation": "",
+      "tags": ""
+    },
+    {
+      "id": "KB0010",
+      "kind": "Grammatik",
+      "level": "A1",
+      "title": "Akkusativ",
+      "explain": "Nach vielen Verben steht ein Akkusativobjekt: wen oder was?",
+      "example": "Ich kaufe einen Computer.",
+      "translation": "",
+      "tags": ""
+    },
+    {
+      "id": "KB0011",
+      "kind": "Grammatik",
+      "level": "A1",
+      "title": "Negation mit nicht",
+      "explain": "Mit nicht verneint man Verben, Adjektive und Satzteile.",
+      "example": "Ich arbeite heute nicht.",
+      "translation": "",
+      "tags": ""
+    },
+    {
+      "id": "KB0012",
+      "kind": "Grammatik",
+      "level": "A1",
+      "title": "Negation mit kein",
+      "explain": "Kein verneint Nomen mit unbestimmtem oder ohne Artikel.",
+      "example": "Ich habe keine Zeit.",
+      "translation": "",
+      "tags": ""
+    },
+    {
+      "id": "KB0013",
+      "kind": "Grammatik",
+      "level": "A1",
+      "title": "Trennbare Verben",
+      "explain": "Das Präfix steht im Hauptsatz oft am Satzende.",
+      "example": "Ich stehe um sieben Uhr auf.",
+      "translation": "",
+      "tags": ""
+    },
+    {
+      "id": "KB0014",
+      "kind": "Grammatik",
+      "level": "A1",
+      "title": "Modalverb können",
+      "explain": "Ein Modalverb steht konjugiert an Position zwei; der Infinitiv am Ende.",
+      "example": "Ich kann heute länger bleiben.",
+      "translation": "",
+      "tags": ""
+    },
+    {
+      "id": "KB0015",
+      "kind": "Grammatik",
+      "level": "A1",
+      "title": "Modalverb müssen",
+      "explain": "Müssen bezeichnet eine Notwendigkeit.",
+      "example": "Wir müssen pünktlich anfangen.",
+      "translation": "",
+      "tags": ""
+    },
+    {
+      "id": "KB0016",
+      "kind": "Grammatik",
+      "level": "A2",
+      "title": "Perfekt mit haben",
+      "explain": "Viele Verben bilden das Perfekt mit haben und Partizip II.",
+      "example": "Ich habe gestern gearbeitet.",
+      "translation": "",
+      "tags": ""
+    },
+    {
+      "id": "KB0017",
+      "kind": "Grammatik",
+      "level": "A2",
+      "title": "Perfekt mit sein",
+      "explain": "Verben der Fortbewegung oder Zustandsänderung stehen häufig mit sein.",
+      "example": "Ich bin früh nach Hause gefahren.",
+      "translation": "",
+      "tags": ""
+    },
+    {
+      "id": "KB0018",
+      "kind": "Grammatik",
+      "level": "A2",
+      "title": "Präteritum von sein",
+      "explain": "ich war, du warst, er war, wir waren.",
+      "example": "Gestern war ich krank.",
+      "translation": "",
+      "tags": ""
+    },
+    {
+      "id": "KB0019",
+      "kind": "Grammatik",
+      "level": "A2",
+      "title": "Präteritum von haben",
+      "explain": "ich hatte, du hattest, er hatte, wir hatten.",
+      "example": "Früher hatte ich weniger Freizeit.",
+      "translation": "",
+      "tags": ""
+    },
+    {
+      "id": "KB0020",
+      "kind": "Grammatik",
+      "level": "A2",
+      "title": "Dativ",
+      "explain": "Der Dativ antwortet häufig auf wem? und steht nach bestimmten Präpositionen.",
+      "example": "Ich helfe dem Kollegen.",
+      "translation": "",
+      "tags": ""
+    },
+    {
+      "id": "KB0021",
+      "kind": "Grammatik",
+      "level": "A2",
+      "title": "Wechselpräpositionen",
+      "explain": "Wo? steht oft mit Dativ; wohin? mit Akkusativ.",
+      "example": "Ich lege das Buch auf den Tisch.",
+      "translation": "",
+      "tags": ""
+    },
+    {
+      "id": "KB0022",
+      "kind": "Grammatik",
+      "level": "A2",
+      "title": "weil",
+      "explain": "Weil leitet einen Nebensatz mit Verb am Ende ein.",
+      "example": "Ich lerne Deutsch, weil ich hier arbeiten möchte.",
+      "translation": "",
+      "tags": ""
+    },
+    {
+      "id": "KB0023",
+      "kind": "Grammatik",
+      "level": "A2",
+      "title": "dass",
+      "explain": "Nach dass steht das konjugierte Verb am Ende des Nebensatzes.",
+      "example": "Ich glaube, dass der Kurs hilfreich ist.",
+      "translation": "",
+      "tags": ""
+    },
+    {
+      "id": "KB0024",
+      "kind": "Grammatik",
+      "level": "A2",
+      "title": "wenn",
+      "explain": "Wenn bezeichnet Bedingungen oder wiederkehrende Zeitverhältnisse.",
+      "example": "Wenn ich Zeit habe, übe ich Deutsch.",
+      "translation": "",
+      "tags": ""
+    },
+    {
+      "id": "KB0025",
+      "kind": "Grammatik",
+      "level": "A2",
+      "title": "Komparativ",
+      "explain": "Beim Vergleich verwendet man häufig -er und als.",
+      "example": "Mein Arbeitsweg ist kürzer als früher.",
+      "translation": "",
+      "tags": ""
+    },
+    {
+      "id": "KB0026",
+      "kind": "Grammatik",
+      "level": "A2",
+      "title": "Superlativ",
+      "explain": "Der Superlativ zeigt die höchste Stufe eines Merkmals.",
+      "example": "Diese Lösung ist am einfachsten.",
+      "translation": "",
+      "tags": ""
+    },
+    {
+      "id": "KB0027",
+      "kind": "Grammatik",
+      "level": "A2",
+      "title": "Reflexive Verben",
+      "explain": "Einige Verben benötigen ein Reflexivpronomen.",
+      "example": "Ich freue mich auf das Wochenende.",
+      "translation": "",
+      "tags": ""
+    },
+    {
+      "id": "KB0028",
+      "kind": "Grammatik",
+      "level": "A2",
+      "title": "Infinitiv mit zu",
+      "explain": "Nach bestimmten Ausdrücken folgt eine Infinitivgruppe mit zu.",
+      "example": "Ich versuche, pünktlich zu kommen.",
+      "translation": "",
+      "tags": ""
+    },
+    {
+      "id": "KB0029",
+      "kind": "Grammatik",
+      "level": "A2",
+      "title": "Präposition seit",
+      "explain": "Seit bezeichnet einen Zeitraum, der in der Vergangenheit begann.",
+      "example": "Ich lerne seit zwei Jahren Deutsch.",
+      "translation": "",
+      "tags": ""
+    },
+    {
+      "id": "KB0030",
+      "kind": "Grammatik",
+      "level": "A2",
+      "title": "Imperativ",
+      "explain": "Mit dem Imperativ fordert man jemanden zu einer Handlung auf.",
+      "example": "Bitte kommen Sie pünktlich.",
+      "translation": "",
+      "tags": ""
+    },
+    {
+      "id": "KB0031",
+      "kind": "Grammatik",
+      "level": "B1",
+      "title": "obwohl",
+      "explain": "Obwohl drückt einen Gegensatz aus; im Nebensatz steht das Verb am Ende.",
+      "example": "Obwohl ich müde bin, lerne ich weiter.",
+      "translation": "",
+      "tags": ""
+    },
+    {
+      "id": "KB0032",
+      "kind": "Grammatik",
+      "level": "B1",
+      "title": "deshalb",
+      "explain": "Deshalb ist ein Konjunktionaladverb; das Verb folgt direkt danach.",
+      "example": "Ich bin krank, deshalb bleibe ich zu Hause.",
+      "translation": "",
+      "tags": ""
+    },
+    {
+      "id": "KB0033",
+      "kind": "Grammatik",
+      "level": "B1",
+      "title": "trotzdem",
+      "explain": "Trotzdem verbindet Aussagen mit einem Gegensatz; danach folgt das Verb.",
+      "example": "Es regnet, trotzdem gehe ich zur Arbeit.",
+      "translation": "",
+      "tags": ""
+    },
+    {
+      "id": "KB0034",
+      "kind": "Grammatik",
+      "level": "B1",
+      "title": "bevor",
+      "explain": "Bevor leitet eine zeitliche Nebenhandlung ein.",
+      "example": "Bevor ich anfange, lese ich die Anleitung.",
+      "translation": "",
+      "tags": ""
+    },
+    {
+      "id": "KB0035",
+      "kind": "Grammatik",
+      "level": "B1",
+      "title": "nachdem",
+      "explain": "Nachdem zeigt eine zeitliche Reihenfolge.",
+      "example": "Nachdem ich gegessen hatte, ging ich spazieren.",
+      "translation": "",
+      "tags": ""
+    },
+    {
+      "id": "KB0036",
+      "kind": "Grammatik",
+      "level": "B1",
+      "title": "während",
+      "explain": "Während kann Gleichzeitigkeit oder einen Gegensatz ausdrücken.",
+      "example": "Während ich arbeite, hört mein Kollege Musik.",
+      "translation": "",
+      "tags": ""
+    },
+    {
+      "id": "KB0037",
+      "kind": "Grammatik",
+      "level": "B1",
+      "title": "damit",
+      "explain": "Damit drückt einen Zweck aus; das konjugierte Verb steht am Ende.",
+      "example": "Ich übe täglich, damit ich sicherer spreche.",
+      "translation": "",
+      "tags": ""
+    },
+    {
+      "id": "KB0038",
+      "kind": "Grammatik",
+      "level": "B1",
+      "title": "um ... zu",
+      "explain": "Bei gleichem Subjekt kann man ein Ziel mit um ... zu ausdrücken.",
+      "example": "Ich lerne Deutsch, um die Prüfung zu bestehen.",
+      "translation": "",
+      "tags": ""
+    },
+    {
+      "id": "KB0039",
+      "kind": "Grammatik",
+      "level": "B1",
+      "title": "Relativsatz im Nominativ",
+      "explain": "Ein Relativpronomen bezieht sich auf ein Nomen; das Verb steht am Ende.",
+      "example": "Der Kollege, der heute fehlt, ist krank.",
+      "translation": "",
+      "tags": ""
+    },
+    {
+      "id": "KB0040",
+      "kind": "Grammatik",
+      "level": "B1",
+      "title": "Relativsatz im Akkusativ",
+      "explain": "Das Relativpronomen übernimmt den Fall seiner Funktion im Relativsatz.",
+      "example": "Das Buch, das ich lese, ist interessant.",
+      "translation": "",
+      "tags": ""
+    },
+    {
+      "id": "KB0041",
+      "kind": "Grammatik",
+      "level": "B1",
+      "title": "Konjunktiv II: würde",
+      "explain": "Mit würde und Infinitiv beschreibt man Wünsche und hypothetische Situationen.",
+      "example": "Ich würde gern mehr sprechen.",
+      "translation": "",
+      "tags": ""
+    },
+    {
+      "id": "KB0042",
+      "kind": "Grammatik",
+      "level": "B1",
+      "title": "Konjunktiv II: hätte",
+      "explain": "Hätte ist der Konjunktiv II von haben.",
+      "example": "Wenn ich mehr Zeit hätte, würde ich öfter lesen.",
+      "translation": "",
+      "tags": ""
+    },
+    {
+      "id": "KB0043",
+      "kind": "Grammatik",
+      "level": "B1",
+      "title": "Konjunktiv II: wäre",
+      "explain": "Wäre ist der Konjunktiv II von sein.",
+      "example": "Es wäre besser, früher anzufangen.",
+      "translation": "",
+      "tags": ""
+    },
+    {
+      "id": "KB0044",
+      "kind": "Grammatik",
+      "level": "B1",
+      "title": "Passiv Präsens",
+      "explain": "Passiv: werden im Präsens plus Partizip II.",
+      "example": "Die Rechnung wird heute geprüft.",
+      "translation": "",
+      "tags": ""
+    },
+    {
+      "id": "KB0045",
+      "kind": "Grammatik",
+      "level": "B1",
+      "title": "Verben mit Präpositionen",
+      "explain": "Bestimmte Verben verlangen eine feste Präposition und einen bestimmten Kasus.",
+      "example": "Ich bewerbe mich um eine Stelle.",
+      "translation": "",
+      "tags": ""
+    },
+    {
+      "id": "KB0046",
+      "kind": "Grammatik",
+      "level": "B1",
+      "title": "Genitiv",
+      "explain": "Der Genitiv kann Zugehörigkeit ausdrücken.",
+      "example": "Das ist das Büro des Chefs.",
+      "translation": "",
+      "tags": ""
+    },
+    {
+      "id": "KB0047",
+      "kind": "Grammatik",
+      "level": "B1",
+      "title": "Indirekte Frage",
+      "explain": "In indirekten Fragen steht das konjugierte Verb am Ende.",
+      "example": "Können Sie mir sagen, wann der Kurs beginnt?",
+      "translation": "",
+      "tags": ""
+    },
+    {
+      "id": "KB0048",
+      "kind": "Grammatik",
+      "level": "B1",
+      "title": "je ... desto",
+      "explain": "Je ... desto zeigt ein Verhältnis zwischen zwei Veränderungen.",
+      "example": "Je mehr ich übe, desto sicherer spreche ich.",
+      "translation": "",
+      "tags": ""
+    },
+    {
+      "id": "KB0049",
+      "kind": "Grammatik",
+      "level": "B1",
+      "title": "nicht nur ... sondern auch",
+      "explain": "Damit verbindet man zwei gleichrangige Aussagen.",
+      "example": "Der Kurs ist nicht nur praktisch, sondern auch interessant.",
+      "translation": "",
+      "tags": ""
+    },
+    {
+      "id": "KB0050",
+      "kind": "Grammatik",
+      "level": "B1",
+      "title": "sowohl ... als auch",
+      "explain": "Damit verbindet man zwei passende Elemente.",
+      "example": "Wir brauchen sowohl Zeit als auch Geduld.",
+      "translation": "",
+      "tags": ""
+    },
+    {
+      "id": "KB0051",
+      "kind": "Grammatik",
+      "level": "B2",
+      "title": "Passiv Präteritum",
+      "explain": "Passiv im Präteritum: wurde oder wurden plus Partizip II.",
+      "example": "Die Bestellung wurde gestern versendet.",
+      "translation": "",
+      "tags": ""
+    },
+    {
+      "id": "KB0052",
+      "kind": "Grammatik",
+      "level": "B2",
+      "title": "Passiv Perfekt",
+      "explain": "Passiv Perfekt: ist oder sind plus Partizip II plus worden.",
+      "example": "Die Rechnung ist bereits korrigiert worden.",
+      "translation": "",
+      "tags": ""
+    },
+    {
+      "id": "KB0053",
+      "kind": "Grammatik",
+      "level": "B2",
+      "title": "Zustandspassiv",
+      "explain": "Sein plus Partizip II beschreibt häufig einen Zustand.",
+      "example": "Die Tür ist geschlossen.",
+      "translation": "",
+      "tags": ""
+    },
+    {
+      "id": "KB0054",
+      "kind": "Grammatik",
+      "level": "B2",
+      "title": "Konjunktiv II Vergangenheit",
+      "explain": "Hätte oder wäre plus Partizip II beschreibt irreale Vergangenheit.",
+      "example": "Wenn ich früher gelernt hätte, hätte ich mehr verstanden.",
+      "translation": "",
+      "tags": ""
+    },
+    {
+      "id": "KB0055",
+      "kind": "Grammatik",
+      "level": "B2",
+      "title": "Konjunktiv I",
+      "explain": "Konjunktiv I wird besonders in indirekter Rede verwendet.",
+      "example": "Der Mitarbeiter sagt, er sei krank.",
+      "translation": "",
+      "tags": ""
+    },
+    {
+      "id": "KB0056",
+      "kind": "Grammatik",
+      "level": "B2",
+      "title": "indem",
+      "explain": "Indem erklärt, auf welche Weise etwas geschieht.",
+      "example": "Wir sparen Zeit, indem wir Aufgaben besser planen.",
+      "translation": "",
+      "tags": ""
+    },
+    {
+      "id": "KB0057",
+      "kind": "Grammatik",
+      "level": "B2",
+      "title": "falls",
+      "explain": "Falls leitet eine mögliche Bedingung ein.",
+      "example": "Falls Sie Fragen haben, kontaktieren Sie uns bitte.",
+      "translation": "",
+      "tags": ""
+    },
+    {
+      "id": "KB0058",
+      "kind": "Grammatik",
+      "level": "B2",
+      "title": "sofern",
+      "explain": "Sofern formuliert eine Bedingung, häufig in formellen Texten.",
+      "example": "Sofern alle Unterlagen vorliegen, bearbeiten wir Ihren Antrag.",
+      "translation": "",
+      "tags": ""
+    },
+    {
+      "id": "KB0059",
+      "kind": "Grammatik",
+      "level": "B2",
+      "title": "obgleich",
+      "explain": "Obgleich drückt wie obwohl einen Gegensatz aus und wirkt formeller.",
+      "example": "Obgleich es Probleme gab, blieb das Team motiviert.",
+      "translation": "",
+      "tags": ""
+    },
+    {
+      "id": "KB0060",
+      "kind": "Grammatik",
+      "level": "B2",
+      "title": "wegen",
+      "explain": "Wegen verlangt in formellen Kontexten gewöhnlich den Genitiv.",
+      "example": "Wegen des Streiks kommt es zu Verspätungen.",
+      "translation": "",
+      "tags": ""
+    },
+    {
+      "id": "KB0061",
+      "kind": "Grammatik",
+      "level": "B2",
+      "title": "aufgrund",
+      "explain": "Aufgrund steht normalerweise mit Genitiv und nennt einen Grund.",
+      "example": "Aufgrund der hohen Nachfrage verlängern wir die Frist.",
+      "translation": "",
+      "tags": ""
+    },
+    {
+      "id": "KB0062",
+      "kind": "Grammatik",
+      "level": "B2",
+      "title": "trotz",
+      "explain": "Trotz drückt einen Gegensatz aus und steht gewöhnlich mit Genitiv.",
+      "example": "Trotz des Zeitdrucks arbeiten wir sorgfältig.",
+      "translation": "",
+      "tags": ""
+    },
+    {
+      "id": "KB0063",
+      "kind": "Grammatik",
+      "level": "B2",
+      "title": "anstatt ... zu",
+      "explain": "Anstatt ... zu bezeichnet eine Alternative bei gleichem Subjekt.",
+      "example": "Anstatt zu warten, rufe ich direkt an.",
+      "translation": "",
+      "tags": ""
+    },
+    {
+      "id": "KB0064",
+      "kind": "Grammatik",
+      "level": "B2",
+      "title": "ohne ... zu",
+      "explain": "Ohne ... zu bezeichnet eine Handlung, die nicht stattfindet.",
+      "example": "Er ging, ohne sich zu verabschieden.",
+      "translation": "",
+      "tags": ""
+    },
+    {
+      "id": "KB0065",
+      "kind": "Grammatik",
+      "level": "B2",
+      "title": "Partizip I als Adjektiv",
+      "explain": "Partizip I beschreibt häufig eine laufende Eigenschaft oder Handlung.",
+      "example": "Die wartenden Kunden wurden informiert.",
+      "translation": "",
+      "tags": ""
+    },
+    {
+      "id": "KB0066",
+      "kind": "Grammatik",
+      "level": "B2",
+      "title": "Partizip II als Adjektiv",
+      "explain": "Partizip II kann vor Nomen wie ein Adjektiv stehen.",
+      "example": "Die beschädigte Ware wurde ersetzt.",
+      "translation": "",
+      "tags": ""
+    },
+    {
+      "id": "KB0067",
+      "kind": "Grammatik",
+      "level": "B2",
+      "title": "Nominalisierung",
+      "explain": "Ein Verb oder Adjektiv kann als Nomen verwendet werden.",
+      "example": "Die Überprüfung der Unterlagen dauert zwei Tage.",
+      "translation": "",
+      "tags": ""
+    },
+    {
+      "id": "KB0068",
+      "kind": "Grammatik",
+      "level": "B2",
+      "title": "Nomen-Verb-Verbindungen",
+      "explain": "Formelle Texte nutzen oft feste Verbindungen aus Nomen und Verb.",
+      "example": "Wir treffen morgen eine Entscheidung.",
+      "translation": "",
+      "tags": ""
+    },
+    {
+      "id": "KB0069",
+      "kind": "Grammatik",
+      "level": "B2",
+      "title": "umfassende Stellungnahme",
+      "explain": "Eine Stellungnahme enthält Position, Gründe, Beispiele und Fazit.",
+      "example": "Meiner Ansicht nach sollte die Firma flexiblere Arbeitszeiten anbieten.",
+      "translation": "",
+      "tags": ""
+    },
+    {
+      "id": "KB0070",
+      "kind": "Grammatik",
+      "level": "B2",
+      "title": "Beschwerde beantworten",
+      "explain": "Eine Antwort auf eine Beschwerde nennt Verständnis, Erklärung und Lösung.",
+      "example": "Wir bedauern die Unannehmlichkeiten und bieten Ihnen Ersatz an.",
+      "translation": "",
+      "tags": ""
+    },
+    {
+      "id": "KB0071",
+      "kind": "Grammatik",
+      "level": "C1",
+      "title": "wobei",
+      "explain": "Wobei verknüpft begleitende Umstände oder zusätzliche Einschränkungen.",
+      "example": "Die Kosten sinken, wobei die Qualität erhalten bleibt.",
+      "translation": "",
+      "tags": ""
+    },
+    {
+      "id": "KB0072",
+      "kind": "Grammatik",
+      "level": "C1",
+      "title": "wohingegen",
+      "explain": "Wohingegen stellt zwei Sachverhalte kontrastierend gegenüber.",
+      "example": "Die Nachfrage steigt, wohingegen die Kapazität gleich bleibt.",
+      "translation": "",
+      "tags": ""
+    },
+    {
+      "id": "KB0073",
+      "kind": "Grammatik",
+      "level": "C1",
+      "title": "insofern als",
+      "explain": "Insofern als schränkt eine Aussage präzise ein.",
+      "example": "Der Vorschlag ist sinnvoll, insofern als er Zeit spart.",
+      "translation": "",
+      "tags": ""
+    },
+    {
+      "id": "KB0074",
+      "kind": "Grammatik",
+      "level": "C1",
+      "title": "zumal",
+      "explain": "Zumal nennt einen zusätzlichen, besonders wichtigen Grund.",
+      "example": "Wir sollten handeln, zumal die Frist bald endet.",
+      "translation": "",
+      "tags": ""
+    },
+    {
+      "id": "KB0075",
+      "kind": "Grammatik",
+      "level": "C1",
+      "title": "geschweige denn",
+      "explain": "Geschweige denn verstärkt eine Verneinung oder Einschränkung.",
+      "example": "Er hatte keine Zeit für Pausen, geschweige denn für Urlaub.",
+      "translation": "",
+      "tags": ""
+    },
+    {
+      "id": "KB0076",
+      "kind": "Grammatik",
+      "level": "C1",
+      "title": "nichtsdestotrotz",
+      "explain": "Nichtsdestotrotz verbindet einen Gegensatz auf gehobenem Niveau.",
+      "example": "Die Umsetzung ist aufwendig; nichtsdestotrotz lohnt sie sich.",
+      "translation": "",
+      "tags": ""
+    },
+    {
+      "id": "KB0077",
+      "kind": "Grammatik",
+      "level": "C1",
+      "title": "Nominalstil",
+      "explain": "Der Nominalstil verdichtet Informationen; in Behörden- und Fachtexten ist er verbreitet.",
+      "example": "Nach Abschluss der Prüfung erhalten Sie eine Nachricht.",
+      "translation": "",
+      "tags": ""
+    },
+    {
+      "id": "KB0078",
+      "kind": "Grammatik",
+      "level": "C1",
+      "title": "Funktionsverbgefüge",
+      "explain": "Feste Nomen-Verb-Verbindungen erlauben präzise formelle Aussagen.",
+      "example": "Wir ziehen mehrere Lösungen in Betracht.",
+      "translation": "",
+      "tags": ""
+    },
+    {
+      "id": "KB0079",
+      "kind": "Grammatik",
+      "level": "C1",
+      "title": "erweiterte Partizipialattribute",
+      "explain": "Erweiterte Partizipialgruppen beschreiben ein Nomen kompakt.",
+      "example": "Die gestern eingegangene Beschwerde wird heute bearbeitet.",
+      "translation": "",
+      "tags": ""
+    },
+    {
+      "id": "KB0080",
+      "kind": "Grammatik",
+      "level": "C1",
+      "title": "Konjunktiv I in Berichten",
+      "explain": "In Berichten kennzeichnet Konjunktiv I eine wiedergegebene Aussage.",
+      "example": "Die Leitung erklärte, die Maßnahme sei notwendig.",
+      "translation": "",
+      "tags": ""
+    },
+    {
+      "id": "KB0081",
+      "kind": "Grammatik",
+      "level": "C1",
+      "title": "Präposition ungeachtet",
+      "explain": "Ungeachtet steht mit Genitiv und bedeutet ohne Rücksicht auf.",
+      "example": "Ungeachtet der Schwierigkeiten setzen wir das Projekt fort.",
+      "translation": "",
+      "tags": ""
+    },
+    {
+      "id": "KB0082",
+      "kind": "Grammatik",
+      "level": "C1",
+      "title": "Präposition hinsichtlich",
+      "explain": "Hinsichtlich verlangt Genitiv und grenzt ein Thema ein.",
+      "example": "Hinsichtlich der Kosten bestehen noch offene Fragen.",
+      "translation": "",
+      "tags": ""
+    },
+    {
+      "id": "KB0083",
+      "kind": "Grammatik",
+      "level": "C1",
+      "title": "Präposition zwecks",
+      "explain": "Zwecks steht mit Genitiv und nennt einen Zweck.",
+      "example": "Zwecks weiterer Klärung bitten wir um Rückmeldung.",
+      "translation": "",
+      "tags": ""
+    },
+    {
+      "id": "KB0084",
+      "kind": "Grammatik",
+      "level": "C1",
+      "title": "Redemittel: Abwägung",
+      "explain": "Mit einer Abwägung bewertet man verschiedene Seiten einer Entscheidung.",
+      "example": "Einerseits erhöht die Maßnahme die Effizienz, andererseits entstehen neue Kosten.",
+      "translation": "",
+      "tags": ""
+    },
+    {
+      "id": "KB0085",
+      "kind": "Grammatik",
+      "level": "C1",
+      "title": "Redemittel: Schlussfolgerung",
+      "explain": "Eine Schlussfolgerung fasst die Konsequenz aus mehreren Argumenten zusammen.",
+      "example": "Daraus lässt sich schließen, dass weitere Maßnahmen erforderlich sind.",
+      "translation": "",
+      "tags": ""
+    },
+    {
+      "id": "KB0086",
+      "kind": "Verben",
+      "level": "A1",
+      "title": "sein",
+      "explain": "Beachte die Verwendung und den Satzbau im Beispielsatz.",
+      "example": "Ich bin heute pünktlich.",
+      "translation": "a fi",
+      "tags": ""
+    },
+    {
+      "id": "KB0087",
+      "kind": "Verben",
+      "level": "A1",
+      "title": "haben",
+      "explain": "Beachte die Verwendung und den Satzbau im Beispielsatz.",
+      "example": "Ich habe eine Frage.",
+      "translation": "a avea",
+      "tags": ""
+    },
+    {
+      "id": "KB0088",
+      "kind": "Verben",
+      "level": "A1",
+      "title": "lernen",
+      "explain": "Beachte die Verwendung und den Satzbau im Beispielsatz.",
+      "example": "Ich lerne täglich neue Wörter.",
+      "translation": "a învăța",
+      "tags": ""
+    },
+    {
+      "id": "KB0089",
+      "kind": "Verben",
+      "level": "A1",
+      "title": "arbeiten",
+      "explain": "Beachte die Verwendung und den Satzbau im Beispielsatz.",
+      "example": "Ich arbeite in einem Team.",
+      "translation": "a lucra",
+      "tags": ""
+    },
+    {
+      "id": "KB0090",
+      "kind": "Verben",
+      "level": "A1",
+      "title": "wohnen",
+      "explain": "Beachte die Verwendung und den Satzbau im Beispielsatz.",
+      "example": "Ich wohne in Düsseldorf.",
+      "translation": "a locui",
+      "tags": ""
+    },
+    {
+      "id": "KB0091",
+      "kind": "Verben",
+      "level": "A1",
+      "title": "gehen",
+      "explain": "Beachte die Verwendung und den Satzbau im Beispielsatz.",
+      "example": "Ich gehe heute zum Kurs.",
+      "translation": "a merge",
+      "tags": ""
+    },
+    {
+      "id": "KB0092",
+      "kind": "Verben",
+      "level": "A1",
+      "title": "kommen",
+      "explain": "Beachte die Verwendung und den Satzbau im Beispielsatz.",
+      "example": "Meine Kollegin kommt morgen.",
+      "translation": "a veni",
+      "tags": ""
+    },
+    {
+      "id": "KB0093",
+      "kind": "Verben",
+      "level": "A1",
+      "title": "sprechen",
+      "explain": "Beachte die Verwendung und den Satzbau im Beispielsatz.",
+      "example": "Ich spreche jeden Tag Deutsch.",
+      "translation": "a vorbi",
+      "tags": ""
+    },
+    {
+      "id": "KB0094",
+      "kind": "Verben",
+      "level": "A2",
+      "title": "verstehen",
+      "explain": "Beachte die Verwendung und den Satzbau im Beispielsatz.",
+      "example": "Ich verstehe die Aufgabe.",
+      "translation": "a înțelege",
+      "tags": ""
+    },
+    {
+      "id": "KB0095",
+      "kind": "Verben",
+      "level": "A2",
+      "title": "erklären",
+      "explain": "Beachte die Verwendung und den Satzbau im Beispielsatz.",
+      "example": "Können Sie mir das bitte erklären?",
+      "translation": "a explica",
+      "tags": ""
+    },
+    {
+      "id": "KB0096",
+      "kind": "Verben",
+      "level": "A2",
+      "title": "brauchen",
+      "explain": "Beachte die Verwendung und den Satzbau im Beispielsatz.",
+      "example": "Wir brauchen mehr Zeit.",
+      "translation": "a avea nevoie",
+      "tags": ""
+    },
+    {
+      "id": "KB0097",
+      "kind": "Verben",
+      "level": "A2",
+      "title": "besuchen",
+      "explain": "Beachte die Verwendung und den Satzbau im Beispielsatz.",
+      "example": "Ich besuche einen Sprachkurs.",
+      "translation": "a vizita / a frecventa",
+      "tags": ""
+    },
+    {
+      "id": "KB0098",
+      "kind": "Verben",
+      "level": "A2",
+      "title": "vorbereiten",
+      "explain": "Beachte die Verwendung und den Satzbau im Beispielsatz.",
+      "example": "Ich bereite mich auf die Prüfung vor.",
+      "translation": "a pregăti",
+      "tags": ""
+    },
+    {
+      "id": "KB0099",
+      "kind": "Verben",
+      "level": "A2",
+      "title": "teilnehmen",
+      "explain": "Beachte die Verwendung und den Satzbau im Beispielsatz.",
+      "example": "Ich nehme an der Besprechung teil.",
+      "translation": "a participa",
+      "tags": ""
+    },
+    {
+      "id": "KB0100",
+      "kind": "Verben",
+      "level": "A2",
+      "title": "vereinbaren",
+      "explain": "Beachte die Verwendung und den Satzbau im Beispielsatz.",
+      "example": "Wir vereinbaren einen Termin.",
+      "translation": "a stabili",
+      "tags": ""
+    },
+    {
+      "id": "KB0101",
+      "kind": "Verben",
+      "level": "A2",
+      "title": "entscheiden",
+      "explain": "Beachte die Verwendung und den Satzbau im Beispielsatz.",
+      "example": "Wir entscheiden morgen.",
+      "translation": "a decide",
+      "tags": ""
+    },
+    {
+      "id": "KB0102",
+      "kind": "Verben",
+      "level": "B1",
+      "title": "sich bewerben",
+      "explain": "Beachte die Verwendung und den Satzbau im Beispielsatz.",
+      "example": "Ich bewerbe mich um eine Stelle.",
+      "translation": "a candida",
+      "tags": ""
+    },
+    {
+      "id": "KB0103",
+      "kind": "Verben",
+      "level": "B1",
+      "title": "vermeiden",
+      "explain": "Beachte die Verwendung und den Satzbau im Beispielsatz.",
+      "example": "Wir möchten Fehler vermeiden.",
+      "translation": "a evita",
+      "tags": ""
+    },
+    {
+      "id": "KB0104",
+      "kind": "Verben",
+      "level": "B1",
+      "title": "ermöglichen",
+      "explain": "Beachte die Verwendung und den Satzbau im Beispielsatz.",
+      "example": "Der Kurs ermöglicht neue Chancen.",
+      "translation": "a permite",
+      "tags": ""
+    },
+    {
+      "id": "KB0105",
+      "kind": "Verben",
+      "level": "B1",
+      "title": "empfehlen",
+      "explain": "Beachte die Verwendung und den Satzbau im Beispielsatz.",
+      "example": "Ich empfehle diese Weiterbildung.",
+      "translation": "a recomanda",
+      "tags": ""
+    },
+    {
+      "id": "KB0106",
+      "kind": "Verben",
+      "level": "B1",
+      "title": "verschieben",
+      "explain": "Beachte die Verwendung und den Satzbau im Beispielsatz.",
+      "example": "Wir müssen den Termin verschieben.",
+      "translation": "a amâna",
+      "tags": ""
+    },
+    {
+      "id": "KB0107",
+      "kind": "Verben",
+      "level": "B1",
+      "title": "bestätigen",
+      "explain": "Beachte die Verwendung und den Satzbau im Beispielsatz.",
+      "example": "Ich bestätige den Termin schriftlich.",
+      "translation": "a confirma",
+      "tags": ""
+    },
+    {
+      "id": "KB0108",
+      "kind": "Verben",
+      "level": "B1",
+      "title": "sich entschuldigen",
+      "explain": "Beachte die Verwendung und den Satzbau im Beispielsatz.",
+      "example": "Wir entschuldigen uns für die Verspätung.",
+      "translation": "a-și cere scuze",
+      "tags": ""
+    },
+    {
+      "id": "KB0109",
+      "kind": "Verben",
+      "level": "B1",
+      "title": "sich interessieren",
+      "explain": "Beachte die Verwendung und den Satzbau im Beispielsatz.",
+      "example": "Ich interessiere mich für eine Ausbildung.",
+      "translation": "a fi interesat",
+      "tags": ""
+    },
+    {
+      "id": "KB0110",
+      "kind": "Verben",
+      "level": "B1",
+      "title": "überprüfen",
+      "explain": "Beachte die Verwendung und den Satzbau im Beispielsatz.",
+      "example": "Wir überprüfen Ihre Angaben.",
+      "translation": "a verifica",
+      "tags": ""
+    },
+    {
+      "id": "KB0111",
+      "kind": "Verben",
+      "level": "B1",
+      "title": "sich verbessern",
+      "explain": "Beachte die Verwendung und den Satzbau im Beispielsatz.",
+      "example": "Meine Aussprache verbessert sich.",
+      "translation": "a se îmbunătăți",
+      "tags": ""
+    },
+    {
+      "id": "KB0112",
+      "kind": "Verben",
+      "level": "B2",
+      "title": "berücksichtigen",
+      "explain": "Beachte die Verwendung und den Satzbau im Beispielsatz.",
+      "example": "Wir berücksichtigen Ihre Wünsche.",
+      "translation": "a lua în considerare",
+      "tags": ""
+    },
+    {
+      "id": "KB0113",
+      "kind": "Verben",
+      "level": "B2",
+      "title": "gewährleisten",
+      "explain": "Beachte die Verwendung und den Satzbau im Beispielsatz.",
+      "example": "Wir gewährleisten eine sorgfältige Bearbeitung.",
+      "translation": "a garanta / a asigura",
+      "tags": ""
+    },
+    {
+      "id": "KB0114",
+      "kind": "Verben",
+      "level": "B2",
+      "title": "veranlassen",
+      "explain": "Beachte die Verwendung und den Satzbau im Beispielsatz.",
+      "example": "Wir haben eine Überprüfung veranlasst.",
+      "translation": "a dispune / a iniția",
+      "tags": ""
+    },
+    {
+      "id": "KB0115",
+      "kind": "Verben",
+      "level": "B2",
+      "title": "beeinträchtigen",
+      "explain": "Beachte die Verwendung und den Satzbau im Beispielsatz.",
+      "example": "Die Verzögerung beeinträchtigt den Ablauf.",
+      "translation": "a afecta",
+      "tags": ""
+    },
+    {
+      "id": "KB0116",
+      "kind": "Verben",
+      "level": "B2",
+      "title": "beanstanden",
+      "explain": "Beachte die Verwendung und den Satzbau im Beispielsatz.",
+      "example": "Der Kunde beanstandet die Lieferung.",
+      "translation": "a reclama / a contesta",
+      "tags": ""
+    },
+    {
+      "id": "KB0117",
+      "kind": "Verben",
+      "level": "B2",
+      "title": "erstatten",
+      "explain": "Beachte die Verwendung und den Satzbau im Beispielsatz.",
+      "example": "Wir erstatten Ihnen den Betrag.",
+      "translation": "a rambursa",
+      "tags": ""
+    },
+    {
+      "id": "KB0118",
+      "kind": "Verben",
+      "level": "B2",
+      "title": "nachweisen",
+      "explain": "Beachte die Verwendung und den Satzbau im Beispielsatz.",
+      "example": "Bitte weisen Sie Ihre Qualifikation nach.",
+      "translation": "a dovedi",
+      "tags": ""
+    },
+    {
+      "id": "KB0119",
+      "kind": "Verben",
+      "level": "B2",
+      "title": "einführen",
+      "explain": "Beachte die Verwendung und den Satzbau im Beispielsatz.",
+      "example": "Die Firma führt flexible Arbeitszeiten ein.",
+      "translation": "a introduce",
+      "tags": ""
+    },
+    {
+      "id": "KB0120",
+      "kind": "Verben",
+      "level": "B2",
+      "title": "abschaffen",
+      "explain": "Beachte die Verwendung und den Satzbau im Beispielsatz.",
+      "example": "Die Firma möchte die Regel abschaffen.",
+      "translation": "a elimina / a desființa",
+      "tags": ""
+    },
+    {
+      "id": "KB0121",
+      "kind": "Verben",
+      "level": "B2",
+      "title": "einhalten",
+      "explain": "Beachte die Verwendung und den Satzbau im Beispielsatz.",
+      "example": "Wir müssen die Frist einhalten.",
+      "translation": "a respecta",
+      "tags": ""
+    },
+    {
+      "id": "KB0122",
+      "kind": "Verben",
+      "level": "B2",
+      "title": "anbieten",
+      "explain": "Beachte die Verwendung und den Satzbau im Beispielsatz.",
+      "example": "Wir bieten Ihnen eine Alternative an.",
+      "translation": "a oferi",
+      "tags": ""
+    },
+    {
+      "id": "KB0123",
+      "kind": "Verben",
+      "level": "B2",
+      "title": "ausgleichen",
+      "explain": "Beachte die Verwendung und den Satzbau im Beispielsatz.",
+      "example": "Wir möchten den Nachteil ausgleichen.",
+      "translation": "a compensa",
+      "tags": ""
+    },
+    {
+      "id": "KB0124",
+      "kind": "Verben",
+      "level": "C1",
+      "title": "abwägen",
+      "explain": "Beachte die Verwendung und den Satzbau im Beispielsatz.",
+      "example": "Wir wägen die Vor- und Nachteile ab.",
+      "translation": "a cântări / a evalua",
+      "tags": ""
+    },
+    {
+      "id": "KB0125",
+      "kind": "Verben",
+      "level": "C1",
+      "title": "nachvollziehen",
+      "explain": "Beachte die Verwendung und den Satzbau im Beispielsatz.",
+      "example": "Ich kann Ihre Entscheidung nachvollziehen.",
+      "translation": "a înțelege raționamentul",
+      "tags": ""
+    },
+    {
+      "id": "KB0126",
+      "kind": "Verben",
+      "level": "C1",
+      "title": "einschränken",
+      "explain": "Beachte die Verwendung und den Satzbau im Beispielsatz.",
+      "example": "Die Vorschrift schränkt unsere Möglichkeiten ein.",
+      "translation": "a limita",
+      "tags": ""
+    },
+    {
+      "id": "KB0127",
+      "kind": "Verben",
+      "level": "C1",
+      "title": "vorantreiben",
+      "explain": "Beachte die Verwendung und den Satzbau im Beispielsatz.",
+      "example": "Wir treiben die Entwicklung voran.",
+      "translation": "a impulsiona",
+      "tags": ""
+    },
+    {
+      "id": "KB0128",
+      "kind": "Verben",
+      "level": "C1",
+      "title": "sicherstellen",
+      "explain": "Beachte die Verwendung und den Satzbau im Beispielsatz.",
+      "example": "Wir stellen die Qualität sicher.",
+      "translation": "a se asigura",
+      "tags": ""
+    },
+    {
+      "id": "KB0129",
+      "kind": "Verben",
+      "level": "C1",
+      "title": "verdeutlichen",
+      "explain": "Beachte die Verwendung und den Satzbau im Beispielsatz.",
+      "example": "Das Beispiel verdeutlicht den Zusammenhang.",
+      "translation": "a clarifica / a evidenția",
+      "tags": ""
+    },
+    {
+      "id": "KB0130",
+      "kind": "Verben",
+      "level": "C1",
+      "title": "hervorheben",
+      "explain": "Beachte die Verwendung und den Satzbau im Beispielsatz.",
+      "example": "Ich möchte einen Punkt hervorheben.",
+      "translation": "a sublinia",
+      "tags": ""
+    },
+    {
+      "id": "KB0131",
+      "kind": "Verben",
+      "level": "C1",
+      "title": "entgegenwirken",
+      "explain": "Beachte die Verwendung und den Satzbau im Beispielsatz.",
+      "example": "Wir wirken diesem Problem entgegen.",
+      "translation": "a contracara",
+      "tags": ""
+    },
+    {
+      "id": "KB0132",
+      "kind": "Verben",
+      "level": "C1",
+      "title": "einräumen",
+      "explain": "Beachte die Verwendung und den Satzbau im Beispielsatz.",
+      "example": "Ich räume ein, dass es schwierig ist.",
+      "translation": "a admite",
+      "tags": ""
+    },
+    {
+      "id": "KB0133",
+      "kind": "Verben",
+      "level": "C1",
+      "title": "umsetzen",
+      "explain": "Beachte die Verwendung und den Satzbau im Beispielsatz.",
+      "example": "Wir setzen den Vorschlag schrittweise um.",
+      "translation": "a implementa",
+      "tags": ""
+    },
+    {
+      "id": "KB0134",
+      "kind": "Wortschatz",
+      "level": "A1",
+      "title": "die Arbeit",
+      "explain": "Nomen: Lerne den Artikel und die Verwendung im Beispielsatz.",
+      "example": "Ich suche eine neue Arbeit.",
+      "translation": "munca",
+      "tags": ""
+    },
+    {
+      "id": "KB0135",
+      "kind": "Wortschatz",
+      "level": "A1",
+      "title": "der Beruf",
+      "explain": "Nomen: Lerne den Artikel und die Verwendung im Beispielsatz.",
+      "example": "Welchen Beruf hast du?",
+      "translation": "profesia",
+      "tags": ""
+    },
+    {
+      "id": "KB0136",
+      "kind": "Wortschatz",
+      "level": "A1",
+      "title": "der Termin",
+      "explain": "Nomen: Lerne den Artikel und die Verwendung im Beispielsatz.",
+      "example": "Ich habe morgen einen Termin.",
+      "translation": "programarea",
+      "tags": ""
+    },
+    {
+      "id": "KB0137",
+      "kind": "Wortschatz",
+      "level": "A1",
+      "title": "die Frage",
+      "explain": "Nomen: Lerne den Artikel und die Verwendung im Beispielsatz.",
+      "example": "Ich habe eine Frage zum Kurs.",
+      "translation": "întrebarea",
+      "tags": ""
+    },
+    {
+      "id": "KB0138",
+      "kind": "Wortschatz",
+      "level": "A2",
+      "title": "die Erfahrung",
+      "explain": "Nomen: Lerne den Artikel und die Verwendung im Beispielsatz.",
+      "example": "Ich habe Erfahrung im Bauwesen.",
+      "translation": "experiența",
+      "tags": ""
+    },
+    {
+      "id": "KB0139",
+      "kind": "Wortschatz",
+      "level": "A2",
+      "title": "die Prüfung",
+      "explain": "Nomen: Lerne den Artikel und die Verwendung im Beispielsatz.",
+      "example": "Ich bereite mich auf die Prüfung vor.",
+      "translation": "examenul",
+      "tags": ""
+    },
+    {
+      "id": "KB0140",
+      "kind": "Wortschatz",
+      "level": "A2",
+      "title": "der Vorteil",
+      "explain": "Nomen: Lerne den Artikel und die Verwendung im Beispielsatz.",
+      "example": "Das ist ein großer Vorteil.",
+      "translation": "avantajul",
+      "tags": ""
+    },
+    {
+      "id": "KB0141",
+      "kind": "Wortschatz",
+      "level": "A2",
+      "title": "der Nachteil",
+      "explain": "Nomen: Lerne den Artikel und die Verwendung im Beispielsatz.",
+      "example": "Das ist ein möglicher Nachteil.",
+      "translation": "dezavantajul",
+      "tags": ""
+    },
+    {
+      "id": "KB0142",
+      "kind": "Wortschatz",
+      "level": "A2",
+      "title": "die Bewerbung",
+      "explain": "Nomen: Lerne den Artikel und die Verwendung im Beispielsatz.",
+      "example": "Ich schicke meine Bewerbung heute ab.",
+      "translation": "candidatura",
+      "tags": ""
+    },
+    {
+      "id": "KB0143",
+      "kind": "Wortschatz",
+      "level": "A2",
+      "title": "die Weiterbildung",
+      "explain": "Nomen: Lerne den Artikel und die Verwendung im Beispielsatz.",
+      "example": "Ich möchte an einer Weiterbildung teilnehmen.",
+      "translation": "formarea continuă",
+      "tags": ""
+    },
+    {
+      "id": "KB0144",
+      "kind": "Wortschatz",
+      "level": "B1",
+      "title": "die Voraussetzung",
+      "explain": "Nomen: Lerne den Artikel und die Verwendung im Beispielsatz.",
+      "example": "Gute Sprachkenntnisse sind eine Voraussetzung.",
+      "translation": "condiția prealabilă",
+      "tags": ""
+    },
+    {
+      "id": "KB0145",
+      "kind": "Wortschatz",
+      "level": "B1",
+      "title": "die Verantwortung",
+      "explain": "Nomen: Lerne den Artikel und die Verwendung im Beispielsatz.",
+      "example": "Ich übernehme gern Verantwortung.",
+      "translation": "responsabilitatea",
+      "tags": ""
+    },
+    {
+      "id": "KB0146",
+      "kind": "Wortschatz",
+      "level": "B1",
+      "title": "die Zuverlässigkeit",
+      "explain": "Nomen: Lerne den Artikel und die Verwendung im Beispielsatz.",
+      "example": "Zuverlässigkeit ist im Beruf wichtig.",
+      "translation": "seriozitatea",
+      "tags": ""
+    },
+    {
+      "id": "KB0147",
+      "kind": "Wortschatz",
+      "level": "B1",
+      "title": "die Frist",
+      "explain": "Nomen: Lerne den Artikel und die Verwendung im Beispielsatz.",
+      "example": "Bitte beachten Sie die Frist.",
+      "translation": "termenul-limită",
+      "tags": ""
+    },
+    {
+      "id": "KB0148",
+      "kind": "Wortschatz",
+      "level": "B1",
+      "title": "die Möglichkeit",
+      "explain": "Nomen: Lerne den Artikel und die Verwendung im Beispielsatz.",
+      "example": "Wir haben mehrere Möglichkeiten.",
+      "translation": "posibilitatea",
+      "tags": ""
+    },
+    {
+      "id": "KB0149",
+      "kind": "Wortschatz",
+      "level": "B1",
+      "title": "die Entscheidung",
+      "explain": "Nomen: Lerne den Artikel und die Verwendung im Beispielsatz.",
+      "example": "Die Entscheidung fällt nächste Woche.",
+      "translation": "decizia",
+      "tags": ""
+    },
+    {
+      "id": "KB0150",
+      "kind": "Wortschatz",
+      "level": "B1",
+      "title": "die Lösung",
+      "explain": "Nomen: Lerne den Artikel und die Verwendung im Beispielsatz.",
+      "example": "Wir suchen gemeinsam eine Lösung.",
+      "translation": "soluția",
+      "tags": ""
+    },
+    {
+      "id": "KB0151",
+      "kind": "Wortschatz",
+      "level": "B1",
+      "title": "die Rückmeldung",
+      "explain": "Nomen: Lerne den Artikel und die Verwendung im Beispielsatz.",
+      "example": "Vielen Dank für Ihre Rückmeldung.",
+      "translation": "răspunsul / feedbackul",
+      "tags": ""
+    },
+    {
+      "id": "KB0152",
+      "kind": "Wortschatz",
+      "level": "B2",
+      "title": "die Unannehmlichkeit",
+      "explain": "Nomen: Lerne den Artikel und die Verwendung im Beispielsatz.",
+      "example": "Wir entschuldigen uns für die Unannehmlichkeiten.",
+      "translation": "neplăcerea / inconvenientul",
+      "tags": ""
+    },
+    {
+      "id": "KB0153",
+      "kind": "Wortschatz",
+      "level": "B2",
+      "title": "die Verzögerung",
+      "explain": "Nomen: Lerne den Artikel und die Verwendung im Beispielsatz.",
+      "example": "Wir bedauern die Verzögerung.",
+      "translation": "întârzierea",
+      "tags": ""
+    },
+    {
+      "id": "KB0154",
+      "kind": "Wortschatz",
+      "level": "B2",
+      "title": "die Erstattung",
+      "explain": "Nomen: Lerne den Artikel und die Verwendung im Beispielsatz.",
+      "example": "Die Erstattung erfolgt innerhalb von sieben Tagen.",
+      "translation": "rambursarea",
+      "tags": ""
+    },
+    {
+      "id": "KB0155",
+      "kind": "Wortschatz",
+      "level": "B2",
+      "title": "die Beschwerde",
+      "explain": "Nomen: Lerne den Artikel und die Verwendung im Beispielsatz.",
+      "example": "Wir haben Ihre Beschwerde erhalten.",
+      "translation": "reclamația",
+      "tags": ""
+    },
+    {
+      "id": "KB0156",
+      "kind": "Wortschatz",
+      "level": "B2",
+      "title": "die Maßnahme",
+      "explain": "Nomen: Lerne den Artikel und die Verwendung im Beispielsatz.",
+      "example": "Diese Maßnahme spart Zeit.",
+      "translation": "măsura",
+      "tags": ""
+    },
+    {
+      "id": "KB0157",
+      "kind": "Wortschatz",
+      "level": "B2",
+      "title": "die Umsetzung",
+      "explain": "Nomen: Lerne den Artikel und die Verwendung im Beispielsatz.",
+      "example": "Die Umsetzung dauert zwei Wochen.",
+      "translation": "implementarea",
+      "tags": ""
+    },
+    {
+      "id": "KB0158",
+      "kind": "Wortschatz",
+      "level": "B2",
+      "title": "die Belastung",
+      "explain": "Nomen: Lerne den Artikel und die Verwendung im Beispielsatz.",
+      "example": "Die Belastung für das Team ist hoch.",
+      "translation": "solicitarea / povara",
+      "tags": ""
+    },
+    {
+      "id": "KB0159",
+      "kind": "Wortschatz",
+      "level": "B2",
+      "title": "die Vereinbarung",
+      "explain": "Nomen: Lerne den Artikel und die Verwendung im Beispielsatz.",
+      "example": "Die Vereinbarung gilt ab Montag.",
+      "translation": "acordul",
+      "tags": ""
+    },
+    {
+      "id": "KB0160",
+      "kind": "Wortschatz",
+      "level": "B2",
+      "title": "die Teilnahme",
+      "explain": "Nomen: Lerne den Artikel und die Verwendung im Beispielsatz.",
+      "example": "Die Teilnahme ist freiwillig.",
+      "translation": "participarea",
+      "tags": ""
+    },
+    {
+      "id": "KB0161",
+      "kind": "Wortschatz",
+      "level": "B2",
+      "title": "die Voraussetzung",
+      "explain": "Nomen: Lerne den Artikel und die Verwendung im Beispielsatz.",
+      "example": "Eine Voraussetzung ist die Zustimmung des Teams.",
+      "translation": "premisa / condiția",
+      "tags": ""
+    },
+    {
+      "id": "KB0162",
+      "kind": "Wortschatz",
+      "level": "C1",
+      "title": "die Abwägung",
+      "explain": "Nomen: Lerne den Artikel und die Verwendung im Beispielsatz.",
+      "example": "Eine sorgfältige Abwägung ist erforderlich.",
+      "translation": "evaluarea comparativă",
+      "tags": ""
+    },
+    {
+      "id": "KB0163",
+      "kind": "Wortschatz",
+      "level": "C1",
+      "title": "die Nachvollziehbarkeit",
+      "explain": "Nomen: Lerne den Artikel und die Verwendung im Beispielsatz.",
+      "example": "Die Nachvollziehbarkeit der Entscheidung ist wichtig.",
+      "translation": "caracterul inteligibil",
+      "tags": ""
+    },
+    {
+      "id": "KB0164",
+      "kind": "Wortschatz",
+      "level": "C1",
+      "title": "die Tragweite",
+      "explain": "Nomen: Lerne den Artikel und die Verwendung im Beispielsatz.",
+      "example": "Die Tragweite der Entscheidung ist erheblich.",
+      "translation": "amploarea / implicațiile",
+      "tags": ""
+    },
+    {
+      "id": "KB0165",
+      "kind": "Wortschatz",
+      "level": "C1",
+      "title": "die Verhältnismäßigkeit",
+      "explain": "Nomen: Lerne den Artikel und die Verwendung im Beispielsatz.",
+      "example": "Die Verhältnismäßigkeit muss geprüft werden.",
+      "translation": "proporționalitatea",
+      "tags": ""
+    },
+    {
+      "id": "KB0166",
+      "kind": "Wortschatz",
+      "level": "C1",
+      "title": "die Gewährleistung",
+      "explain": "Nomen: Lerne den Artikel und die Verwendung im Beispielsatz.",
+      "example": "Die Gewährleistung der Qualität ist entscheidend.",
+      "translation": "asigurarea / garantarea",
+      "tags": ""
+    },
+    {
+      "id": "KB0167",
+      "kind": "Wortschatz",
+      "level": "C1",
+      "title": "die Rahmenbedingung",
+      "explain": "Nomen: Lerne den Artikel und die Verwendung im Beispielsatz.",
+      "example": "Die Rahmenbedingungen haben sich verändert.",
+      "translation": "condiția-cadru",
+      "tags": ""
+    },
+    {
+      "id": "KB0168",
+      "kind": "Wortschatz",
+      "level": "C1",
+      "title": "die Schlussfolgerung",
+      "explain": "Nomen: Lerne den Artikel und die Verwendung im Beispielsatz.",
+      "example": "Diese Schlussfolgerung ist nachvollziehbar.",
+      "translation": "concluzia",
+      "tags": ""
+    },
+    {
+      "id": "KB0169",
+      "kind": "Wortschatz",
+      "level": "C1",
+      "title": "die Durchführbarkeit",
+      "explain": "Nomen: Lerne den Artikel und die Verwendung im Beispielsatz.",
+      "example": "Die Durchführbarkeit wird untersucht.",
+      "translation": "fezabilitatea",
+      "tags": ""
+    },
+    {
+      "id": "KB0170",
+      "kind": "Forum-Redemittel",
+      "level": "B1",
+      "title": "Meiner Meinung nach",
+      "explain": "Funktion: Meinung einleiten. Nutze das Redemittel in verschiedenen beruflichen Situationen.",
+      "example": "Meiner Meinung nach ist Weiterbildung wichtig.",
+      "translation": "",
+      "tags": "Meinung einleiten"
+    },
+    {
+      "id": "KB0171",
+      "kind": "Forum-Redemittel",
+      "level": "B1",
+      "title": "Ich finde, dass",
+      "explain": "Funktion: Meinung einleiten. Nutze das Redemittel in verschiedenen beruflichen Situationen.",
+      "example": "Ich finde, dass flexible Arbeitszeiten sinnvoll sind.",
+      "translation": "",
+      "tags": "Meinung einleiten"
+    },
+    {
+      "id": "KB0172",
+      "kind": "Forum-Redemittel",
+      "level": "B2",
+      "title": "Ich bin der Ansicht, dass",
+      "explain": "Funktion: Meinung einleiten. Nutze das Redemittel in verschiedenen beruflichen Situationen.",
+      "example": "Ich bin der Ansicht, dass Homeoffice viele Vorteile bietet.",
+      "translation": "",
+      "tags": "Meinung einleiten"
+    },
+    {
+      "id": "KB0173",
+      "kind": "Forum-Redemittel",
+      "level": "B2",
+      "title": "Aus meiner Sicht",
+      "explain": "Funktion: Meinung einleiten. Nutze das Redemittel in verschiedenen beruflichen Situationen.",
+      "example": "Aus meiner Sicht sollte die Firma mehr Schulungen anbieten.",
+      "translation": "",
+      "tags": "Meinung einleiten"
+    },
+    {
+      "id": "KB0174",
+      "kind": "Forum-Redemittel",
+      "level": "B2",
+      "title": "Ein großer Vorteil besteht darin, dass",
+      "explain": "Funktion: Vorteil nennen. Nutze das Redemittel in verschiedenen beruflichen Situationen.",
+      "example": "Ein großer Vorteil besteht darin, dass wir Zeit sparen.",
+      "translation": "",
+      "tags": "Vorteil nennen"
+    },
+    {
+      "id": "KB0175",
+      "kind": "Forum-Redemittel",
+      "level": "B2",
+      "title": "Ein weiterer wichtiger Punkt ist, dass",
+      "explain": "Funktion: Weiteren Punkt nennen. Nutze das Redemittel in verschiedenen beruflichen Situationen.",
+      "example": "Ein weiterer wichtiger Punkt ist, dass alle Mitarbeiter profitieren.",
+      "translation": "",
+      "tags": "Weiteren Punkt nennen"
+    },
+    {
+      "id": "KB0176",
+      "kind": "Forum-Redemittel",
+      "level": "B2",
+      "title": "Ein möglicher Nachteil ist, dass",
+      "explain": "Funktion: Nachteil nennen. Nutze das Redemittel in verschiedenen beruflichen Situationen.",
+      "example": "Ein möglicher Nachteil ist, dass der Kontakt im Team abnimmt.",
+      "translation": "",
+      "tags": "Nachteil nennen"
+    },
+    {
+      "id": "KB0177",
+      "kind": "Forum-Redemittel",
+      "level": "B2",
+      "title": "Allerdings sollte man berücksichtigen, dass",
+      "explain": "Funktion: Gegensatz nennen. Nutze das Redemittel in verschiedenen beruflichen Situationen.",
+      "example": "Allerdings sollte man berücksichtigen, dass die Kosten steigen.",
+      "translation": "",
+      "tags": "Gegensatz nennen"
+    },
+    {
+      "id": "KB0178",
+      "kind": "Forum-Redemittel",
+      "level": "B2",
+      "title": "Auf der anderen Seite",
+      "explain": "Funktion: Gegensatz nennen. Nutze das Redemittel in verschiedenen beruflichen Situationen.",
+      "example": "Auf der anderen Seite entstehen zusätzliche Kosten.",
+      "translation": "",
+      "tags": "Gegensatz nennen"
+    },
+    {
+      "id": "KB0179",
+      "kind": "Forum-Redemittel",
+      "level": "B2",
+      "title": "Ein gutes Beispiel dafür ist",
+      "explain": "Funktion: Beispiel geben. Nutze das Redemittel in verschiedenen beruflichen Situationen.",
+      "example": "Ein gutes Beispiel dafür ist die flexible Pausenregelung.",
+      "translation": "",
+      "tags": "Beispiel geben"
+    },
+    {
+      "id": "KB0180",
+      "kind": "Forum-Redemittel",
+      "level": "B2",
+      "title": "Der Hauptgrund dafür ist, dass",
+      "explain": "Funktion: Begründung geben. Nutze das Redemittel in verschiedenen beruflichen Situationen.",
+      "example": "Der Hauptgrund dafür ist, dass wir effizienter arbeiten können.",
+      "translation": "",
+      "tags": "Begründung geben"
+    },
+    {
+      "id": "KB0181",
+      "kind": "Forum-Redemittel",
+      "level": "B2",
+      "title": "Ich würde daher vorschlagen, dass",
+      "explain": "Funktion: Vorschlag machen. Nutze das Redemittel in verschiedenen beruflichen Situationen.",
+      "example": "Ich würde daher vorschlagen, dass wir eine Testphase einführen.",
+      "translation": "",
+      "tags": "Vorschlag machen"
+    },
+    {
+      "id": "KB0182",
+      "kind": "Forum-Redemittel",
+      "level": "B2",
+      "title": "Diesem Vorschlag kann ich zustimmen, weil",
+      "explain": "Funktion: Zustimmung. Nutze das Redemittel in verschiedenen beruflichen Situationen.",
+      "example": "Diesem Vorschlag kann ich zustimmen, weil er praktikabel ist.",
+      "translation": "",
+      "tags": "Zustimmung"
+    },
+    {
+      "id": "KB0183",
+      "kind": "Forum-Redemittel",
+      "level": "B2",
+      "title": "Ich halte es nicht für sinnvoll,",
+      "explain": "Funktion: Ablehnung. Nutze das Redemittel in verschiedenen beruflichen Situationen.",
+      "example": "Ich halte es nicht für sinnvoll, die Pausen abzuschaffen.",
+      "translation": "",
+      "tags": "Ablehnung"
+    },
+    {
+      "id": "KB0184",
+      "kind": "Forum-Redemittel",
+      "level": "B2",
+      "title": "Voraussetzung dafür ist, dass",
+      "explain": "Funktion: Bedingung. Nutze das Redemittel in verschiedenen beruflichen Situationen.",
+      "example": "Voraussetzung dafür ist, dass alle Mitarbeiter informiert werden.",
+      "translation": "",
+      "tags": "Bedingung"
+    },
+    {
+      "id": "KB0185",
+      "kind": "Forum-Redemittel",
+      "level": "B2",
+      "title": "Zusammenfassend lässt sich sagen, dass",
+      "explain": "Funktion: Zusammenfassen. Nutze das Redemittel in verschiedenen beruflichen Situationen.",
+      "example": "Zusammenfassend lässt sich sagen, dass die Vorteile überwiegen.",
+      "translation": "",
+      "tags": "Zusammenfassen"
+    },
+    {
+      "id": "KB0186",
+      "kind": "Forum-Redemittel",
+      "level": "B2",
+      "title": "Aus diesen Gründen bin ich dafür, dass",
+      "explain": "Funktion: Fazit. Nutze das Redemittel in verschiedenen beruflichen Situationen.",
+      "example": "Aus diesen Gründen bin ich dafür, dass wir Homeoffice ermöglichen.",
+      "translation": "",
+      "tags": "Fazit"
+    },
+    {
+      "id": "KB0187",
+      "kind": "Forum-Redemittel",
+      "level": "B2",
+      "title": "Abschließend möchte ich betonen, dass",
+      "explain": "Funktion: Fazit. Nutze das Redemittel in verschiedenen beruflichen Situationen.",
+      "example": "Abschließend möchte ich betonen, dass die Gesundheit wichtig bleibt.",
+      "translation": "",
+      "tags": "Fazit"
+    },
+    {
+      "id": "KB0188",
+      "kind": "Forum-Redemittel",
+      "level": "C1",
+      "title": "Es ist zu berücksichtigen, inwiefern",
+      "explain": "Funktion: Differenzieren. Nutze das Redemittel in verschiedenen beruflichen Situationen.",
+      "example": "Es ist zu berücksichtigen, inwiefern alle Abteilungen betroffen sind.",
+      "translation": "",
+      "tags": "Differenzieren"
+    },
+    {
+      "id": "KB0189",
+      "kind": "Forum-Redemittel",
+      "level": "C1",
+      "title": "Zwar ist dieser Ansatz sinnvoll, jedoch",
+      "explain": "Funktion: Einräumen. Nutze das Redemittel in verschiedenen beruflichen Situationen.",
+      "example": "Zwar ist dieser Ansatz sinnvoll, jedoch entstehen zusätzliche Kosten.",
+      "translation": "",
+      "tags": "Einräumen"
+    },
+    {
+      "id": "KB0190",
+      "kind": "Forum-Redemittel",
+      "level": "C1",
+      "title": "Einerseits profitieren die Mitarbeiter, andererseits",
+      "explain": "Funktion: Abwägen. Nutze das Redemittel in verschiedenen beruflichen Situationen.",
+      "example": "Einerseits profitieren die Mitarbeiter, andererseits steigt der Aufwand.",
+      "translation": "",
+      "tags": "Abwägen"
+    },
+    {
+      "id": "KB0191",
+      "kind": "Forum-Redemittel",
+      "level": "C1",
+      "title": "Daraus ergibt sich die Notwendigkeit,",
+      "explain": "Funktion: Folgerung. Nutze das Redemittel in verschiedenen beruflichen Situationen.",
+      "example": "Daraus ergibt sich die Notwendigkeit, neue Regeln einzuführen.",
+      "translation": "",
+      "tags": "Folgerung"
+    },
+    {
+      "id": "KB0192",
+      "kind": "Forum-Redemittel",
+      "level": "C1",
+      "title": "Unter der Voraussetzung, dass",
+      "explain": "Funktion: Einschränkung. Nutze das Redemittel in verschiedenen beruflichen Situationen.",
+      "example": "Unter der Voraussetzung, dass alle zustimmen, können wir beginnen.",
+      "translation": "",
+      "tags": "Einschränkung"
+    },
+    {
+      "id": "KB0193",
+      "kind": "Forum-Redemittel",
+      "level": "C1",
+      "title": "Unter Berücksichtigung dieser Aspekte",
+      "explain": "Funktion: Fazit. Nutze das Redemittel in verschiedenen beruflichen Situationen.",
+      "example": "Unter Berücksichtigung dieser Aspekte empfehle ich eine Testphase.",
+      "translation": "",
+      "tags": "Fazit"
+    },
+    {
+      "id": "KB0194",
+      "kind": "Beschwerde/E-Mail",
+      "level": "B1",
+      "title": "Sehr geehrte Damen und Herren,",
+      "explain": "Funktion: Anrede. Formelle Kundenkommunikation.",
+      "example": "Sehr geehrte Damen und Herren, vielen Dank für Ihre Nachricht.",
+      "translation": "",
+      "tags": "Anrede"
+    },
+    {
+      "id": "KB0195",
+      "kind": "Beschwerde/E-Mail",
+      "level": "B2",
+      "title": "Vielen Dank für Ihre Nachricht.",
+      "explain": "Funktion: Eingang bestätigen. Formelle Kundenkommunikation.",
+      "example": "Vielen Dank für Ihre Nachricht und Ihre Rückmeldung.",
+      "translation": "",
+      "tags": "Eingang bestätigen"
+    },
+    {
+      "id": "KB0196",
+      "kind": "Beschwerde/E-Mail",
+      "level": "B2",
+      "title": "Wir haben Ihre Beschwerde erhalten.",
+      "explain": "Funktion: Eingang bestätigen. Formelle Kundenkommunikation.",
+      "example": "Wir haben Ihre Beschwerde erhalten und prüfen den Sachverhalt.",
+      "translation": "",
+      "tags": "Eingang bestätigen"
+    },
+    {
+      "id": "KB0197",
+      "kind": "Beschwerde/E-Mail",
+      "level": "B2",
+      "title": "Wir verstehen Ihren Ärger.",
+      "explain": "Funktion: Verständnis zeigen. Formelle Kundenkommunikation.",
+      "example": "Wir verstehen Ihren Ärger über die verspätete Lieferung.",
+      "translation": "",
+      "tags": "Verständnis zeigen"
+    },
+    {
+      "id": "KB0198",
+      "kind": "Beschwerde/E-Mail",
+      "level": "B2",
+      "title": "Wir können Ihre Enttäuschung nachvollziehen.",
+      "explain": "Funktion: Verständnis zeigen. Formelle Kundenkommunikation.",
+      "example": "Wir können Ihre Enttäuschung über die Qualität nachvollziehen.",
+      "translation": "",
+      "tags": "Verständnis zeigen"
+    },
+    {
+      "id": "KB0199",
+      "kind": "Beschwerde/E-Mail",
+      "level": "B2",
+      "title": "Wir bedauern sehr, dass",
+      "explain": "Funktion: Bedauern. Formelle Kundenkommunikation.",
+      "example": "Wir bedauern sehr, dass Ihre Bestellung verspätet angekommen ist.",
+      "translation": "",
+      "tags": "Bedauern"
+    },
+    {
+      "id": "KB0200",
+      "kind": "Beschwerde/E-Mail",
+      "level": "B2",
+      "title": "Es tut uns leid, dass",
+      "explain": "Funktion: Bedauern. Formelle Kundenkommunikation.",
+      "example": "Es tut uns leid, dass Sie so lange warten mussten.",
+      "translation": "",
+      "tags": "Bedauern"
+    },
+    {
+      "id": "KB0201",
+      "kind": "Beschwerde/E-Mail",
+      "level": "B2",
+      "title": "Wir möchten uns für die Unannehmlichkeiten entschuldigen.",
+      "explain": "Funktion: Entschuldigung. Formelle Kundenkommunikation.",
+      "example": "Wir möchten uns für die entstandenen Unannehmlichkeiten entschuldigen.",
+      "translation": "",
+      "tags": "Entschuldigung"
+    },
+    {
+      "id": "KB0202",
+      "kind": "Beschwerde/E-Mail",
+      "level": "B2",
+      "title": "Bitte entschuldigen Sie die Verzögerung.",
+      "explain": "Funktion: Entschuldigung. Formelle Kundenkommunikation.",
+      "example": "Bitte entschuldigen Sie die Verzögerung bei der Bearbeitung.",
+      "translation": "",
+      "tags": "Entschuldigung"
+    },
+    {
+      "id": "KB0203",
+      "kind": "Beschwerde/E-Mail",
+      "level": "B2",
+      "title": "Die Verzögerung ist darauf zurückzuführen, dass",
+      "explain": "Funktion: Erklärung. Formelle Kundenkommunikation.",
+      "example": "Die Verzögerung ist darauf zurückzuführen, dass ein Teil gefehlt hat.",
+      "translation": "",
+      "tags": "Erklärung"
+    },
+    {
+      "id": "KB0204",
+      "kind": "Beschwerde/E-Mail",
+      "level": "B2",
+      "title": "Leider kam es zu einem technischen Problem.",
+      "explain": "Funktion: Erklärung. Formelle Kundenkommunikation.",
+      "example": "Leider kam es zu einem technischen Problem bei der Bestellung.",
+      "translation": "",
+      "tags": "Erklärung"
+    },
+    {
+      "id": "KB0205",
+      "kind": "Beschwerde/E-Mail",
+      "level": "B2",
+      "title": "Wir haben festgestellt, dass",
+      "explain": "Funktion: Erklärung. Formelle Kundenkommunikation.",
+      "example": "Wir haben festgestellt, dass die Rechnung fehlerhaft war.",
+      "translation": "",
+      "tags": "Erklärung"
+    },
+    {
+      "id": "KB0206",
+      "kind": "Beschwerde/E-Mail",
+      "level": "B2",
+      "title": "Wir werden den Sachverhalt überprüfen.",
+      "explain": "Funktion: Prüfung. Formelle Kundenkommunikation.",
+      "example": "Wir werden den Sachverhalt umgehend überprüfen.",
+      "translation": "",
+      "tags": "Prüfung"
+    },
+    {
+      "id": "KB0207",
+      "kind": "Beschwerde/E-Mail",
+      "level": "B2",
+      "title": "Wir haben bereits eine Prüfung veranlasst.",
+      "explain": "Funktion: Prüfung. Formelle Kundenkommunikation.",
+      "example": "Wir haben bereits eine Prüfung Ihrer Bestellung veranlasst.",
+      "translation": "",
+      "tags": "Prüfung"
+    },
+    {
+      "id": "KB0208",
+      "kind": "Beschwerde/E-Mail",
+      "level": "B2",
+      "title": "Wir bieten Ihnen eine Ersatzlieferung an.",
+      "explain": "Funktion: Lösung. Formelle Kundenkommunikation.",
+      "example": "Wir bieten Ihnen eine kostenlose Ersatzlieferung an.",
+      "translation": "",
+      "tags": "Lösung"
+    },
+    {
+      "id": "KB0209",
+      "kind": "Beschwerde/E-Mail",
+      "level": "B2",
+      "title": "Selbstverständlich erstatten wir Ihnen den Betrag.",
+      "explain": "Funktion: Lösung. Formelle Kundenkommunikation.",
+      "example": "Selbstverständlich erstatten wir Ihnen den bereits gezahlten Betrag.",
+      "translation": "",
+      "tags": "Lösung"
+    },
+    {
+      "id": "KB0210",
+      "kind": "Beschwerde/E-Mail",
+      "level": "B2",
+      "title": "Wir senden Ihnen die korrigierte Rechnung.",
+      "explain": "Funktion: Lösung. Formelle Kundenkommunikation.",
+      "example": "Wir senden Ihnen die korrigierte Rechnung noch heute zu.",
+      "translation": "",
+      "tags": "Lösung"
+    },
+    {
+      "id": "KB0211",
+      "kind": "Beschwerde/E-Mail",
+      "level": "B2",
+      "title": "Wir schlagen Ihnen folgende Lösung vor.",
+      "explain": "Funktion: Lösung. Formelle Kundenkommunikation.",
+      "example": "Wir schlagen Ihnen folgende Lösung vor: eine kostenlose Nachlieferung.",
+      "translation": "",
+      "tags": "Lösung"
+    },
+    {
+      "id": "KB0212",
+      "kind": "Beschwerde/E-Mail",
+      "level": "B2",
+      "title": "Sie erhalten innerhalb von drei Werktagen eine Rückmeldung.",
+      "explain": "Funktion: Frist. Formelle Kundenkommunikation.",
+      "example": "Sie erhalten innerhalb von drei Werktagen eine Rückmeldung von uns.",
+      "translation": "",
+      "tags": "Frist"
+    },
+    {
+      "id": "KB0213",
+      "kind": "Beschwerde/E-Mail",
+      "level": "B2",
+      "title": "Falls Sie weitere Fragen haben,",
+      "explain": "Funktion: Rückfrage. Formelle Kundenkommunikation.",
+      "example": "Falls Sie weitere Fragen haben, stehen wir Ihnen gern zur Verfügung.",
+      "translation": "",
+      "tags": "Rückfrage"
+    },
+    {
+      "id": "KB0214",
+      "kind": "Beschwerde/E-Mail",
+      "level": "B2",
+      "title": "Vielen Dank für Ihr Verständnis.",
+      "explain": "Funktion: Abschluss. Formelle Kundenkommunikation.",
+      "example": "Vielen Dank für Ihr Verständnis und Ihre Geduld.",
+      "translation": "",
+      "tags": "Abschluss"
+    },
+    {
+      "id": "KB0215",
+      "kind": "Beschwerde/E-Mail",
+      "level": "B2",
+      "title": "Wir hoffen, dass wir eine zufriedenstellende Lösung gefunden haben.",
+      "explain": "Funktion: Abschluss. Formelle Kundenkommunikation.",
+      "example": "Wir hoffen, dass wir eine zufriedenstellende Lösung für Sie gefunden haben.",
+      "translation": "",
+      "tags": "Abschluss"
+    },
+    {
+      "id": "KB0216",
+      "kind": "Beschwerde/E-Mail",
+      "level": "C1",
+      "title": "Wir möchten Ihnen den Hintergrund erläutern.",
+      "explain": "Funktion: Transparenz. Formelle Kundenkommunikation.",
+      "example": "Wir möchten Ihnen den Hintergrund der Entscheidung näher erläutern.",
+      "translation": "",
+      "tags": "Transparenz"
+    },
+    {
+      "id": "KB0217",
+      "kind": "Beschwerde/E-Mail",
+      "level": "C1",
+      "title": "Wir werden sicherstellen, dass",
+      "explain": "Funktion: Verbindlichkeit. Formelle Kundenkommunikation.",
+      "example": "Wir werden sicherstellen, dass sich dieser Fehler nicht wiederholt.",
+      "translation": "",
+      "tags": "Verbindlichkeit"
+    },
+    {
+      "id": "KB0218",
+      "kind": "Beschwerde/E-Mail",
+      "level": "C1",
+      "title": "Unter Berücksichtigung Ihrer Angaben",
+      "explain": "Funktion: Abwägung. Formelle Kundenkommunikation.",
+      "example": "Unter Berücksichtigung Ihrer Angaben haben wir die Rechnung angepasst.",
+      "translation": "",
+      "tags": "Abwägung"
+    },
+    {
+      "id": "KB0219",
+      "kind": "Beschwerde/E-Mail",
+      "level": "C1",
+      "title": "Aus Kulanz bieten wir Ihnen",
+      "explain": "Funktion: Kulanz. Formelle Kundenkommunikation.",
+      "example": "Aus Kulanz bieten wir Ihnen eine teilweise Erstattung an.",
+      "translation": "",
+      "tags": "Kulanz"
+    },
+    {
+      "id": "KB0220",
+      "kind": "Beschwerde/E-Mail",
+      "level": "C1",
+      "title": "Wir haben die notwendigen Schritte eingeleitet.",
+      "explain": "Funktion: Beschleunigung. Formelle Kundenkommunikation.",
+      "example": "Wir haben die notwendigen Schritte zur Beschleunigung eingeleitet.",
+      "translation": "",
+      "tags": "Beschleunigung"
+    },
+    {
+      "id": "KB0221",
+      "kind": "Beschwerde/E-Mail",
+      "level": "C1",
+      "title": "Wir danken Ihnen für die Gelegenheit zur Klärung.",
+      "explain": "Funktion: Abschluss. Formelle Kundenkommunikation.",
+      "example": "Wir danken Ihnen für die Gelegenheit zur Klärung des Sachverhalts.",
+      "translation": "",
+      "tags": "Abschluss"
+    }
+  ]
+}

@@ -1,5 +1,5 @@
 {
-  "version": 21,
+  "version": 32,
   "description": "Offline rule-based study cards. No AI or network calls.",
   "lessons": [
     {
@@ -870,6 +870,2066 @@
       "explain": "Redemittel: Wir werden ... überprüfen. werden + infinitiv este Futur I; util pentru promisiuni profesionale. Repetăm în 5 contexte profesionale.",
       "model": "Wir werden Ihre Unterlagen überprüfen.",
       "translation": "Vom verifica documentele dumneavoastră.",
+      "accepted": []
+    },
+    {
+      "id": "NEWKB0016",
+      "mode": "A",
+      "level": "A2",
+      "title": "Perfekt mit haben",
+      "explain": "Viele Verben bilden das Perfekt mit haben und Partizip II.",
+      "model": "Ich habe gestern gearbeitet.",
+      "translation": "",
+      "accepted": []
+    },
+    {
+      "id": "NEWKB0017",
+      "mode": "A",
+      "level": "A2",
+      "title": "Perfekt mit sein",
+      "explain": "Verben der Fortbewegung oder Zustandsänderung stehen häufig mit sein.",
+      "model": "Ich bin früh nach Hause gefahren.",
+      "translation": "",
+      "accepted": []
+    },
+    {
+      "id": "NEWKB0018",
+      "mode": "A",
+      "level": "A2",
+      "title": "Präteritum von sein",
+      "explain": "ich war, du warst, er war, wir waren.",
+      "model": "Gestern war ich krank.",
+      "translation": "",
+      "accepted": []
+    },
+    {
+      "id": "NEWKB0019",
+      "mode": "A",
+      "level": "A2",
+      "title": "Präteritum von haben",
+      "explain": "ich hatte, du hattest, er hatte, wir hatten.",
+      "model": "Früher hatte ich weniger Freizeit.",
+      "translation": "",
+      "accepted": []
+    },
+    {
+      "id": "NEWKB0020",
+      "mode": "A",
+      "level": "A2",
+      "title": "Dativ",
+      "explain": "Der Dativ antwortet häufig auf wem? und steht nach bestimmten Präpositionen.",
+      "model": "Ich helfe dem Kollegen.",
+      "translation": "",
+      "accepted": []
+    },
+    {
+      "id": "NEWKB0021",
+      "mode": "A",
+      "level": "A2",
+      "title": "Wechselpräpositionen",
+      "explain": "Wo? steht oft mit Dativ; wohin? mit Akkusativ.",
+      "model": "Ich lege das Buch auf den Tisch.",
+      "translation": "",
+      "accepted": []
+    },
+    {
+      "id": "NEWKB0022",
+      "mode": "A",
+      "level": "A2",
+      "title": "weil",
+      "explain": "Weil leitet einen Nebensatz mit Verb am Ende ein.",
+      "model": "Ich lerne Deutsch, weil ich hier arbeiten möchte.",
+      "translation": "",
+      "accepted": []
+    },
+    {
+      "id": "NEWKB0023",
+      "mode": "A",
+      "level": "A2",
+      "title": "dass",
+      "explain": "Nach dass steht das konjugierte Verb am Ende des Nebensatzes.",
+      "model": "Ich glaube, dass der Kurs hilfreich ist.",
+      "translation": "",
+      "accepted": []
+    },
+    {
+      "id": "NEWKB0024",
+      "mode": "A",
+      "level": "A2",
+      "title": "wenn",
+      "explain": "Wenn bezeichnet Bedingungen oder wiederkehrende Zeitverhältnisse.",
+      "model": "Wenn ich Zeit habe, übe ich Deutsch.",
+      "translation": "",
+      "accepted": []
+    },
+    {
+      "id": "NEWKB0025",
+      "mode": "A",
+      "level": "A2",
+      "title": "Komparativ",
+      "explain": "Beim Vergleich verwendet man häufig -er und als.",
+      "model": "Mein Arbeitsweg ist kürzer als früher.",
+      "translation": "",
+      "accepted": []
+    },
+    {
+      "id": "NEWKB0026",
+      "mode": "A",
+      "level": "A2",
+      "title": "Superlativ",
+      "explain": "Der Superlativ zeigt die höchste Stufe eines Merkmals.",
+      "model": "Diese Lösung ist am einfachsten.",
+      "translation": "",
+      "accepted": []
+    },
+    {
+      "id": "NEWKB0027",
+      "mode": "A",
+      "level": "A2",
+      "title": "Reflexive Verben",
+      "explain": "Einige Verben benötigen ein Reflexivpronomen.",
+      "model": "Ich freue mich auf das Wochenende.",
+      "translation": "",
+      "accepted": []
+    },
+    {
+      "id": "NEWKB0028",
+      "mode": "A",
+      "level": "A2",
+      "title": "Infinitiv mit zu",
+      "explain": "Nach bestimmten Ausdrücken folgt eine Infinitivgruppe mit zu.",
+      "model": "Ich versuche, pünktlich zu kommen.",
+      "translation": "",
+      "accepted": []
+    },
+    {
+      "id": "NEWKB0029",
+      "mode": "A",
+      "level": "A2",
+      "title": "Präposition seit",
+      "explain": "Seit bezeichnet einen Zeitraum, der in der Vergangenheit begann.",
+      "model": "Ich lerne seit zwei Jahren Deutsch.",
+      "translation": "",
+      "accepted": []
+    },
+    {
+      "id": "NEWKB0030",
+      "mode": "A",
+      "level": "A2",
+      "title": "Imperativ",
+      "explain": "Mit dem Imperativ fordert man jemanden zu einer Handlung auf.",
+      "model": "Bitte kommen Sie pünktlich.",
+      "translation": "",
+      "accepted": []
+    },
+    {
+      "id": "NEWKB0031",
+      "mode": "A",
+      "level": "B1",
+      "title": "obwohl",
+      "explain": "Obwohl drückt einen Gegensatz aus; im Nebensatz steht das Verb am Ende.",
+      "model": "Obwohl ich müde bin, lerne ich weiter.",
+      "translation": "",
+      "accepted": []
+    },
+    {
+      "id": "NEWKB0032",
+      "mode": "A",
+      "level": "B1",
+      "title": "deshalb",
+      "explain": "Deshalb ist ein Konjunktionaladverb; das Verb folgt direkt danach.",
+      "model": "Ich bin krank, deshalb bleibe ich zu Hause.",
+      "translation": "",
+      "accepted": []
+    },
+    {
+      "id": "NEWKB0033",
+      "mode": "A",
+      "level": "B1",
+      "title": "trotzdem",
+      "explain": "Trotzdem verbindet Aussagen mit einem Gegensatz; danach folgt das Verb.",
+      "model": "Es regnet, trotzdem gehe ich zur Arbeit.",
+      "translation": "",
+      "accepted": []
+    },
+    {
+      "id": "NEWKB0034",
+      "mode": "A",
+      "level": "B1",
+      "title": "bevor",
+      "explain": "Bevor leitet eine zeitliche Nebenhandlung ein.",
+      "model": "Bevor ich anfange, lese ich die Anleitung.",
+      "translation": "",
+      "accepted": []
+    },
+    {
+      "id": "NEWKB0035",
+      "mode": "A",
+      "level": "B1",
+      "title": "nachdem",
+      "explain": "Nachdem zeigt eine zeitliche Reihenfolge.",
+      "model": "Nachdem ich gegessen hatte, ging ich spazieren.",
+      "translation": "",
+      "accepted": []
+    },
+    {
+      "id": "NEWKB0036",
+      "mode": "A",
+      "level": "B1",
+      "title": "während",
+      "explain": "Während kann Gleichzeitigkeit oder einen Gegensatz ausdrücken.",
+      "model": "Während ich arbeite, hört mein Kollege Musik.",
+      "translation": "",
+      "accepted": []
+    },
+    {
+      "id": "NEWKB0037",
+      "mode": "A",
+      "level": "B1",
+      "title": "damit",
+      "explain": "Damit drückt einen Zweck aus; das konjugierte Verb steht am Ende.",
+      "model": "Ich übe täglich, damit ich sicherer spreche.",
+      "translation": "",
+      "accepted": []
+    },
+    {
+      "id": "NEWKB0038",
+      "mode": "A",
+      "level": "B1",
+      "title": "um ... zu",
+      "explain": "Bei gleichem Subjekt kann man ein Ziel mit um ... zu ausdrücken.",
+      "model": "Ich lerne Deutsch, um die Prüfung zu bestehen.",
+      "translation": "",
+      "accepted": []
+    },
+    {
+      "id": "NEWKB0039",
+      "mode": "A",
+      "level": "B1",
+      "title": "Relativsatz im Nominativ",
+      "explain": "Ein Relativpronomen bezieht sich auf ein Nomen; das Verb steht am Ende.",
+      "model": "Der Kollege, der heute fehlt, ist krank.",
+      "translation": "",
+      "accepted": []
+    },
+    {
+      "id": "NEWKB0040",
+      "mode": "A",
+      "level": "B1",
+      "title": "Relativsatz im Akkusativ",
+      "explain": "Das Relativpronomen übernimmt den Fall seiner Funktion im Relativsatz.",
+      "model": "Das Buch, das ich lese, ist interessant.",
+      "translation": "",
+      "accepted": []
+    },
+    {
+      "id": "NEWKB0041",
+      "mode": "A",
+      "level": "B1",
+      "title": "Konjunktiv II: würde",
+      "explain": "Mit würde und Infinitiv beschreibt man Wünsche und hypothetische Situationen.",
+      "model": "Ich würde gern mehr sprechen.",
+      "translation": "",
+      "accepted": []
+    },
+    {
+      "id": "NEWKB0042",
+      "mode": "A",
+      "level": "B1",
+      "title": "Konjunktiv II: hätte",
+      "explain": "Hätte ist der Konjunktiv II von haben.",
+      "model": "Wenn ich mehr Zeit hätte, würde ich öfter lesen.",
+      "translation": "",
+      "accepted": []
+    },
+    {
+      "id": "NEWKB0043",
+      "mode": "A",
+      "level": "B1",
+      "title": "Konjunktiv II: wäre",
+      "explain": "Wäre ist der Konjunktiv II von sein.",
+      "model": "Es wäre besser, früher anzufangen.",
+      "translation": "",
+      "accepted": []
+    },
+    {
+      "id": "NEWKB0044",
+      "mode": "A",
+      "level": "B1",
+      "title": "Passiv Präsens",
+      "explain": "Passiv: werden im Präsens plus Partizip II.",
+      "model": "Die Rechnung wird heute geprüft.",
+      "translation": "",
+      "accepted": []
+    },
+    {
+      "id": "NEWKB0045",
+      "mode": "A",
+      "level": "B1",
+      "title": "Verben mit Präpositionen",
+      "explain": "Bestimmte Verben verlangen eine feste Präposition und einen bestimmten Kasus.",
+      "model": "Ich bewerbe mich um eine Stelle.",
+      "translation": "",
+      "accepted": []
+    },
+    {
+      "id": "NEWKB0046",
+      "mode": "A",
+      "level": "B1",
+      "title": "Genitiv",
+      "explain": "Der Genitiv kann Zugehörigkeit ausdrücken.",
+      "model": "Das ist das Büro des Chefs.",
+      "translation": "",
+      "accepted": []
+    },
+    {
+      "id": "NEWKB0047",
+      "mode": "A",
+      "level": "B1",
+      "title": "Indirekte Frage",
+      "explain": "In indirekten Fragen steht das konjugierte Verb am Ende.",
+      "model": "Können Sie mir sagen, wann der Kurs beginnt?",
+      "translation": "",
+      "accepted": []
+    },
+    {
+      "id": "NEWKB0048",
+      "mode": "A",
+      "level": "B1",
+      "title": "je ... desto",
+      "explain": "Je ... desto zeigt ein Verhältnis zwischen zwei Veränderungen.",
+      "model": "Je mehr ich übe, desto sicherer spreche ich.",
+      "translation": "",
+      "accepted": []
+    },
+    {
+      "id": "NEWKB0049",
+      "mode": "A",
+      "level": "B1",
+      "title": "nicht nur ... sondern auch",
+      "explain": "Damit verbindet man zwei gleichrangige Aussagen.",
+      "model": "Der Kurs ist nicht nur praktisch, sondern auch interessant.",
+      "translation": "",
+      "accepted": []
+    },
+    {
+      "id": "NEWKB0050",
+      "mode": "A",
+      "level": "B1",
+      "title": "sowohl ... als auch",
+      "explain": "Damit verbindet man zwei passende Elemente.",
+      "model": "Wir brauchen sowohl Zeit als auch Geduld.",
+      "translation": "",
+      "accepted": []
+    },
+    {
+      "id": "NEWKB0051",
+      "mode": "A",
+      "level": "B2",
+      "title": "Passiv Präteritum",
+      "explain": "Passiv im Präteritum: wurde oder wurden plus Partizip II.",
+      "model": "Die Bestellung wurde gestern versendet.",
+      "translation": "",
+      "accepted": []
+    },
+    {
+      "id": "NEWKB0052",
+      "mode": "A",
+      "level": "B2",
+      "title": "Passiv Perfekt",
+      "explain": "Passiv Perfekt: ist oder sind plus Partizip II plus worden.",
+      "model": "Die Rechnung ist bereits korrigiert worden.",
+      "translation": "",
+      "accepted": []
+    },
+    {
+      "id": "NEWKB0053",
+      "mode": "A",
+      "level": "B2",
+      "title": "Zustandspassiv",
+      "explain": "Sein plus Partizip II beschreibt häufig einen Zustand.",
+      "model": "Die Tür ist geschlossen.",
+      "translation": "",
+      "accepted": []
+    },
+    {
+      "id": "NEWKB0054",
+      "mode": "A",
+      "level": "B2",
+      "title": "Konjunktiv II Vergangenheit",
+      "explain": "Hätte oder wäre plus Partizip II beschreibt irreale Vergangenheit.",
+      "model": "Wenn ich früher gelernt hätte, hätte ich mehr verstanden.",
+      "translation": "",
+      "accepted": []
+    },
+    {
+      "id": "NEWKB0055",
+      "mode": "A",
+      "level": "B2",
+      "title": "Konjunktiv I",
+      "explain": "Konjunktiv I wird besonders in indirekter Rede verwendet.",
+      "model": "Der Mitarbeiter sagt, er sei krank.",
+      "translation": "",
+      "accepted": []
+    },
+    {
+      "id": "NEWKB0056",
+      "mode": "A",
+      "level": "B2",
+      "title": "indem",
+      "explain": "Indem erklärt, auf welche Weise etwas geschieht.",
+      "model": "Wir sparen Zeit, indem wir Aufgaben besser planen.",
+      "translation": "",
+      "accepted": []
+    },
+    {
+      "id": "NEWKB0057",
+      "mode": "A",
+      "level": "B2",
+      "title": "falls",
+      "explain": "Falls leitet eine mögliche Bedingung ein.",
+      "model": "Falls Sie Fragen haben, kontaktieren Sie uns bitte.",
+      "translation": "",
+      "accepted": []
+    },
+    {
+      "id": "NEWKB0058",
+      "mode": "A",
+      "level": "B2",
+      "title": "sofern",
+      "explain": "Sofern formuliert eine Bedingung, häufig in formellen Texten.",
+      "model": "Sofern alle Unterlagen vorliegen, bearbeiten wir Ihren Antrag.",
+      "translation": "",
+      "accepted": []
+    },
+    {
+      "id": "NEWKB0059",
+      "mode": "A",
+      "level": "B2",
+      "title": "obgleich",
+      "explain": "Obgleich drückt wie obwohl einen Gegensatz aus und wirkt formeller.",
+      "model": "Obgleich es Probleme gab, blieb das Team motiviert.",
+      "translation": "",
+      "accepted": []
+    },
+    {
+      "id": "NEWKB0060",
+      "mode": "A",
+      "level": "B2",
+      "title": "wegen",
+      "explain": "Wegen verlangt in formellen Kontexten gewöhnlich den Genitiv.",
+      "model": "Wegen des Streiks kommt es zu Verspätungen.",
+      "translation": "",
+      "accepted": []
+    },
+    {
+      "id": "NEWKB0061",
+      "mode": "A",
+      "level": "B2",
+      "title": "aufgrund",
+      "explain": "Aufgrund steht normalerweise mit Genitiv und nennt einen Grund.",
+      "model": "Aufgrund der hohen Nachfrage verlängern wir die Frist.",
+      "translation": "",
+      "accepted": []
+    },
+    {
+      "id": "NEWKB0062",
+      "mode": "A",
+      "level": "B2",
+      "title": "trotz",
+      "explain": "Trotz drückt einen Gegensatz aus und steht gewöhnlich mit Genitiv.",
+      "model": "Trotz des Zeitdrucks arbeiten wir sorgfältig.",
+      "translation": "",
+      "accepted": []
+    },
+    {
+      "id": "NEWKB0063",
+      "mode": "A",
+      "level": "B2",
+      "title": "anstatt ... zu",
+      "explain": "Anstatt ... zu bezeichnet eine Alternative bei gleichem Subjekt.",
+      "model": "Anstatt zu warten, rufe ich direkt an.",
+      "translation": "",
+      "accepted": []
+    },
+    {
+      "id": "NEWKB0064",
+      "mode": "A",
+      "level": "B2",
+      "title": "ohne ... zu",
+      "explain": "Ohne ... zu bezeichnet eine Handlung, die nicht stattfindet.",
+      "model": "Er ging, ohne sich zu verabschieden.",
+      "translation": "",
+      "accepted": []
+    },
+    {
+      "id": "NEWKB0065",
+      "mode": "A",
+      "level": "B2",
+      "title": "Partizip I als Adjektiv",
+      "explain": "Partizip I beschreibt häufig eine laufende Eigenschaft oder Handlung.",
+      "model": "Die wartenden Kunden wurden informiert.",
+      "translation": "",
+      "accepted": []
+    },
+    {
+      "id": "NEWKB0066",
+      "mode": "A",
+      "level": "B2",
+      "title": "Partizip II als Adjektiv",
+      "explain": "Partizip II kann vor Nomen wie ein Adjektiv stehen.",
+      "model": "Die beschädigte Ware wurde ersetzt.",
+      "translation": "",
+      "accepted": []
+    },
+    {
+      "id": "NEWKB0067",
+      "mode": "A",
+      "level": "B2",
+      "title": "Nominalisierung",
+      "explain": "Ein Verb oder Adjektiv kann als Nomen verwendet werden.",
+      "model": "Die Überprüfung der Unterlagen dauert zwei Tage.",
+      "translation": "",
+      "accepted": []
+    },
+    {
+      "id": "NEWKB0068",
+      "mode": "A",
+      "level": "B2",
+      "title": "Nomen-Verb-Verbindungen",
+      "explain": "Formelle Texte nutzen oft feste Verbindungen aus Nomen und Verb.",
+      "model": "Wir treffen morgen eine Entscheidung.",
+      "translation": "",
+      "accepted": []
+    },
+    {
+      "id": "NEWKB0069",
+      "mode": "A",
+      "level": "B2",
+      "title": "umfassende Stellungnahme",
+      "explain": "Eine Stellungnahme enthält Position, Gründe, Beispiele und Fazit.",
+      "model": "Meiner Ansicht nach sollte die Firma flexiblere Arbeitszeiten anbieten.",
+      "translation": "",
+      "accepted": []
+    },
+    {
+      "id": "NEWKB0070",
+      "mode": "A",
+      "level": "B2",
+      "title": "Beschwerde beantworten",
+      "explain": "Eine Antwort auf eine Beschwerde nennt Verständnis, Erklärung und Lösung.",
+      "model": "Wir bedauern die Unannehmlichkeiten und bieten Ihnen Ersatz an.",
+      "translation": "",
+      "accepted": []
+    },
+    {
+      "id": "NEWKB0071",
+      "mode": "A",
+      "level": "C1",
+      "title": "wobei",
+      "explain": "Wobei verknüpft begleitende Umstände oder zusätzliche Einschränkungen.",
+      "model": "Die Kosten sinken, wobei die Qualität erhalten bleibt.",
+      "translation": "",
+      "accepted": []
+    },
+    {
+      "id": "NEWKB0072",
+      "mode": "A",
+      "level": "C1",
+      "title": "wohingegen",
+      "explain": "Wohingegen stellt zwei Sachverhalte kontrastierend gegenüber.",
+      "model": "Die Nachfrage steigt, wohingegen die Kapazität gleich bleibt.",
+      "translation": "",
+      "accepted": []
+    },
+    {
+      "id": "NEWKB0073",
+      "mode": "A",
+      "level": "C1",
+      "title": "insofern als",
+      "explain": "Insofern als schränkt eine Aussage präzise ein.",
+      "model": "Der Vorschlag ist sinnvoll, insofern als er Zeit spart.",
+      "translation": "",
+      "accepted": []
+    },
+    {
+      "id": "NEWKB0074",
+      "mode": "A",
+      "level": "C1",
+      "title": "zumal",
+      "explain": "Zumal nennt einen zusätzlichen, besonders wichtigen Grund.",
+      "model": "Wir sollten handeln, zumal die Frist bald endet.",
+      "translation": "",
+      "accepted": []
+    },
+    {
+      "id": "NEWKB0075",
+      "mode": "A",
+      "level": "C1",
+      "title": "geschweige denn",
+      "explain": "Geschweige denn verstärkt eine Verneinung oder Einschränkung.",
+      "model": "Er hatte keine Zeit für Pausen, geschweige denn für Urlaub.",
+      "translation": "",
+      "accepted": []
+    },
+    {
+      "id": "NEWKB0076",
+      "mode": "A",
+      "level": "C1",
+      "title": "nichtsdestotrotz",
+      "explain": "Nichtsdestotrotz verbindet einen Gegensatz auf gehobenem Niveau.",
+      "model": "Die Umsetzung ist aufwendig; nichtsdestotrotz lohnt sie sich.",
+      "translation": "",
+      "accepted": []
+    },
+    {
+      "id": "NEWKB0077",
+      "mode": "A",
+      "level": "C1",
+      "title": "Nominalstil",
+      "explain": "Der Nominalstil verdichtet Informationen; in Behörden- und Fachtexten ist er verbreitet.",
+      "model": "Nach Abschluss der Prüfung erhalten Sie eine Nachricht.",
+      "translation": "",
+      "accepted": []
+    },
+    {
+      "id": "NEWKB0078",
+      "mode": "A",
+      "level": "C1",
+      "title": "Funktionsverbgefüge",
+      "explain": "Feste Nomen-Verb-Verbindungen erlauben präzise formelle Aussagen.",
+      "model": "Wir ziehen mehrere Lösungen in Betracht.",
+      "translation": "",
+      "accepted": []
+    },
+    {
+      "id": "NEWKB0079",
+      "mode": "A",
+      "level": "C1",
+      "title": "erweiterte Partizipialattribute",
+      "explain": "Erweiterte Partizipialgruppen beschreiben ein Nomen kompakt.",
+      "model": "Die gestern eingegangene Beschwerde wird heute bearbeitet.",
+      "translation": "",
+      "accepted": []
+    },
+    {
+      "id": "NEWKB0080",
+      "mode": "A",
+      "level": "C1",
+      "title": "Konjunktiv I in Berichten",
+      "explain": "In Berichten kennzeichnet Konjunktiv I eine wiedergegebene Aussage.",
+      "model": "Die Leitung erklärte, die Maßnahme sei notwendig.",
+      "translation": "",
+      "accepted": []
+    },
+    {
+      "id": "NEWKB0081",
+      "mode": "A",
+      "level": "C1",
+      "title": "Präposition ungeachtet",
+      "explain": "Ungeachtet steht mit Genitiv und bedeutet ohne Rücksicht auf.",
+      "model": "Ungeachtet der Schwierigkeiten setzen wir das Projekt fort.",
+      "translation": "",
+      "accepted": []
+    },
+    {
+      "id": "NEWKB0082",
+      "mode": "A",
+      "level": "C1",
+      "title": "Präposition hinsichtlich",
+      "explain": "Hinsichtlich verlangt Genitiv und grenzt ein Thema ein.",
+      "model": "Hinsichtlich der Kosten bestehen noch offene Fragen.",
+      "translation": "",
+      "accepted": []
+    },
+    {
+      "id": "NEWKB0083",
+      "mode": "A",
+      "level": "C1",
+      "title": "Präposition zwecks",
+      "explain": "Zwecks steht mit Genitiv und nennt einen Zweck.",
+      "model": "Zwecks weiterer Klärung bitten wir um Rückmeldung.",
+      "translation": "",
+      "accepted": []
+    },
+    {
+      "id": "NEWKB0084",
+      "mode": "A",
+      "level": "C1",
+      "title": "Redemittel: Abwägung",
+      "explain": "Mit einer Abwägung bewertet man verschiedene Seiten einer Entscheidung.",
+      "model": "Einerseits erhöht die Maßnahme die Effizienz, andererseits entstehen neue Kosten.",
+      "translation": "",
+      "accepted": []
+    },
+    {
+      "id": "NEWKB0085",
+      "mode": "A",
+      "level": "C1",
+      "title": "Redemittel: Schlussfolgerung",
+      "explain": "Eine Schlussfolgerung fasst die Konsequenz aus mehreren Argumenten zusammen.",
+      "model": "Daraus lässt sich schließen, dass weitere Maßnahmen erforderlich sind.",
+      "translation": "",
+      "accepted": []
+    },
+    {
+      "id": "NEWKB0086",
+      "mode": "A",
+      "level": "A1",
+      "title": "sein",
+      "explain": "Beachte die Verwendung und den Satzbau im Beispielsatz.",
+      "model": "Ich bin heute pünktlich.",
+      "translation": "a fi",
+      "accepted": []
+    },
+    {
+      "id": "NEWKB0087",
+      "mode": "A",
+      "level": "A1",
+      "title": "haben",
+      "explain": "Beachte die Verwendung und den Satzbau im Beispielsatz.",
+      "model": "Ich habe eine Frage.",
+      "translation": "a avea",
+      "accepted": []
+    },
+    {
+      "id": "NEWKB0088",
+      "mode": "A",
+      "level": "A1",
+      "title": "lernen",
+      "explain": "Beachte die Verwendung und den Satzbau im Beispielsatz.",
+      "model": "Ich lerne täglich neue Wörter.",
+      "translation": "a învăța",
+      "accepted": []
+    },
+    {
+      "id": "NEWKB0089",
+      "mode": "A",
+      "level": "A1",
+      "title": "arbeiten",
+      "explain": "Beachte die Verwendung und den Satzbau im Beispielsatz.",
+      "model": "Ich arbeite in einem Team.",
+      "translation": "a lucra",
+      "accepted": []
+    },
+    {
+      "id": "NEWKB0090",
+      "mode": "A",
+      "level": "A1",
+      "title": "wohnen",
+      "explain": "Beachte die Verwendung und den Satzbau im Beispielsatz.",
+      "model": "Ich wohne in Düsseldorf.",
+      "translation": "a locui",
+      "accepted": []
+    },
+    {
+      "id": "NEWKB0091",
+      "mode": "A",
+      "level": "A1",
+      "title": "gehen",
+      "explain": "Beachte die Verwendung und den Satzbau im Beispielsatz.",
+      "model": "Ich gehe heute zum Kurs.",
+      "translation": "a merge",
+      "accepted": []
+    },
+    {
+      "id": "NEWKB0092",
+      "mode": "A",
+      "level": "A1",
+      "title": "kommen",
+      "explain": "Beachte die Verwendung und den Satzbau im Beispielsatz.",
+      "model": "Meine Kollegin kommt morgen.",
+      "translation": "a veni",
+      "accepted": []
+    },
+    {
+      "id": "NEWKB0093",
+      "mode": "A",
+      "level": "A1",
+      "title": "sprechen",
+      "explain": "Beachte die Verwendung und den Satzbau im Beispielsatz.",
+      "model": "Ich spreche jeden Tag Deutsch.",
+      "translation": "a vorbi",
+      "accepted": []
+    },
+    {
+      "id": "NEWKB0094",
+      "mode": "A",
+      "level": "A2",
+      "title": "verstehen",
+      "explain": "Beachte die Verwendung und den Satzbau im Beispielsatz.",
+      "model": "Ich verstehe die Aufgabe.",
+      "translation": "a înțelege",
+      "accepted": []
+    },
+    {
+      "id": "NEWKB0095",
+      "mode": "A",
+      "level": "A2",
+      "title": "erklären",
+      "explain": "Beachte die Verwendung und den Satzbau im Beispielsatz.",
+      "model": "Können Sie mir das bitte erklären?",
+      "translation": "a explica",
+      "accepted": []
+    },
+    {
+      "id": "NEWKB0096",
+      "mode": "A",
+      "level": "A2",
+      "title": "brauchen",
+      "explain": "Beachte die Verwendung und den Satzbau im Beispielsatz.",
+      "model": "Wir brauchen mehr Zeit.",
+      "translation": "a avea nevoie",
+      "accepted": []
+    },
+    {
+      "id": "NEWKB0097",
+      "mode": "A",
+      "level": "A2",
+      "title": "besuchen",
+      "explain": "Beachte die Verwendung und den Satzbau im Beispielsatz.",
+      "model": "Ich besuche einen Sprachkurs.",
+      "translation": "a vizita / a frecventa",
+      "accepted": []
+    },
+    {
+      "id": "NEWKB0098",
+      "mode": "A",
+      "level": "A2",
+      "title": "vorbereiten",
+      "explain": "Beachte die Verwendung und den Satzbau im Beispielsatz.",
+      "model": "Ich bereite mich auf die Prüfung vor.",
+      "translation": "a pregăti",
+      "accepted": []
+    },
+    {
+      "id": "NEWKB0099",
+      "mode": "A",
+      "level": "A2",
+      "title": "teilnehmen",
+      "explain": "Beachte die Verwendung und den Satzbau im Beispielsatz.",
+      "model": "Ich nehme an der Besprechung teil.",
+      "translation": "a participa",
+      "accepted": []
+    },
+    {
+      "id": "NEWKB0100",
+      "mode": "A",
+      "level": "A2",
+      "title": "vereinbaren",
+      "explain": "Beachte die Verwendung und den Satzbau im Beispielsatz.",
+      "model": "Wir vereinbaren einen Termin.",
+      "translation": "a stabili",
+      "accepted": []
+    },
+    {
+      "id": "NEWKB0101",
+      "mode": "A",
+      "level": "A2",
+      "title": "entscheiden",
+      "explain": "Beachte die Verwendung und den Satzbau im Beispielsatz.",
+      "model": "Wir entscheiden morgen.",
+      "translation": "a decide",
+      "accepted": []
+    },
+    {
+      "id": "NEWKB0102",
+      "mode": "A",
+      "level": "B1",
+      "title": "sich bewerben",
+      "explain": "Beachte die Verwendung und den Satzbau im Beispielsatz.",
+      "model": "Ich bewerbe mich um eine Stelle.",
+      "translation": "a candida",
+      "accepted": []
+    },
+    {
+      "id": "NEWKB0103",
+      "mode": "A",
+      "level": "B1",
+      "title": "vermeiden",
+      "explain": "Beachte die Verwendung und den Satzbau im Beispielsatz.",
+      "model": "Wir möchten Fehler vermeiden.",
+      "translation": "a evita",
+      "accepted": []
+    },
+    {
+      "id": "NEWKB0104",
+      "mode": "A",
+      "level": "B1",
+      "title": "ermöglichen",
+      "explain": "Beachte die Verwendung und den Satzbau im Beispielsatz.",
+      "model": "Der Kurs ermöglicht neue Chancen.",
+      "translation": "a permite",
+      "accepted": []
+    },
+    {
+      "id": "NEWKB0105",
+      "mode": "A",
+      "level": "B1",
+      "title": "empfehlen",
+      "explain": "Beachte die Verwendung und den Satzbau im Beispielsatz.",
+      "model": "Ich empfehle diese Weiterbildung.",
+      "translation": "a recomanda",
+      "accepted": []
+    },
+    {
+      "id": "NEWKB0106",
+      "mode": "A",
+      "level": "B1",
+      "title": "verschieben",
+      "explain": "Beachte die Verwendung und den Satzbau im Beispielsatz.",
+      "model": "Wir müssen den Termin verschieben.",
+      "translation": "a amâna",
+      "accepted": []
+    },
+    {
+      "id": "NEWKB0107",
+      "mode": "A",
+      "level": "B1",
+      "title": "bestätigen",
+      "explain": "Beachte die Verwendung und den Satzbau im Beispielsatz.",
+      "model": "Ich bestätige den Termin schriftlich.",
+      "translation": "a confirma",
+      "accepted": []
+    },
+    {
+      "id": "NEWKB0108",
+      "mode": "A",
+      "level": "B1",
+      "title": "sich entschuldigen",
+      "explain": "Beachte die Verwendung und den Satzbau im Beispielsatz.",
+      "model": "Wir entschuldigen uns für die Verspätung.",
+      "translation": "a-și cere scuze",
+      "accepted": []
+    },
+    {
+      "id": "NEWKB0109",
+      "mode": "A",
+      "level": "B1",
+      "title": "sich interessieren",
+      "explain": "Beachte die Verwendung und den Satzbau im Beispielsatz.",
+      "model": "Ich interessiere mich für eine Ausbildung.",
+      "translation": "a fi interesat",
+      "accepted": []
+    },
+    {
+      "id": "NEWKB0110",
+      "mode": "A",
+      "level": "B1",
+      "title": "überprüfen",
+      "explain": "Beachte die Verwendung und den Satzbau im Beispielsatz.",
+      "model": "Wir überprüfen Ihre Angaben.",
+      "translation": "a verifica",
+      "accepted": []
+    },
+    {
+      "id": "NEWKB0111",
+      "mode": "A",
+      "level": "B1",
+      "title": "sich verbessern",
+      "explain": "Beachte die Verwendung und den Satzbau im Beispielsatz.",
+      "model": "Meine Aussprache verbessert sich.",
+      "translation": "a se îmbunătăți",
+      "accepted": []
+    },
+    {
+      "id": "NEWKB0112",
+      "mode": "A",
+      "level": "B2",
+      "title": "berücksichtigen",
+      "explain": "Beachte die Verwendung und den Satzbau im Beispielsatz.",
+      "model": "Wir berücksichtigen Ihre Wünsche.",
+      "translation": "a lua în considerare",
+      "accepted": []
+    },
+    {
+      "id": "NEWKB0113",
+      "mode": "A",
+      "level": "B2",
+      "title": "gewährleisten",
+      "explain": "Beachte die Verwendung und den Satzbau im Beispielsatz.",
+      "model": "Wir gewährleisten eine sorgfältige Bearbeitung.",
+      "translation": "a garanta / a asigura",
+      "accepted": []
+    },
+    {
+      "id": "NEWKB0114",
+      "mode": "A",
+      "level": "B2",
+      "title": "veranlassen",
+      "explain": "Beachte die Verwendung und den Satzbau im Beispielsatz.",
+      "model": "Wir haben eine Überprüfung veranlasst.",
+      "translation": "a dispune / a iniția",
+      "accepted": []
+    },
+    {
+      "id": "NEWKB0115",
+      "mode": "A",
+      "level": "B2",
+      "title": "beeinträchtigen",
+      "explain": "Beachte die Verwendung und den Satzbau im Beispielsatz.",
+      "model": "Die Verzögerung beeinträchtigt den Ablauf.",
+      "translation": "a afecta",
+      "accepted": []
+    },
+    {
+      "id": "NEWKB0116",
+      "mode": "A",
+      "level": "B2",
+      "title": "beanstanden",
+      "explain": "Beachte die Verwendung und den Satzbau im Beispielsatz.",
+      "model": "Der Kunde beanstandet die Lieferung.",
+      "translation": "a reclama / a contesta",
+      "accepted": []
+    },
+    {
+      "id": "NEWKB0117",
+      "mode": "A",
+      "level": "B2",
+      "title": "erstatten",
+      "explain": "Beachte die Verwendung und den Satzbau im Beispielsatz.",
+      "model": "Wir erstatten Ihnen den Betrag.",
+      "translation": "a rambursa",
+      "accepted": []
+    },
+    {
+      "id": "NEWKB0118",
+      "mode": "A",
+      "level": "B2",
+      "title": "nachweisen",
+      "explain": "Beachte die Verwendung und den Satzbau im Beispielsatz.",
+      "model": "Bitte weisen Sie Ihre Qualifikation nach.",
+      "translation": "a dovedi",
+      "accepted": []
+    },
+    {
+      "id": "NEWKB0119",
+      "mode": "A",
+      "level": "B2",
+      "title": "einführen",
+      "explain": "Beachte die Verwendung und den Satzbau im Beispielsatz.",
+      "model": "Die Firma führt flexible Arbeitszeiten ein.",
+      "translation": "a introduce",
+      "accepted": []
+    },
+    {
+      "id": "NEWKB0120",
+      "mode": "A",
+      "level": "B2",
+      "title": "abschaffen",
+      "explain": "Beachte die Verwendung und den Satzbau im Beispielsatz.",
+      "model": "Die Firma möchte die Regel abschaffen.",
+      "translation": "a elimina / a desființa",
+      "accepted": []
+    },
+    {
+      "id": "NEWKB0121",
+      "mode": "A",
+      "level": "B2",
+      "title": "einhalten",
+      "explain": "Beachte die Verwendung und den Satzbau im Beispielsatz.",
+      "model": "Wir müssen die Frist einhalten.",
+      "translation": "a respecta",
+      "accepted": []
+    },
+    {
+      "id": "NEWKB0122",
+      "mode": "A",
+      "level": "B2",
+      "title": "anbieten",
+      "explain": "Beachte die Verwendung und den Satzbau im Beispielsatz.",
+      "model": "Wir bieten Ihnen eine Alternative an.",
+      "translation": "a oferi",
+      "accepted": []
+    },
+    {
+      "id": "NEWKB0123",
+      "mode": "A",
+      "level": "B2",
+      "title": "ausgleichen",
+      "explain": "Beachte die Verwendung und den Satzbau im Beispielsatz.",
+      "model": "Wir möchten den Nachteil ausgleichen.",
+      "translation": "a compensa",
+      "accepted": []
+    },
+    {
+      "id": "NEWKB0124",
+      "mode": "A",
+      "level": "C1",
+      "title": "abwägen",
+      "explain": "Beachte die Verwendung und den Satzbau im Beispielsatz.",
+      "model": "Wir wägen die Vor- und Nachteile ab.",
+      "translation": "a cântări / a evalua",
+      "accepted": []
+    },
+    {
+      "id": "NEWKB0125",
+      "mode": "A",
+      "level": "C1",
+      "title": "nachvollziehen",
+      "explain": "Beachte die Verwendung und den Satzbau im Beispielsatz.",
+      "model": "Ich kann Ihre Entscheidung nachvollziehen.",
+      "translation": "a înțelege raționamentul",
+      "accepted": []
+    },
+    {
+      "id": "NEWKB0126",
+      "mode": "A",
+      "level": "C1",
+      "title": "einschränken",
+      "explain": "Beachte die Verwendung und den Satzbau im Beispielsatz.",
+      "model": "Die Vorschrift schränkt unsere Möglichkeiten ein.",
+      "translation": "a limita",
+      "accepted": []
+    },
+    {
+      "id": "NEWKB0127",
+      "mode": "A",
+      "level": "C1",
+      "title": "vorantreiben",
+      "explain": "Beachte die Verwendung und den Satzbau im Beispielsatz.",
+      "model": "Wir treiben die Entwicklung voran.",
+      "translation": "a impulsiona",
+      "accepted": []
+    },
+    {
+      "id": "NEWKB0128",
+      "mode": "A",
+      "level": "C1",
+      "title": "sicherstellen",
+      "explain": "Beachte die Verwendung und den Satzbau im Beispielsatz.",
+      "model": "Wir stellen die Qualität sicher.",
+      "translation": "a se asigura",
+      "accepted": []
+    },
+    {
+      "id": "NEWKB0129",
+      "mode": "A",
+      "level": "C1",
+      "title": "verdeutlichen",
+      "explain": "Beachte die Verwendung und den Satzbau im Beispielsatz.",
+      "model": "Das Beispiel verdeutlicht den Zusammenhang.",
+      "translation": "a clarifica / a evidenția",
+      "accepted": []
+    },
+    {
+      "id": "NEWKB0130",
+      "mode": "A",
+      "level": "C1",
+      "title": "hervorheben",
+      "explain": "Beachte die Verwendung und den Satzbau im Beispielsatz.",
+      "model": "Ich möchte einen Punkt hervorheben.",
+      "translation": "a sublinia",
+      "accepted": []
+    },
+    {
+      "id": "NEWKB0131",
+      "mode": "A",
+      "level": "C1",
+      "title": "entgegenwirken",
+      "explain": "Beachte die Verwendung und den Satzbau im Beispielsatz.",
+      "model": "Wir wirken diesem Problem entgegen.",
+      "translation": "a contracara",
+      "accepted": []
+    },
+    {
+      "id": "NEWKB0132",
+      "mode": "A",
+      "level": "C1",
+      "title": "einräumen",
+      "explain": "Beachte die Verwendung und den Satzbau im Beispielsatz.",
+      "model": "Ich räume ein, dass es schwierig ist.",
+      "translation": "a admite",
+      "accepted": []
+    },
+    {
+      "id": "NEWKB0133",
+      "mode": "A",
+      "level": "C1",
+      "title": "umsetzen",
+      "explain": "Beachte die Verwendung und den Satzbau im Beispielsatz.",
+      "model": "Wir setzen den Vorschlag schrittweise um.",
+      "translation": "a implementa",
+      "accepted": []
+    },
+    {
+      "id": "NEWKB0134",
+      "mode": "A",
+      "level": "A1",
+      "title": "die Arbeit",
+      "explain": "Nomen: Lerne den Artikel und die Verwendung im Beispielsatz.",
+      "model": "Ich suche eine neue Arbeit.",
+      "translation": "munca",
+      "accepted": []
+    },
+    {
+      "id": "NEWKB0135",
+      "mode": "A",
+      "level": "A1",
+      "title": "der Beruf",
+      "explain": "Nomen: Lerne den Artikel und die Verwendung im Beispielsatz.",
+      "model": "Welchen Beruf hast du?",
+      "translation": "profesia",
+      "accepted": []
+    },
+    {
+      "id": "NEWKB0136",
+      "mode": "A",
+      "level": "A1",
+      "title": "der Termin",
+      "explain": "Nomen: Lerne den Artikel und die Verwendung im Beispielsatz.",
+      "model": "Ich habe morgen einen Termin.",
+      "translation": "programarea",
+      "accepted": []
+    },
+    {
+      "id": "NEWKB0137",
+      "mode": "A",
+      "level": "A1",
+      "title": "die Frage",
+      "explain": "Nomen: Lerne den Artikel und die Verwendung im Beispielsatz.",
+      "model": "Ich habe eine Frage zum Kurs.",
+      "translation": "întrebarea",
+      "accepted": []
+    },
+    {
+      "id": "NEWKB0138",
+      "mode": "A",
+      "level": "A2",
+      "title": "die Erfahrung",
+      "explain": "Nomen: Lerne den Artikel und die Verwendung im Beispielsatz.",
+      "model": "Ich habe Erfahrung im Bauwesen.",
+      "translation": "experiența",
+      "accepted": []
+    },
+    {
+      "id": "NEWKB0139",
+      "mode": "A",
+      "level": "A2",
+      "title": "die Prüfung",
+      "explain": "Nomen: Lerne den Artikel und die Verwendung im Beispielsatz.",
+      "model": "Ich bereite mich auf die Prüfung vor.",
+      "translation": "examenul",
+      "accepted": []
+    },
+    {
+      "id": "NEWKB0140",
+      "mode": "A",
+      "level": "A2",
+      "title": "der Vorteil",
+      "explain": "Nomen: Lerne den Artikel und die Verwendung im Beispielsatz.",
+      "model": "Das ist ein großer Vorteil.",
+      "translation": "avantajul",
+      "accepted": []
+    },
+    {
+      "id": "NEWKB0141",
+      "mode": "A",
+      "level": "A2",
+      "title": "der Nachteil",
+      "explain": "Nomen: Lerne den Artikel und die Verwendung im Beispielsatz.",
+      "model": "Das ist ein möglicher Nachteil.",
+      "translation": "dezavantajul",
+      "accepted": []
+    },
+    {
+      "id": "NEWKB0142",
+      "mode": "A",
+      "level": "A2",
+      "title": "die Bewerbung",
+      "explain": "Nomen: Lerne den Artikel und die Verwendung im Beispielsatz.",
+      "model": "Ich schicke meine Bewerbung heute ab.",
+      "translation": "candidatura",
+      "accepted": []
+    },
+    {
+      "id": "NEWKB0143",
+      "mode": "A",
+      "level": "A2",
+      "title": "die Weiterbildung",
+      "explain": "Nomen: Lerne den Artikel und die Verwendung im Beispielsatz.",
+      "model": "Ich möchte an einer Weiterbildung teilnehmen.",
+      "translation": "formarea continuă",
+      "accepted": []
+    },
+    {
+      "id": "NEWKB0144",
+      "mode": "A",
+      "level": "B1",
+      "title": "die Voraussetzung",
+      "explain": "Nomen: Lerne den Artikel und die Verwendung im Beispielsatz.",
+      "model": "Gute Sprachkenntnisse sind eine Voraussetzung.",
+      "translation": "condiția prealabilă",
+      "accepted": []
+    },
+    {
+      "id": "NEWKB0145",
+      "mode": "A",
+      "level": "B1",
+      "title": "die Verantwortung",
+      "explain": "Nomen: Lerne den Artikel und die Verwendung im Beispielsatz.",
+      "model": "Ich übernehme gern Verantwortung.",
+      "translation": "responsabilitatea",
+      "accepted": []
+    },
+    {
+      "id": "NEWKB0146",
+      "mode": "A",
+      "level": "B1",
+      "title": "die Zuverlässigkeit",
+      "explain": "Nomen: Lerne den Artikel und die Verwendung im Beispielsatz.",
+      "model": "Zuverlässigkeit ist im Beruf wichtig.",
+      "translation": "seriozitatea",
+      "accepted": []
+    },
+    {
+      "id": "NEWKB0147",
+      "mode": "A",
+      "level": "B1",
+      "title": "die Frist",
+      "explain": "Nomen: Lerne den Artikel und die Verwendung im Beispielsatz.",
+      "model": "Bitte beachten Sie die Frist.",
+      "translation": "termenul-limită",
+      "accepted": []
+    },
+    {
+      "id": "NEWKB0148",
+      "mode": "A",
+      "level": "B1",
+      "title": "die Möglichkeit",
+      "explain": "Nomen: Lerne den Artikel und die Verwendung im Beispielsatz.",
+      "model": "Wir haben mehrere Möglichkeiten.",
+      "translation": "posibilitatea",
+      "accepted": []
+    },
+    {
+      "id": "NEWKB0149",
+      "mode": "A",
+      "level": "B1",
+      "title": "die Entscheidung",
+      "explain": "Nomen: Lerne den Artikel und die Verwendung im Beispielsatz.",
+      "model": "Die Entscheidung fällt nächste Woche.",
+      "translation": "decizia",
+      "accepted": []
+    },
+    {
+      "id": "NEWKB0150",
+      "mode": "A",
+      "level": "B1",
+      "title": "die Lösung",
+      "explain": "Nomen: Lerne den Artikel und die Verwendung im Beispielsatz.",
+      "model": "Wir suchen gemeinsam eine Lösung.",
+      "translation": "soluția",
+      "accepted": []
+    },
+    {
+      "id": "NEWKB0151",
+      "mode": "A",
+      "level": "B1",
+      "title": "die Rückmeldung",
+      "explain": "Nomen: Lerne den Artikel und die Verwendung im Beispielsatz.",
+      "model": "Vielen Dank für Ihre Rückmeldung.",
+      "translation": "răspunsul / feedbackul",
+      "accepted": []
+    },
+    {
+      "id": "NEWKB0152",
+      "mode": "A",
+      "level": "B2",
+      "title": "die Unannehmlichkeit",
+      "explain": "Nomen: Lerne den Artikel und die Verwendung im Beispielsatz.",
+      "model": "Wir entschuldigen uns für die Unannehmlichkeiten.",
+      "translation": "neplăcerea / inconvenientul",
+      "accepted": []
+    },
+    {
+      "id": "NEWKB0153",
+      "mode": "A",
+      "level": "B2",
+      "title": "die Verzögerung",
+      "explain": "Nomen: Lerne den Artikel und die Verwendung im Beispielsatz.",
+      "model": "Wir bedauern die Verzögerung.",
+      "translation": "întârzierea",
+      "accepted": []
+    },
+    {
+      "id": "NEWKB0154",
+      "mode": "A",
+      "level": "B2",
+      "title": "die Erstattung",
+      "explain": "Nomen: Lerne den Artikel und die Verwendung im Beispielsatz.",
+      "model": "Die Erstattung erfolgt innerhalb von sieben Tagen.",
+      "translation": "rambursarea",
+      "accepted": []
+    },
+    {
+      "id": "NEWKB0155",
+      "mode": "A",
+      "level": "B2",
+      "title": "die Beschwerde",
+      "explain": "Nomen: Lerne den Artikel und die Verwendung im Beispielsatz.",
+      "model": "Wir haben Ihre Beschwerde erhalten.",
+      "translation": "reclamația",
+      "accepted": []
+    },
+    {
+      "id": "NEWKB0156",
+      "mode": "A",
+      "level": "B2",
+      "title": "die Maßnahme",
+      "explain": "Nomen: Lerne den Artikel und die Verwendung im Beispielsatz.",
+      "model": "Diese Maßnahme spart Zeit.",
+      "translation": "măsura",
+      "accepted": []
+    },
+    {
+      "id": "NEWKB0157",
+      "mode": "A",
+      "level": "B2",
+      "title": "die Umsetzung",
+      "explain": "Nomen: Lerne den Artikel und die Verwendung im Beispielsatz.",
+      "model": "Die Umsetzung dauert zwei Wochen.",
+      "translation": "implementarea",
+      "accepted": []
+    },
+    {
+      "id": "NEWKB0158",
+      "mode": "A",
+      "level": "B2",
+      "title": "die Belastung",
+      "explain": "Nomen: Lerne den Artikel und die Verwendung im Beispielsatz.",
+      "model": "Die Belastung für das Team ist hoch.",
+      "translation": "solicitarea / povara",
+      "accepted": []
+    },
+    {
+      "id": "NEWKB0159",
+      "mode": "A",
+      "level": "B2",
+      "title": "die Vereinbarung",
+      "explain": "Nomen: Lerne den Artikel und die Verwendung im Beispielsatz.",
+      "model": "Die Vereinbarung gilt ab Montag.",
+      "translation": "acordul",
+      "accepted": []
+    },
+    {
+      "id": "NEWKB0160",
+      "mode": "A",
+      "level": "B2",
+      "title": "die Teilnahme",
+      "explain": "Nomen: Lerne den Artikel und die Verwendung im Beispielsatz.",
+      "model": "Die Teilnahme ist freiwillig.",
+      "translation": "participarea",
+      "accepted": []
+    },
+    {
+      "id": "NEWKB0161",
+      "mode": "A",
+      "level": "B2",
+      "title": "die Voraussetzung",
+      "explain": "Nomen: Lerne den Artikel und die Verwendung im Beispielsatz.",
+      "model": "Eine Voraussetzung ist die Zustimmung des Teams.",
+      "translation": "premisa / condiția",
+      "accepted": []
+    },
+    {
+      "id": "NEWKB0162",
+      "mode": "A",
+      "level": "C1",
+      "title": "die Abwägung",
+      "explain": "Nomen: Lerne den Artikel und die Verwendung im Beispielsatz.",
+      "model": "Eine sorgfältige Abwägung ist erforderlich.",
+      "translation": "evaluarea comparativă",
+      "accepted": []
+    },
+    {
+      "id": "NEWKB0163",
+      "mode": "A",
+      "level": "C1",
+      "title": "die Nachvollziehbarkeit",
+      "explain": "Nomen: Lerne den Artikel und die Verwendung im Beispielsatz.",
+      "model": "Die Nachvollziehbarkeit der Entscheidung ist wichtig.",
+      "translation": "caracterul inteligibil",
+      "accepted": []
+    },
+    {
+      "id": "NEWKB0164",
+      "mode": "A",
+      "level": "C1",
+      "title": "die Tragweite",
+      "explain": "Nomen: Lerne den Artikel und die Verwendung im Beispielsatz.",
+      "model": "Die Tragweite der Entscheidung ist erheblich.",
+      "translation": "amploarea / implicațiile",
+      "accepted": []
+    },
+    {
+      "id": "NEWKB0165",
+      "mode": "A",
+      "level": "C1",
+      "title": "die Verhältnismäßigkeit",
+      "explain": "Nomen: Lerne den Artikel und die Verwendung im Beispielsatz.",
+      "model": "Die Verhältnismäßigkeit muss geprüft werden.",
+      "translation": "proporționalitatea",
+      "accepted": []
+    },
+    {
+      "id": "NEWKB0166",
+      "mode": "A",
+      "level": "C1",
+      "title": "die Gewährleistung",
+      "explain": "Nomen: Lerne den Artikel und die Verwendung im Beispielsatz.",
+      "model": "Die Gewährleistung der Qualität ist entscheidend.",
+      "translation": "asigurarea / garantarea",
+      "accepted": []
+    },
+    {
+      "id": "NEWKB0167",
+      "mode": "A",
+      "level": "C1",
+      "title": "die Rahmenbedingung",
+      "explain": "Nomen: Lerne den Artikel und die Verwendung im Beispielsatz.",
+      "model": "Die Rahmenbedingungen haben sich verändert.",
+      "translation": "condiția-cadru",
+      "accepted": []
+    },
+    {
+      "id": "NEWKB0168",
+      "mode": "A",
+      "level": "C1",
+      "title": "die Schlussfolgerung",
+      "explain": "Nomen: Lerne den Artikel und die Verwendung im Beispielsatz.",
+      "model": "Diese Schlussfolgerung ist nachvollziehbar.",
+      "translation": "concluzia",
+      "accepted": []
+    },
+    {
+      "id": "NEWKB0169",
+      "mode": "A",
+      "level": "C1",
+      "title": "die Durchführbarkeit",
+      "explain": "Nomen: Lerne den Artikel und die Verwendung im Beispielsatz.",
+      "model": "Die Durchführbarkeit wird untersucht.",
+      "translation": "fezabilitatea",
+      "accepted": []
+    },
+    {
+      "id": "NEWKB0170",
+      "mode": "C",
+      "level": "B1",
+      "title": "Meiner Meinung nach",
+      "explain": "Funktion: Meinung einleiten. Nutze das Redemittel in verschiedenen beruflichen Situationen.",
+      "model": "Meiner Meinung nach ist Weiterbildung wichtig.",
+      "translation": "",
+      "accepted": []
+    },
+    {
+      "id": "NEWKB0171",
+      "mode": "C",
+      "level": "B1",
+      "title": "Ich finde, dass",
+      "explain": "Funktion: Meinung einleiten. Nutze das Redemittel in verschiedenen beruflichen Situationen.",
+      "model": "Ich finde, dass flexible Arbeitszeiten sinnvoll sind.",
+      "translation": "",
+      "accepted": []
+    },
+    {
+      "id": "NEWKB0172",
+      "mode": "C",
+      "level": "B2",
+      "title": "Ich bin der Ansicht, dass",
+      "explain": "Funktion: Meinung einleiten. Nutze das Redemittel in verschiedenen beruflichen Situationen.",
+      "model": "Ich bin der Ansicht, dass Homeoffice viele Vorteile bietet.",
+      "translation": "",
+      "accepted": []
+    },
+    {
+      "id": "NEWKB0173",
+      "mode": "C",
+      "level": "B2",
+      "title": "Aus meiner Sicht",
+      "explain": "Funktion: Meinung einleiten. Nutze das Redemittel in verschiedenen beruflichen Situationen.",
+      "model": "Aus meiner Sicht sollte die Firma mehr Schulungen anbieten.",
+      "translation": "",
+      "accepted": []
+    },
+    {
+      "id": "NEWKB0174",
+      "mode": "C",
+      "level": "B2",
+      "title": "Ein großer Vorteil besteht darin, dass",
+      "explain": "Funktion: Vorteil nennen. Nutze das Redemittel in verschiedenen beruflichen Situationen.",
+      "model": "Ein großer Vorteil besteht darin, dass wir Zeit sparen.",
+      "translation": "",
+      "accepted": []
+    },
+    {
+      "id": "NEWKB0175",
+      "mode": "C",
+      "level": "B2",
+      "title": "Ein weiterer wichtiger Punkt ist, dass",
+      "explain": "Funktion: Weiteren Punkt nennen. Nutze das Redemittel in verschiedenen beruflichen Situationen.",
+      "model": "Ein weiterer wichtiger Punkt ist, dass alle Mitarbeiter profitieren.",
+      "translation": "",
+      "accepted": []
+    },
+    {
+      "id": "NEWKB0176",
+      "mode": "C",
+      "level": "B2",
+      "title": "Ein möglicher Nachteil ist, dass",
+      "explain": "Funktion: Nachteil nennen. Nutze das Redemittel in verschiedenen beruflichen Situationen.",
+      "model": "Ein möglicher Nachteil ist, dass der Kontakt im Team abnimmt.",
+      "translation": "",
+      "accepted": []
+    },
+    {
+      "id": "NEWKB0177",
+      "mode": "C",
+      "level": "B2",
+      "title": "Allerdings sollte man berücksichtigen, dass",
+      "explain": "Funktion: Gegensatz nennen. Nutze das Redemittel in verschiedenen beruflichen Situationen.",
+      "model": "Allerdings sollte man berücksichtigen, dass die Kosten steigen.",
+      "translation": "",
+      "accepted": []
+    },
+    {
+      "id": "NEWKB0178",
+      "mode": "C",
+      "level": "B2",
+      "title": "Auf der anderen Seite",
+      "explain": "Funktion: Gegensatz nennen. Nutze das Redemittel in verschiedenen beruflichen Situationen.",
+      "model": "Auf der anderen Seite entstehen zusätzliche Kosten.",
+      "translation": "",
+      "accepted": []
+    },
+    {
+      "id": "NEWKB0179",
+      "mode": "C",
+      "level": "B2",
+      "title": "Ein gutes Beispiel dafür ist",
+      "explain": "Funktion: Beispiel geben. Nutze das Redemittel in verschiedenen beruflichen Situationen.",
+      "model": "Ein gutes Beispiel dafür ist die flexible Pausenregelung.",
+      "translation": "",
+      "accepted": []
+    },
+    {
+      "id": "NEWKB0180",
+      "mode": "C",
+      "level": "B2",
+      "title": "Der Hauptgrund dafür ist, dass",
+      "explain": "Funktion: Begründung geben. Nutze das Redemittel in verschiedenen beruflichen Situationen.",
+      "model": "Der Hauptgrund dafür ist, dass wir effizienter arbeiten können.",
+      "translation": "",
+      "accepted": []
+    },
+    {
+      "id": "NEWKB0181",
+      "mode": "C",
+      "level": "B2",
+      "title": "Ich würde daher vorschlagen, dass",
+      "explain": "Funktion: Vorschlag machen. Nutze das Redemittel in verschiedenen beruflichen Situationen.",
+      "model": "Ich würde daher vorschlagen, dass wir eine Testphase einführen.",
+      "translation": "",
+      "accepted": []
+    },
+    {
+      "id": "NEWKB0182",
+      "mode": "C",
+      "level": "B2",
+      "title": "Diesem Vorschlag kann ich zustimmen, weil",
+      "explain": "Funktion: Zustimmung. Nutze das Redemittel in verschiedenen beruflichen Situationen.",
+      "model": "Diesem Vorschlag kann ich zustimmen, weil er praktikabel ist.",
+      "translation": "",
+      "accepted": []
+    },
+    {
+      "id": "NEWKB0183",
+      "mode": "C",
+      "level": "B2",
+      "title": "Ich halte es nicht für sinnvoll,",
+      "explain": "Funktion: Ablehnung. Nutze das Redemittel in verschiedenen beruflichen Situationen.",
+      "model": "Ich halte es nicht für sinnvoll, die Pausen abzuschaffen.",
+      "translation": "",
+      "accepted": []
+    },
+    {
+      "id": "NEWKB0184",
+      "mode": "C",
+      "level": "B2",
+      "title": "Voraussetzung dafür ist, dass",
+      "explain": "Funktion: Bedingung. Nutze das Redemittel in verschiedenen beruflichen Situationen.",
+      "model": "Voraussetzung dafür ist, dass alle Mitarbeiter informiert werden.",
+      "translation": "",
+      "accepted": []
+    },
+    {
+      "id": "NEWKB0185",
+      "mode": "C",
+      "level": "B2",
+      "title": "Zusammenfassend lässt sich sagen, dass",
+      "explain": "Funktion: Zusammenfassen. Nutze das Redemittel in verschiedenen beruflichen Situationen.",
+      "model": "Zusammenfassend lässt sich sagen, dass die Vorteile überwiegen.",
+      "translation": "",
+      "accepted": []
+    },
+    {
+      "id": "NEWKB0186",
+      "mode": "C",
+      "level": "B2",
+      "title": "Aus diesen Gründen bin ich dafür, dass",
+      "explain": "Funktion: Fazit. Nutze das Redemittel in verschiedenen beruflichen Situationen.",
+      "model": "Aus diesen Gründen bin ich dafür, dass wir Homeoffice ermöglichen.",
+      "translation": "",
+      "accepted": []
+    },
+    {
+      "id": "NEWKB0187",
+      "mode": "C",
+      "level": "B2",
+      "title": "Abschließend möchte ich betonen, dass",
+      "explain": "Funktion: Fazit. Nutze das Redemittel in verschiedenen beruflichen Situationen.",
+      "model": "Abschließend möchte ich betonen, dass die Gesundheit wichtig bleibt.",
+      "translation": "",
+      "accepted": []
+    },
+    {
+      "id": "NEWKB0188",
+      "mode": "C",
+      "level": "C1",
+      "title": "Es ist zu berücksichtigen, inwiefern",
+      "explain": "Funktion: Differenzieren. Nutze das Redemittel in verschiedenen beruflichen Situationen.",
+      "model": "Es ist zu berücksichtigen, inwiefern alle Abteilungen betroffen sind.",
+      "translation": "",
+      "accepted": []
+    },
+    {
+      "id": "NEWKB0189",
+      "mode": "C",
+      "level": "C1",
+      "title": "Zwar ist dieser Ansatz sinnvoll, jedoch",
+      "explain": "Funktion: Einräumen. Nutze das Redemittel in verschiedenen beruflichen Situationen.",
+      "model": "Zwar ist dieser Ansatz sinnvoll, jedoch entstehen zusätzliche Kosten.",
+      "translation": "",
+      "accepted": []
+    },
+    {
+      "id": "NEWKB0190",
+      "mode": "C",
+      "level": "C1",
+      "title": "Einerseits profitieren die Mitarbeiter, andererseits",
+      "explain": "Funktion: Abwägen. Nutze das Redemittel in verschiedenen beruflichen Situationen.",
+      "model": "Einerseits profitieren die Mitarbeiter, andererseits steigt der Aufwand.",
+      "translation": "",
+      "accepted": []
+    },
+    {
+      "id": "NEWKB0191",
+      "mode": "C",
+      "level": "C1",
+      "title": "Daraus ergibt sich die Notwendigkeit,",
+      "explain": "Funktion: Folgerung. Nutze das Redemittel in verschiedenen beruflichen Situationen.",
+      "model": "Daraus ergibt sich die Notwendigkeit, neue Regeln einzuführen.",
+      "translation": "",
+      "accepted": []
+    },
+    {
+      "id": "NEWKB0192",
+      "mode": "C",
+      "level": "C1",
+      "title": "Unter der Voraussetzung, dass",
+      "explain": "Funktion: Einschränkung. Nutze das Redemittel in verschiedenen beruflichen Situationen.",
+      "model": "Unter der Voraussetzung, dass alle zustimmen, können wir beginnen.",
+      "translation": "",
+      "accepted": []
+    },
+    {
+      "id": "NEWKB0193",
+      "mode": "C",
+      "level": "C1",
+      "title": "Unter Berücksichtigung dieser Aspekte",
+      "explain": "Funktion: Fazit. Nutze das Redemittel in verschiedenen beruflichen Situationen.",
+      "model": "Unter Berücksichtigung dieser Aspekte empfehle ich eine Testphase.",
+      "translation": "",
+      "accepted": []
+    },
+    {
+      "id": "NEWKB0194",
+      "mode": "C",
+      "level": "B1",
+      "title": "Sehr geehrte Damen und Herren,",
+      "explain": "Funktion: Anrede. Formelle Kundenkommunikation.",
+      "model": "Sehr geehrte Damen und Herren, vielen Dank für Ihre Nachricht.",
+      "translation": "",
+      "accepted": []
+    },
+    {
+      "id": "NEWKB0195",
+      "mode": "C",
+      "level": "B2",
+      "title": "Vielen Dank für Ihre Nachricht.",
+      "explain": "Funktion: Eingang bestätigen. Formelle Kundenkommunikation.",
+      "model": "Vielen Dank für Ihre Nachricht und Ihre Rückmeldung.",
+      "translation": "",
+      "accepted": []
+    },
+    {
+      "id": "NEWKB0196",
+      "mode": "C",
+      "level": "B2",
+      "title": "Wir haben Ihre Beschwerde erhalten.",
+      "explain": "Funktion: Eingang bestätigen. Formelle Kundenkommunikation.",
+      "model": "Wir haben Ihre Beschwerde erhalten und prüfen den Sachverhalt.",
+      "translation": "",
+      "accepted": []
+    },
+    {
+      "id": "NEWKB0197",
+      "mode": "C",
+      "level": "B2",
+      "title": "Wir verstehen Ihren Ärger.",
+      "explain": "Funktion: Verständnis zeigen. Formelle Kundenkommunikation.",
+      "model": "Wir verstehen Ihren Ärger über die verspätete Lieferung.",
+      "translation": "",
+      "accepted": []
+    },
+    {
+      "id": "NEWKB0198",
+      "mode": "C",
+      "level": "B2",
+      "title": "Wir können Ihre Enttäuschung nachvollziehen.",
+      "explain": "Funktion: Verständnis zeigen. Formelle Kundenkommunikation.",
+      "model": "Wir können Ihre Enttäuschung über die Qualität nachvollziehen.",
+      "translation": "",
+      "accepted": []
+    },
+    {
+      "id": "NEWKB0199",
+      "mode": "C",
+      "level": "B2",
+      "title": "Wir bedauern sehr, dass",
+      "explain": "Funktion: Bedauern. Formelle Kundenkommunikation.",
+      "model": "Wir bedauern sehr, dass Ihre Bestellung verspätet angekommen ist.",
+      "translation": "",
+      "accepted": []
+    },
+    {
+      "id": "NEWKB0200",
+      "mode": "C",
+      "level": "B2",
+      "title": "Es tut uns leid, dass",
+      "explain": "Funktion: Bedauern. Formelle Kundenkommunikation.",
+      "model": "Es tut uns leid, dass Sie so lange warten mussten.",
+      "translation": "",
+      "accepted": []
+    },
+    {
+      "id": "NEWKB0201",
+      "mode": "C",
+      "level": "B2",
+      "title": "Wir möchten uns für die Unannehmlichkeiten entschuldigen.",
+      "explain": "Funktion: Entschuldigung. Formelle Kundenkommunikation.",
+      "model": "Wir möchten uns für die entstandenen Unannehmlichkeiten entschuldigen.",
+      "translation": "",
+      "accepted": []
+    },
+    {
+      "id": "NEWKB0202",
+      "mode": "C",
+      "level": "B2",
+      "title": "Bitte entschuldigen Sie die Verzögerung.",
+      "explain": "Funktion: Entschuldigung. Formelle Kundenkommunikation.",
+      "model": "Bitte entschuldigen Sie die Verzögerung bei der Bearbeitung.",
+      "translation": "",
+      "accepted": []
+    },
+    {
+      "id": "NEWKB0203",
+      "mode": "C",
+      "level": "B2",
+      "title": "Die Verzögerung ist darauf zurückzuführen, dass",
+      "explain": "Funktion: Erklärung. Formelle Kundenkommunikation.",
+      "model": "Die Verzögerung ist darauf zurückzuführen, dass ein Teil gefehlt hat.",
+      "translation": "",
+      "accepted": []
+    },
+    {
+      "id": "NEWKB0204",
+      "mode": "C",
+      "level": "B2",
+      "title": "Leider kam es zu einem technischen Problem.",
+      "explain": "Funktion: Erklärung. Formelle Kundenkommunikation.",
+      "model": "Leider kam es zu einem technischen Problem bei der Bestellung.",
+      "translation": "",
+      "accepted": []
+    },
+    {
+      "id": "NEWKB0205",
+      "mode": "C",
+      "level": "B2",
+      "title": "Wir haben festgestellt, dass",
+      "explain": "Funktion: Erklärung. Formelle Kundenkommunikation.",
+      "model": "Wir haben festgestellt, dass die Rechnung fehlerhaft war.",
+      "translation": "",
+      "accepted": []
+    },
+    {
+      "id": "NEWKB0206",
+      "mode": "C",
+      "level": "B2",
+      "title": "Wir werden den Sachverhalt überprüfen.",
+      "explain": "Funktion: Prüfung. Formelle Kundenkommunikation.",
+      "model": "Wir werden den Sachverhalt umgehend überprüfen.",
+      "translation": "",
+      "accepted": []
+    },
+    {
+      "id": "NEWKB0207",
+      "mode": "C",
+      "level": "B2",
+      "title": "Wir haben bereits eine Prüfung veranlasst.",
+      "explain": "Funktion: Prüfung. Formelle Kundenkommunikation.",
+      "model": "Wir haben bereits eine Prüfung Ihrer Bestellung veranlasst.",
+      "translation": "",
+      "accepted": []
+    },
+    {
+      "id": "NEWKB0208",
+      "mode": "C",
+      "level": "B2",
+      "title": "Wir bieten Ihnen eine Ersatzlieferung an.",
+      "explain": "Funktion: Lösung. Formelle Kundenkommunikation.",
+      "model": "Wir bieten Ihnen eine kostenlose Ersatzlieferung an.",
+      "translation": "",
+      "accepted": []
+    },
+    {
+      "id": "NEWKB0209",
+      "mode": "C",
+      "level": "B2",
+      "title": "Selbstverständlich erstatten wir Ihnen den Betrag.",
+      "explain": "Funktion: Lösung. Formelle Kundenkommunikation.",
+      "model": "Selbstverständlich erstatten wir Ihnen den bereits gezahlten Betrag.",
+      "translation": "",
+      "accepted": []
+    },
+    {
+      "id": "NEWKB0210",
+      "mode": "C",
+      "level": "B2",
+      "title": "Wir senden Ihnen die korrigierte Rechnung.",
+      "explain": "Funktion: Lösung. Formelle Kundenkommunikation.",
+      "model": "Wir senden Ihnen die korrigierte Rechnung noch heute zu.",
+      "translation": "",
+      "accepted": []
+    },
+    {
+      "id": "NEWKB0211",
+      "mode": "C",
+      "level": "B2",
+      "title": "Wir schlagen Ihnen folgende Lösung vor.",
+      "explain": "Funktion: Lösung. Formelle Kundenkommunikation.",
+      "model": "Wir schlagen Ihnen folgende Lösung vor: eine kostenlose Nachlieferung.",
+      "translation": "",
+      "accepted": []
+    },
+    {
+      "id": "NEWKB0212",
+      "mode": "C",
+      "level": "B2",
+      "title": "Sie erhalten innerhalb von drei Werktagen eine Rückmeldung.",
+      "explain": "Funktion: Frist. Formelle Kundenkommunikation.",
+      "model": "Sie erhalten innerhalb von drei Werktagen eine Rückmeldung von uns.",
+      "translation": "",
+      "accepted": []
+    },
+    {
+      "id": "NEWKB0213",
+      "mode": "C",
+      "level": "B2",
+      "title": "Falls Sie weitere Fragen haben,",
+      "explain": "Funktion: Rückfrage. Formelle Kundenkommunikation.",
+      "model": "Falls Sie weitere Fragen haben, stehen wir Ihnen gern zur Verfügung.",
+      "translation": "",
+      "accepted": []
+    },
+    {
+      "id": "NEWKB0214",
+      "mode": "C",
+      "level": "B2",
+      "title": "Vielen Dank für Ihr Verständnis.",
+      "explain": "Funktion: Abschluss. Formelle Kundenkommunikation.",
+      "model": "Vielen Dank für Ihr Verständnis und Ihre Geduld.",
+      "translation": "",
+      "accepted": []
+    },
+    {
+      "id": "NEWKB0215",
+      "mode": "C",
+      "level": "B2",
+      "title": "Wir hoffen, dass wir eine zufriedenstellende Lösung gefunden haben.",
+      "explain": "Funktion: Abschluss. Formelle Kundenkommunikation.",
+      "model": "Wir hoffen, dass wir eine zufriedenstellende Lösung für Sie gefunden haben.",
+      "translation": "",
+      "accepted": []
+    },
+    {
+      "id": "NEWKB0216",
+      "mode": "C",
+      "level": "C1",
+      "title": "Wir möchten Ihnen den Hintergrund erläutern.",
+      "explain": "Funktion: Transparenz. Formelle Kundenkommunikation.",
+      "model": "Wir möchten Ihnen den Hintergrund der Entscheidung näher erläutern.",
+      "translation": "",
+      "accepted": []
+    },
+    {
+      "id": "NEWKB0217",
+      "mode": "C",
+      "level": "C1",
+      "title": "Wir werden sicherstellen, dass",
+      "explain": "Funktion: Verbindlichkeit. Formelle Kundenkommunikation.",
+      "model": "Wir werden sicherstellen, dass sich dieser Fehler nicht wiederholt.",
+      "translation": "",
+      "accepted": []
+    },
+    {
+      "id": "NEWKB0218",
+      "mode": "C",
+      "level": "C1",
+      "title": "Unter Berücksichtigung Ihrer Angaben",
+      "explain": "Funktion: Abwägung. Formelle Kundenkommunikation.",
+      "model": "Unter Berücksichtigung Ihrer Angaben haben wir die Rechnung angepasst.",
+      "translation": "",
+      "accepted": []
+    },
+    {
+      "id": "NEWKB0219",
+      "mode": "C",
+      "level": "C1",
+      "title": "Aus Kulanz bieten wir Ihnen",
+      "explain": "Funktion: Kulanz. Formelle Kundenkommunikation.",
+      "model": "Aus Kulanz bieten wir Ihnen eine teilweise Erstattung an.",
+      "translation": "",
+      "accepted": []
+    },
+    {
+      "id": "NEWKB0220",
+      "mode": "C",
+      "level": "C1",
+      "title": "Wir haben die notwendigen Schritte eingeleitet.",
+      "explain": "Funktion: Beschleunigung. Formelle Kundenkommunikation.",
+      "model": "Wir haben die notwendigen Schritte zur Beschleunigung eingeleitet.",
+      "translation": "",
+      "accepted": []
+    },
+    {
+      "id": "NEWKB0221",
+      "mode": "C",
+      "level": "C1",
+      "title": "Wir danken Ihnen für die Gelegenheit zur Klärung.",
+      "explain": "Funktion: Abschluss. Formelle Kundenkommunikation.",
+      "model": "Wir danken Ihnen für die Gelegenheit zur Klärung des Sachverhalts.",
+      "translation": "",
       "accepted": []
     }
   ]
