@@ -70,15 +70,11 @@ public class LearningActivity extends Activity {
             byte[] b=new byte[4096]; int n;
             while((n=in.read(b))!=-1) out.write(b,0,n);
             lessons=new JSONObject(new String(out.toByteArray(),StandardCharsets.UTF_8)).getJSONArray("lessons");
+            PersonalKnowledgeEngine personalEngine=new PersonalKnowledgeEngine(this);
             try(PersonalLibraryDatabase db=new PersonalLibraryDatabase(this);android.database.Cursor cur=db.getAllMaterials()){
                 int idCol=cur.getColumnIndexOrThrow("id"),contentCol=cur.getColumnIndexOrThrow("content");
                 while(cur.moveToNext()){
-                    String content=cur.getString(contentCol).trim();if(content.isEmpty())continue;
-                    JSONObject personal=new JSONObject();personal.put("id","PERSONAL_"+cur.getLong(idCol));
-                    personal.put("mode","A");personal.put("level","B1");
-                    personal.put("title","Meine Sammlung • eigener Satz");
-                    personal.put("explain","Selbst gespeicherter Eintrag. Schreibe ihn ab und übe später ohne Vorlage.");
-                    personal.put("model",content);personal.put("translation","");personal.put("accepted",new JSONArray());lessons.put(personal);
+                    for(JSONObject personal:personalEngine.cards(cur.getLong(idCol),cur.getString(contentCol)))lessons.put(personal);
                 }
             }catch(Exception ignored){}
             if(getIntent().getBooleanExtra("review_only",false))start("R");
@@ -118,6 +114,7 @@ public class LearningActivity extends Activity {
         button("C • Forum / Redemittel / E-Mail",v->start("C"));
         button("🔄 Wiederholen und festigen",v->start("R"));
         button("📚 Grammatik / Verben / Wortschatz / Redemittel",v->startActivity(new Intent(this,KnowledgeLibraryActivity.class)));
+        button("➕ Eigene Wörter und Sätze",v->startActivity(new Intent(this,PersonalLibraryActivity.class)));
         button("📊 Lernfortschritt und Fehleranalyse",v->startActivity(new Intent(this,LearningAnalyticsActivity.class)));
         bottomBack(v->backToQuick());
     }

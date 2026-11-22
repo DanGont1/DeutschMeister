@@ -95,14 +95,11 @@ public class QuickTrainingActivity extends Activity {
             }
 
         }catch(Exception e){makeScreen();label("Die Übungen konnten nicht geladen werden.",20,RED);return;}
+        PersonalKnowledgeEngine personalEngine=new PersonalKnowledgeEngine(this);
         try(PersonalLibraryDatabase db=new PersonalLibraryDatabase(this);android.database.Cursor cur=db.getAllMaterials()){
             int idCol=cur.getColumnIndexOrThrow("id"),contentCol=cur.getColumnIndexOrThrow("content");
             while(cur.moveToNext()){
-                String content=cur.getString(contentCol).trim();if(content.isEmpty())continue;
-                JSONObject personal=new JSONObject();personal.put("id","PERSONAL_"+cur.getLong(idCol));
-                personal.put("mode","A");personal.put("level","B1");personal.put("title","Meine Sammlung");
-                personal.put("explain","Persönlicher Lerneintrag.");personal.put("model",content);personal.put("accepted",new JSONArray());
-                cards.add(personal);
+                for(JSONObject personal:personalEngine.cards(cur.getLong(idCol),cur.getString(contentCol)))cards.add(personal);
             }
         }catch(Exception ignored){}
         if(cards.isEmpty()){makeScreen();label("Keine Übungen verfügbar.",20,RED);return;}

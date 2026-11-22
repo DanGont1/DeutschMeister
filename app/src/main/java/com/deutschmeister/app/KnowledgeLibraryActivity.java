@@ -49,6 +49,7 @@ public final class KnowledgeLibraryActivity extends Activity {
         for(String lvl:new String[]{"A1","A2","B1","B2","C1"})btn(root,lvl+"  •  "+count("Grammatik",lvl)+" Regeln",v->showSection("Grammatik",lvl));
         text(root,"WORTSCHATZ UND PRÜFUNG",15,GOLD,true);
         for(String k:new String[]{"Verben","Wortschatz","Forum-Redemittel","Beschwerde/E-Mail"})btn(root,k+"  •  "+count(k,"")+" Einträge",v->showSection(k,""));
+        btn(root,"➕ Eigene Wörter und Sätze",v->startActivity(new Intent(this,PersonalLibraryActivity.class)));
         btn(root,"Meine Sammlung • eigene Wörter und Sätze",v->showPersonal());
         btn(root,"← Zurück",v->finish());}
     private void showPersonal(){section="Meine Sammlung";level="";screen("📘 Meine Sammlung");
@@ -63,7 +64,11 @@ public final class KnowledgeLibraryActivity extends Activity {
             int idCol=cur.getColumnIndexOrThrow("id"),contentCol=cur.getColumnIndexOrThrow("content");
             while(cur.moveToNext()){
                 String value=cur.getString(contentCol);if(!value.toLowerCase(Locale.ROOT).contains(q.toLowerCase(Locale.ROOT)))continue;count++;
-                String id="PERSONAL_"+cur.getLong(idCol);text(results,value,17,WHITE,false);
+                String id="PERSONAL_"+cur.getLong(idCol);
+                PersonalKnowledgeEngine knowledge=new PersonalKnowledgeEngine(this);
+                PersonalKnowledgeEngine.Analysis info=knowledge.analyze(value);
+                text(results,knowledge.level(cur.getLong(idCol),value)+" • "+info.grammar+" • "+info.register,14,GOLD,true);
+                text(results,value,17,WHITE,false);
                 btn(results,"✍ Üben",v->{Intent in=new Intent(this,LearningActivity.class);in.putExtra("practice_card_id",id);startActivity(in);});
             }
         }catch(Exception ex){text(results,"Persönliche Einträge konnten nicht geladen werden.",14,MUTED,false);}
@@ -92,7 +97,36 @@ public final class KnowledgeLibraryActivity extends Activity {
             text(card,"Beispiel: "+e.optString("example"),16,WHITE,false);
             btn(card,"✍ Beispielsatz üben",v->{Intent in=new Intent(this,LearningActivity.class);in.putExtra("practice_card_id","NEW"+e.optString("id"));startActivity(in);});
         }
+        matches+=renderClassifiedPersonal(query.trim());
         if(matches==0)text(results,"Keine Treffer. Versuche ein anderes Suchwort.",16,MUTED,false);
+    }
+    /** Personal entries appear in the matching level and thematic list as well. */
+    private int renderClassifiedPersonal(String query){
+        int found=0;PersonalKnowledgeEngine engine=new PersonalKnowledgeEngine(this);
+        try(PersonalLibraryDatabase db=new PersonalLibraryDatabase(this);android.database.Cursor cursor=db.getAllMaterials()){
+            int idCol=cursor.getColumnIndexOrThrow("id"),contentCol=cursor.getColumnIndexOrThrow("content");
+            while(cursor.moveToNext()){
+                long id=cursor.getLong(idCol);String original=cursor.getString(contentCol);
+                PersonalKnowledgeEngine.Analysis a=engine.analyze(original);String lv=engine.level(id,original);
+                if(!level.isEmpty()&&!level.equals(lv))continue;
+                boolean relevant=("Grammatik".equals(section)&&a.confident)
+                    ||("Verben".equals(section)&&!a.verb.isEmpty())
+                    ||("Wortschatz".equals(section)&&original.trim().indexOf(' ')<0)
+                    ||("Forum-Redemittel".equals(section)&&"Forum".equals(a.category))
+                    ||("Beschwerde/E-Mail".equals(section)&&"formell".equals(a.register));
+                if(!relevant)continue;
+                String hay=(original+" "+lv+" "+a.verb+" "+a.grammar+" "+a.register).toLowerCase(Locale.GERMAN);
+                if(!hay.contains(query.toLowerCase(Locale.GERMAN)))continue;
+                found++;
+                LinearLayout card=new LinearLayout(this);card.setOrientation(LinearLayout.VERTICAL);card.setPadding(dp(8),dp(7),dp(8),dp(7));card.setBackground(shape());
+                LinearLayout.LayoutParams cp=new LinearLayout.LayoutParams(-1,-2);cp.setMargins(0,dp(7),0,dp(7));results.addView(card,cp);
+                text(card,lv+" • Meine Sammlung • "+a.grammar,16,GOLD,true);
+                text(card,original,17,WHITE,false);
+                text(card,"Verb: "+(a.verb.isEmpty()?"–":a.verb)+" • Register: "+a.register,13,MUTED,false);
+                btn(card,"✍ Originalsatz üben",v->{Intent in=new Intent(this,LearningActivity.class);in.putExtra("practice_card_id","PERSONAL_"+id);startActivity(in);});
+            }
+        }catch(Exception ignored){}
+        return found;
     }
     @Override public void onBackPressed(){if(!section.isEmpty())showIndex();else finish();}
 }
