@@ -16,11 +16,21 @@ import android.widget.ScrollView;
 import android.widget.Spinner;
 import android.widget.TextView;
 import android.view.Gravity;
+import android.speech.tts.TextToSpeech;
+import android.speech.tts.Voice;
+import java.util.ArrayList;
+import java.util.Collections;
+import java.util.Locale;
 
 /** User preferences. All controls and labels are German. */
 public class SettingsActivity extends Activity {
     private final int BG=Color.rgb(10,17,31),GOLD=Color.rgb(215,177,105),CARD=Color.rgb(29,43,63),BORDER=Color.rgb(74,95,120),WHITE=Color.rgb(239,243,249);
     private SharedPreferences prefs;
+    private TextToSpeech previewTts;
+    private Spinner voiceSpinner;
+    private final ArrayList<String> voiceIds=new ArrayList<>();
+    private final ArrayList<String> voiceLabels=new ArrayList<>();
+    private android.widget.SeekBar speedBar,pitchBar;
     private int dp(int v){return Math.round(v*getResources().getDisplayMetrics().density);}
     private GradientDrawable bg(int fill,int radius){GradientDrawable d=new GradientDrawable();d.setColor(fill);d.setCornerRadius(dp(radius));d.setStroke(dp(1),BORDER);return d;}
     @Override public void onCreate(Bundle b){
@@ -33,6 +43,22 @@ public class SettingsActivity extends Activity {
         toggle(pane,"🔔 Signaltöne in den letzten 5 Sekunden","sound",true);
         toggle(pane,"🗣 Deutsches Lob vorlesen (Offline-Stimme)","voice",true);
         toggle(pane,"✨ Animationen und Zeitbonus anzeigen","animations",true);
+        text(pane,"DEUTSCHE STIMME",17,GOLD,true);
+        text(pane,"Wähle eine installierte Offline-Stimme. Nicht jedes Gerät bietet männliche Stimmen an.",15,WHITE,false);
+        LinearLayout voiceCard=new LinearLayout(this);voiceCard.setOrientation(LinearLayout.VERTICAL);
+        voiceCard.setPadding(dp(12),dp(10),dp(12),dp(10));voiceCard.setBackground(bg(CARD,12));
+        LinearLayout.LayoutParams vp=new LinearLayout.LayoutParams(-1,-2);vp.setMargins(0,dp(8),0,dp(12));pane.addView(voiceCard,vp);
+        voiceSpinner=new Spinner(this);voiceCard.addView(voiceSpinner,new LinearLayout.LayoutParams(-1,dp(58)));
+        voiceLabels.add("Stimmen werden geladen …");voiceIds.add("");updateVoiceSpinner();
+        text(pane,"Sprechtempo",15,WHITE,false);
+        speedBar=new android.widget.SeekBar(this);speedBar.setMax(80);speedBar.setProgress(prefs.getInt("voice_speed",112)-70);
+        speedBar.setProgressTintList(ColorStateList.valueOf(GOLD));pane.addView(speedBar);
+        text(pane,"Tonhöhe",15,WHITE,false);
+        pitchBar=new android.widget.SeekBar(this);pitchBar.setMax(80);pitchBar.setProgress(prefs.getInt("voice_pitch",105)-70);
+        pitchBar.setProgressTintList(ColorStateList.valueOf(GOLD));pane.addView(pitchBar);
+        Button testVoice=action("▶ Stimme testen");pane.addView(testVoice);
+        testVoice.setOnClickListener(v->{saveVoicePreferences();playVoiceSample();});
+        loadOfflineVoices();
         text(pane,"ÜBERSETZUNGSSPRACHE",17,GOLD,true);
         text(pane,"Nur Erklärungen und Korrekturen werden übersetzt. Das Training bleibt auf Deutsch.",15,WHITE,false);
         LinearLayout card=new LinearLayout(this);card.setOrientation(LinearLayout.VERTICAL);card.setPadding(dp(12),dp(10),dp(12),dp(10));
@@ -56,8 +82,66 @@ public class SettingsActivity extends Activity {
         String lang=prefs.getString("translation","de");spinner.setSelection("ro".equals(lang)?1:"en".equals(lang)?2:0);
         text(pane,"Weitere Sprachen können später als Offline-Pakete ergänzt werden.",13,Color.rgb(174,189,206),false);
         Button save=action("✓ Einstellungen speichern");pane.addView(save);
-        save.setOnClickListener(v->{prefs.edit().putString("translation",spinner.getSelectedItemPosition()==1?"ro":spinner.getSelectedItemPosition()==2?"en":"de").apply();finish();});
+        save.setOnClickListener(v->{prefs.edit().putString("translation",spinner.getSelectedItemPosition()==1?"ro":spinner.getSelectedItemPosition()==2?"en":"de").apply();saveVoicePreferences();finish();});
         Button back=action("← Zurück");pane.addView(back);back.setOnClickListener(v->finish());
+    }
+    private void updateVoiceSpinner(){
+        ArrayAdapter<String> adapter=new ArrayAdapter<String>(this,android.R.layout.simple_spinner_item,voiceLabels){
+            @Override public View getView(int position,View convertView,android.view.ViewGroup parent){
+                TextView t=(TextView)super.getView(position,convertView,parent);
+                t.setTextColor(WHITE);t.setTextSize(15);t.setPadding(dp(10),dp(10),dp(10),dp(10));return t;
+            }
+            @Override public View getDropDownView(int position,View convertView,android.view.ViewGroup parent){
+                TextView t=(TextView)super.getDropDownView(position,convertView,parent);
+                t.setTextColor(WHITE);t.setBackgroundColor(CARD);t.setPadding(dp(12),dp(15),dp(12),dp(15));return t;
+            }
+        };
+        adapter.setDropDownViewResource(android.R.layout.simple_spinner_dropdown_item);
+        voiceSpinner.setAdapter(adapter);
+        String saved=prefs.getString("voice_name","");
+        for(int i=0;i<voiceIds.size();i++)if(saved.equals(voiceIds.get(i))){voiceSpinner.setSelection(i);break;}
+    }
+    private void loadOfflineVoices(){
+        previewTts=new TextToSpeech(this,status->{
+            if(status!=TextToSpeech.SUCCESS || previewTts==null){
+                voiceLabels.clear();voiceIds.clear();voiceLabels.add("Keine Sprach-Engine verfügbar");voiceIds.add("");updateVoiceSpinner();return;
+            }
+            previewTts.setLanguage(Locale.GERMAN);
+            voiceIds.clear();voiceLabels.clear();
+            voiceIds.add("");voiceLabels.add("Standardstimme (Deutsch)");
+            ArrayList<Voice> available=new ArrayList<>();
+            if(previewTts.getVoices()!=null)for(Voice v:previewTts.getVoices()){
+                if(v.getLocale()!=null && "de".equals(v.getLocale().getLanguage()) && !v.isNetworkConnectionRequired())available.add(v);
+            }
+            Collections.sort(available,(a,b)->a.getName().compareToIgnoreCase(b.getName()));
+            for(Voice v:available){voiceIds.add(v.getName());voiceLabels.add(v.getName()+" · "+v.getLocale().toLanguageTag());}
+            updateVoiceSpinner();
+        });
+    }
+    private void saveVoicePreferences(){
+        if(voiceSpinner==null)return;
+        int idx=voiceSpinner.getSelectedItemPosition();
+        String selected=idx>=0 && idx<voiceIds.size()?voiceIds.get(idx):"";
+        prefs.edit().putString("voice_name",selected)
+            .putInt("voice_speed",70+speedBar.getProgress())
+            .putInt("voice_pitch",70+pitchBar.getProgress()).apply();
+    }
+    private void playVoiceSample(){
+        if(previewTts==null){android.widget.Toast.makeText(this,"Keine Offline-Stimme verfügbar.",android.widget.Toast.LENGTH_SHORT).show();return;}
+        previewTts.setLanguage(Locale.GERMAN);
+        String selected=prefs.getString("voice_name","");
+        if(!selected.isEmpty() && previewTts.getVoices()!=null){
+            for(Voice v:previewTts.getVoices())if(selected.equals(v.getName()) && !v.isNetworkConnectionRequired()){
+                previewTts.setVoice(v);break;
+            }
+        }
+        previewTts.setSpeechRate(prefs.getInt("voice_speed",112)/100f);
+        previewTts.setPitch(prefs.getInt("voice_pitch",105)/100f);
+        previewTts.speak("Super! Das hast du großartig gemacht! Weiter so!",TextToSpeech.QUEUE_FLUSH,null,"voice_preview");
+    }
+    @Override protected void onDestroy(){
+        if(previewTts!=null){previewTts.stop();previewTts.shutdown();previewTts=null;}
+        super.onDestroy();
     }
     private Button action(String title){
         Button b=new Button(this);b.setText(title);b.setAllCaps(false);b.setTextColor(WHITE);b.setTextSize(16);

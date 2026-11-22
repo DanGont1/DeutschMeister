@@ -14,6 +14,8 @@ import android.os.CountDownTimer;
 import android.os.Handler;
 import android.os.Looper;
 import android.speech.tts.TextToSpeech;
+import android.speech.tts.Voice;
+import android.os.SystemClock;
 import android.media.AudioManager;
 import android.media.ToneGenerator;
 import android.text.Editable;
@@ -62,6 +64,8 @@ public class QuickTrainingActivity extends Activity {
     private int questionIndex=0,correctCount=0,cleanCount=0,highWater=0,bonusSeconds=0,currentSeconds=0,lastBeep=-1;
     private int baseSeconds=10;
     private long remainingSession=SESSION_MS,questionEndsAt=0;
+    private boolean timersInitialized=false, timerPaused=false;
+    private long pausedQuestionRemaining=0;
     private String expected="";
     private final Random random=new Random();
 
@@ -86,14 +90,9 @@ public class QuickTrainingActivity extends Activity {
         if(settings.getBoolean("sound",true)){
             try{tone=new ToneGenerator(AudioManager.STREAM_MUSIC,45);}catch(Exception ignored){}
         }
-        if(settings.getBoolean("voice",true)){
-            speech=new TextToSpeech(this,status->{
-                if(status==TextToSpeech.SUCCESS && speech!=null){
-                    ttsReady=speech.setLanguage(Locale.GERMAN)>=TextToSpeech.LANG_AVAILABLE && speech.getVoice()!=null && !speech.getVoice().isNetworkConnectionRequired();
-                }
-            });
-        }
+        initializeSpeech();
         startSessionTimer();nextQuestion();
+        timersInitialized=true;
     }
     private int rank(String l){if(l.startsWith("A1"))return 0;if(l.startsWith("A2"))return 1;if(l.startsWith("B1"))return 2;if(l.startsWith("B2"))return 3;return 4;}
     private GradientDrawable shape(int fill,int stroke,int radius){
@@ -106,17 +105,17 @@ public class QuickTrainingActivity extends Activity {
         outer.setOrientation(LinearLayout.VERTICAL);outer.setBackgroundColor(BG);
         LinearLayout header=new LinearLayout(this);header.setOrientation(LinearLayout.HORIZONTAL);
         header.setGravity(Gravity.CENTER_VERTICAL);
-        header.setPadding(dp(12),dp(8),dp(12),dp(8));
+        header.setPadding(dp(14),dp(25),dp(14),dp(12));
         TextView brand=new TextView(this);brand.setText("DEUTSCHMEISTER");brand.setTextColor(GOLD);
-        brand.setTextSize(18);brand.setTypeface(null,Typeface.BOLD);brand.setLetterSpacing(0.025f);
+        brand.setTextSize(17);brand.setTypeface(null,Typeface.BOLD);brand.setLetterSpacing(0.025f);
         brand.setGravity(Gravity.CENTER_VERTICAL);
         header.addView(brand,new LinearLayout.LayoutParams(0,dp(50),1f));
         toolbarHelp=smallIcon("💡","Nächster Buchstabe",v->showHelp());
         Button toolbarSettings=smallIcon("⚙","Einstellungen",v->startActivity(new Intent(this,SettingsActivity.class)));
         Button toolbarMenu=smallIcon("☰","Menü",v->startActivity(new Intent(this,LearningActivity.class)));
         for(Button b:new Button[]{toolbarHelp,toolbarSettings,toolbarMenu}){
-            LinearLayout.LayoutParams bp=new LinearLayout.LayoutParams(dp(44),dp(44));
-            bp.setMargins(dp(4),0,0,0);header.addView(b,bp);
+            LinearLayout.LayoutParams bp=new LinearLayout.LayoutParams(dp(39),dp(39));
+            bp.setMargins(dp(5),0,0,0);header.addView(b,bp);
         }
         outer.addView(header,new LinearLayout.LayoutParams(-1,-2));
         View divider=new View(this);divider.setBackgroundColor(BORDER);
@@ -140,12 +139,14 @@ public class QuickTrainingActivity extends Activity {
     }
     private Button smallIcon(String symbol,String description,View.OnClickListener fn){
         Button b=new Button(this);b.setText(symbol);b.setContentDescription(description);b.setAllCaps(false);
-        b.setTextColor(WHITE);b.setTextSize(22);b.setBackgroundTintList(null);
+        b.setTextColor(WHITE);b.setTextSize(19);b.setBackgroundTintList(null);
         b.setBackground(shape(CARD,BORDER,12));b.setMinWidth(0);b.setMinimumWidth(0);
         b.setPadding(0,0,0,0);b.setOnClickListener(fn);return b;
     }
     private void startSessionTimer(){
-        globalTimer=new CountDownTimer(SESSION_MS,1000){
+        if(globalTimer!=null)globalTimer.cancel();
+        if(remainingSession<=0){finishSession(true);return;}
+        globalTimer=new CountDownTimer(remainingSession,1000){
             @Override public void onTick(long ms){remainingSession=ms;if(clock!=null)clock.setText("⏱ Training: "+fmt(ms));}
             @Override public void onFinish(){remainingSession=0;finishSession(true);}
         }.start();
@@ -226,8 +227,14 @@ public class QuickTrainingActivity extends Activity {
         handler.postDelayed(()->{if(questionClock!=null)questionClock.setTextColor(Color.WHITE);},250);
     }
     private void runQuestionTimer(){
-        questionEndsAt=android.os.SystemClock.elapsedRealtime()+baseSeconds*1000L;
-        perQuestionTimer=new CountDownTimer((baseSeconds+25)*1000L,200){
+        if(perQuestionTimer!=null)perQuestionTimer.cancel();
+        pausedQuestionRemaining=baseSeconds*1000L;
+        startQuestionCountdown(pausedQuestionRemaining);
+    }
+    private void startQuestionCountdown(long remaining){
+        if(questionEnded||finished)return;
+        questionEndsAt=SystemClock.elapsedRealtime()+Math.max(1,remaining);
+        perQuestionTimer=new CountDownTimer(Math.max(1,remaining)+25000L,200){
             @Override public void onTick(long ignored){
                 if(questionEnded||finished){cancel();return;}
                 long left=questionEndsAt-android.os.SystemClock.elapsedRealtime();
@@ -242,8 +249,34 @@ public class QuickTrainingActivity extends Activity {
     private void beep(){
         if(settings.getBoolean("sound",true)&&tone!=null)try{tone.startTone(ToneGenerator.TONE_PROP_BEEP,100);}catch(Exception ignored){}
     }
+    private void initializeSpeech(){
+        if(speech!=null || !settings.getBoolean("voice",true))return;
+        speech=new TextToSpeech(this,status->{
+            if(status==TextToSpeech.SUCCESS && speech!=null){
+                ttsReady=speech.setLanguage(Locale.GERMAN)>=TextToSpeech.LANG_AVAILABLE;
+                applyVoiceSettings();
+            }
+        });
+    }
+    private void applyVoiceSettings(){
+        if(speech==null||!ttsReady)return;
+        String choice=settings.getString("voice_name","");
+        if(!choice.isEmpty() && speech.getVoices()!=null){
+            for(Voice voice:speech.getVoices()){
+                if(choice.equals(voice.getName()) && !voice.isNetworkConnectionRequired()
+                    && "de".equals(voice.getLocale().getLanguage())){
+                    speech.setVoice(voice);break;
+                }
+            }
+        }
+        speech.setSpeechRate(settings.getInt("voice_speed",112)/100f);
+        speech.setPitch(settings.getInt("voice_pitch",105)/100f);
+    }
     private void speak(String phrase){
-        if(settings.getBoolean("voice",true)&&ttsReady&&speech!=null)speech.speak(phrase,TextToSpeech.QUEUE_FLUSH,null,"dm_quick");
+        if(settings.getBoolean("voice",true)&&ttsReady&&speech!=null){
+            applyVoiceSettings();
+            speech.speak(phrase,TextToSpeech.QUEUE_FLUSH,null,"dm_quick");
+        }
     }
     private void showHelp(){
         if(questionEnded||finished||input==null)return;
@@ -284,8 +317,7 @@ public class QuickTrainingActivity extends Activity {
         }
         feedback.setVisibility(View.VISIBLE);
         button("Weiter →",v->{questionIndex++;nextQuestion();});
-        // Continue automatically on timeout, allowing an opportunity to see the correction.
-        if(timedOut)handler.postDelayed(()->{if(!finished && questionEnded){questionIndex++;nextQuestion();}},3500);
+        // Manual Weiter avoids advancing while a menu or settings screen is open.
     }
     private String explanation(){
         String lang=settings.getString("translation","de");
@@ -319,7 +351,32 @@ public class QuickTrainingActivity extends Activity {
             ys[i]+=0.008f;if(ys[i]>1)ys[i]=0;
         }postInvalidateDelayed(45);}
     }
-    @Override protected void onResume(){super.onResume();settings=getSharedPreferences("deutschmeister_settings",MODE_PRIVATE);}
+    @Override protected void onPause(){
+        if(timersInitialized && !finished && !timerPaused){
+            timerPaused=true;
+            if(globalTimer!=null)globalTimer.cancel();
+            if(perQuestionTimer!=null){
+                pausedQuestionRemaining=Math.max(0,questionEndsAt-SystemClock.elapsedRealtime());
+                perQuestionTimer.cancel();
+            }
+        }
+        if(speech!=null)speech.stop();
+        super.onPause();
+    }
+    @Override protected void onResume(){
+        super.onResume();
+        settings=getSharedPreferences("deutschmeister_settings",MODE_PRIVATE);
+        initializeSpeech();
+        if(ttsReady)applyVoiceSettings();
+        if(timersInitialized && timerPaused && !finished){
+            timerPaused=false;
+            startSessionTimer();
+            if(!questionEnded){
+                if(pausedQuestionRemaining<=0)timeout();
+                else startQuestionCountdown(pausedQuestionRemaining);
+            }
+        }
+    }
     @Override protected void onDestroy(){finished=true;if(globalTimer!=null)globalTimer.cancel();if(perQuestionTimer!=null)perQuestionTimer.cancel();handler.removeCallbacksAndMessages(null);
         if(tone!=null)tone.release();if(speech!=null){speech.stop();speech.shutdown();}super.onDestroy();}
 }
