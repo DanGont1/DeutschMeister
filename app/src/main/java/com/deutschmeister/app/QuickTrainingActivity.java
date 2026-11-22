@@ -1,0 +1,287 @@
+package com.deutschmeister.app;
+
+import android.app.Activity;
+import android.content.Intent;
+import android.content.SharedPreferences;
+import android.content.res.ColorStateList;
+import android.graphics.Canvas;
+import android.graphics.Color;
+import android.graphics.Paint;
+import android.graphics.Typeface;
+import android.os.Bundle;
+import android.os.CountDownTimer;
+import android.os.Handler;
+import android.os.Looper;
+import android.speech.tts.TextToSpeech;
+import android.media.AudioManager;
+import android.media.ToneGenerator;
+import android.text.Editable;
+import android.text.SpannableStringBuilder;
+import android.text.Spanned;
+import android.text.TextWatcher;
+import android.text.style.ForegroundColorSpan;
+import android.view.Gravity;
+import android.view.View;
+import android.widget.Button;
+import android.widget.EditText;
+import android.widget.FrameLayout;
+import android.widget.LinearLayout;
+import android.widget.ScrollView;
+import android.widget.TextView;
+import android.widget.Toast;
+import org.json.JSONArray;
+import org.json.JSONObject;
+import java.io.ByteArrayOutputStream;
+import java.io.InputStream;
+import java.nio.charset.StandardCharsets;
+import java.util.ArrayList;
+import java.util.Collections;
+import java.util.Comparator;
+import java.util.Locale;
+import java.util.Random;
+
+/** Offline timed practice, never requires a network connection. */
+public class QuickTrainingActivity extends Activity {
+    private static final int BG=Color.rgb(12,23,43), CARD=Color.rgb(25,42,67), GOLD=Color.rgb(255,198,69);
+    private static final int GREEN=Color.rgb(100,220,150), RED=Color.rgb(255,110,110), MUTED=Color.rgb(170,188,210);
+    private static final long SESSION_MS=20*60*1000L;
+    private final Handler handler=new Handler(Looper.getMainLooper());
+    private final ArrayList<JSONObject> cards=new ArrayList<>();
+    private SharedPreferences progress,settings;
+    private LinearLayout root;
+    private EditText input;
+    private TextView painted,clock,questionClock,feedback,helpLabel,streakLabel;
+    private Button check,help;
+    private CountDownTimer globalTimer,perQuestionTimer;
+    private ToneGenerator tone;
+    private TextToSpeech speech;
+    private boolean ttsReady=false,finished=false,assisted=false,questionEnded=false,withModel=false;
+    private int questionIndex=0,correctCount=0,cleanCount=0,highWater=0,bonusSeconds=0,currentSeconds=0,lastBeep=-1;
+    private int baseSeconds=10;
+    private long remainingSession=SESSION_MS,questionEndsAt=0;
+    private String expected="";
+    private final Random random=new Random();
+
+    @Override public void onCreate(Bundle state){
+        super.onCreate(state);
+        progress=getSharedPreferences("deutschmeister_quick_v25",MODE_PRIVATE);
+        settings=getSharedPreferences("deutschmeister_settings",MODE_PRIVATE);
+        try(InputStream in=getAssets().open("learning_path_v21.json");ByteArrayOutputStream out=new ByteArrayOutputStream()){
+            byte[] buffer=new byte[4096];int n;while((n=in.read(buffer))!=-1)out.write(buffer,0,n);
+            JSONArray all=new JSONObject(new String(out.toByteArray(),StandardCharsets.UTF_8)).getJSONArray("lessons");
+            for(int i=0;i<all.length();i++){
+                JSONObject c=all.optJSONObject(i);if(c!=null && !c.optString("model").isEmpty())cards.add(c);
+            }
+            // Unseen / difficult items come earlier within the same difficulty band.
+            Collections.sort(cards,(a,b)->{
+                int la=rank(a.optString("level")),lb=rank(b.optString("level"));
+                if(la!=lb)return Integer.compare(la,lb);
+                return Integer.compare(progress.getInt("ok_"+a.optString("id"),0),progress.getInt("ok_"+b.optString("id"),0));
+            });
+        }catch(Exception e){makeScreen();label("Die Übungen konnten nicht geladen werden.",20,RED);return;}
+        if(cards.isEmpty()){makeScreen();label("Keine Übungen verfügbar.",20,RED);return;}
+        if(settings.getBoolean("sound",true)){
+            try{tone=new ToneGenerator(AudioManager.STREAM_MUSIC,45);}catch(Exception ignored){}
+        }
+        if(settings.getBoolean("voice",true)){
+            speech=new TextToSpeech(this,status->{
+                if(status==TextToSpeech.SUCCESS && speech!=null){
+                    ttsReady=speech.setLanguage(Locale.GERMAN)>=TextToSpeech.LANG_AVAILABLE && speech.getVoice()!=null && !speech.getVoice().isNetworkConnectionRequired();
+                }
+            });
+        }
+        startSessionTimer();nextQuestion();
+    }
+    private int rank(String l){if(l.startsWith("A1"))return 0;if(l.startsWith("A2"))return 1;if(l.startsWith("B1"))return 2;if(l.startsWith("B2"))return 3;return 4;}
+    private void makeScreen(){
+        ScrollView sc=new ScrollView(this);sc.setFillViewport(true);sc.setBackgroundColor(BG);
+        root=new LinearLayout(this);root.setOrientation(LinearLayout.VERTICAL);root.setPadding(24,24,24,36);
+        sc.addView(root);setContentView(sc);
+    }
+    private TextView label(String s,int size,int color){TextView t=new TextView(this);t.setText(s);t.setTextSize(size);t.setTextColor(color);t.setPadding(6,9,6,9);root.addView(t);return t;}
+    private Button button(String name,View.OnClickListener fn){
+        Button b=new Button(this);b.setText(name);b.setAllCaps(false);b.setTextColor(Color.WHITE);b.setTextSize(16);
+        b.setBackgroundTintList(ColorStateList.valueOf(CARD));
+        LinearLayout.LayoutParams p=new LinearLayout.LayoutParams(-1,-2);p.setMargins(0,7,0,7);root.addView(b,p);b.setOnClickListener(fn);return b;
+    }
+    private void startSessionTimer(){
+        globalTimer=new CountDownTimer(SESSION_MS,1000){
+            @Override public void onTick(long ms){remainingSession=ms;if(clock!=null)clock.setText("⏱ Training: "+fmt(ms));}
+            @Override public void onFinish(){remainingSession=0;finishSession(true);}
+        }.start();
+    }
+    private String fmt(long ms){long sec=Math.max(0,(ms+999)/1000);return String.format(Locale.GERMAN,"%02d:%02d",sec/60,sec%60);}
+    private JSONObject card(){return cards.get(questionIndex%cards.size());}
+    private int calculateBaseSeconds(JSONObject c){
+        // Time increases with sentence length and level, then is clamped.
+        int level=rank(c.optString("level"));int words=c.optString("model").trim().split("\\s+").length;
+        return Math.min(55,10+level*5+Math.max(0,words-4)*2);
+    }
+    private void nextQuestion(){
+        if(finished)return;
+        if(perQuestionTimer!=null)perQuestionTimer.cancel();
+        expected=card().optString("model");
+        withModel=progress.getInt("ok_"+card().optString("id"),0)==0;
+        baseSeconds=calculateBaseSeconds(card());
+        bonusSeconds=0;highWater=0;lastBeep=-1;assisted=false;questionEnded=false;
+        makeScreen();
+        label("DEUTSCHMEISTER",26,GOLD).setGravity(Gravity.CENTER);
+        clock=label("⏱ Training: "+fmt(remainingSession),18,GOLD);
+        questionClock=label("⏳ Antwortzeit: "+baseSeconds+" s",20,Color.WHITE);
+        streakLabel=label("Aufgabe "+(questionIndex+1)+"  •  Richtig: "+correctCount+"  •  Ohne Hilfe: "+cleanCount,14,MUTED);
+        label("📘 "+card().optString("title").replace("prezent","Präsens").replace("trecut","Vergangenheit"),21,Color.WHITE);
+        label(withModel?"Neue Aufgabe: Schreibe die graue Vorlage ab. Danach übst du ohne Vorlage.":"Schreibe den Satz aus dem Gedächtnis. Jeder richtige Buchstabe bringt eine Sekunde.",16,MUTED);
+        label("DEIN SATZ:",16,GOLD);
+        FrameLayout frame=new FrameLayout(this);
+        LinearLayout.LayoutParams fp=new LinearLayout.LayoutParams(-1,-2);fp.setMargins(6,6,6,12);root.addView(frame,fp);
+        painted=new TextView(this);painted.setTextSize(22);painted.setTypeface(Typeface.DEFAULT);
+        painted.setGravity(Gravity.TOP|Gravity.START);painted.setPadding(0,12,0,16);
+        painted.setMinLines(3);painted.setTextColor(MUTED);
+        frame.addView(painted,new FrameLayout.LayoutParams(-1,-2));
+        input=new EditText(this);input.setTextSize(22);input.setTypeface(Typeface.DEFAULT);
+        input.setTextColor(Color.TRANSPARENT);input.setHint("");input.setMinLines(3);input.setSingleLine(false);
+        input.setGravity(Gravity.TOP|Gravity.START);input.setPadding(0,12,0,16);
+        input.setInputType(android.text.InputType.TYPE_CLASS_TEXT|android.text.InputType.TYPE_TEXT_FLAG_MULTI_LINE|
+                android.text.InputType.TYPE_TEXT_FLAG_NO_SUGGESTIONS);
+        input.setBackgroundTintList(ColorStateList.valueOf(GOLD));
+        frame.addView(input,new FrameLayout.LayoutParams(-1,-2));
+        input.addTextChangedListener(new TextWatcher(){
+            public void beforeTextChanged(CharSequence s,int st,int cnt,int after){}
+            public void onTextChanged(CharSequence s,int st,int before,int cnt){updateLetters(s.toString());}
+            public void afterTextChanged(Editable e){}
+        });
+        button("⚙ Einstellungen",v->startActivity(new Intent(this,SettingsActivity.class)));
+        button("☰ Menü",v->{startActivity(new Intent(this,LearningActivity.class));finish();});
+        help=button("💡 Hilfe • Nächster Buchstabe",v->showHelp());
+        helpLabel=label("",15,GOLD);helpLabel.setVisibility(View.GONE);
+        feedback=label("",17,GOLD);feedback.setVisibility(View.GONE);
+        check=button("✓ Satz prüfen",v->verify());
+        updateLetters("");
+        runQuestionTimer();
+    }
+    private int prefix(String s){
+        int n=Math.min(s.length(),expected.length()),i=0;
+        while(i<n && Character.toLowerCase(s.charAt(i))==Character.toLowerCase(expected.charAt(i)))i++;
+        return i;
+    }
+    private void updateLetters(String typed){
+        if(painted==null || finished)return;
+        SpannableStringBuilder s=new SpannableStringBuilder();
+        for(int i=0;i<typed.length();i++){
+            char ch=typed.charAt(i);int color=i<expected.length()&&Character.toLowerCase(ch)==Character.toLowerCase(expected.charAt(i))?GREEN:RED;
+            int p=s.length();s.append(ch);s.setSpan(new ForegroundColorSpan(color),p,s.length(),Spanned.SPAN_EXCLUSIVE_EXCLUSIVE);
+        }
+        if(withModel){
+            for(int i=typed.length();i<expected.length();i++){int from=s.length();s.append(expected.charAt(i));s.setSpan(new ForegroundColorSpan(MUTED),from,s.length(),Spanned.SPAN_EXCLUSIVE_EXCLUSIVE);}
+        }
+        painted.setText(s);
+        int p=prefix(typed);
+        if(p>highWater){
+            int gained=Math.min(20,p)-Math.min(20,highWater);
+            if(gained>0 && !questionEnded){bonusSeconds+=gained;questionEndsAt+=gained*1000L;flashGain(gained);}
+            highWater=p;
+        }
+    }
+    private void flashGain(int gain){
+        if(!settings.getBoolean("animations",true)||questionClock==null)return;
+        questionClock.setTextColor(GREEN);
+        handler.postDelayed(()->{if(questionClock!=null)questionClock.setTextColor(Color.WHITE);},250);
+    }
+    private void runQuestionTimer(){
+        questionEndsAt=android.os.SystemClock.elapsedRealtime()+baseSeconds*1000L;
+        perQuestionTimer=new CountDownTimer((baseSeconds+25)*1000L,200){
+            @Override public void onTick(long ignored){
+                if(questionEnded||finished){cancel();return;}
+                long left=questionEndsAt-android.os.SystemClock.elapsedRealtime();
+                int secs=(int)Math.max(0,(left+999)/1000);
+                if(questionClock!=null)questionClock.setText("⏳ Antwortzeit: "+secs+" s  •  Bonus: +"+bonusSeconds+" s");
+                if(secs<=5 && secs>0 && secs!=lastBeep){lastBeep=secs;beep();}
+                if(left<=0){cancel();timeout();}
+            }
+            @Override public void onFinish(){if(!questionEnded&&!finished)timeout();}
+        }.start();
+    }
+    private void beep(){
+        if(settings.getBoolean("sound",true)&&tone!=null)try{tone.startTone(ToneGenerator.TONE_PROP_BEEP,100);}catch(Exception ignored){}
+    }
+    private void speak(String phrase){
+        if(settings.getBoolean("voice",true)&&ttsReady&&speech!=null)speech.speak(phrase,TextToSpeech.QUEUE_FLUSH,null,"dm_quick");
+    }
+    private void showHelp(){
+        if(questionEnded)return;
+        assisted=true;
+        int p=prefix(input.getText().toString());
+        if(p>=expected.length()){helpLabel.setText("Der Satz ist vollständig.");}
+        else {char ch=expected.charAt(p);helpLabel.setText("💡 Nächster Buchstabe: "+(ch==' '?'␣':ch));}
+        helpLabel.setVisibility(View.VISIBLE);
+    }
+    private String norm(String s){return s.toLowerCase(Locale.GERMAN).trim().replaceAll("[.!?,;:]+$","").replaceAll("\\s+"," ");}
+    private boolean accepted(String s){
+        if(norm(s).equals(norm(expected)))return true;
+        JSONArray a=card().optJSONArray("accepted");if(a!=null)for(int i=0;i<a.length();i++)if(norm(s).equals(norm(a.optString(i))))return true;
+        return false;
+    }
+    private void verify(){
+        if(questionEnded||finished)return;
+        String answer=input.getText().toString();
+        if(answer.trim().isEmpty()){Toast.makeText(this,"Bitte schreibe zuerst einen Satz.",Toast.LENGTH_SHORT).show();return;}
+        endQuestion(accepted(answer),false);
+    }
+    private void timeout(){if(!questionEnded&&!finished)endQuestion(false,true);}
+    private void endQuestion(boolean ok,boolean timedOut){
+        questionEnded=true;if(perQuestionTimer!=null)perQuestionTimer.cancel();
+        if(input!=null)input.setEnabled(false);if(help!=null)help.setEnabled(false);if(check!=null)check.setEnabled(false);
+        String id=card().optString("id");
+        if(ok){
+            correctCount++;if(!assisted&&!withModel)cleanCount++;
+            progress.edit().putInt("ok_"+id,progress.getInt("ok_"+id,0)+1).apply();
+            feedback.setText(withModel?"✓ Gut abgeschrieben! Beim nächsten Mal ohne Vorlage.":assisted?"✓ Richtig! Mit Hilfe gelernt.":"✓ Super! Sehr gut gemacht!");
+            feedback.setTextColor(GREEN);speak(assisted?"Gut gemacht!":"Super! Sehr gut!");
+        }else{
+            progress.edit().putInt("miss_"+id,progress.getInt("miss_"+id,0)+1).apply();
+            feedback.setText((timedOut?"⏰ Die Zeit ist abgelaufen. ":"Noch einmal üben. ")+
+                "\nMusterlösung: "+expected+
+                "\n"+explanation());
+            feedback.setTextColor(GOLD);speak(timedOut?"Die Zeit ist abgelaufen. Weiter geht's!":"Versuch es noch einmal!");
+        }
+        feedback.setVisibility(View.VISIBLE);
+        button("Weiter →",v->{questionIndex++;nextQuestion();});
+        // Continue automatically on timeout, allowing an opportunity to see the correction.
+        if(timedOut)handler.postDelayed(()->{if(!finished && questionEnded){questionIndex++;nextQuestion();}},3500);
+    }
+    private String explanation(){
+        String lang=settings.getString("translation","de");
+        if("ro".equals(lang))return card().optString("explain")+"\nTraducere: "+card().optString("translation");
+        if("en".equals(lang))return "Compare the model answer. The German explanation remains available in the grammar section.";
+        return "Vergleiche deine Antwort mit der Musterlösung und wiederhole den Satz.";
+    }
+    private void finishSession(boolean elapsed){
+        if(finished)return;finished=true;
+        if(globalTimer!=null)globalTimer.cancel();if(perQuestionTimer!=null)perQuestionTimer.cancel();
+        makeScreen();label("DEUTSCHMEISTER",27,GOLD).setGravity(Gravity.CENTER);
+        label(elapsed?"🏁 20 Minuten geschafft!":"Training beendet",24,GREEN);
+        label("Aufgaben: "+(questionIndex+(questionEnded?1:0))+
+                "\nRichtige Antworten: "+correctCount+"\nOhne Hilfe: "+cleanCount,20,Color.WHITE);
+        boolean perfect=elapsed && cleanCount==questionIndex+(questionEnded?1:0) && cleanCount>0;
+        if(perfect){
+            label("🎉 Großartig! Alles ohne Hilfe!",24,GOLD);
+            if(settings.getBoolean("animations",true))root.addView(new CelebrationView());
+            speak("Fantastisch! Du hast es geschafft!");
+        }
+        button("☰ Menü",v->{startActivity(new Intent(this,LearningActivity.class));finish();});
+        button("Erneut trainieren",v->{startActivity(new Intent(this,QuickTrainingActivity.class));finish();});
+    }
+    private class CelebrationView extends View{
+        private final Paint paint=new Paint(3);private final int[] colors={GOLD,GREEN,RED,Color.CYAN,Color.MAGENTA};
+        private final float[] xs=new float[85],ys=new float[85];
+        CelebrationView(){super(QuickTrainingActivity.this);for(int i=0;i<xs.length;i++){xs[i]=random.nextFloat();ys[i]=random.nextFloat();}}
+        @Override protected void onMeasure(int w,int h){setMeasuredDimension(MeasureSpec.getSize(w),220);}
+        @Override protected void onDraw(Canvas c){super.onDraw(c);for(int i=0;i<xs.length;i++){
+            paint.setColor(colors[i%colors.length]);c.drawCircle(xs[i]*getWidth(),ys[i]*getHeight(),3+(i%4),paint);
+            ys[i]+=0.008f;if(ys[i]>1)ys[i]=0;
+        }postInvalidateDelayed(45);}
+    }
+    @Override protected void onResume(){super.onResume();settings=getSharedPreferences("deutschmeister_settings",MODE_PRIVATE);}
+    @Override protected void onDestroy(){finished=true;if(globalTimer!=null)globalTimer.cancel();if(perQuestionTimer!=null)perQuestionTimer.cancel();handler.removeCallbacksAndMessages(null);
+        if(tone!=null)tone.release();if(speech!=null){speech.stop();speech.shutdown();}super.onDestroy();}
+}
