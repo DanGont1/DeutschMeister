@@ -1,0 +1,876 @@
+{
+  "version": 21,
+  "description": "Offline rule-based study cards. No AI or network calls.",
+  "lessons": [
+    {
+      "id": "G001",
+      "mode": "A",
+      "level": "A1",
+      "title": "sein • prezent",
+      "explain": "sein: ich bin, du bist, er/sie ist, wir sind.",
+      "model": "Ich bin heute zu Hause.",
+      "translation": "Sunt astăzi acasă.",
+      "accepted": []
+    },
+    {
+      "id": "G002",
+      "mode": "A",
+      "level": "A1",
+      "title": "haben • prezent",
+      "explain": "haben: ich habe, du hast, er/sie hat, wir haben.",
+      "model": "Ich habe heute Zeit.",
+      "translation": "Am timp astăzi.",
+      "accepted": []
+    },
+    {
+      "id": "G003",
+      "mode": "A",
+      "level": "A1",
+      "title": "lernen • prezent",
+      "explain": "La prezent: ich lerne, du lernst, er lernt. Verbul conjugat este pe poziția a doua.",
+      "model": "Ich lerne jeden Tag Deutsch.",
+      "translation": "Învăț germană în fiecare zi.",
+      "accepted": []
+    },
+    {
+      "id": "G004",
+      "mode": "A",
+      "level": "A1",
+      "title": "locul verbului",
+      "explain": "În propoziția principală afirmativă verbul conjugat se află de obicei pe poziția a doua.",
+      "model": "Heute lerne ich Deutsch.",
+      "translation": "Astăzi învăț germană.",
+      "accepted": []
+    },
+    {
+      "id": "G005",
+      "mode": "A",
+      "level": "A1",
+      "title": "articole definite",
+      "explain": "der = masculin, die = feminin, das = neutru. Învață substantivul împreună cu articolul.",
+      "model": "Der Kurs beginnt um neun Uhr.",
+      "translation": "Cursul începe la ora nouă.",
+      "accepted": []
+    },
+    {
+      "id": "G006",
+      "mode": "A",
+      "level": "A1",
+      "title": "nicht • negație",
+      "explain": "nicht neagă verbul sau anumite părți ale propoziției.",
+      "model": "Ich arbeite heute nicht.",
+      "translation": "Nu lucrez astăzi.",
+      "accepted": []
+    },
+    {
+      "id": "G007",
+      "mode": "A",
+      "level": "A1",
+      "title": "fragen • întrebări",
+      "explain": "La întrebările cu W, cuvântul interogativ este la început; apoi urmează verbul.",
+      "model": "Wann beginnt der Unterricht?",
+      "translation": "Când începe cursul?",
+      "accepted": []
+    },
+    {
+      "id": "G008",
+      "mode": "A",
+      "level": "A2",
+      "title": "Perfekt cu haben",
+      "explain": "Perfekt: haben conjugat + participiul trecut la final.",
+      "model": "Ich habe gestern Deutsch gelernt.",
+      "translation": "Ieri am învățat germană.",
+      "accepted": []
+    },
+    {
+      "id": "G009",
+      "mode": "A",
+      "level": "A2",
+      "title": "Perfekt cu sein",
+      "explain": "Mișcarea și schimbarea de stare folosesc frecvent sein la Perfekt.",
+      "model": "Ich bin gestern nach Hause gegangen.",
+      "translation": "Ieri am mers acasă.",
+      "accepted": []
+    },
+    {
+      "id": "G010",
+      "mode": "A",
+      "level": "A2",
+      "title": "weil • cauză",
+      "explain": "weil introduce subordonată; verbul conjugat se află la sfârșit.",
+      "model": "Ich lerne Deutsch, weil ich hier arbeite.",
+      "translation": "Învăț germană pentru că lucrez aici.",
+      "accepted": []
+    },
+    {
+      "id": "G011",
+      "mode": "A",
+      "level": "A2",
+      "title": "dass • afirmație",
+      "explain": "După dass verbul conjugat este la finalul subordonatei.",
+      "model": "Ich glaube, dass der Kurs hilfreich ist.",
+      "translation": "Cred că acest curs este util.",
+      "accepted": []
+    },
+    {
+      "id": "G012",
+      "mode": "A",
+      "level": "A2",
+      "title": "Akkusativ",
+      "explain": "Prepoziția für cere Akkusativ: für den Mann / für die Frau.",
+      "model": "Ich kaufe ein Buch für meinen Sohn.",
+      "translation": "Cumpăr o carte pentru fiul meu.",
+      "accepted": []
+    },
+    {
+      "id": "G013",
+      "mode": "A",
+      "level": "A2",
+      "title": "Dativ • mit",
+      "explain": "Prepoziția mit cere Dativ: mit dem Kollegen / mit der Kollegin.",
+      "model": "Ich spreche mit meinem Kollegen.",
+      "translation": "Vorbesc cu colegul meu.",
+      "accepted": []
+    },
+    {
+      "id": "G014",
+      "mode": "A",
+      "level": "A2",
+      "title": "verbe separabile",
+      "explain": "La prezent în propoziția principală prefixul separabil apare la final.",
+      "model": "Ich stehe jeden Morgen früh auf.",
+      "translation": "Mă trezesc devreme în fiecare dimineață.",
+      "accepted": []
+    },
+    {
+      "id": "G015",
+      "mode": "A",
+      "level": "B1",
+      "title": "obwohl • contrast",
+      "explain": "obwohl introduce o subordonată concesivă; verbul conjugat este la final.",
+      "model": "Obwohl ich müde bin, lerne ich weiter.",
+      "translation": "Deși sunt obosit, continui să învăț.",
+      "accepted": []
+    },
+    {
+      "id": "G016",
+      "mode": "A",
+      "level": "B1",
+      "title": "wenn • condiție",
+      "explain": "Wenn introduce condiție; verbul conjugat stă la sfârșitul subordonatei.",
+      "model": "Wenn ich Zeit habe, lese ich ein Buch.",
+      "translation": "Dacă am timp, citesc o carte.",
+      "accepted": []
+    },
+    {
+      "id": "G017",
+      "mode": "A",
+      "level": "B1",
+      "title": "würde + infinitiv",
+      "explain": "würde + infinitiv poate exprima o dorință sau o situație ipotetică.",
+      "model": "Ich würde gern in einem Team arbeiten.",
+      "translation": "Mi-ar plăcea să lucrez într-o echipă.",
+      "accepted": []
+    },
+    {
+      "id": "G018",
+      "mode": "A",
+      "level": "B1",
+      "title": "sich bewerben um",
+      "explain": "sich bewerben um + Akkusativ. La Perfekt: habe mich ... beworben.",
+      "model": "Ich bewerbe mich um eine Stelle.",
+      "translation": "Candidez pentru un post.",
+      "accepted": []
+    },
+    {
+      "id": "G019",
+      "mode": "A",
+      "level": "B1",
+      "title": "sich interessieren für",
+      "explain": "sich interessieren für + Akkusativ.",
+      "model": "Ich interessiere mich für eine Ausbildung.",
+      "translation": "Sunt interesat de o formare profesională.",
+      "accepted": []
+    },
+    {
+      "id": "G020",
+      "mode": "A",
+      "level": "B1",
+      "title": "Infinitiv mit zu",
+      "explain": "După unele structuri folosim zu + infinitiv la final.",
+      "model": "Ich versuche, jeden Tag Deutsch zu sprechen.",
+      "translation": "Încerc să vorbesc germană în fiecare zi.",
+      "accepted": []
+    },
+    {
+      "id": "G021",
+      "mode": "A",
+      "level": "B1",
+      "title": "Relativsatz • der",
+      "explain": "Propoziția relativă oferă informații suplimentare; verbul merge la final.",
+      "model": "Das ist der Kollege, der mir geholfen hat.",
+      "translation": "Acesta este colegul care m-a ajutat.",
+      "accepted": []
+    },
+    {
+      "id": "G022",
+      "mode": "A",
+      "level": "B2",
+      "title": "Passiv • Präsens",
+      "explain": "Pasiv: werden conjugat + participiul trecut.",
+      "model": "Die Unterlagen werden heute geprüft.",
+      "translation": "Documentele sunt verificate astăzi.",
+      "accepted": []
+    },
+    {
+      "id": "G023",
+      "mode": "A",
+      "level": "B2",
+      "title": "Passiv • Präteritum",
+      "explain": "Pasiv la Präteritum: wurde(n) + participiul trecut.",
+      "model": "Die Lieferung wurde gestern verschickt.",
+      "translation": "Livrarea a fost trimisă ieri.",
+      "accepted": []
+    },
+    {
+      "id": "G024",
+      "mode": "A",
+      "level": "B2",
+      "title": "Konjunktiv II • hätte",
+      "explain": "hätte exprimă o situație ipotetică sau o dorință.",
+      "model": "Wenn ich mehr Zeit hätte, würde ich mehr lesen.",
+      "translation": "Dacă aș avea mai mult timp, aș citi mai mult.",
+      "accepted": []
+    },
+    {
+      "id": "G025",
+      "mode": "A",
+      "level": "B2",
+      "title": "sowohl ... als auch",
+      "explain": "sowohl ... als auch exprimă asocierea a două elemente.",
+      "model": "Der Kurs ist sowohl praktisch als auch interessant.",
+      "translation": "Cursul este atât practic, cât și interesant.",
+      "accepted": []
+    },
+    {
+      "id": "G026",
+      "mode": "A",
+      "level": "B2",
+      "title": "einerseits ... andererseits",
+      "explain": "einerseits ... andererseits compară două aspecte.",
+      "model": "Einerseits spare ich Zeit, andererseits fehlt der Kontakt.",
+      "translation": "Pe de o parte economisesc timp, pe de altă parte lipsește contactul.",
+      "accepted": []
+    },
+    {
+      "id": "G027",
+      "mode": "A",
+      "level": "B2",
+      "title": "je ... desto",
+      "explain": "je ... desto indică o relație proporțională.",
+      "model": "Je mehr ich übe, desto sicherer spreche ich.",
+      "translation": "Cu cât exersez mai mult, cu atât vorbesc mai sigur.",
+      "accepted": []
+    },
+    {
+      "id": "G028",
+      "mode": "A",
+      "level": "B2",
+      "title": "um ... zu",
+      "explain": "um ... zu exprimă scopul atunci când subiectul rămâne același.",
+      "model": "Ich übe täglich, um besser Deutsch zu sprechen.",
+      "translation": "Exersez zilnic pentru a vorbi germană mai bine.",
+      "accepted": []
+    },
+    {
+      "id": "G029",
+      "mode": "A",
+      "level": "B2",
+      "title": "indem • mijloc",
+      "explain": "indem explică mijlocul prin care se realizează ceva; verbul la sfârșit.",
+      "model": "Ich verbessere mein Deutsch, indem ich täglich lese.",
+      "translation": "Îmi îmbunătățesc germana citind zilnic.",
+      "accepted": []
+    },
+    {
+      "id": "G030",
+      "mode": "A",
+      "level": "C1",
+      "title": "Nominalisierung",
+      "explain": "Nominalizarea transformă o acțiune în substantiv; se folosește des în stilul formal.",
+      "model": "Die Einführung neuer Regeln erfordert Zeit.",
+      "translation": "Introducerea unor reguli noi necesită timp.",
+      "accepted": []
+    },
+    {
+      "id": "G031",
+      "mode": "A",
+      "level": "C1",
+      "title": "Partizipialattribut",
+      "explain": "Un participiu poate descrie un substantiv, adaptându-se la articol, gen și caz.",
+      "model": "Die gestern eingereichten Unterlagen sind vollständig.",
+      "translation": "Documentele depuse ieri sunt complete.",
+      "accepted": []
+    },
+    {
+      "id": "G032",
+      "mode": "A",
+      "level": "C1",
+      "title": "Konjunktiv I • indirekte Rede",
+      "explain": "Konjunktiv I marchează frecvent discursul indirect în relatări formale.",
+      "model": "Der Chef sagt, die Besprechung beginne um zehn Uhr.",
+      "translation": "Șeful spune că ședința începe la ora zece.",
+      "accepted": []
+    },
+    {
+      "id": "G033",
+      "mode": "A",
+      "level": "C1",
+      "title": "ungeachtet + Genitiv",
+      "explain": "ungeachtet + Genitiv exprimă contrast formal.",
+      "model": "Ungeachtet der Schwierigkeiten setzen wir das Projekt fort.",
+      "translation": "În ciuda dificultăților, continuăm proiectul.",
+      "accepted": []
+    },
+    {
+      "id": "G034",
+      "mode": "A",
+      "level": "C1",
+      "title": "in Anbetracht + Genitiv",
+      "explain": "in Anbetracht + Genitiv înseamnă având în vedere; expresie formală.",
+      "model": "In Anbetracht der Lage müssen wir schnell handeln.",
+      "translation": "Având în vedere situația, trebuie să acționăm repede.",
+      "accepted": []
+    },
+    {
+      "id": "G035",
+      "mode": "A",
+      "level": "C1",
+      "title": "Passiversatzform",
+      "explain": "sich lassen + infinitiv poate înlocui un pasiv cu können în unele contexte.",
+      "model": "Das Problem lässt sich leicht lösen.",
+      "translation": "Problema se poate rezolva ușor.",
+      "accepted": []
+    },
+    {
+      "id": "Q001",
+      "mode": "B",
+      "level": "A1",
+      "title": "Wie heißt du?",
+      "explain": "Întrebare de conversație. Citește mai întâi răspunsul-model; apoi îl copiezi și îl reproduci fără ajutor. Poți exersa și răspunsuri personale prin comparație cu modelul.",
+      "model": "Ich heiße Daniel.",
+      "translation": "Mă numesc Daniel.",
+      "accepted": []
+    },
+    {
+      "id": "Q002",
+      "mode": "B",
+      "level": "A1",
+      "title": "Wo wohnst du?",
+      "explain": "Întrebare de conversație. Citește mai întâi răspunsul-model; apoi îl copiezi și îl reproduci fără ajutor. Poți exersa și răspunsuri personale prin comparație cu modelul.",
+      "model": "Ich wohne in Düsseldorf.",
+      "translation": "Locuiesc în Düsseldorf.",
+      "accepted": []
+    },
+    {
+      "id": "Q003",
+      "mode": "B",
+      "level": "A1",
+      "title": "Was lernst du?",
+      "explain": "Întrebare de conversație. Citește mai întâi răspunsul-model; apoi îl copiezi și îl reproduci fără ajutor. Poți exersa și răspunsuri personale prin comparație cu modelul.",
+      "model": "Ich lerne Deutsch.",
+      "translation": "Învăț germană.",
+      "accepted": []
+    },
+    {
+      "id": "Q004",
+      "mode": "B",
+      "level": "A1",
+      "title": "Wann stehst du auf?",
+      "explain": "Întrebare de conversație. Citește mai întâi răspunsul-model; apoi îl copiezi și îl reproduci fără ajutor. Poți exersa și răspunsuri personale prin comparație cu modelul.",
+      "model": "Ich stehe um sieben Uhr auf.",
+      "translation": "Mă trezesc la ora șapte.",
+      "accepted": []
+    },
+    {
+      "id": "Q005",
+      "mode": "B",
+      "level": "B1",
+      "title": "Warum lernst du Deutsch?",
+      "explain": "Întrebare de conversație. Citește mai întâi răspunsul-model; apoi îl copiezi și îl reproduci fără ajutor. Poți exersa și răspunsuri personale prin comparație cu modelul.",
+      "model": "Ich lerne Deutsch, weil ich hier arbeiten möchte.",
+      "translation": "Învăț germană fiindcă vreau să lucrez aici.",
+      "accepted": []
+    },
+    {
+      "id": "Q006",
+      "mode": "B",
+      "level": "B1",
+      "title": "Was hast du gestern gemacht?",
+      "explain": "Întrebare de conversație. Citește mai întâi răspunsul-model; apoi îl copiezi și îl reproduci fără ajutor. Poți exersa și răspunsuri personale prin comparație cu modelul.",
+      "model": "Ich habe gestern einen Brief geschrieben.",
+      "translation": "Ieri am scris o scrisoare.",
+      "accepted": []
+    },
+    {
+      "id": "Q007",
+      "mode": "B",
+      "level": "B1",
+      "title": "Was würdest du gern machen?",
+      "explain": "Întrebare de conversație. Citește mai întâi răspunsul-model; apoi îl copiezi și îl reproduci fără ajutor. Poți exersa și răspunsuri personale prin comparație cu modelul.",
+      "model": "Ich würde gern eine Ausbildung machen.",
+      "translation": "Mi-ar plăcea să fac o formare profesională.",
+      "accepted": []
+    },
+    {
+      "id": "Q008",
+      "mode": "B",
+      "level": "B1",
+      "title": "Was machst du, wenn du frei hast?",
+      "explain": "Întrebare de conversație. Citește mai întâi răspunsul-model; apoi îl copiezi și îl reproduci fără ajutor. Poți exersa și răspunsuri personale prin comparație cu modelul.",
+      "model": "Wenn ich frei habe, lerne ich Deutsch.",
+      "translation": "Când am timp liber, învăț germană.",
+      "accepted": []
+    },
+    {
+      "id": "Q009",
+      "mode": "B",
+      "level": "B2",
+      "title": "Welche Vorteile hat Homeoffice?",
+      "explain": "Întrebare de conversație. Citește mai întâi răspunsul-model; apoi îl copiezi și îl reproduci fără ajutor. Poți exersa și răspunsuri personale prin comparație cu modelul.",
+      "model": "Ein Vorteil besteht darin, dass man Zeit spart.",
+      "translation": "Un avantaj este că se economisește timp.",
+      "accepted": []
+    },
+    {
+      "id": "Q010",
+      "mode": "B",
+      "level": "B2",
+      "title": "Welche Nachteile hat Schichtarbeit?",
+      "explain": "Întrebare de conversație. Citește mai întâi răspunsul-model; apoi îl copiezi și îl reproduci fără ajutor. Poți exersa și răspunsuri personale prin comparație cu modelul.",
+      "model": "Ein Nachteil ist, dass man weniger Freizeit hat.",
+      "translation": "Un dezavantaj este că ai mai puțin timp liber.",
+      "accepted": []
+    },
+    {
+      "id": "Q011",
+      "mode": "B",
+      "level": "B2",
+      "title": "Wie beurteilst du flexible Arbeitszeiten?",
+      "explain": "Întrebare de conversație. Citește mai întâi răspunsul-model; apoi îl copiezi și îl reproduci fără ajutor. Poți exersa și răspunsuri personale prin comparație cu modelul.",
+      "model": "Meiner Meinung nach sind flexible Arbeitszeiten sinnvoll.",
+      "translation": "După părerea mea, programul flexibil este util.",
+      "accepted": []
+    },
+    {
+      "id": "Q012",
+      "mode": "B",
+      "level": "B2",
+      "title": "Was würdest du bei einem Konflikt tun?",
+      "explain": "Întrebare de conversație. Citește mai întâi răspunsul-model; apoi îl copiezi și îl reproduci fără ajutor. Poți exersa și răspunsuri personale prin comparație cu modelul.",
+      "model": "Ich würde zunächst mit den Beteiligten sprechen.",
+      "translation": "Aș vorbi mai întâi cu persoanele implicate.",
+      "accepted": []
+    },
+    {
+      "id": "F001",
+      "mode": "C",
+      "level": "B2",
+      "title": "Forum • Meiner Meinung nach • Homeoffice",
+      "explain": "Redemittel: Meiner Meinung nach. Meiner Meinung nach + verb conjugat pe poziția a doua. Același Redemittel este repetat în 5 situații diferite.",
+      "model": "Meiner Meinung nach ist Homeoffice sinnvoll.",
+      "translation": "După părerea mea, munca de acasă este utilă.",
+      "accepted": []
+    },
+    {
+      "id": "F002",
+      "mode": "C",
+      "level": "B2",
+      "title": "Forum • Meiner Meinung nach • flexible Arbeitszeiten",
+      "explain": "Redemittel: Meiner Meinung nach. Meiner Meinung nach + verb conjugat pe poziția a doua. Același Redemittel este repetat în 5 situații diferite.",
+      "model": "Meiner Meinung nach sind flexible Arbeitszeiten sinnvoll.",
+      "translation": "După părerea mea, programul flexibil este util.",
+      "accepted": []
+    },
+    {
+      "id": "F003",
+      "mode": "C",
+      "level": "B2",
+      "title": "Forum • Meiner Meinung nach • Weiterbildungen",
+      "explain": "Redemittel: Meiner Meinung nach. Meiner Meinung nach + verb conjugat pe poziția a doua. Același Redemittel este repetat în 5 situații diferite.",
+      "model": "Meiner Meinung nach sind Weiterbildungen wichtig.",
+      "translation": "După părerea mea, cursurile de perfecționare sunt importante.",
+      "accepted": []
+    },
+    {
+      "id": "F004",
+      "mode": "C",
+      "level": "B2",
+      "title": "Forum • Meiner Meinung nach • Pausen",
+      "explain": "Redemittel: Meiner Meinung nach. Meiner Meinung nach + verb conjugat pe poziția a doua. Același Redemittel este repetat în 5 situații diferite.",
+      "model": "Meiner Meinung nach sind regelmäßige Pausen notwendig.",
+      "translation": "După părerea mea, pauzele regulate sunt necesare.",
+      "accepted": []
+    },
+    {
+      "id": "F005",
+      "mode": "C",
+      "level": "B2",
+      "title": "Forum • Meiner Meinung nach • Teamarbeit",
+      "explain": "Redemittel: Meiner Meinung nach. Meiner Meinung nach + verb conjugat pe poziția a doua. Același Redemittel este repetat în 5 situații diferite.",
+      "model": "Meiner Meinung nach ist Teamarbeit sehr wichtig.",
+      "translation": "După părerea mea, munca în echipă este foarte importantă.",
+      "accepted": []
+    },
+    {
+      "id": "F006",
+      "mode": "C",
+      "level": "B2",
+      "title": "Forum • Ein Vorteil besteht darin, dass • Homeoffice",
+      "explain": "Redemittel: Ein Vorteil besteht darin, dass. dass introduce subordonată; verbul conjugat merge la final. Același Redemittel este repetat în 5 situații diferite.",
+      "model": "Ein Vorteil besteht darin, dass wir Zeit sparen.",
+      "translation": "Un avantaj este că economisim timp.",
+      "accepted": []
+    },
+    {
+      "id": "F007",
+      "mode": "C",
+      "level": "B2",
+      "title": "Forum • Ein Vorteil besteht darin, dass • Schulungen",
+      "explain": "Redemittel: Ein Vorteil besteht darin, dass. dass introduce subordonată; verbul conjugat merge la final. Același Redemittel este repetat în 5 situații diferite.",
+      "model": "Ein Vorteil besteht darin, dass wir Neues lernen.",
+      "translation": "Un avantaj este că învățăm lucruri noi.",
+      "accepted": []
+    },
+    {
+      "id": "F008",
+      "mode": "C",
+      "level": "B2",
+      "title": "Forum • Ein Vorteil besteht darin, dass • Teamarbeit",
+      "explain": "Redemittel: Ein Vorteil besteht darin, dass. dass introduce subordonată; verbul conjugat merge la final. Același Redemittel este repetat în 5 situații diferite.",
+      "model": "Ein Vorteil besteht darin, dass wir uns gegenseitig helfen.",
+      "translation": "Un avantaj este că ne ajutăm reciproc.",
+      "accepted": []
+    },
+    {
+      "id": "F009",
+      "mode": "C",
+      "level": "B2",
+      "title": "Forum • Ein Vorteil besteht darin, dass • flexible Arbeitszeiten",
+      "explain": "Redemittel: Ein Vorteil besteht darin, dass. dass introduce subordonată; verbul conjugat merge la final. Același Redemittel este repetat în 5 situații diferite.",
+      "model": "Ein Vorteil besteht darin, dass Mitarbeiter flexibler planen können.",
+      "translation": "Un avantaj este că angajații pot planifica mai flexibil.",
+      "accepted": []
+    },
+    {
+      "id": "F010",
+      "mode": "C",
+      "level": "B2",
+      "title": "Forum • Ein Vorteil besteht darin, dass • Online-Meetings",
+      "explain": "Redemittel: Ein Vorteil besteht darin, dass. dass introduce subordonată; verbul conjugat merge la final. Același Redemittel este repetat în 5 situații diferite.",
+      "model": "Ein Vorteil besteht darin, dass lange Fahrten entfallen.",
+      "translation": "Un avantaj este că dispar deplasările lungi.",
+      "accepted": []
+    },
+    {
+      "id": "F011",
+      "mode": "C",
+      "level": "B2",
+      "title": "Forum • Ein Nachteil ist, dass • Homeoffice",
+      "explain": "Redemittel: Ein Nachteil ist, dass. După dass, verbul conjugat este la final. Același Redemittel este repetat în 5 situații diferite.",
+      "model": "Ein Nachteil ist, dass der Kontakt zu Kollegen fehlt.",
+      "translation": "Un dezavantaj este că lipsește contactul cu colegii.",
+      "accepted": []
+    },
+    {
+      "id": "F012",
+      "mode": "C",
+      "level": "B2",
+      "title": "Forum • Ein Nachteil ist, dass • Überstunden",
+      "explain": "Redemittel: Ein Nachteil ist, dass. După dass, verbul conjugat este la final. Același Redemittel este repetat în 5 situații diferite.",
+      "model": "Ein Nachteil ist, dass die Freizeit kürzer wird.",
+      "translation": "Un dezavantaj este că timpul liber se reduce.",
+      "accepted": []
+    },
+    {
+      "id": "F013",
+      "mode": "C",
+      "level": "B2",
+      "title": "Forum • Ein Nachteil ist, dass • Schichtarbeit",
+      "explain": "Redemittel: Ein Nachteil ist, dass. După dass, verbul conjugat este la final. Același Redemittel este repetat în 5 situații diferite.",
+      "model": "Ein Nachteil ist, dass die Planung schwieriger wird.",
+      "translation": "Un dezavantaj este că planificarea devine mai dificilă.",
+      "accepted": []
+    },
+    {
+      "id": "F014",
+      "mode": "C",
+      "level": "B2",
+      "title": "Forum • Ein Nachteil ist, dass • Online-Kurse",
+      "explain": "Redemittel: Ein Nachteil ist, dass. După dass, verbul conjugat este la final. Același Redemittel este repetat în 5 situații diferite.",
+      "model": "Ein Nachteil ist, dass persönliche Gespräche fehlen.",
+      "translation": "Un dezavantaj este că lipsesc discuțiile personale.",
+      "accepted": []
+    },
+    {
+      "id": "F015",
+      "mode": "C",
+      "level": "B2",
+      "title": "Forum • Ein Nachteil ist, dass • kurze Pausen",
+      "explain": "Redemittel: Ein Nachteil ist, dass. După dass, verbul conjugat este la final. Același Redemittel este repetat în 5 situații diferite.",
+      "model": "Ein Nachteil ist, dass die Erholung nicht ausreicht.",
+      "translation": "Un dezavantaj este că odihna nu este suficientă.",
+      "accepted": []
+    },
+    {
+      "id": "F016",
+      "mode": "C",
+      "level": "B2",
+      "title": "Forum • Abschließend lässt sich sagen, dass • Homeoffice",
+      "explain": "Redemittel: Abschließend lässt sich sagen, dass. Expresie de încheiere pentru forum; verbul subordonatei este la sfârșit. Același Redemittel este repetat în 5 situații diferite.",
+      "model": "Abschließend lässt sich sagen, dass Homeoffice viele Vorteile bietet.",
+      "translation": "În concluzie, munca de acasă oferă multe avantaje.",
+      "accepted": []
+    },
+    {
+      "id": "F017",
+      "mode": "C",
+      "level": "B2",
+      "title": "Forum • Abschließend lässt sich sagen, dass • Weiterbildung",
+      "explain": "Redemittel: Abschließend lässt sich sagen, dass. Expresie de încheiere pentru forum; verbul subordonatei este la sfârșit. Același Redemittel este repetat în 5 situații diferite.",
+      "model": "Abschließend lässt sich sagen, dass Weiterbildung wichtig ist.",
+      "translation": "În concluzie, perfecționarea profesională este importantă.",
+      "accepted": []
+    },
+    {
+      "id": "F018",
+      "mode": "C",
+      "level": "B2",
+      "title": "Forum • Abschließend lässt sich sagen, dass • Pausen",
+      "explain": "Redemittel: Abschließend lässt sich sagen, dass. Expresie de încheiere pentru forum; verbul subordonatei este la sfârșit. Același Redemittel este repetat în 5 situații diferite.",
+      "model": "Abschließend lässt sich sagen, dass Pausen notwendig sind.",
+      "translation": "În concluzie, pauzele sunt necesare.",
+      "accepted": []
+    },
+    {
+      "id": "F019",
+      "mode": "C",
+      "level": "B2",
+      "title": "Forum • Abschließend lässt sich sagen, dass • Teamarbeit",
+      "explain": "Redemittel: Abschließend lässt sich sagen, dass. Expresie de încheiere pentru forum; verbul subordonatei este la sfârșit. Același Redemittel este repetat în 5 situații diferite.",
+      "model": "Abschließend lässt sich sagen, dass Teamarbeit Vorteile bietet.",
+      "translation": "În concluzie, munca în echipă oferă avantaje.",
+      "accepted": []
+    },
+    {
+      "id": "F020",
+      "mode": "C",
+      "level": "B2",
+      "title": "Forum • Abschließend lässt sich sagen, dass • Arbeitszeiten",
+      "explain": "Redemittel: Abschließend lässt sich sagen, dass. Expresie de încheiere pentru forum; verbul subordonatei este la sfârșit. Același Redemittel este repetat în 5 situații diferite.",
+      "model": "Abschließend lässt sich sagen, dass flexible Zeiten sinnvoll sind.",
+      "translation": "În concluzie, programul flexibil este util.",
+      "accepted": []
+    },
+    {
+      "id": "E021",
+      "mode": "C",
+      "level": "B2",
+      "title": "E-Mail • Wir möchten uns für ... entschuldigen • verspätete Lieferung",
+      "explain": "Redemittel: Wir möchten uns für ... entschuldigen. sich entschuldigen für + Akkusativ. Repetăm în 5 contexte profesionale.",
+      "model": "Wir möchten uns für die verspätete Lieferung entschuldigen.",
+      "translation": "Dorim să ne cerem scuze pentru livrarea întârziată.",
+      "accepted": []
+    },
+    {
+      "id": "E022",
+      "mode": "C",
+      "level": "B2",
+      "title": "E-Mail • Wir möchten uns für ... entschuldigen • lange Wartezeit",
+      "explain": "Redemittel: Wir möchten uns für ... entschuldigen. sich entschuldigen für + Akkusativ. Repetăm în 5 contexte profesionale.",
+      "model": "Wir möchten uns für die lange Wartezeit entschuldigen.",
+      "translation": "Dorim să ne cerem scuze pentru timpul lung de așteptare.",
+      "accepted": []
+    },
+    {
+      "id": "E023",
+      "mode": "C",
+      "level": "B2",
+      "title": "E-Mail • Wir möchten uns für ... entschuldigen • falsche Rechnung",
+      "explain": "Redemittel: Wir möchten uns für ... entschuldigen. sich entschuldigen für + Akkusativ. Repetăm în 5 contexte profesionale.",
+      "model": "Wir möchten uns für die fehlerhafte Rechnung entschuldigen.",
+      "translation": "Dorim să ne cerem scuze pentru factura greșită.",
+      "accepted": []
+    },
+    {
+      "id": "E024",
+      "mode": "C",
+      "level": "B2",
+      "title": "E-Mail • Wir möchten uns für ... entschuldigen • beschädigte Ware",
+      "explain": "Redemittel: Wir möchten uns für ... entschuldigen. sich entschuldigen für + Akkusativ. Repetăm în 5 contexte profesionale.",
+      "model": "Wir möchten uns für die beschädigte Ware entschuldigen.",
+      "translation": "Dorim să ne cerem scuze pentru marfa deteriorată.",
+      "accepted": []
+    },
+    {
+      "id": "E025",
+      "mode": "C",
+      "level": "B2",
+      "title": "E-Mail • Wir möchten uns für ... entschuldigen • Missverständnis",
+      "explain": "Redemittel: Wir möchten uns für ... entschuldigen. sich entschuldigen für + Akkusativ. Repetăm în 5 contexte profesionale.",
+      "model": "Wir möchten uns für das Missverständnis entschuldigen.",
+      "translation": "Dorim să ne cerem scuze pentru neînțelegere.",
+      "accepted": []
+    },
+    {
+      "id": "E026",
+      "mode": "C",
+      "level": "B2",
+      "title": "E-Mail • Wir bieten Ihnen ... an • Ersatz",
+      "explain": "Redemittel: Wir bieten Ihnen ... an. anbieten este verb separabil: bieten ... an. Repetăm în 5 contexte profesionale.",
+      "model": "Wir bieten Ihnen einen Ersatz an.",
+      "translation": "Vă oferim un produs de schimb.",
+      "accepted": []
+    },
+    {
+      "id": "E027",
+      "mode": "C",
+      "level": "B2",
+      "title": "E-Mail • Wir bieten Ihnen ... an • Rabatt",
+      "explain": "Redemittel: Wir bieten Ihnen ... an. anbieten este verb separabil: bieten ... an. Repetăm în 5 contexte profesionale.",
+      "model": "Wir bieten Ihnen einen Rabatt an.",
+      "translation": "Vă oferim o reducere.",
+      "accepted": []
+    },
+    {
+      "id": "E028",
+      "mode": "C",
+      "level": "B2",
+      "title": "E-Mail • Wir bieten Ihnen ... an • Termin",
+      "explain": "Redemittel: Wir bieten Ihnen ... an. anbieten este verb separabil: bieten ... an. Repetăm în 5 contexte profesionale.",
+      "model": "Wir bieten Ihnen einen neuen Termin an.",
+      "translation": "Vă oferim o nouă programare.",
+      "accepted": []
+    },
+    {
+      "id": "E029",
+      "mode": "C",
+      "level": "B2",
+      "title": "E-Mail • Wir bieten Ihnen ... an • Gutschrift",
+      "explain": "Redemittel: Wir bieten Ihnen ... an. anbieten este verb separabil: bieten ... an. Repetăm în 5 contexte profesionale.",
+      "model": "Wir bieten Ihnen eine Gutschrift an.",
+      "translation": "Vă oferim un credit pe factură.",
+      "accepted": []
+    },
+    {
+      "id": "E030",
+      "mode": "C",
+      "level": "B2",
+      "title": "E-Mail • Wir bieten Ihnen ... an • kostenlose Lieferung",
+      "explain": "Redemittel: Wir bieten Ihnen ... an. anbieten este verb separabil: bieten ... an. Repetăm în 5 contexte profesionale.",
+      "model": "Wir bieten Ihnen eine kostenlose Lieferung an.",
+      "translation": "Vă oferim livrare gratuită.",
+      "accepted": []
+    },
+    {
+      "id": "E031",
+      "mode": "C",
+      "level": "B2",
+      "title": "E-Mail • Vielen Dank für ... • Nachricht",
+      "explain": "Redemittel: Vielen Dank für .... für cere Akkusativ; formulă de deschidere politicoasă. Repetăm în 5 contexte profesionale.",
+      "model": "Vielen Dank für Ihre Nachricht.",
+      "translation": "Vă mulțumim pentru mesaj.",
+      "accepted": []
+    },
+    {
+      "id": "E032",
+      "mode": "C",
+      "level": "B2",
+      "title": "E-Mail • Vielen Dank für ... • Hinweis",
+      "explain": "Redemittel: Vielen Dank für .... für cere Akkusativ; formulă de deschidere politicoasă. Repetăm în 5 contexte profesionale.",
+      "model": "Vielen Dank für Ihren Hinweis.",
+      "translation": "Vă mulțumim pentru observație.",
+      "accepted": []
+    },
+    {
+      "id": "E033",
+      "mode": "C",
+      "level": "B2",
+      "title": "E-Mail • Vielen Dank für ... • Geduld",
+      "explain": "Redemittel: Vielen Dank für .... für cere Akkusativ; formulă de deschidere politicoasă. Repetăm în 5 contexte profesionale.",
+      "model": "Vielen Dank für Ihre Geduld.",
+      "translation": "Vă mulțumim pentru răbdare.",
+      "accepted": []
+    },
+    {
+      "id": "E034",
+      "mode": "C",
+      "level": "B2",
+      "title": "E-Mail • Vielen Dank für ... • Rückmeldung",
+      "explain": "Redemittel: Vielen Dank für .... für cere Akkusativ; formulă de deschidere politicoasă. Repetăm în 5 contexte profesionale.",
+      "model": "Vielen Dank für Ihre Rückmeldung.",
+      "translation": "Vă mulțumim pentru răspuns.",
+      "accepted": []
+    },
+    {
+      "id": "E035",
+      "mode": "C",
+      "level": "B2",
+      "title": "E-Mail • Vielen Dank für ... • Verständnis",
+      "explain": "Redemittel: Vielen Dank für .... für cere Akkusativ; formulă de deschidere politicoasă. Repetăm în 5 contexte profesionale.",
+      "model": "Vielen Dank für Ihr Verständnis.",
+      "translation": "Vă mulțumim pentru înțelegere.",
+      "accepted": []
+    },
+    {
+      "id": "E036",
+      "mode": "C",
+      "level": "B2",
+      "title": "E-Mail • Wir werden ... überprüfen • Rechnung",
+      "explain": "Redemittel: Wir werden ... überprüfen. werden + infinitiv este Futur I; util pentru promisiuni profesionale. Repetăm în 5 contexte profesionale.",
+      "model": "Wir werden Ihre Rechnung überprüfen.",
+      "translation": "Vom verifica factura dumneavoastră.",
+      "accepted": []
+    },
+    {
+      "id": "E037",
+      "mode": "C",
+      "level": "B2",
+      "title": "E-Mail • Wir werden ... überprüfen • Bestellung",
+      "explain": "Redemittel: Wir werden ... überprüfen. werden + infinitiv este Futur I; util pentru promisiuni profesionale. Repetăm în 5 contexte profesionale.",
+      "model": "Wir werden Ihre Bestellung überprüfen.",
+      "translation": "Vom verifica comanda dumneavoastră.",
+      "accepted": []
+    },
+    {
+      "id": "E038",
+      "mode": "C",
+      "level": "B2",
+      "title": "E-Mail • Wir werden ... überprüfen • Lieferung",
+      "explain": "Redemittel: Wir werden ... überprüfen. werden + infinitiv este Futur I; util pentru promisiuni profesionale. Repetăm în 5 contexte profesionale.",
+      "model": "Wir werden die Lieferung überprüfen.",
+      "translation": "Vom verifica livrarea.",
+      "accepted": []
+    },
+    {
+      "id": "E039",
+      "mode": "C",
+      "level": "B2",
+      "title": "E-Mail • Wir werden ... überprüfen • Beschwerde",
+      "explain": "Redemittel: Wir werden ... überprüfen. werden + infinitiv este Futur I; util pentru promisiuni profesionale. Repetăm în 5 contexte profesionale.",
+      "model": "Wir werden Ihre Beschwerde überprüfen.",
+      "translation": "Vom verifica reclamația dumneavoastră.",
+      "accepted": []
+    },
+    {
+      "id": "E040",
+      "mode": "C",
+      "level": "B2",
+      "title": "E-Mail • Wir werden ... überprüfen • Unterlagen",
+      "explain": "Redemittel: Wir werden ... überprüfen. werden + infinitiv este Futur I; util pentru promisiuni profesionale. Repetăm în 5 contexte profesionale.",
+      "model": "Wir werden Ihre Unterlagen überprüfen.",
+      "translation": "Vom verifica documentele dumneavoastră.",
+      "accepted": []
+    }
+  ]
+}
