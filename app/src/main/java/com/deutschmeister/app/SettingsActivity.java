@@ -4,6 +4,8 @@ import android.app.Activity;
 import android.content.SharedPreferences;
 import android.content.res.ColorStateList;
 import android.graphics.Color;
+import android.graphics.Typeface;
+import android.graphics.drawable.GradientDrawable;
 import android.os.Bundle;
 import android.view.View;
 import android.widget.ArrayAdapter;
@@ -13,35 +15,64 @@ import android.widget.LinearLayout;
 import android.widget.ScrollView;
 import android.widget.Spinner;
 import android.widget.TextView;
+import android.view.Gravity;
 
 /** User preferences. All controls and labels are German. */
 public class SettingsActivity extends Activity {
-    private final int BG=Color.rgb(12,23,43),GOLD=Color.rgb(255,198,69),CARD=Color.rgb(25,42,67);
+    private final int BG=Color.rgb(10,17,31),GOLD=Color.rgb(215,177,105),CARD=Color.rgb(29,43,63),BORDER=Color.rgb(74,95,120),WHITE=Color.rgb(239,243,249);
     private SharedPreferences prefs;
-    @Override public void onCreate(Bundle b){super.onCreate(b);prefs=getSharedPreferences("deutschmeister_settings",MODE_PRIVATE);
-        ScrollView scroll=new ScrollView(this);scroll.setBackgroundColor(BG);
-        LinearLayout pane=new LinearLayout(this);pane.setOrientation(LinearLayout.VERTICAL);pane.setPadding(25,30,25,40);
+    private int dp(int v){return Math.round(v*getResources().getDisplayMetrics().density);}
+    private GradientDrawable bg(int fill,int radius){GradientDrawable d=new GradientDrawable();d.setColor(fill);d.setCornerRadius(dp(radius));d.setStroke(dp(1),BORDER);return d;}
+    @Override public void onCreate(Bundle b){
+        super.onCreate(b);prefs=getSharedPreferences("deutschmeister_settings",MODE_PRIVATE);
+        ScrollView scroll=new ScrollView(this);scroll.setBackgroundColor(BG);scroll.setFillViewport(true);
+        LinearLayout pane=new LinearLayout(this);pane.setOrientation(LinearLayout.VERTICAL);pane.setPadding(dp(20),dp(28),dp(20),dp(30));
         scroll.addView(pane);setContentView(scroll);
-        text(pane,"⚙ Einstellungen",26,GOLD);
-        toggle(pane,"🔊 Signaltöne (letzte 5 Sekunden)","sound",true);
-        toggle(pane,"🗣 Lob und Hinweise vorlesen (deutsche Offline-Stimme)","voice",true);
-        toggle(pane,"✨ Animationen und Sekundenbonus anzeigen","animations",true);
-        text(pane,"Sprache für Erklärungen nach Fehlern",18,GOLD);
-        text(pane,"Die Benutzeroberfläche bleibt immer Deutsch. Weitere Übersetzungspakete können offline ergänzt werden.",15,Color.LTGRAY);
-        Spinner s=new Spinner(this);
-        String[] names={"Deutsch (ohne Übersetzung)","Rumänisch (vollständig aus vorhandener Bibliothek)","English (Grundhinweise; Wörterbuch in Vorbereitung)"};
-        ArrayAdapter<String> adapter=new ArrayAdapter<>(this,android.R.layout.simple_spinner_dropdown_item,names);
-        s.setAdapter(adapter);pane.addView(s);
-        String language=prefs.getString("translation","de");s.setSelection("ro".equals(language)?1:"en".equals(language)?2:0);
-        Button save=new Button(this);save.setText("✓ Speichern");save.setAllCaps(false);save.setTextColor(Color.WHITE);
-        save.setBackgroundTintList(ColorStateList.valueOf(CARD));pane.addView(save);
-        save.setOnClickListener(v->{prefs.edit().putString("translation",s.getSelectedItemPosition()==1?"ro":s.getSelectedItemPosition()==2?"en":"de").apply();finish();});
-        Button back=new Button(this);back.setText("← Zurück");back.setAllCaps(false);pane.addView(back);back.setOnClickListener(v->finish());
+        text(pane,"⚙ Einstellungen",27,GOLD,true);
+        text(pane,"TRAININGSOPTIONEN",14,GOLD,true);
+        toggle(pane,"🔔 Signaltöne in den letzten 5 Sekunden","sound",true);
+        toggle(pane,"🗣 Deutsches Lob vorlesen (Offline-Stimme)","voice",true);
+        toggle(pane,"✨ Animationen und Zeitbonus anzeigen","animations",true);
+        text(pane,"ÜBERSETZUNGSSPRACHE",17,GOLD,true);
+        text(pane,"Nur Erklärungen und Korrekturen werden übersetzt. Das Training bleibt auf Deutsch.",15,WHITE,false);
+        LinearLayout card=new LinearLayout(this);card.setOrientation(LinearLayout.VERTICAL);card.setPadding(dp(12),dp(10),dp(12),dp(10));
+        card.setBackground(bg(CARD,12));LinearLayout.LayoutParams cp=new LinearLayout.LayoutParams(-1,-2);
+        cp.setMargins(0,dp(12),0,dp(18));pane.addView(card,cp);
+        Spinner spinner=new Spinner(this);spinner.setBackgroundTintList(null);
+        String[] names={"Deutsch – ohne Übersetzung","Română – vorhandene Erklärungen","English – grundlegende Hinweise"};
+        ArrayAdapter<String> adapter=new ArrayAdapter<String>(this,android.R.layout.simple_spinner_item,names){
+            @Override public View getView(int position,View convertView,android.view.ViewGroup parent){
+                TextView t=(TextView)super.getView(position,convertView,parent);t.setTextColor(WHITE);t.setTextSize(17);
+                t.setPadding(dp(12),dp(15),dp(12),dp(15));return t;
+            }
+            @Override public View getDropDownView(int position,View convertView,android.view.ViewGroup parent){
+                TextView t=(TextView)super.getDropDownView(position,convertView,parent);
+                t.setTextColor(WHITE);t.setTextSize(16);t.setBackgroundColor(CARD);
+                t.setPadding(dp(16),dp(16),dp(16),dp(16));return t;
+            }
+        };
+        adapter.setDropDownViewResource(android.R.layout.simple_spinner_dropdown_item);
+        spinner.setAdapter(adapter);card.addView(spinner,new LinearLayout.LayoutParams(-1,dp(62)));
+        String lang=prefs.getString("translation","de");spinner.setSelection("ro".equals(lang)?1:"en".equals(lang)?2:0);
+        text(pane,"Weitere Sprachen können später als Offline-Pakete ergänzt werden.",13,Color.rgb(174,189,206),false);
+        Button save=action("✓ Einstellungen speichern");pane.addView(save);
+        save.setOnClickListener(v->{prefs.edit().putString("translation",spinner.getSelectedItemPosition()==1?"ro":spinner.getSelectedItemPosition()==2?"en":"de").apply();finish();});
+        Button back=action("← Zurück");pane.addView(back);back.setOnClickListener(v->finish());
     }
-    private void text(LinearLayout p,String value,int size,int color){TextView t=new TextView(this);t.setText(value);t.setTextSize(size);t.setTextColor(color);t.setPadding(7,15,7,15);p.addView(t);}
+    private Button action(String title){
+        Button b=new Button(this);b.setText(title);b.setAllCaps(false);b.setTextColor(WHITE);b.setTextSize(16);
+        b.setBackgroundTintList(null);b.setBackground(bg(CARD,12));
+        LinearLayout.LayoutParams p=new LinearLayout.LayoutParams(-1,dp(51));p.setMargins(0,dp(7),0,dp(7));
+        b.setLayoutParams(p);return b;
+    }
+    private void text(LinearLayout p,String value,int size,int color,boolean bold){
+        TextView t=new TextView(this);t.setText(value);t.setTextSize(size);t.setTextColor(color);
+        t.setPadding(dp(4),dp(11),dp(4),dp(11));if(bold)t.setTypeface(null,Typeface.BOLD);p.addView(t);
+    }
     private void toggle(LinearLayout p,String title,String key,boolean def){
-        CheckBox cb=new CheckBox(this);cb.setText(title);cb.setTextSize(17);cb.setTextColor(Color.WHITE);
+        CheckBox cb=new CheckBox(this);cb.setText(title);cb.setTextSize(16);cb.setTextColor(WHITE);
+        cb.setButtonTintList(ColorStateList.valueOf(GOLD));cb.setPadding(dp(4),dp(10),dp(4),dp(10));
         cb.setChecked(prefs.getBoolean(key,def));p.addView(cb);
-        cb.setOnCheckedChangeListener((b,checked)->prefs.edit().putBoolean(key,checked).apply());
+        cb.setOnCheckedChangeListener((button,checked)->prefs.edit().putBoolean(key,checked).apply());
     }
 }

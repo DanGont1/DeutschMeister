@@ -6,6 +6,7 @@ import android.content.SharedPreferences;
 import android.content.res.ColorStateList;
 import android.graphics.Canvas;
 import android.graphics.Color;
+import android.graphics.drawable.GradientDrawable;
 import android.graphics.Paint;
 import android.graphics.Typeface;
 import android.os.Bundle;
@@ -42,8 +43,9 @@ import java.util.Random;
 
 /** Offline timed practice, never requires a network connection. */
 public class QuickTrainingActivity extends Activity {
-    private static final int BG=Color.rgb(12,23,43), CARD=Color.rgb(25,42,67), GOLD=Color.rgb(255,198,69);
-    private static final int GREEN=Color.rgb(100,220,150), RED=Color.rgb(255,110,110), MUTED=Color.rgb(170,188,210);
+    private static final int BG=Color.rgb(10,17,31), CARD=Color.rgb(29,43,63), GOLD=Color.rgb(215,177,105);
+    private static final int BORDER=Color.rgb(63,82,108), WHITE=Color.rgb(239,243,249), ACCENT=Color.rgb(104,160,205);
+    private static final int GREEN=Color.rgb(113,204,167), RED=Color.rgb(238,125,132), MUTED=Color.rgb(174,189,206);
     private static final long SESSION_MS=20*60*1000L;
     private final Handler handler=new Handler(Looper.getMainLooper());
     private final ArrayList<JSONObject> cards=new ArrayList<>();
@@ -93,16 +95,39 @@ public class QuickTrainingActivity extends Activity {
         startSessionTimer();nextQuestion();
     }
     private int rank(String l){if(l.startsWith("A1"))return 0;if(l.startsWith("A2"))return 1;if(l.startsWith("B1"))return 2;if(l.startsWith("B2"))return 3;return 4;}
-    private void makeScreen(){
-        ScrollView sc=new ScrollView(this);sc.setFillViewport(true);sc.setBackgroundColor(BG);
-        root=new LinearLayout(this);root.setOrientation(LinearLayout.VERTICAL);root.setPadding(24,24,24,36);
-        sc.addView(root);setContentView(sc);
+    private GradientDrawable shape(int fill,int stroke,int radius){
+        GradientDrawable d=new GradientDrawable();d.setColor(fill);d.setCornerRadius(dp(radius));
+        if(stroke!=0)d.setStroke(dp(1),stroke);return d;
     }
-    private TextView label(String s,int size,int color){TextView t=new TextView(this);t.setText(s);t.setTextSize(size);t.setTextColor(color);t.setPadding(6,9,6,9);root.addView(t);return t;}
+    private int dp(int px){return Math.round(px*getResources().getDisplayMetrics().density);}
+    private void makeScreen(){
+        LinearLayout outer=new LinearLayout(this);outer.setOrientation(LinearLayout.VERTICAL);outer.setBackgroundColor(BG);
+        TextView brand=new TextView(this);brand.setText("DEUTSCHMEISTER");brand.setTextColor(GOLD);
+        brand.setTextSize(22);brand.setTypeface(null,Typeface.BOLD);brand.setGravity(Gravity.CENTER);
+        brand.setLetterSpacing(0.06f);brand.setPadding(dp(12),dp(15),dp(12),dp(13));
+        outer.addView(brand,new LinearLayout.LayoutParams(-1,-2));
+        View line=new View(this);line.setBackgroundColor(BORDER);outer.addView(line,new LinearLayout.LayoutParams(-1,dp(1)));
+        ScrollView sc=new ScrollView(this);sc.setFillViewport(true);sc.setClipToPadding(false);
+        outer.addView(sc,new LinearLayout.LayoutParams(-1,0,1));
+        root=new LinearLayout(this);root.setOrientation(LinearLayout.VERTICAL);
+        root.setGravity(Gravity.CENTER_VERTICAL);root.setPadding(dp(18),dp(20),dp(18),dp(26));
+        sc.addView(root);setContentView(outer);
+    }
+    private TextView label(String value,int size,int color){
+        TextView t=new TextView(this);t.setText(value);t.setTextSize(size);t.setTextColor(color);
+        t.setPadding(dp(5),dp(7),dp(5),dp(7));root.addView(t);return t;
+    }
     private Button button(String name,View.OnClickListener fn){
-        Button b=new Button(this);b.setText(name);b.setAllCaps(false);b.setTextColor(Color.WHITE);b.setTextSize(16);
-        b.setBackgroundTintList(ColorStateList.valueOf(CARD));
-        LinearLayout.LayoutParams p=new LinearLayout.LayoutParams(-1,-2);p.setMargins(0,7,0,7);root.addView(b,p);b.setOnClickListener(fn);return b;
+        Button b=new Button(this);b.setText(name);b.setAllCaps(false);b.setTextColor(WHITE);b.setTextSize(15);
+        b.setBackgroundTintList(null);b.setBackground(shape(CARD,BORDER,12));b.setMinHeight(dp(49));
+        LinearLayout.LayoutParams p=new LinearLayout.LayoutParams(-1,dp(49));p.setMargins(0,dp(6),0,dp(6));
+        root.addView(b,p);b.setOnClickListener(fn);return b;
+    }
+    private Button smallIcon(String symbol,String description,View.OnClickListener fn){
+        Button b=new Button(this);b.setText(symbol);b.setContentDescription(description);b.setAllCaps(false);
+        b.setTextColor(WHITE);b.setTextSize(22);b.setBackgroundTintList(null);
+        b.setBackground(shape(CARD,BORDER,12));b.setMinWidth(0);b.setMinimumWidth(0);
+        b.setPadding(0,0,0,0);b.setOnClickListener(fn);return b;
     }
     private void startSessionTimer(){
         globalTimer=new CountDownTimer(SESSION_MS,1000){
@@ -125,13 +150,12 @@ public class QuickTrainingActivity extends Activity {
         baseSeconds=calculateBaseSeconds(card());
         bonusSeconds=0;highWater=0;lastBeep=-1;assisted=false;questionEnded=false;
         makeScreen();
-        label("DEUTSCHMEISTER",26,GOLD).setGravity(Gravity.CENTER);
-        clock=label("⏱ Training: "+fmt(remainingSession),18,GOLD);
-        questionClock=label("⏳ Antwortzeit: "+baseSeconds+" s",20,Color.WHITE);
+        clock=label("⏱ Training  •  "+fmt(remainingSession),17,GOLD);
+        questionClock=label("⏳ Antwortzeit  "+baseSeconds+" s",18,WHITE);
         streakLabel=label("Aufgabe "+(questionIndex+1)+"  •  Richtig: "+correctCount+"  •  Ohne Hilfe: "+cleanCount,14,MUTED);
-        label("📘 "+card().optString("title").replace("prezent","Präsens").replace("trecut","Vergangenheit"),21,Color.WHITE);
+        label("📘 "+card().optString("title").replace("prezent","Präsens").replace("trecut","Vergangenheit"),20,WHITE);
         label(withModel?"Neue Aufgabe: Schreibe die graue Vorlage ab. Danach übst du ohne Vorlage.":"Schreibe den Satz aus dem Gedächtnis. Jeder richtige Buchstabe bringt eine Sekunde.",16,MUTED);
-        label("DEIN SATZ:",16,GOLD);
+        label("DEIN SATZ",14,GOLD);
         FrameLayout frame=new FrameLayout(this);
         LinearLayout.LayoutParams fp=new LinearLayout.LayoutParams(-1,-2);fp.setMargins(6,6,6,12);root.addView(frame,fp);
         painted=new TextView(this);painted.setTextSize(22);painted.setTypeface(Typeface.DEFAULT);
@@ -150,8 +174,13 @@ public class QuickTrainingActivity extends Activity {
             public void onTextChanged(CharSequence s,int st,int before,int cnt){updateLetters(s.toString());}
             public void afterTextChanged(Editable e){}
         });
-        button("⚙ Einstellungen",v->startActivity(new Intent(this,SettingsActivity.class)));
-        button("☰ Menü",v->{startActivity(new Intent(this,LearningActivity.class));finish();});
+        LinearLayout nav=new LinearLayout(this);nav.setOrientation(LinearLayout.HORIZONTAL);nav.setGravity(Gravity.END);
+        LinearLayout.LayoutParams navP=new LinearLayout.LayoutParams(-1,dp(49));navP.setMargins(0,dp(9),0,dp(8));root.addView(nav,navP);
+        Button settingsButton=smallIcon("⚙","Einstellungen öffnen",v->startActivity(new Intent(this,SettingsActivity.class)));
+        Button menuButton=smallIcon("☰","Menü öffnen",v->{startActivity(new Intent(this,LearningActivity.class));finish();});
+        LinearLayout.LayoutParams iconP=new LinearLayout.LayoutParams(dp(62),dp(47));iconP.setMargins(dp(7),0,0,0);
+        nav.addView(settingsButton,iconP);
+        LinearLayout.LayoutParams menuP=new LinearLayout.LayoutParams(dp(62),dp(47));menuP.setMargins(dp(7),0,0,0);nav.addView(menuButton,menuP);
         help=button("💡 Hilfe • Nächster Buchstabe",v->showHelp());
         helpLabel=label("",15,GOLD);helpLabel.setVisibility(View.GONE);
         feedback=label("",17,GOLD);feedback.setVisibility(View.GONE);
@@ -194,7 +223,7 @@ public class QuickTrainingActivity extends Activity {
                 if(questionEnded||finished){cancel();return;}
                 long left=questionEndsAt-android.os.SystemClock.elapsedRealtime();
                 int secs=(int)Math.max(0,(left+999)/1000);
-                if(questionClock!=null)questionClock.setText("⏳ Antwortzeit: "+secs+" s  •  Bonus: +"+bonusSeconds+" s");
+                if(questionClock!=null)questionClock.setText("⏳ Antwortzeit  "+secs+" s  •  Bonus +"+bonusSeconds+" s");
                 if(secs<=5 && secs>0 && secs!=lastBeep){lastBeep=secs;beep();}
                 if(left<=0){cancel();timeout();}
             }
@@ -258,7 +287,7 @@ public class QuickTrainingActivity extends Activity {
     private void finishSession(boolean elapsed){
         if(finished)return;finished=true;
         if(globalTimer!=null)globalTimer.cancel();if(perQuestionTimer!=null)perQuestionTimer.cancel();
-        makeScreen();label("DEUTSCHMEISTER",27,GOLD).setGravity(Gravity.CENTER);
+        makeScreen();
         label(elapsed?"🏁 20 Minuten geschafft!":"Training beendet",24,GREEN);
         label("Aufgaben: "+(questionIndex+(questionEnded?1:0))+
                 "\nRichtige Antworten: "+correctCount+"\nOhne Hilfe: "+cleanCount,20,Color.WHITE);
