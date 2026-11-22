@@ -37,7 +37,7 @@ public final class KnowledgeLibraryActivity extends Activity {
         entries=new JSONObject(new String(out.toByteArray(),StandardCharsets.UTF_8)).getJSONArray("entries");
     }catch(Exception e){}
         try(InputStream in=getAssets().open("grammar_cases_v34.json");ByteArrayOutputStream out=new ByteArrayOutputStream()){
-            byte[] b=new byte[4096];int n;while((n=in.read(b))!=-1)out.write(b,0,n);
+            byte[] buffer=new byte[4096];int n;while((n=in.read(buffer))!=-1)out.write(buffer,0,n);
             cases=new JSONObject(new String(out.toByteArray(),StandardCharsets.UTF_8)).getJSONArray("entries");
         }catch(Exception ignored){}
         if(getIntent().getBooleanExtra("open_cases",false))showCases();else showIndex();}

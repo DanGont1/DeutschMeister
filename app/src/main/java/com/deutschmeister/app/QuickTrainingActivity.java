@@ -106,7 +106,7 @@ public class QuickTrainingActivity extends Activity {
                 exercise.put("title",rule.optString("title"));exercise.put("explain",rule.optString("explain"));
                 exercise.put("model",rule.optString("example"));exercise.put("translation","");
                 exercise.put("accepted",new JSONArray());
-                cards.put(exercise);
+                cards.add(exercise);
             }
         }catch(Exception ignored){}
         PersonalKnowledgeEngine personalEngine=new PersonalKnowledgeEngine(this);
