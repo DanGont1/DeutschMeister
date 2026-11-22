@@ -51,6 +51,7 @@ public class QuickTrainingActivity extends Activity {
     private final ArrayList<JSONObject> cards=new ArrayList<>();
     private SharedPreferences progress,settings;
     private LinearLayout root;
+    private Button toolbarHelp;
     private EditText input;
     private TextView painted,clock,questionClock,feedback,helpLabel,streakLabel;
     private Button check,help;
@@ -101,16 +102,30 @@ public class QuickTrainingActivity extends Activity {
     }
     private int dp(int px){return Math.round(px*getResources().getDisplayMetrics().density);}
     private void makeScreen(){
-        LinearLayout outer=new LinearLayout(this);outer.setOrientation(LinearLayout.VERTICAL);outer.setBackgroundColor(BG);
+        LinearLayout outer=new LinearLayout(this);
+        outer.setOrientation(LinearLayout.VERTICAL);outer.setBackgroundColor(BG);
+        LinearLayout header=new LinearLayout(this);header.setOrientation(LinearLayout.HORIZONTAL);
+        header.setGravity(Gravity.CENTER_VERTICAL);
+        header.setPadding(dp(12),dp(8),dp(12),dp(8));
         TextView brand=new TextView(this);brand.setText("DEUTSCHMEISTER");brand.setTextColor(GOLD);
-        brand.setTextSize(22);brand.setTypeface(null,Typeface.BOLD);brand.setGravity(Gravity.CENTER);
-        brand.setLetterSpacing(0.06f);brand.setPadding(dp(12),dp(15),dp(12),dp(13));
-        outer.addView(brand,new LinearLayout.LayoutParams(-1,-2));
-        View line=new View(this);line.setBackgroundColor(BORDER);outer.addView(line,new LinearLayout.LayoutParams(-1,dp(1)));
+        brand.setTextSize(18);brand.setTypeface(null,Typeface.BOLD);brand.setLetterSpacing(0.025f);
+        brand.setGravity(Gravity.CENTER_VERTICAL);
+        header.addView(brand,new LinearLayout.LayoutParams(0,dp(50),1f));
+        toolbarHelp=smallIcon("💡","Nächster Buchstabe",v->showHelp());
+        Button toolbarSettings=smallIcon("⚙","Einstellungen",v->startActivity(new Intent(this,SettingsActivity.class)));
+        Button toolbarMenu=smallIcon("☰","Menü",v->startActivity(new Intent(this,LearningActivity.class)));
+        for(Button b:new Button[]{toolbarHelp,toolbarSettings,toolbarMenu}){
+            LinearLayout.LayoutParams bp=new LinearLayout.LayoutParams(dp(44),dp(44));
+            bp.setMargins(dp(4),0,0,0);header.addView(b,bp);
+        }
+        outer.addView(header,new LinearLayout.LayoutParams(-1,-2));
+        View divider=new View(this);divider.setBackgroundColor(BORDER);
+        outer.addView(divider,new LinearLayout.LayoutParams(-1,dp(1)));
         ScrollView sc=new ScrollView(this);sc.setFillViewport(true);sc.setClipToPadding(false);
+        sc.setVerticalScrollBarEnabled(false);
         outer.addView(sc,new LinearLayout.LayoutParams(-1,0,1));
         root=new LinearLayout(this);root.setOrientation(LinearLayout.VERTICAL);
-        root.setGravity(Gravity.CENTER_VERTICAL);root.setPadding(dp(18),dp(20),dp(18),dp(26));
+        root.setGravity(Gravity.CENTER_VERTICAL);root.setPadding(dp(18),dp(18),dp(18),dp(24));
         sc.addView(root);setContentView(outer);
     }
     private TextView label(String value,int size,int color){
@@ -174,14 +189,8 @@ public class QuickTrainingActivity extends Activity {
             public void onTextChanged(CharSequence s,int st,int before,int cnt){updateLetters(s.toString());}
             public void afterTextChanged(Editable e){}
         });
-        LinearLayout nav=new LinearLayout(this);nav.setOrientation(LinearLayout.HORIZONTAL);nav.setGravity(Gravity.END);
-        LinearLayout.LayoutParams navP=new LinearLayout.LayoutParams(-1,dp(49));navP.setMargins(0,dp(9),0,dp(8));root.addView(nav,navP);
-        Button settingsButton=smallIcon("⚙","Einstellungen öffnen",v->startActivity(new Intent(this,SettingsActivity.class)));
-        Button menuButton=smallIcon("☰","Menü öffnen",v->{startActivity(new Intent(this,LearningActivity.class));finish();});
-        LinearLayout.LayoutParams iconP=new LinearLayout.LayoutParams(dp(62),dp(47));iconP.setMargins(dp(7),0,0,0);
-        nav.addView(settingsButton,iconP);
-        LinearLayout.LayoutParams menuP=new LinearLayout.LayoutParams(dp(62),dp(47));menuP.setMargins(dp(7),0,0,0);nav.addView(menuButton,menuP);
-        help=button("💡 Hilfe • Nächster Buchstabe",v->showHelp());
+        // Actions remain in the fixed header and do not take space from the exercise.
+        help=toolbarHelp;
         helpLabel=label("",15,GOLD);helpLabel.setVisibility(View.GONE);
         feedback=label("",17,GOLD);feedback.setVisibility(View.GONE);
         check=button("✓ Satz prüfen",v->verify());
@@ -237,7 +246,7 @@ public class QuickTrainingActivity extends Activity {
         if(settings.getBoolean("voice",true)&&ttsReady&&speech!=null)speech.speak(phrase,TextToSpeech.QUEUE_FLUSH,null,"dm_quick");
     }
     private void showHelp(){
-        if(questionEnded)return;
+        if(questionEnded||finished||input==null)return;
         assisted=true;
         int p=prefix(input.getText().toString());
         if(p>=expected.length()){helpLabel.setText("Der Satz ist vollständig.");}
@@ -297,7 +306,7 @@ public class QuickTrainingActivity extends Activity {
             if(settings.getBoolean("animations",true))root.addView(new CelebrationView());
             speak("Fantastisch! Du hast es geschafft!");
         }
-        button("☰ Menü",v->{startActivity(new Intent(this,LearningActivity.class));finish();});
+        button("☰ Menü",v->startActivity(new Intent(this,LearningActivity.class)));
         button("Erneut trainieren",v->{startActivity(new Intent(this,QuickTrainingActivity.class));finish();});
     }
     private class CelebrationView extends View{

@@ -37,12 +37,18 @@ import java.util.Set;
 
 /** Offline book-style training. No network, API or AI. */
 public class LearningActivity extends Activity {
-    private static final int BG=Color.rgb(12,23,43), CARD=Color.rgb(25,42,67);
-    private static final int GOLD=Color.rgb(255,198,69), MUTED=Color.rgb(184,197,215);
-    private static final int GREEN=Color.rgb(100,220,150), RED=Color.rgb(255,112,112);
+    private static final int BG=Color.rgb(10,17,31), CARD=Color.rgb(29,43,63);
+    private static final int GOLD=Color.rgb(215,177,105), MUTED=Color.rgb(174,189,206);
+    private static final int GREEN=Color.rgb(113,204,167), RED=Color.rgb(238,125,132);
     private static final int VOICE_REQUEST=447;
     private static final long DAY=86400000L;
     private LinearLayout root;
+    private static final int BORDER=Color.rgb(63,82,108), WHITE=Color.rgb(239,243,249);
+    private boolean menuVisible=true;
+    private int dp(int n){return Math.round(n*getResources().getDisplayMetrics().density);}
+    private GradientDrawable bg(int color){GradientDrawable d=new GradientDrawable();d.setColor(color);d.setCornerRadius(dp(12));d.setStroke(dp(1),BORDER);return d;}
+    private void backToQuick(){finish();}
+    @Override public void onBackPressed(){if(menuVisible)backToQuick();else showMenu();}
     private EditText input;
     private TextView promptText, guideText, feedback, helpText;
     private Button continueButton;
@@ -71,21 +77,26 @@ public class LearningActivity extends Activity {
     }
     private void createScreen(){
         ScrollView sc=new ScrollView(this);sc.setFillViewport(true);sc.setBackgroundColor(BG);
-        root=new LinearLayout(this);root.setOrientation(LinearLayout.VERTICAL);root.setPadding(24,32,24,45);
-        sc.addView(root);setContentView(sc);
+        sc.setVerticalScrollBarEnabled(false);
+        root=new LinearLayout(this);root.setOrientation(LinearLayout.VERTICAL);
+        root.setPadding(dp(18),dp(20),dp(18),dp(26));sc.addView(root);setContentView(sc);
     }
-    private TextView label(String s,int size,int color){
-        TextView t=new TextView(this);t.setText(s);t.setTextSize(size);t.setTextColor(color);
-        t.setPadding(8,11,8,11);root.addView(t);return t;
+    private TextView label(String text,int size,int color){
+        TextView t=new TextView(this);t.setText(text);t.setTextSize(size);t.setTextColor(color);
+        t.setPadding(dp(5),dp(9),dp(5),dp(9));root.addView(t);return t;
     }
-    private Button button(String name,View.OnClickListener listener){
-        Button b=new Button(this);b.setText(name);b.setAllCaps(false);b.setTextColor(Color.WHITE);
-        b.setBackgroundTintList(ColorStateList.valueOf(CARD));
-        LinearLayout.LayoutParams lp=new LinearLayout.LayoutParams(-1,-2);lp.setMargins(0,8,0,8);
-        root.addView(b,lp);b.setOnClickListener(listener);return b;
+    private Button button(String text,View.OnClickListener listener){
+        Button b=new Button(this);b.setText(text);b.setAllCaps(false);b.setTextSize(16);
+        b.setTextColor(WHITE);b.setBackgroundTintList(null);b.setBackground(bg(CARD));
+        LinearLayout.LayoutParams p=new LinearLayout.LayoutParams(-1,dp(52));
+        p.setMargins(0,dp(7),0,dp(7));root.addView(b,p);b.setOnClickListener(listener);return b;
+    }
+    private void bottomBack(View.OnClickListener listener){
+        View spacer=new View(this);root.addView(spacer,new LinearLayout.LayoutParams(1,dp(20)));
+        button("← Zurück",listener);
     }
     private void showMenu(){
-        createScreen();label("DEUTSCHMEISTER",27,GOLD).setGravity(Gravity.CENTER);
+        menuVisible=true;createScreen();label("DEUTSCHMEISTER",27,GOLD).setGravity(Gravity.CENTER);
         label("📖 Lernen → Abschreiben → Selbst schreiben → Wiederholen",17,Color.WHITE);
         label("Lerne in deinem Tempo. Alle Übungen funktionieren offline. Wähle einen Bereich:",15,MUTED);
         button("A • Wortschatz und Grammatik",v->start("A"));
@@ -93,7 +104,11 @@ public class LearningActivity extends Activity {
         button("C • Forum / Redemittel / E-Mail",v->start("C"));
         button("🔄 Wiederholen und festigen",v->start("R"));
         button("📖 Grammatik A1–C1 (Übersicht)",v->grammar());
-        button("← Zurück",v->finish());
+        bottomBack(v->backToQuick());
+    }
+    private String germanTitle(String t){
+        if("locul verbului".equalsIgnoreCase(t))return "Verbstellung im Hauptsatz";
+        return t;
     }
     private String id(JSONObject c){return c.optString("id");}
     private long due(JSONObject c){return memory.getLong("due_"+id(c),0);}
@@ -115,9 +130,10 @@ public class LearningActivity extends Activity {
             }
         }
         if(batch.isEmpty()){
-            createScreen();button("← Module",v->showMenu());
+            menuVisible=false;createScreen();
             label("✓ Zurzeit sind keine Übungen verfügbar.",21,GREEN);
             label("Gelernte Sätze werden später wiederholt. Du kannst einen anderen Bereich wählen.",16,MUTED);
+            bottomBack(v->showMenu());
         }else render();
     }
     private JSONObject card(){return batch.get(index);}
@@ -136,11 +152,11 @@ public class LearningActivity extends Activity {
         return i;
     }
     private void render(){
-        completed=false;receivedHelp=false;hintChars=0;showingFirstLetter=false;
-        createScreen();button("← Module",v->showMenu());
+        menuVisible=false;completed=false;receivedHelp=false;hintChars=0;showingFirstLetter=false;
+        createScreen();
         JSONObject c=card();
         label("DEUTSCHMEISTER",24,GOLD).setGravity(Gravity.CENTER);
-        label("📘 "+c.optString("title"),22,Color.WHITE);
+        label("📘 "+germanTitle(c.optString("title")),22,WHITE);
         label("Aufgabe "+(index+1)+"/"+batch.size()+"  •  "+
             (phase==0?"1/3 • Mit Vorlage":phase==1?"2/3 • Mit Hilfe":"3/3 • Aus dem Gedächtnis"),16,GOLD);
         if(phase==0)label("Schreibe den Satz ab. Richtige Buchstaben werden grün, falsche rot.",16,MUTED);
@@ -195,6 +211,7 @@ public class LearningActivity extends Activity {
         feedback=label("",16,GOLD);feedback.setVisibility(View.GONE);
         continueButton=button("✓ Satz prüfen",v->verify());
         refreshGuide();
+        bottomBack(v->showMenu());
     }
     private void refreshGuide(){
         if(promptText==null || input==null)return;
@@ -291,15 +308,15 @@ public class LearningActivity extends Activity {
                 .putLong("due_"+id(c),System.currentTimeMillis()+delay).apply();
     }
     private void summary(){
-        createScreen();label("✅ Übungsrunde abgeschlossen",25,GOLD);
+        menuVisible=false;createScreen();label("✅ Übungsrunde abgeschlossen",25,GOLD);
         label("Ohne Hilfe geschrieben: "+passes+" / "+batch.size(),20,GREEN);
         label("Mit Hilfe: "+assisted,18,Color.WHITE);
         label("Selbstständig gelöste Sätze kommen nach 1, 3, 7, 14 oder 30 Tagen wieder. Sätze mit Hilfe übst du erneut.",16,MUTED);
         button("→ Fünf weitere Aufgaben",v->newBatch());
-        button("← Module",v->showMenu());
+        bottomBack(v->showMenu());
     }
     private void grammar(){
-        createScreen();button("← Module",v->showMenu());
+        menuVisible=false;createScreen();
         label("📖 Grammatik A1–C1",23,GOLD);
         label("Diese Übersicht enthält die bisher erstellten Regeln. Sie ist noch kein vollständiges Grammatikwerk.",16,MUTED);
         for(String level:new String[]{"A1","A2","B1","B2","C1"}){
@@ -310,6 +327,7 @@ public class LearningActivity extends Activity {
                     label("• "+c.optString("title")+"\n"+c.optString("explain"),15,Color.WHITE);
             }
         }
+        bottomBack(v->showMenu());
     }
     private void voice(){
         if(completed)return;
