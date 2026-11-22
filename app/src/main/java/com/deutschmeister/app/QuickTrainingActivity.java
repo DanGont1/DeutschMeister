@@ -73,6 +73,10 @@ public class QuickTrainingActivity extends Activity {
     private int[] testPalette={Color.rgb(108,180,158),Color.rgb(111,169,211),Color.rgb(215,177,105),Color.rgb(204,128,139)};
     private final ArrayList<JSONObject> testCards=new ArrayList<>();
     private final Map<String,Integer> missedInSession=new HashMap<>();
+    private AdaptiveStudyEngine adaptive;
+    private final ArrayList<String> recentIds=new ArrayList<>();
+    private JSONObject activeCard;
+    private long questionStartAt=0;
     private boolean timersInitialized=false, timerPaused=false;
     private long pausedQuestionRemaining=0;
     private String expected="";
@@ -82,6 +86,7 @@ public class QuickTrainingActivity extends Activity {
         super.onCreate(state);
         progress=getSharedPreferences("deutschmeister_quick_v25",MODE_PRIVATE);
         settings=getSharedPreferences("deutschmeister_settings",MODE_PRIVATE);
+        adaptive=new AdaptiveStudyEngine(this);
         try(InputStream in=getAssets().open("learning_path_v21.json");ByteArrayOutputStream out=new ByteArrayOutputStream()){
             byte[] buffer=new byte[4096];int n;while((n=in.read(buffer))!=-1)out.write(buffer,0,n);
             JSONArray all=new JSONObject(new String(out.toByteArray(),StandardCharsets.UTF_8)).getJSONArray("lessons");
@@ -116,12 +121,8 @@ public class QuickTrainingActivity extends Activity {
         remainingSession=(testNumber==1?5:20)*60*1000L;
         testCards.clear();
         for(JSONObject c:cards)if(allowed(c,testNumber))testCards.add(c);
-        // Previously missed units and units not yet recalled independently come first.
-        Collections.sort(testCards,(a,b)->{
-            int s1=priority(a),s2=priority(b);
-            if(s1!=s2)return Integer.compare(s2,s1);
-            return Integer.compare(rank(a.optString("level")),rank(b.optString("level")));
-        });
+        // Order is determined on every question by the adaptive scheduler.
+        // No static sort: missed units become eligible again after several other questions.
         if(testCards.isEmpty())testCards.addAll(cards);
     }
     private int priority(JSONObject c){
@@ -190,7 +191,7 @@ public class QuickTrainingActivity extends Activity {
         }.start();
     }
     private String fmt(long ms){long sec=Math.max(0,(ms+999)/1000);return String.format(Locale.GERMAN,"%02d:%02d",sec/60,sec%60);}
-    private JSONObject card(){return testCards.get(questionIndex%testCards.size());}
+    private JSONObject card(){return activeCard;}
     private int calculateBaseSeconds(JSONObject c){
         // Time increases with sentence length and level, then is clamped.
         int level=rank(c.optString("level"));int words=c.optString("model").trim().split("\\s+").length;
@@ -199,12 +200,20 @@ public class QuickTrainingActivity extends Activity {
     private void nextQuestion(){
         if(finished)return;
         if(perQuestionTimer!=null)perQuestionTimer.cancel();
+        activeCard=adaptive.choose(testCards,recentIds,testNumber);
+        if(activeCard==null){finishSession(false);return;}
+        String currentId=activeCard.optString("id");
+        recentIds.add(currentId);
+        if(recentIds.size()>3)recentIds.remove(0);
         expected=card().optString("model");
-        withModel=progress.getInt("ok_"+card().optString("id"),0)==0;
+        withModel=adaptive.needsModel(currentId);
+        questionStartAt=SystemClock.elapsedRealtime();
         baseSeconds=calculateBaseSeconds(card());
         bonusSeconds=0;highWater=0;lastBeep=-1;assisted=false;questionEnded=false;
         makeScreen();
         label("TEST "+testNumber+" / "+testCount+"   •   "+testLevelName()+"   •   "+(testNumber==1?"5":"20")+" Min.",17,colorForTest());
+        int due=adaptive.dueCount(testCards);
+        label("🧠 Wiederholen: "+due+"  •  Gezieltes Lernen",13,MUTED);
         clock=label("⏱ Training  •  "+fmt(remainingSession),17,GOLD);
         questionClock=label("⏳ Antwortzeit  "+baseSeconds+" s",18,WHITE);
         streakLabel=label("Aufgabe "+(questionIndex+1)+"  •  Richtig: "+correctCount+"  •  Ohne Hilfe: "+cleanCount,14,MUTED);
@@ -385,6 +394,9 @@ public class QuickTrainingActivity extends Activity {
         questionEnded=true;if(perQuestionTimer!=null)perQuestionTimer.cancel();
         if(input!=null)input.setEnabled(false);if(help!=null)help.setEnabled(false);if(check!=null)check.setEnabled(false);
         String id=card().optString("id");
+        adaptive.record(id,ok,assisted,withModel,timedOut,
+                (int)((SystemClock.elapsedRealtime()-questionStartAt)/1000L),
+                input==null?"":input.getText().toString(),expected,card().optString("title"));
         if(ok){
             correctCount++;if(!assisted&&!withModel){cleanCount++;progress.edit().putInt("clean_"+id,progress.getInt("clean_"+id,0)+1).apply();}
             progress.edit().putInt("ok_"+id,progress.getInt("ok_"+id,0)+1).apply();
@@ -399,19 +411,8 @@ public class QuickTrainingActivity extends Activity {
             feedback.setTextColor(GOLD);speak(timedOut?"Die Zeit ist abgelaufen. Weiter geht's!":"Versuch es noch einmal!");
         }
         feedback.setVisibility(View.VISIBLE);
-        button("Weiter →",v->{questionIndex++;if(questionIndex%4==0)insertWeakRevision();nextQuestion();});
+        button("Weiter →",v->{questionIndex++;nextQuestion();});
         // Manual Weiter avoids advancing while a menu or settings screen is open.
-    }
-    private void insertWeakRevision(){
-        // Repeat a failed unit later, not immediately, and also in subsequent days.
-        if(missedInSession.isEmpty()||testCards.isEmpty())return;
-        String chosen=null;int max=0;
-        for(Map.Entry<String,Integer> e:missedInSession.entrySet())if(e.getValue()>max){max=e.getValue();chosen=e.getKey();}
-        if(chosen==null)return;
-        for(JSONObject c:testCards)if(chosen.equals(c.optString("id"))){
-            int pos=(questionIndex+1)%testCards.size();
-            testCards.add(pos,c);missedInSession.remove(chosen);break;
-        }
     }
     private String explanation(){
         String lang=settings.getString("translation","de");
@@ -421,11 +422,12 @@ public class QuickTrainingActivity extends Activity {
     }
     private void finishSession(boolean elapsed){
         if(finished)return;finished=true;
-        if(elapsed){String d=today();int done=progress.getInt("completed_"+d,0);
+        // Both timed and completely learned sessions count as finished tests.
+        {String d=today();int done=progress.getInt("completed_"+d,0);
             if(done<testNumber)progress.edit().putInt("completed_"+d,testNumber).apply();}
         if(globalTimer!=null)globalTimer.cancel();if(perQuestionTimer!=null)perQuestionTimer.cancel();
         makeScreen();
-        label(elapsed?"🏁 Test "+testNumber+" abgeschlossen!":"Training beendet",24,GREEN);
+        label(elapsed?"🏁 Test "+testNumber+" abgeschlossen!":"✓ Alle aktuell passenden Übungen erledigt",24,GREEN);
         label("Aufgaben: "+(questionIndex+(questionEnded?1:0))+
                 "\nRichtige Antworten: "+correctCount+"\nOhne Hilfe: "+cleanCount,20,Color.WHITE);
         boolean perfect=elapsed && cleanCount==questionIndex+(questionEnded?1:0) && cleanCount>0;
