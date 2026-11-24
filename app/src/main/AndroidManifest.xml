@@ -31,5 +31,6 @@
         <activity android:name=".LibraryInventoryActivity" android:exported="false" />
         <service android:name=".KnowledgeSyncScheduler" android:permission="android.permission.BIND_JOB_SERVICE" android:exported="true" />
         <activity android:name=".OfflineLexiconTrainingActivity" android:exported="false" android:windowSoftInputMode="adjustResize" />
+        <activity android:name=".VerifiedSentenceTrainingActivity" android:exported="false" android:windowSoftInputMode="adjustResize" />
     </application>
 </manifest>
