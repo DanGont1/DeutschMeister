@@ -1,0 +1,805 @@
+{
+  "schema": 1,
+  "entries": [
+    {
+      "term": "Unterlagen",
+      "level": "B2",
+      "topic": "Beruf / Redemittel",
+      "example": "Die Unterlagen werden heute geprüft.",
+      "translation": "Documentele sunt verificate astăzi.",
+      "lesson_id": "G022"
+    },
+    {
+      "term": "geprüft",
+      "level": "B2",
+      "topic": "Beruf / Redemittel",
+      "example": "Die Unterlagen werden heute geprüft.",
+      "translation": "Documentele sunt verificate astăzi.",
+      "lesson_id": "G022"
+    },
+    {
+      "term": "Lieferung",
+      "level": "B2",
+      "topic": "Beruf / Redemittel",
+      "example": "Die Lieferung wurde gestern verschickt.",
+      "translation": "Livrarea a fost trimisă ieri.",
+      "lesson_id": "G023"
+    },
+    {
+      "term": "verschickt",
+      "level": "B2",
+      "topic": "Beruf / Redemittel",
+      "example": "Die Lieferung wurde gestern verschickt.",
+      "translation": "Livrarea a fost trimisă ieri.",
+      "lesson_id": "G023"
+    },
+    {
+      "term": "hätte",
+      "level": "B2",
+      "topic": "Beruf / Redemittel",
+      "example": "Wenn ich mehr Zeit hätte, würde ich mehr lesen.",
+      "translation": "Dacă aș avea mai mult timp, aș citi mai mult.",
+      "lesson_id": "G024"
+    },
+    {
+      "term": "würde",
+      "level": "B2",
+      "topic": "Beruf / Redemittel",
+      "example": "Wenn ich mehr Zeit hätte, würde ich mehr lesen.",
+      "translation": "Dacă aș avea mai mult timp, aș citi mai mult.",
+      "lesson_id": "G024"
+    },
+    {
+      "term": "sowohl",
+      "level": "B2",
+      "topic": "Beruf / Redemittel",
+      "example": "Der Kurs ist sowohl praktisch als auch interessant.",
+      "translation": "Cursul este atât practic, cât și interesant.",
+      "lesson_id": "G025"
+    },
+    {
+      "term": "einerseits",
+      "level": "B2",
+      "topic": "Beruf / Redemittel",
+      "example": "Einerseits spare ich Zeit, andererseits fehlt der Kontakt.",
+      "translation": "Pe de o parte economisesc timp, pe de altă parte lipsește contactul.",
+      "lesson_id": "G026"
+    },
+    {
+      "term": "andererseits",
+      "level": "B2",
+      "topic": "Beruf / Redemittel",
+      "example": "Einerseits spare ich Zeit, andererseits fehlt der Kontakt.",
+      "translation": "Pe de o parte economisesc timp, pe de altă parte lipsește contactul.",
+      "lesson_id": "G026"
+    },
+    {
+      "term": "sprechen",
+      "level": "B2",
+      "topic": "Beruf / Redemittel",
+      "example": "Ich übe täglich, um besser Deutsch zu sprechen.",
+      "translation": "Exersez zilnic pentru a vorbi germană mai bine.",
+      "lesson_id": "G028"
+    },
+    {
+      "term": "indem",
+      "level": "B2",
+      "topic": "Beruf / Redemittel",
+      "example": "Ich verbessere mein Deutsch, indem ich täglich lese.",
+      "translation": "Îmi îmbunătățesc germana citind zilnic.",
+      "lesson_id": "G029"
+    },
+    {
+      "term": "Vorteil",
+      "level": "B2",
+      "topic": "Beruf / Redemittel",
+      "example": "Ein Vorteil besteht darin, dass man Zeit spart.",
+      "translation": "Un avantaj este că se economisește timp.",
+      "lesson_id": "Q009"
+    },
+    {
+      "term": "Nachteil",
+      "level": "B2",
+      "topic": "Beruf / Redemittel",
+      "example": "Ein Nachteil ist, dass man weniger Freizeit hat.",
+      "translation": "Un dezavantaj este că ai mai puțin timp liber.",
+      "lesson_id": "Q010"
+    },
+    {
+      "term": "sinnvoll",
+      "level": "B2",
+      "topic": "Beruf / Redemittel",
+      "example": "Meiner Meinung nach sind flexible Arbeitszeiten sinnvoll.",
+      "translation": "După părerea mea, programul flexibil este util.",
+      "lesson_id": "Q011"
+    },
+    {
+      "term": "Arbeitszeiten",
+      "level": "B2",
+      "topic": "Beruf / Redemittel",
+      "example": "Meiner Meinung nach sind flexible Arbeitszeiten sinnvoll.",
+      "translation": "După părerea mea, programul flexibil este util.",
+      "lesson_id": "Q011"
+    },
+    {
+      "term": "Homeoffice",
+      "level": "B2",
+      "topic": "Beruf / Redemittel",
+      "example": "Meiner Meinung nach ist Homeoffice sinnvoll.",
+      "translation": "După părerea mea, munca de acasă este utilă.",
+      "lesson_id": "F001"
+    },
+    {
+      "term": "Weiterbildungen",
+      "level": "B2",
+      "topic": "Beruf / Redemittel",
+      "example": "Meiner Meinung nach sind Weiterbildungen wichtig.",
+      "translation": "După părerea mea, cursurile de perfecționare sunt importante.",
+      "lesson_id": "F003"
+    },
+    {
+      "term": "wichtig",
+      "level": "B2",
+      "topic": "Beruf / Redemittel",
+      "example": "Meiner Meinung nach sind Weiterbildungen wichtig.",
+      "translation": "După părerea mea, cursurile de perfecționare sunt importante.",
+      "lesson_id": "F003"
+    },
+    {
+      "term": "notwendig",
+      "level": "B2",
+      "topic": "Beruf / Redemittel",
+      "example": "Meiner Meinung nach sind regelmäßige Pausen notwendig.",
+      "translation": "După părerea mea, pauzele regulate sunt necesare.",
+      "lesson_id": "F004"
+    },
+    {
+      "term": "gegenseitig",
+      "level": "B2",
+      "topic": "Beruf / Redemittel",
+      "example": "Ein Vorteil besteht darin, dass wir uns gegenseitig helfen.",
+      "translation": "Un avantaj este că ne ajutăm reciproc.",
+      "lesson_id": "F008"
+    },
+    {
+      "term": "Mitarbeiter",
+      "level": "B2",
+      "topic": "Beruf / Redemittel",
+      "example": "Ein Vorteil besteht darin, dass Mitarbeiter flexibler planen können.",
+      "translation": "Un avantaj este că angajații pot planifica mai flexibil.",
+      "lesson_id": "F009"
+    },
+    {
+      "term": "Kollegen",
+      "level": "B2",
+      "topic": "Beruf / Redemittel",
+      "example": "Ein Nachteil ist, dass der Kontakt zu Kollegen fehlt.",
+      "translation": "Un dezavantaj este că lipsește contactul cu colegii.",
+      "lesson_id": "F011"
+    },
+    {
+      "term": "Weiterbildung",
+      "level": "B2",
+      "topic": "Beruf / Redemittel",
+      "example": "Abschließend lässt sich sagen, dass Weiterbildung wichtig ist.",
+      "translation": "În concluzie, perfecționarea profesională este importantă.",
+      "lesson_id": "F017"
+    },
+    {
+      "term": "Rechnung",
+      "level": "B2",
+      "topic": "Beruf / Redemittel",
+      "example": "Wir möchten uns für die fehlerhafte Rechnung entschuldigen.",
+      "translation": "Dorim să ne cerem scuze pentru factura greșită.",
+      "lesson_id": "E023"
+    },
+    {
+      "term": "Termin",
+      "level": "B2",
+      "topic": "Beruf / Redemittel",
+      "example": "Wir bieten Ihnen einen neuen Termin an.",
+      "translation": "Vă oferim o nouă programare.",
+      "lesson_id": "E028"
+    },
+    {
+      "term": "Rückmeldung",
+      "level": "B2",
+      "topic": "Beruf / Redemittel",
+      "example": "Vielen Dank für Ihre Rückmeldung.",
+      "translation": "Vă mulțumim pentru răspuns.",
+      "lesson_id": "E034"
+    },
+    {
+      "term": "Beschwerde",
+      "level": "B2",
+      "topic": "Beruf / Redemittel",
+      "example": "Wir werden Ihre Beschwerde überprüfen.",
+      "translation": "Vom verifica reclamația dumneavoastră.",
+      "lesson_id": "E039"
+    },
+    {
+      "term": "berücksichtigen",
+      "level": "B2",
+      "topic": "Beruf / Redemittel",
+      "example": "Wir berücksichtigen Ihre Wünsche.",
+      "translation": "a lua în considerare",
+      "lesson_id": "NEWKB0112"
+    },
+    {
+      "term": "gewährleisten",
+      "level": "B2",
+      "topic": "Beruf / Redemittel",
+      "example": "Wir gewährleisten eine sorgfältige Bearbeitung.",
+      "translation": "a garanta / a asigura",
+      "lesson_id": "NEWKB0113"
+    },
+    {
+      "term": "erstatten",
+      "level": "B2",
+      "topic": "Beruf / Redemittel",
+      "example": "Wir erstatten Ihnen den Betrag.",
+      "translation": "a rambursa",
+      "lesson_id": "NEWKB0117"
+    },
+    {
+      "term": "Frist",
+      "level": "B2",
+      "topic": "Beruf / Redemittel",
+      "example": "Wir müssen die Frist einhalten.",
+      "translation": "a respecta",
+      "lesson_id": "NEWKB0121"
+    },
+    {
+      "term": "Unannehmlichkeiten",
+      "level": "B2",
+      "topic": "Beruf / Redemittel",
+      "example": "Wir entschuldigen uns für die Unannehmlichkeiten.",
+      "translation": "neplăcerea / inconvenientul",
+      "lesson_id": "NEWKB0152"
+    },
+    {
+      "term": "bedauern",
+      "level": "B2",
+      "topic": "Beruf / Redemittel",
+      "example": "Wir bedauern die Verzögerung.",
+      "translation": "întârzierea",
+      "lesson_id": "NEWKB0153"
+    },
+    {
+      "term": "innerhalb",
+      "level": "B2",
+      "topic": "Beruf / Redemittel",
+      "example": "Die Erstattung erfolgt innerhalb von sieben Tagen.",
+      "translation": "rambursarea",
+      "lesson_id": "NEWKB0154"
+    },
+    {
+      "term": "erhalten",
+      "level": "B2",
+      "topic": "Beruf / Redemittel",
+      "example": "Wir haben Ihre Beschwerde erhalten.",
+      "translation": "reclamația",
+      "lesson_id": "NEWKB0155"
+    },
+    {
+      "term": "Umsetzung",
+      "level": "B2",
+      "topic": "Beruf / Redemittel",
+      "example": "Die Umsetzung dauert zwei Wochen.",
+      "translation": "implementarea",
+      "lesson_id": "NEWKB0157"
+    },
+    {
+      "term": "Belastung",
+      "level": "B2",
+      "topic": "Beruf / Redemittel",
+      "example": "Die Belastung für das Team ist hoch.",
+      "translation": "solicitarea / povara",
+      "lesson_id": "NEWKB0158"
+    },
+    {
+      "term": "Vereinbarung",
+      "level": "B2",
+      "topic": "Beruf / Redemittel",
+      "example": "Die Vereinbarung gilt ab Montag.",
+      "translation": "acordul",
+      "lesson_id": "NEWKB0159"
+    },
+    {
+      "term": "Voraussetzung",
+      "level": "B2",
+      "topic": "Beruf / Redemittel",
+      "example": "Eine Voraussetzung ist die Zustimmung des Teams.",
+      "translation": "premisa / condiția",
+      "lesson_id": "NEWKB0161"
+    },
+    {
+      "term": "Einführung",
+      "level": "C1",
+      "topic": "Beruf / Redemittel",
+      "example": "Die Einführung neuer Regeln erfordert Zeit.",
+      "translation": "Introducerea unor reguli noi necesită timp.",
+      "lesson_id": "G030"
+    },
+    {
+      "term": "Nachteile",
+      "level": "C1",
+      "topic": "Beruf / Redemittel",
+      "example": "Wir wägen die Vor- und Nachteile ab.",
+      "translation": "a cântări / a evalua",
+      "lesson_id": "NEWKB0124"
+    },
+    {
+      "term": "Entscheidung",
+      "level": "C1",
+      "topic": "Beruf / Redemittel",
+      "example": "Ich kann Ihre Entscheidung nachvollziehen.",
+      "translation": "a înțelege raționamentul",
+      "lesson_id": "NEWKB0125"
+    },
+    {
+      "term": "Entwicklung",
+      "level": "C1",
+      "topic": "Beruf / Redemittel",
+      "example": "Wir treiben die Entwicklung voran.",
+      "translation": "a impulsiona",
+      "lesson_id": "NEWKB0127"
+    },
+    {
+      "term": "Zusammenhang",
+      "level": "C1",
+      "topic": "Beruf / Redemittel",
+      "example": "Das Beispiel verdeutlicht den Zusammenhang.",
+      "translation": "a clarifica / a evidenția",
+      "lesson_id": "NEWKB0129"
+    },
+    {
+      "term": "erforderlich",
+      "level": "C1",
+      "topic": "Beruf / Redemittel",
+      "example": "Eine sorgfältige Abwägung ist erforderlich.",
+      "translation": "evaluarea comparativă",
+      "lesson_id": "NEWKB0162"
+    },
+    {
+      "term": "erheblich",
+      "level": "C1",
+      "topic": "Beruf / Redemittel",
+      "example": "Die Tragweite der Entscheidung ist erheblich.",
+      "translation": "amploarea / implicațiile",
+      "lesson_id": "NEWKB0164"
+    },
+    {
+      "term": "obwohl",
+      "level": "B1",
+      "topic": "Grammatik / Alltag",
+      "example": "Obwohl ich müde bin, lerne ich weiter.",
+      "translation": "Deși sunt obosit, continui să învăț.",
+      "lesson_id": "G015"
+    },
+    {
+      "term": "vermeiden",
+      "level": "B1",
+      "topic": "Grammatik / Alltag",
+      "example": "Wir möchten Fehler vermeiden.",
+      "translation": "a evita",
+      "lesson_id": "NEWKB0103"
+    },
+    {
+      "term": "Verantwortung",
+      "level": "B1",
+      "topic": "Grammatik / Alltag",
+      "example": "Ich übernehme gern Verantwortung.",
+      "translation": "responsabilitatea",
+      "lesson_id": "NEWKB0145"
+    },
+    {
+      "term": "gemeinsam",
+      "level": "B1",
+      "topic": "Grammatik / Alltag",
+      "example": "Wir suchen gemeinsam eine Lösung.",
+      "translation": "soluția",
+      "lesson_id": "NEWKB0150"
+    },
+    {
+      "term": "Lösung",
+      "level": "B1",
+      "topic": "Grammatik / Alltag",
+      "example": "Wir suchen gemeinsam eine Lösung.",
+      "translation": "soluția",
+      "lesson_id": "NEWKB0150"
+    },
+    {
+      "term": "erklären",
+      "level": "A2",
+      "topic": "Grammatik / Alltag",
+      "example": "Können Sie mir das bitte erklären?",
+      "translation": "a explica",
+      "lesson_id": "NEWKB0095"
+    },
+    {
+      "term": "vereinbaren",
+      "level": "A2",
+      "topic": "Grammatik / Alltag",
+      "example": "Wir vereinbaren einen Termin.",
+      "translation": "a stabili",
+      "lesson_id": "NEWKB0100"
+    },
+    {
+      "term": "Erfahrung",
+      "level": "A2",
+      "topic": "Grammatik / Alltag",
+      "example": "Ich habe Erfahrung im Bauwesen.",
+      "translation": "experiența",
+      "lesson_id": "NEWKB0138"
+    },
+    {
+      "term": "Bewerbung",
+      "level": "A2",
+      "topic": "Grammatik / Alltag",
+      "example": "Ich schicke meine Bewerbung heute ab.",
+      "translation": "candidatura",
+      "lesson_id": "NEWKB0142"
+    },
+    {
+      "term": "teilnehmen",
+      "level": "A2",
+      "topic": "Grammatik / Alltag",
+      "example": "Ich möchte an einer Weiterbildung teilnehmen.",
+      "translation": "formarea continuă",
+      "lesson_id": "NEWKB0143"
+    },
+    {
+      "term": "Kontakt",
+      "level": "B2",
+      "topic": "Beruf / Wortschatz",
+      "example": "Einerseits spare ich Zeit, andererseits fehlt der Kontakt.",
+      "translation": "Pe de o parte economisesc timp, pe de altă parte lipsește contactul.",
+      "lesson_id": "G026"
+    },
+    {
+      "term": "Deutsch",
+      "level": "B2",
+      "topic": "Beruf / Wortschatz",
+      "example": "Ich übe täglich, um besser Deutsch zu sprechen.",
+      "translation": "Exersez zilnic pentru a vorbi germană mai bine.",
+      "lesson_id": "G028"
+    },
+    {
+      "term": "Regeln",
+      "level": "C1",
+      "topic": "Beruf / Wortschatz",
+      "example": "Die Einführung neuer Regeln erfordert Zeit.",
+      "translation": "Introducerea unor reguli noi necesită timp.",
+      "lesson_id": "G030"
+    },
+    {
+      "term": "Besprechung",
+      "level": "C1",
+      "topic": "Beruf / Wortschatz",
+      "example": "Der Chef sagt, die Besprechung beginne um zehn Uhr.",
+      "translation": "Șeful spune că ședința începe la ora zece.",
+      "lesson_id": "G032"
+    },
+    {
+      "term": "Ungeachtet",
+      "level": "C1",
+      "topic": "Beruf / Wortschatz",
+      "example": "Ungeachtet der Schwierigkeiten setzen wir das Projekt fort.",
+      "translation": "În ciuda dificultăților, continuăm proiectul.",
+      "lesson_id": "G033"
+    },
+    {
+      "term": "Schwierigkeiten",
+      "level": "C1",
+      "topic": "Beruf / Wortschatz",
+      "example": "Ungeachtet der Schwierigkeiten setzen wir das Projekt fort.",
+      "translation": "În ciuda dificultăților, continuăm proiectul.",
+      "lesson_id": "G033"
+    },
+    {
+      "term": "Projekt",
+      "level": "C1",
+      "topic": "Beruf / Wortschatz",
+      "example": "Ungeachtet der Schwierigkeiten setzen wir das Projekt fort.",
+      "translation": "În ciuda dificultăților, continuăm proiectul.",
+      "lesson_id": "G033"
+    },
+    {
+      "term": "Anbetracht",
+      "level": "C1",
+      "topic": "Beruf / Wortschatz",
+      "example": "In Anbetracht der Lage müssen wir schnell handeln.",
+      "translation": "Având în vedere situația, trebuie să acționăm repede.",
+      "lesson_id": "G034"
+    },
+    {
+      "term": "Problem",
+      "level": "C1",
+      "topic": "Beruf / Wortschatz",
+      "example": "Das Problem lässt sich leicht lösen.",
+      "translation": "Problema se poate rezolva ușor.",
+      "lesson_id": "G035"
+    },
+    {
+      "term": "Freizeit",
+      "level": "B2",
+      "topic": "Beruf / Wortschatz",
+      "example": "Ein Nachteil ist, dass man weniger Freizeit hat.",
+      "translation": "Un dezavantaj este că ai mai puțin timp liber.",
+      "lesson_id": "Q010"
+    },
+    {
+      "term": "Meiner",
+      "level": "B2",
+      "topic": "Beruf / Wortschatz",
+      "example": "Meiner Meinung nach sind flexible Arbeitszeiten sinnvoll.",
+      "translation": "După părerea mea, programul flexibil este util.",
+      "lesson_id": "Q011"
+    },
+    {
+      "term": "Meinung",
+      "level": "B2",
+      "topic": "Beruf / Wortschatz",
+      "example": "Meiner Meinung nach sind flexible Arbeitszeiten sinnvoll.",
+      "translation": "După părerea mea, programul flexibil este util.",
+      "lesson_id": "Q011"
+    },
+    {
+      "term": "Beteiligten",
+      "level": "B2",
+      "topic": "Beruf / Wortschatz",
+      "example": "Ich würde zunächst mit den Beteiligten sprechen.",
+      "translation": "Aș vorbi mai întâi cu persoanele implicate.",
+      "lesson_id": "Q012"
+    },
+    {
+      "term": "Pausen",
+      "level": "B2",
+      "topic": "Beruf / Wortschatz",
+      "example": "Meiner Meinung nach sind regelmäßige Pausen notwendig.",
+      "translation": "După părerea mea, pauzele regulate sunt necesare.",
+      "lesson_id": "F004"
+    },
+    {
+      "term": "Teamarbeit",
+      "level": "B2",
+      "topic": "Beruf / Wortschatz",
+      "example": "Meiner Meinung nach ist Teamarbeit sehr wichtig.",
+      "translation": "După părerea mea, munca în echipă este foarte importantă.",
+      "lesson_id": "F005"
+    },
+    {
+      "term": "Fahrten",
+      "level": "B2",
+      "topic": "Beruf / Wortschatz",
+      "example": "Ein Vorteil besteht darin, dass lange Fahrten entfallen.",
+      "translation": "Un avantaj este că dispar deplasările lungi.",
+      "lesson_id": "F010"
+    },
+    {
+      "term": "Planung",
+      "level": "B2",
+      "topic": "Beruf / Wortschatz",
+      "example": "Ein Nachteil ist, dass die Planung schwieriger wird.",
+      "translation": "Un dezavantaj este că planificarea devine mai dificilă.",
+      "lesson_id": "F013"
+    },
+    {
+      "term": "Gespräche",
+      "level": "B2",
+      "topic": "Beruf / Wortschatz",
+      "example": "Ein Nachteil ist, dass persönliche Gespräche fehlen.",
+      "translation": "Un dezavantaj este că lipsesc discuțiile personale.",
+      "lesson_id": "F014"
+    },
+    {
+      "term": "Erholung",
+      "level": "B2",
+      "topic": "Beruf / Wortschatz",
+      "example": "Ein Nachteil ist, dass die Erholung nicht ausreicht.",
+      "translation": "Un dezavantaj este că odihna nu este suficientă.",
+      "lesson_id": "F015"
+    },
+    {
+      "term": "Abschließend",
+      "level": "B2",
+      "topic": "Beruf / Wortschatz",
+      "example": "Abschließend lässt sich sagen, dass Homeoffice viele Vorteile bietet.",
+      "translation": "În concluzie, munca de acasă oferă multe avantaje.",
+      "lesson_id": "F016"
+    },
+    {
+      "term": "Vorteile",
+      "level": "B2",
+      "topic": "Beruf / Wortschatz",
+      "example": "Abschließend lässt sich sagen, dass Homeoffice viele Vorteile bietet.",
+      "translation": "În concluzie, munca de acasă oferă multe avantaje.",
+      "lesson_id": "F016"
+    },
+    {
+      "term": "Zeiten",
+      "level": "B2",
+      "topic": "Beruf / Wortschatz",
+      "example": "Abschließend lässt sich sagen, dass flexible Zeiten sinnvoll sind.",
+      "translation": "În concluzie, programul flexibil este util.",
+      "lesson_id": "F020"
+    },
+    {
+      "term": "Wartezeit",
+      "level": "B2",
+      "topic": "Beruf / Wortschatz",
+      "example": "Wir möchten uns für die lange Wartezeit entschuldigen.",
+      "translation": "Dorim să ne cerem scuze pentru timpul lung de așteptare.",
+      "lesson_id": "E022"
+    },
+    {
+      "term": "Missverständnis",
+      "level": "B2",
+      "topic": "Beruf / Wortschatz",
+      "example": "Wir möchten uns für das Missverständnis entschuldigen.",
+      "translation": "Dorim să ne cerem scuze pentru neînțelegere.",
+      "lesson_id": "E025"
+    },
+    {
+      "term": "Ersatz",
+      "level": "B2",
+      "topic": "Beruf / Wortschatz",
+      "example": "Wir bieten Ihnen einen Ersatz an.",
+      "translation": "Vă oferim un produs de schimb.",
+      "lesson_id": "E026"
+    },
+    {
+      "term": "Rabatt",
+      "level": "B2",
+      "topic": "Beruf / Wortschatz",
+      "example": "Wir bieten Ihnen einen Rabatt an.",
+      "translation": "Vă oferim o reducere.",
+      "lesson_id": "E027"
+    },
+    {
+      "term": "Gutschrift",
+      "level": "B2",
+      "topic": "Beruf / Wortschatz",
+      "example": "Wir bieten Ihnen eine Gutschrift an.",
+      "translation": "Vă oferim un credit pe factură.",
+      "lesson_id": "E029"
+    },
+    {
+      "term": "Vielen",
+      "level": "B2",
+      "topic": "Beruf / Wortschatz",
+      "example": "Vielen Dank für Ihre Nachricht.",
+      "translation": "Vă mulțumim pentru mesaj.",
+      "lesson_id": "E031"
+    },
+    {
+      "term": "Nachricht",
+      "level": "B2",
+      "topic": "Beruf / Wortschatz",
+      "example": "Vielen Dank für Ihre Nachricht.",
+      "translation": "Vă mulțumim pentru mesaj.",
+      "lesson_id": "E031"
+    },
+    {
+      "term": "Hinweis",
+      "level": "B2",
+      "topic": "Beruf / Wortschatz",
+      "example": "Vielen Dank für Ihren Hinweis.",
+      "translation": "Vă mulțumim pentru observație.",
+      "lesson_id": "E032"
+    },
+    {
+      "term": "Geduld",
+      "level": "B2",
+      "topic": "Beruf / Wortschatz",
+      "example": "Vielen Dank für Ihre Geduld.",
+      "translation": "Vă mulțumim pentru răbdare.",
+      "lesson_id": "E033"
+    },
+    {
+      "term": "Verständnis",
+      "level": "B2",
+      "topic": "Beruf / Wortschatz",
+      "example": "Vielen Dank für Ihr Verständnis.",
+      "translation": "Vă mulțumim pentru înțelegere.",
+      "lesson_id": "E035"
+    },
+    {
+      "term": "Bestellung",
+      "level": "B2",
+      "topic": "Beruf / Wortschatz",
+      "example": "Wir werden Ihre Bestellung überprüfen.",
+      "translation": "Vom verifica comanda dumneavoastră.",
+      "lesson_id": "E037"
+    },
+    {
+      "term": "Wünsche",
+      "level": "B2",
+      "topic": "Beruf / Wortschatz",
+      "example": "Wir berücksichtigen Ihre Wünsche.",
+      "translation": "a lua în considerare",
+      "lesson_id": "NEWKB0112"
+    },
+    {
+      "term": "Bearbeitung",
+      "level": "B2",
+      "topic": "Beruf / Wortschatz",
+      "example": "Wir gewährleisten eine sorgfältige Bearbeitung.",
+      "translation": "a garanta / a asigura",
+      "lesson_id": "NEWKB0113"
+    },
+    {
+      "term": "Überprüfung",
+      "level": "B2",
+      "topic": "Beruf / Wortschatz",
+      "example": "Wir haben eine Überprüfung veranlasst.",
+      "translation": "a dispune / a iniția",
+      "lesson_id": "NEWKB0114"
+    },
+    {
+      "term": "Verzögerung",
+      "level": "B2",
+      "topic": "Beruf / Wortschatz",
+      "example": "Die Verzögerung beeinträchtigt den Ablauf.",
+      "translation": "a afecta",
+      "lesson_id": "NEWKB0115"
+    },
+    {
+      "term": "Ablauf",
+      "level": "B2",
+      "topic": "Beruf / Wortschatz",
+      "example": "Die Verzögerung beeinträchtigt den Ablauf.",
+      "translation": "a afecta",
+      "lesson_id": "NEWKB0115"
+    },
+    {
+      "term": "Betrag",
+      "level": "B2",
+      "topic": "Beruf / Wortschatz",
+      "example": "Wir erstatten Ihnen den Betrag.",
+      "translation": "a rambursa",
+      "lesson_id": "NEWKB0117"
+    },
+    {
+      "term": "Qualifikation",
+      "level": "B2",
+      "topic": "Beruf / Wortschatz",
+      "example": "Bitte weisen Sie Ihre Qualifikation nach.",
+      "translation": "a dovedi",
+      "lesson_id": "NEWKB0118"
+    },
+    {
+      "term": "Alternative",
+      "level": "B2",
+      "topic": "Beruf / Wortschatz",
+      "example": "Wir bieten Ihnen eine Alternative an.",
+      "translation": "a oferi",
+      "lesson_id": "NEWKB0122"
+    },
+    {
+      "term": "Vorschrift",
+      "level": "C1",
+      "topic": "Beruf / Wortschatz",
+      "example": "Die Vorschrift schränkt unsere Möglichkeiten ein.",
+      "translation": "a limita",
+      "lesson_id": "NEWKB0126"
+    },
+    {
+      "term": "Möglichkeiten",
+      "level": "C1",
+      "topic": "Beruf / Wortschatz",
+      "example": "Die Vorschrift schränkt unsere Möglichkeiten ein.",
+      "translation": "a limita",
+      "lesson_id": "NEWKB0126"
+    },
+    {
+      "term": "Qualität",
+      "level": "C1",
+      "topic": "Beruf / Wortschatz",
+      "example": "Wir stellen die Qualität sicher.",
+      "translation": "a se asigura",
+      "lesson_id": "NEWKB0128"
+    }
+  ]
+}
