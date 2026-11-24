@@ -67,7 +67,7 @@ public class QuickTrainingActivity extends Activity {
     private LinearLayout root;
     private ScrollView exerciseScroll;
     private View scoreBar;
-    private TextView scoreCaption;
+    private TextView scoreCaption, coinCaption;
     private final ArrayList<View> compactWhenKeyboard=new ArrayList<>();
     private boolean keyboardVisible=false;
     private int wrongCount=0;
@@ -92,6 +92,7 @@ public class QuickTrainingActivity extends Activity {
     private final ArrayList<JSONObject> testCards=new ArrayList<>();
     private final Map<String,Integer> missedInSession=new HashMap<>();
     private AdaptiveStudyEngine adaptive;
+    private CoinEconomy coins;
     private final ArrayList<String> recentIds=new ArrayList<>();
     private JSONObject activeCard;
     private long questionStartAt=0;
@@ -110,6 +111,7 @@ public class QuickTrainingActivity extends Activity {
         progress=getSharedPreferences("deutschmeister_quick_v25",MODE_PRIVATE);
         settings=getSharedPreferences("deutschmeister_settings",MODE_PRIVATE);
         adaptive=new AdaptiveStudyEngine(this);
+        coins=new CoinEconomy(this);
         try(InputStream in=getAssets().open("learning_path_v21.json");ByteArrayOutputStream out=new ByteArrayOutputStream()){
             byte[] buffer=new byte[4096];int n;while((n=in.read(buffer))!=-1)out.write(buffer,0,n);
             JSONArray all=new JSONObject(new String(out.toByteArray(),StandardCharsets.UTF_8)).getJSONArray("lessons");
@@ -287,7 +289,17 @@ public class QuickTrainingActivity extends Activity {
         outer.addView(scoreBar,new LinearLayout.LayoutParams(-1,dp(6)));
         scoreCaption=new TextView(this);scoreCaption.setTextSize(12);
         scoreCaption.setGravity(Gravity.END);scoreCaption.setPadding(dp(16),dp(2),dp(16),dp(1));
-        outer.addView(scoreCaption,new LinearLayout.LayoutParams(-1,-2));updateScoreBar();
+        // Keep coin balance visible without enlarging the title toolbar.
+        LinearLayout scoreRow=new LinearLayout(this);
+        scoreRow.setOrientation(LinearLayout.HORIZONTAL);
+        scoreRow.setGravity(Gravity.CENTER_VERTICAL);
+        coinCaption=new TextView(this);
+        coinCaption.setTextSize(14);coinCaption.setTextColor(GOLD);
+        coinCaption.setTypeface(null,Typeface.BOLD);
+        coinCaption.setPadding(dp(16),dp(2),0,dp(2));
+        scoreRow.addView(coinCaption,new LinearLayout.LayoutParams(0,-2,1f));
+        scoreRow.addView(scoreCaption,new LinearLayout.LayoutParams(0,-2,1f));
+        outer.addView(scoreRow,new LinearLayout.LayoutParams(-1,-2));updateScoreBar();
         ScrollView sc=new ScrollView(this);sc.setFillViewport(false);sc.setClipToPadding(false);
         exerciseScroll=sc;
         sc.setVerticalScrollBarEnabled(false);
@@ -337,6 +349,7 @@ public class QuickTrainingActivity extends Activity {
     }
     private void updateScoreBar(){
         if(scoreBar!=null)scoreBar.invalidate();
+        if(coinCaption!=null && coins!=null)coinCaption.setText("🪙 "+coins.balance());
         if(scoreCaption!=null){
             SpannableStringBuilder counts=new SpannableStringBuilder("✓ "+correctCount+"    ✕ "+wrongCount);
             int cross=counts.toString().indexOf('✕');
@@ -616,11 +629,47 @@ public class QuickTrainingActivity extends Activity {
                 "\n"+explanation());
             feedback.setTextColor(GOLD);speak(timedOut?"Die Zeit ist abgelaufen. Weiter geht's!":"Versuch es noch einmal!");
         }
+        int coinChange=coins.apply(card(),ok,assisted,withModel,timedOut,
+                missedInSession.getOrDefault(id,0));
+        if(coinChange!=0){
+            String amount=coinChange>0?"+"+coinChange:String.valueOf(coinChange);
+            feedback.append("\n🪙 "+amount+" Münzen · Kontostand: "+coins.balance());
+            if(coinCaption!=null && settings.getBoolean("animations",true)){
+                coinCaption.animate().cancel();
+                coinCaption.setScaleX(1.25f);coinCaption.setScaleY(1.25f);
+                coinCaption.animate().scaleX(1f).scaleY(1f).setDuration(240).start();
+                if(coinChange>0)animateFlyingCoin();
+            }
+        }
         updateScoreBar();
         feedback.setVisibility(View.VISIBLE);
+        // Verified translations take priority; otherwise ML Kit fills the missing RO translation.
         OfflineRomanianTranslator.afterAnswer(this,expected,card().optString("translation",""),feedback);
         button("Weiter →",v->{questionIndex++;nextQuestion();});
         // Manual Weiter avoids advancing while a menu or settings screen is open.
+    }
+    /** A small coin flies from the answer area to the visible balance. */
+    private void animateFlyingCoin(){
+        if(coinCaption==null || mainContainer==null)return;
+        mainContainer.post(()->{
+            if(coinCaption==null || mainContainer==null || isFinishing())return;
+            final android.view.ViewGroup decor=(android.view.ViewGroup)getWindow().getDecorView();
+            final TextView flying=new TextView(this);
+            flying.setText("🪙");flying.setTextSize(27);flying.setGravity(Gravity.CENTER);
+            int sz=dp(44);flying.measure(View.MeasureSpec.makeMeasureSpec(sz,View.MeasureSpec.EXACTLY),
+                    View.MeasureSpec.makeMeasureSpec(sz,View.MeasureSpec.EXACTLY));
+            flying.layout(0,0,sz,sz);
+            int[] top=new int[2],target=new int[2],source=new int[2];
+            decor.getLocationOnScreen(top);coinCaption.getLocationOnScreen(target);
+            if(answerFrame!=null)answerFrame.getLocationOnScreen(source);
+            else mainContainer.getLocationOnScreen(source);
+            float x=source[0]-top[0]+dp(28), y=source[1]-top[1]+dp(30);
+            flying.setX(x);flying.setY(y);
+            decor.getOverlay().add(flying);
+            flying.animate().x(target[0]-top[0]).y(target[1]-top[1])
+                    .alpha(0.85f).scaleX(0.7f).scaleY(0.7f).setDuration(430)
+                    .withEndAction(()->decor.getOverlay().remove(flying)).start();
+        });
     }
     private void playFeedback(boolean correct){
         if(settings.getBoolean("feedback_sound",true) && tone!=null){
@@ -651,7 +700,7 @@ public class QuickTrainingActivity extends Activity {
     }
     private String explanation(){
         String lang=settings.getString("translation","de");
-        if("ro".equals(lang))return card().optString("explain");
+        if("ro".equals(lang))return card().optString("explain")+"\nTraducere: "+card().optString("translation");
         if("en".equals(lang))return "Compare the model answer. The German explanation remains available in the grammar section.";
         return "Vergleiche deine Antwort mit der Musterlösung und wiederhole den Satz.";
     }
