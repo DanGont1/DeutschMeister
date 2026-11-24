@@ -456,7 +456,10 @@ public class QuickTrainingActivity extends Activity {
         }
         input.addTextChangedListener(new TextWatcher(){
             public void beforeTextChanged(CharSequence s,int st,int cnt,int after){}
-            public void onTextChanged(CharSequence s,int st,int before,int cnt){updateLetters(s.toString());
+            public void onTextChanged(CharSequence s,int st,int before,int cnt){
+                updateLetters(s.toString());
+                // Do not beep on deletion, programmatic changes or pasted passages.
+                if(cnt==1 && before==0 && input!=null && input.hasFocus())typingTick();
                 // No scrolling on every character: doing so bounces on some OEM keyboards.
                 if(input!=null && input.hasFocus() && keyboardVisible && (s.length()%55==0)){
                     input.post(()->input.bringPointIntoView(input.getSelectionStart()));
@@ -507,6 +510,18 @@ public class QuickTrainingActivity extends Activity {
         while(i<n && s.charAt(i)==expected.charAt(i))i++;
         return i;
     }
+    // A subtle, rate-limited tick for each manually entered character.
+    // Respects the existing feedback-sound option in Einstellungen.
+    private long lastTypingTick=0L;
+    private void typingTick(){
+        if(tone==null || settings==null || questionEnded || finished || manuallyStopped || !sessionStarted)return;
+        if(!settings.getBoolean("feedback_sound",true))return;
+        long now=SystemClock.elapsedRealtime();
+        if(now-lastTypingTick<65L)return;
+        lastTypingTick=now;
+        try{tone.startTone(ToneGenerator.TONE_PROP_BEEP,22);}catch(Exception ignored){}
+    }
+
     private void updateLetters(String typed){
         if(painted==null || finished)return;
         SpannableStringBuilder s=new SpannableStringBuilder();
@@ -615,6 +630,7 @@ public class QuickTrainingActivity extends Activity {
         adaptive.record(id,ok,assisted,withModel,timedOut,
                 (int)((SystemClock.elapsedRealtime()-questionStartAt)/1000L),
                 input==null?"":input.getText().toString(),expected,card().optString("title"),card().optString("level"));
+        String phraseForTranslation="";
         if(ok){
             correctCount++;playFeedback(true);if(!assisted&&!withModel){cleanCount++;progress.edit().putInt("clean_"+id,progress.getInt("clean_"+id,0)+1).apply();}
             progress.edit().putInt("ok_"+id,progress.getInt("ok_"+id,0)+1).apply();
@@ -623,6 +639,7 @@ public class QuickTrainingActivity extends Activity {
             String phrase=FunnyFeedback.next(this,true,false,withModel,assisted,card().optString("level"));
             feedback.append("\n🎙 "+phrase);
             speak(phrase);
+            phraseForTranslation=phrase;
         }else{
             wrongCount++;playFeedback(false);
             missedInSession.put(id,missedInSession.getOrDefault(id,0)+1);
@@ -634,6 +651,7 @@ public class QuickTrainingActivity extends Activity {
             String phrase=FunnyFeedback.next(this,false,timedOut,withModel,assisted,card().optString("level"));
             feedback.append("\n🎙 "+phrase);
             speak(phrase);
+            phraseForTranslation=phrase;
         }
         int coinChange=coins.apply(card(),ok,assisted,withModel,timedOut,
                 missedInSession.getOrDefault(id,0));
@@ -651,6 +669,9 @@ public class QuickTrainingActivity extends Activity {
         feedback.setVisibility(View.VISIBLE);
         // Verified translations take priority; otherwise ML Kit fills the missing RO translation.
         OfflineRomanianTranslator.afterAnswer(this,expected,card().optString("translation",""),feedback);
+        // Also translate the humorous German spoken phrase, AFTER the user answers.
+        // The empty curated translation forces offline ML Kit (or its cached result).
+        OfflineRomanianTranslator.afterAnswer(this,phraseForTranslation,"",feedback);
         button("Weiter →",v->{questionIndex++;nextQuestion();});
         // Manual Weiter avoids advancing while a menu or settings screen is open.
     }
