@@ -178,6 +178,7 @@ public class LearningActivity extends Activity {
         button("🧩 Offline-Wortschatztraining",v->startActivity(new Intent(this,OfflineLexiconTrainingActivity.class)));
         button("🧠 Satzgenerator & Register",v->startActivity(new Intent(this,VerifiedSentenceTrainingActivity.class)));
         button("📊 Lernfortschritt und Fehleranalyse",v->startActivity(new Intent(this,LearningAnalyticsActivity.class)));
+        button("💾 Vollbackup • Export / Import",v->startActivity(new Intent(this,FullBackupActivity.class)));
         bottomBack(v->backToQuick());
     }
     private String germanTitle(String t){
