@@ -104,6 +104,8 @@ public class QuickTrainingActivity extends Activity {
     private boolean timersInitialized=false, timerPaused=false;
     private long pausedQuestionRemaining=0;
     private String expected="";
+    private boolean freeMode=false;
+    private static final String FREE_PROGRESS="deutschmeister_free_skill_v50";
     private final Random random=new Random();
 
     @Override public void onCreate(Bundle state){
@@ -146,6 +148,15 @@ public class QuickTrainingActivity extends Activity {
                 for(JSONObject personal:personalEngine.cards(cur.getLong(idCol),cur.getString(contentCol)))cards.add(personal);
             }
         }catch(Exception ignored){}
+        // Two original DTB B2 speed-training pools (separate from free sentence tests).
+        try(InputStream in=getAssets().open("exam_speed_v50.json");ByteArrayOutputStream out=new ByteArrayOutputStream()){
+            byte[] buf=new byte[4096];int count;while((count=in.read(buf))!=-1)out.write(buf,0,count);
+            JSONObject exam=new JSONObject(new String(out.toByteArray(),StandardCharsets.UTF_8));
+            for(String key:new String[]{"forum","email"}){
+                JSONArray array=exam.getJSONArray(key);
+                for(int i=0;i<array.length();i++)cards.add(array.getJSONObject(i));
+            }
+        }catch(Exception ignored){}
         if(cards.isEmpty()){makeScreen();label("Keine Übungen verfügbar.",20,RED);return;}
         if(settings.getBoolean("sound",true)||settings.getBoolean("feedback_sound",true)){
             try{tone=new ToneGenerator(AudioManager.STREAM_MUSIC,45);}catch(Exception ignored){}
@@ -173,7 +184,9 @@ public class QuickTrainingActivity extends Activity {
             "Test 2 · Grundlagen · A2–B1 · 20 Min.",
             "Test 3 · Fortschritt · B1–B2 · 20 Min.",
             "Test 4 · Herausforderung · B2–C1 · 20 Min.",
-            "Gemischtes Zusatztraining · alle Niveaus · 20 Min."};
+            "Test 5 · Forumsbeitrag B2-Beruf · 20 Min.",
+            "Test 6 · Beschwerde-E-Mail B2-Beruf · 20 Min.",
+            "Test 7 · Gemischtes Zusatztraining · 20 Min."};
         Spinner pick=new Spinner(this);
         ArrayAdapter<String> adapter=new ArrayAdapter<String>(this,android.R.layout.simple_spinner_item,choices){
             @Override public View getView(int position,View convert,android.view.ViewGroup parent){
@@ -217,6 +230,10 @@ public class QuickTrainingActivity extends Activity {
         String lvl=c.optString("level", "").trim();
         if(!lvl.matches("A1|A2|B1|B2|C1"))return false;
         int level=rank(lvl);
+        String exam=c.optString("exam","");
+        if(n==5)return "forum".equals(exam);
+        if(n==6)return "email".equals(exam);
+        if(!exam.isEmpty())return false; // exam-specific texts never leak into normal tests
         if(n==1)return level<=2;
         if(n==2)return level>=1 && level<=2;
         if(n==3)return level>=2 && level<=3;
@@ -404,7 +421,8 @@ public class QuickTrainingActivity extends Activity {
     private int calculateBaseSeconds(JSONObject c){
         // Time increases with sentence length and level, then is clamped.
         int level=rank(c.optString("level"));int words=c.optString("model").trim().split("\\s+").length;
-        return Math.min(55,10+level*5+Math.max(0,words-4)*2);
+        if(freeMode)return Math.min(110,Math.max(55,35+level*12+Math.max(0,words-5)*2));
+        return Math.min(65,10+level*5+Math.max(0,words-4)*2);
     }
     private void nextQuestion(){
         if(finished)return;
@@ -427,19 +445,25 @@ public class QuickTrainingActivity extends Activity {
         if(recentIds.size()>3)recentIds.remove(0);
         expected=card().optString("model");
         withModel=adaptive.needsModel(currentId);
+        // Model -> exact independent recall -> later an independent sentence on the same rule.
+        // DTB Forumsbeitrag / E-Mail remain deliberately exact Redemittel recall.
+        freeMode=(testNumber!=5 && testNumber!=6) && !withModel &&
+            adaptive.state(currentId).independent>0;
         questionStartAt=SystemClock.elapsedRealtime();
         baseSeconds=calculateBaseSeconds(card());
         bonusSeconds=0;highWater=0;lastBeep=-1;assisted=false;questionEnded=false;
         makeScreen();
-        compactLabel("TEST "+testNumber+" / "+testCount+"   •   "+testLevelName()+"   •   "+(testNumber==1?"5":"20")+" Min.",17,colorForTest());
+        compactLabel("TEST "+testNumber+"   •   "+testLevelName()+"   •   "+(testNumber==1?"5":"20")+" Min.",17,colorForTest());
         int due=adaptive.dueCount(testCards);
         compactLabel("🧠 Wiederholen: "+due+"  •  Gezieltes Lernen",13,MUTED);
         clock=compactLabel("⏱ Training  •  "+fmt(remainingSession),17,GOLD);
         questionClock=label("⏳ Antwortzeit  "+baseSeconds+" s",18,WHITE);
         streakLabel=compactLabel("Aufgabe "+(questionIndex+1)+"  •  Richtig: "+correctCount+"  •  Ohne Hilfe: "+cleanCount,14,MUTED);
-        label("📘 "+card().optString("title").replace("prezent","Präsens").replace("trecut","Vergangenheit"),20,WHITE);
-        compactLabel(withModel?"Neue Aufgabe: Schreibe die graue Vorlage ab. Danach übst du ohne Vorlage.":"Schreibe den Satz aus dem Gedächtnis. Tippe auf 💡, wenn du Hilfe brauchst.",15,MUTED);
-        if(!withModel){
+        label("📘 "+(freeMode?FreeSentenceChecker.prompt(card()):card().optString("title").replace("prezent","Präsens").replace("trecut","Vergangenheit")),20,WHITE);
+        compactLabel(freeMode?"Freie Satzbildung: Deine eigene Formulierung zählt. Du musst nicht den Mustersatz wiederholen.":
+            withModel?"Neue Aufgabe: Schreibe die graue Vorlage ab. Danach übst du ohne Vorlage.":
+            "Schreibe den Satz aus dem Gedächtnis. Tippe auf 💡, wenn du Hilfe brauchst.",15,MUTED);
+        if(!withModel && !freeMode){
             String[] words=expected.trim().split("\\s+");
             label("Startwort: "+(words.length>0?words[0]:"–")+"  ·  "+words.length+" Wörter",14,ACCENT);
         }
@@ -450,8 +474,10 @@ public class QuickTrainingActivity extends Activity {
         painted.setGravity(Gravity.TOP|Gravity.START);painted.setPadding(0,12,0,16);
         painted.setMinLines(3);painted.setTextColor(MUTED);
         frame.addView(painted,new FrameLayout.LayoutParams(-1,-2));
+        if(freeMode)painted.setVisibility(View.GONE);
         input=new EditText(this);input.setTextSize(22);input.setTypeface(Typeface.DEFAULT);
-        input.setTextColor(Color.TRANSPARENT);input.setHint("");input.setMinLines(3);input.setSingleLine(false);
+        input.setTextColor(freeMode?WHITE:Color.TRANSPARENT);
+        input.setHint(freeMode?"Schreibe deinen eigenen Satz …":"");input.setMinLines(3);input.setSingleLine(false);
         input.setGravity(Gravity.TOP|Gravity.START);input.setPadding(0,12,0,16);
         input.setInputType(android.text.InputType.TYPE_CLASS_TEXT|android.text.InputType.TYPE_TEXT_FLAG_MULTI_LINE|
                 android.text.InputType.TYPE_TEXT_FLAG_NO_SUGGESTIONS);
@@ -471,7 +497,7 @@ public class QuickTrainingActivity extends Activity {
         input.addTextChangedListener(new TextWatcher(){
             public void beforeTextChanged(CharSequence s,int st,int cnt,int after){}
             public void onTextChanged(CharSequence s,int st,int before,int cnt){
-                updateLetters(s.toString());
+                if(!freeMode)updateLetters(s.toString());
                 // Do not beep on deletion, programmatic changes or pasted passages.
                 if(cnt==1 && before==0 && input!=null && input.hasFocus())typingTick();
                 // No scrolling on every character: doing so bounces on some OEM keyboards.
@@ -485,7 +511,7 @@ public class QuickTrainingActivity extends Activity {
         helpLabel=label("",15,GOLD);helpLabel.setVisibility(View.GONE);
         feedback=label("",17,GOLD);feedback.setVisibility(View.GONE);
         check=button("✓ Satz prüfen",v->verify());
-        updateLetters("");
+        if(!freeMode)updateLetters("");
         if(sessionStarted && !manuallyStopped)runQuestionTimer();
     }
     /** Scrolls the active answer above the software keyboard without moving the fixed header. */
@@ -502,7 +528,9 @@ public class QuickTrainingActivity extends Activity {
     }
 
     private String testLevelName(){
-        switch(testNumber){case 1:return "Aufwärmen · A1–B1";case 2:return "A2–B1";case 3:return "B1–B2";case 4:return "B2–C1";default:return "Gemischte Wiederholung";}
+        switch(testNumber){case 1:return "Aufwärmen · A1–B1";case 2:return "A2–B1";case 3:return "B1–B2";
+            case 4:return "B2–C1";case 5:return "Forum B2-Beruf";case 6:return "E-Mail B2-Beruf";
+            default:return "Gemischte Wiederholung";}
     }
     private void toggleStop(){
         if(finished)return;
@@ -611,6 +639,10 @@ public class QuickTrainingActivity extends Activity {
     private void showHelp(){
         if(questionEnded||finished||input==null||manuallyStopped)return;
         assisted=true;
+        if(freeMode){
+            helpLabel.setText("💡 Geprüftes Beispiel: "+expected+"\nSchreibe anschließend einen eigenen Satz.");
+            helpLabel.setVisibility(View.VISIBLE);return;
+        }
         int p=prefix(input.getText().toString());
         if(p>=expected.length()){helpLabel.setText("Der Satz ist vollständig.");}
         else {char ch=expected.charAt(p);helpLabel.setText("💡 Nächster Buchstabe: "+(ch==' '?'␣':ch));}
@@ -626,7 +658,38 @@ public class QuickTrainingActivity extends Activity {
         if(questionEnded||finished||manuallyStopped)return;
         String answer=input.getText().toString();
         if(answer.trim().isEmpty()){Toast.makeText(this,"Bitte schreibe zuerst einen Satz.",Toast.LENGTH_SHORT).show();return;}
+        if(freeMode){
+            FreeSentenceChecker.Result result=FreeSentenceChecker.check(card(),answer,cards);
+            if(result.state==FreeSentenceChecker.INVALID){
+                Toast.makeText(this,result.message,Toast.LENGTH_LONG).show();return;
+            }
+            if(result.state==FreeSentenceChecker.UNCERTAIN){unverifiedFreeAnswer(answer,result.message);return;}
+            // A verified alternative counts; never compare it with the original example.
+            endQuestion(true,false);return;
+        }
         endQuestion(accepted(answer),false);
+    }
+    private void unverifiedFreeAnswer(String answer,String reason){
+        questionEnded=true;
+        if(perQuestionTimer!=null)perQuestionTimer.cancel();
+        if(input!=null){
+            android.view.inputmethod.InputMethodManager ime=(android.view.inputmethod.InputMethodManager)
+                getSystemService(Context.INPUT_METHOD_SERVICE);
+            if(ime!=null)ime.hideSoftInputFromWindow(input.getWindowToken(),0);
+            input.setEnabled(false);
+        }
+        if(help!=null)help.setEnabled(false);
+        if(check!=null)check.setEnabled(false);
+        feedback.setText("◌ Zur Prüfung vorgemerkt (ohne Punktabzug).\n"+reason+
+            "\nDein Satz: "+answer+"\nBeispiel zum Vergleichen: "+expected);
+        feedback.setTextColor(GOLD);feedback.setVisibility(View.VISIBLE);
+        // Store uncertain answers without inflating success metrics or repeating them immediately.
+        getSharedPreferences(FREE_PROGRESS,MODE_PRIVATE).edit().putString(
+            "unverified."+System.currentTimeMillis(),FreeSentenceChecker.skill(card())+" | "+answer).apply();
+        testCards.remove(activeCard); // revisit during a later training session, not after three questions
+        TextView ro=label("",15,GREEN);
+        OfflineRomanianTranslator.afterAnswerInto(this,answer,"",ro,"Dein Satz (automatisch)");
+        button("Weiter →",v->{questionIndex++;nextQuestion();});
     }
     private void timeout(){if(!questionEnded&&!finished)endQuestion(false,true);}
     private void endQuestion(boolean ok,boolean timedOut){
@@ -638,10 +701,19 @@ public class QuickTrainingActivity extends Activity {
         }
         if(input!=null)input.setEnabled(false);if(help!=null)help.setEnabled(false);if(check!=null)check.setEnabled(false);
         String id=card().optString("id");
+        String answerText=input==null?"":input.getText().toString();
         adaptive.record(id,ok,assisted,withModel,timedOut,
                 (int)((SystemClock.elapsedRealtime()-questionStartAt)/1000L),
-                input==null?"":input.getText().toString(),expected,card().optString("title"),card().optString("level"));
+                answerText,freeMode?answerText:expected,card().optString("title"),card().optString("level"));
         String phraseForTranslation="";
+        if(testNumber!=5 && testNumber!=6){
+            String skill=FreeSentenceChecker.skill(card());
+            if(!skill.isEmpty()){
+                SharedPreferences sp=getSharedPreferences(FREE_PROGRESS,MODE_PRIVATE);
+                String key="skill."+skill+"."+(ok && !withModel && !assisted?"independent":ok?"guided":"missed");
+                sp.edit().putInt(key,sp.getInt(key,0)+1).apply();
+            }
+        }
         if(ok){
             correctCount++;playFeedback(true);if(!assisted&&!withModel){cleanCount++;progress.edit().putInt("clean_"+id,progress.getInt("clean_"+id,0)+1).apply();}
             progress.edit().putInt("ok_"+id,progress.getInt("ok_"+id,0)+1).apply();
@@ -682,8 +754,8 @@ public class QuickTrainingActivity extends Activity {
         // appending two identical status messages in the main feedback block.
         TextView sentenceRo=label("",15,GREEN);
         TextView spokenRo=label("",15,MUTED);
-        OfflineRomanianTranslator.afterAnswerInto(this,expected,
-                card().optString("translation",""),sentenceRo,"Satz");
+        OfflineRomanianTranslator.afterAnswerInto(this,freeMode?answerText:expected,
+                freeMode?"":card().optString("translation",""),sentenceRo,"Satz");
         OfflineRomanianTranslator.afterAnswerInto(this,phraseForTranslation,
                 "",spokenRo,"Spruch");
         button("Weiter →",v->{questionIndex++;nextQuestion();});
@@ -765,7 +837,7 @@ public class QuickTrainingActivity extends Activity {
             speak("Fantastisch! Du hast es geschafft!");
         }
         button("☰ Menü",v->startActivity(new Intent(this,LearningActivity.class)));
-        button(testNumber<testCount?"Nächsten Test starten →":"Zusatztraining starten →",v->{startActivity(new Intent(this,QuickTrainingActivity.class));finish();});
+        button("Neuen Test wählen →",v->{startActivity(new Intent(this,QuickTrainingActivity.class));finish();});
     }
     private class CelebrationView extends View{
         private final Paint paint=new Paint(3);private final int[] colors={GOLD,GREEN,RED,Color.CYAN,Color.MAGENTA};
