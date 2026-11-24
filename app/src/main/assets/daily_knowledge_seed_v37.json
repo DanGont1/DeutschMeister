@@ -1,0 +1,3541 @@
+{
+  "schema": 2,
+  "entries": [
+    {
+      "term": "Unterlagen",
+      "level": "B2",
+      "topic": "Beruf / Redemittel",
+      "example": "Die Unterlagen werden heute geprüft.",
+      "translation": "Documentele sunt verificate astăzi.",
+      "lesson_id": "G022"
+    },
+    {
+      "term": "geprüft",
+      "level": "B2",
+      "topic": "Beruf / Redemittel",
+      "example": "Die Unterlagen werden heute geprüft.",
+      "translation": "Documentele sunt verificate astăzi.",
+      "lesson_id": "G022"
+    },
+    {
+      "term": "Lieferung",
+      "level": "B2",
+      "topic": "Beruf / Redemittel",
+      "example": "Die Lieferung wurde gestern verschickt.",
+      "translation": "Livrarea a fost trimisă ieri.",
+      "lesson_id": "G023"
+    },
+    {
+      "term": "verschickt",
+      "level": "B2",
+      "topic": "Beruf / Redemittel",
+      "example": "Die Lieferung wurde gestern verschickt.",
+      "translation": "Livrarea a fost trimisă ieri.",
+      "lesson_id": "G023"
+    },
+    {
+      "term": "hätte",
+      "level": "B2",
+      "topic": "Beruf / Redemittel",
+      "example": "Wenn ich mehr Zeit hätte, würde ich mehr lesen.",
+      "translation": "Dacă aș avea mai mult timp, aș citi mai mult.",
+      "lesson_id": "G024"
+    },
+    {
+      "term": "würde",
+      "level": "B2",
+      "topic": "Beruf / Redemittel",
+      "example": "Wenn ich mehr Zeit hätte, würde ich mehr lesen.",
+      "translation": "Dacă aș avea mai mult timp, aș citi mai mult.",
+      "lesson_id": "G024"
+    },
+    {
+      "term": "sowohl",
+      "level": "B2",
+      "topic": "Beruf / Redemittel",
+      "example": "Der Kurs ist sowohl praktisch als auch interessant.",
+      "translation": "Cursul este atât practic, cât și interesant.",
+      "lesson_id": "G025"
+    },
+    {
+      "term": "einerseits",
+      "level": "B2",
+      "topic": "Beruf / Redemittel",
+      "example": "Einerseits spare ich Zeit, andererseits fehlt der Kontakt.",
+      "translation": "Pe de o parte economisesc timp, pe de altă parte lipsește contactul.",
+      "lesson_id": "G026"
+    },
+    {
+      "term": "andererseits",
+      "level": "B2",
+      "topic": "Beruf / Redemittel",
+      "example": "Einerseits spare ich Zeit, andererseits fehlt der Kontakt.",
+      "translation": "Pe de o parte economisesc timp, pe de altă parte lipsește contactul.",
+      "lesson_id": "G026"
+    },
+    {
+      "term": "sprechen",
+      "level": "B2",
+      "topic": "Beruf / Redemittel",
+      "example": "Ich übe täglich, um besser Deutsch zu sprechen.",
+      "translation": "Exersez zilnic pentru a vorbi germană mai bine.",
+      "lesson_id": "G028"
+    },
+    {
+      "term": "indem",
+      "level": "B2",
+      "topic": "Beruf / Redemittel",
+      "example": "Ich verbessere mein Deutsch, indem ich täglich lese.",
+      "translation": "Îmi îmbunătățesc germana citind zilnic.",
+      "lesson_id": "G029"
+    },
+    {
+      "term": "Vorteil",
+      "level": "B2",
+      "topic": "Beruf / Redemittel",
+      "example": "Ein Vorteil besteht darin, dass man Zeit spart.",
+      "translation": "Un avantaj este că se economisește timp.",
+      "lesson_id": "Q009"
+    },
+    {
+      "term": "Nachteil",
+      "level": "B2",
+      "topic": "Beruf / Redemittel",
+      "example": "Ein Nachteil ist, dass man weniger Freizeit hat.",
+      "translation": "Un dezavantaj este că ai mai puțin timp liber.",
+      "lesson_id": "Q010"
+    },
+    {
+      "term": "sinnvoll",
+      "level": "B2",
+      "topic": "Beruf / Redemittel",
+      "example": "Meiner Meinung nach sind flexible Arbeitszeiten sinnvoll.",
+      "translation": "După părerea mea, programul flexibil este util.",
+      "lesson_id": "Q011"
+    },
+    {
+      "term": "Arbeitszeiten",
+      "level": "B2",
+      "topic": "Beruf / Redemittel",
+      "example": "Meiner Meinung nach sind flexible Arbeitszeiten sinnvoll.",
+      "translation": "După părerea mea, programul flexibil este util.",
+      "lesson_id": "Q011"
+    },
+    {
+      "term": "Homeoffice",
+      "level": "B2",
+      "topic": "Beruf / Redemittel",
+      "example": "Meiner Meinung nach ist Homeoffice sinnvoll.",
+      "translation": "După părerea mea, munca de acasă este utilă.",
+      "lesson_id": "F001"
+    },
+    {
+      "term": "Weiterbildungen",
+      "level": "B2",
+      "topic": "Beruf / Redemittel",
+      "example": "Meiner Meinung nach sind Weiterbildungen wichtig.",
+      "translation": "După părerea mea, cursurile de perfecționare sunt importante.",
+      "lesson_id": "F003"
+    },
+    {
+      "term": "wichtig",
+      "level": "B2",
+      "topic": "Beruf / Redemittel",
+      "example": "Meiner Meinung nach sind Weiterbildungen wichtig.",
+      "translation": "După părerea mea, cursurile de perfecționare sunt importante.",
+      "lesson_id": "F003"
+    },
+    {
+      "term": "notwendig",
+      "level": "B2",
+      "topic": "Beruf / Redemittel",
+      "example": "Meiner Meinung nach sind regelmäßige Pausen notwendig.",
+      "translation": "După părerea mea, pauzele regulate sunt necesare.",
+      "lesson_id": "F004"
+    },
+    {
+      "term": "gegenseitig",
+      "level": "B2",
+      "topic": "Beruf / Redemittel",
+      "example": "Ein Vorteil besteht darin, dass wir uns gegenseitig helfen.",
+      "translation": "Un avantaj este că ne ajutăm reciproc.",
+      "lesson_id": "F008"
+    },
+    {
+      "term": "Mitarbeiter",
+      "level": "B2",
+      "topic": "Beruf / Redemittel",
+      "example": "Ein Vorteil besteht darin, dass Mitarbeiter flexibler planen können.",
+      "translation": "Un avantaj este că angajații pot planifica mai flexibil.",
+      "lesson_id": "F009"
+    },
+    {
+      "term": "Kollegen",
+      "level": "B2",
+      "topic": "Beruf / Redemittel",
+      "example": "Ein Nachteil ist, dass der Kontakt zu Kollegen fehlt.",
+      "translation": "Un dezavantaj este că lipsește contactul cu colegii.",
+      "lesson_id": "F011"
+    },
+    {
+      "term": "Weiterbildung",
+      "level": "B2",
+      "topic": "Beruf / Redemittel",
+      "example": "Abschließend lässt sich sagen, dass Weiterbildung wichtig ist.",
+      "translation": "În concluzie, perfecționarea profesională este importantă.",
+      "lesson_id": "F017"
+    },
+    {
+      "term": "Rechnung",
+      "level": "B2",
+      "topic": "Beruf / Redemittel",
+      "example": "Wir möchten uns für die fehlerhafte Rechnung entschuldigen.",
+      "translation": "Dorim să ne cerem scuze pentru factura greșită.",
+      "lesson_id": "E023"
+    },
+    {
+      "term": "Termin",
+      "level": "B2",
+      "topic": "Beruf / Redemittel",
+      "example": "Wir bieten Ihnen einen neuen Termin an.",
+      "translation": "Vă oferim o nouă programare.",
+      "lesson_id": "E028"
+    },
+    {
+      "term": "Rückmeldung",
+      "level": "B2",
+      "topic": "Beruf / Redemittel",
+      "example": "Vielen Dank für Ihre Rückmeldung.",
+      "translation": "Vă mulțumim pentru răspuns.",
+      "lesson_id": "E034"
+    },
+    {
+      "term": "Beschwerde",
+      "level": "B2",
+      "topic": "Beruf / Redemittel",
+      "example": "Wir werden Ihre Beschwerde überprüfen.",
+      "translation": "Vom verifica reclamația dumneavoastră.",
+      "lesson_id": "E039"
+    },
+    {
+      "term": "berücksichtigen",
+      "level": "B2",
+      "topic": "Beruf / Redemittel",
+      "example": "Wir berücksichtigen Ihre Wünsche.",
+      "translation": "a lua în considerare",
+      "lesson_id": "NEWKB0112"
+    },
+    {
+      "term": "gewährleisten",
+      "level": "B2",
+      "topic": "Beruf / Redemittel",
+      "example": "Wir gewährleisten eine sorgfältige Bearbeitung.",
+      "translation": "a garanta / a asigura",
+      "lesson_id": "NEWKB0113"
+    },
+    {
+      "term": "erstatten",
+      "level": "B2",
+      "topic": "Beruf / Redemittel",
+      "example": "Wir erstatten Ihnen den Betrag.",
+      "translation": "a rambursa",
+      "lesson_id": "NEWKB0117"
+    },
+    {
+      "term": "Frist",
+      "level": "B2",
+      "topic": "Beruf / Redemittel",
+      "example": "Wir müssen die Frist einhalten.",
+      "translation": "a respecta",
+      "lesson_id": "NEWKB0121"
+    },
+    {
+      "term": "Unannehmlichkeiten",
+      "level": "B2",
+      "topic": "Beruf / Redemittel",
+      "example": "Wir entschuldigen uns für die Unannehmlichkeiten.",
+      "translation": "neplăcerea / inconvenientul",
+      "lesson_id": "NEWKB0152"
+    },
+    {
+      "term": "bedauern",
+      "level": "B2",
+      "topic": "Beruf / Redemittel",
+      "example": "Wir bedauern die Verzögerung.",
+      "translation": "întârzierea",
+      "lesson_id": "NEWKB0153"
+    },
+    {
+      "term": "innerhalb",
+      "level": "B2",
+      "topic": "Beruf / Redemittel",
+      "example": "Die Erstattung erfolgt innerhalb von sieben Tagen.",
+      "translation": "rambursarea",
+      "lesson_id": "NEWKB0154"
+    },
+    {
+      "term": "erhalten",
+      "level": "B2",
+      "topic": "Beruf / Redemittel",
+      "example": "Wir haben Ihre Beschwerde erhalten.",
+      "translation": "reclamația",
+      "lesson_id": "NEWKB0155"
+    },
+    {
+      "term": "Umsetzung",
+      "level": "B2",
+      "topic": "Beruf / Redemittel",
+      "example": "Die Umsetzung dauert zwei Wochen.",
+      "translation": "implementarea",
+      "lesson_id": "NEWKB0157"
+    },
+    {
+      "term": "Belastung",
+      "level": "B2",
+      "topic": "Beruf / Redemittel",
+      "example": "Die Belastung für das Team ist hoch.",
+      "translation": "solicitarea / povara",
+      "lesson_id": "NEWKB0158"
+    },
+    {
+      "term": "Vereinbarung",
+      "level": "B2",
+      "topic": "Beruf / Redemittel",
+      "example": "Die Vereinbarung gilt ab Montag.",
+      "translation": "acordul",
+      "lesson_id": "NEWKB0159"
+    },
+    {
+      "term": "Voraussetzung",
+      "level": "B2",
+      "topic": "Beruf / Redemittel",
+      "example": "Eine Voraussetzung ist die Zustimmung des Teams.",
+      "translation": "premisa / condiția",
+      "lesson_id": "NEWKB0161"
+    },
+    {
+      "term": "Einführung",
+      "level": "C1",
+      "topic": "Beruf / Redemittel",
+      "example": "Die Einführung neuer Regeln erfordert Zeit.",
+      "translation": "Introducerea unor reguli noi necesită timp.",
+      "lesson_id": "G030"
+    },
+    {
+      "term": "Nachteile",
+      "level": "C1",
+      "topic": "Beruf / Redemittel",
+      "example": "Wir wägen die Vor- und Nachteile ab.",
+      "translation": "a cântări / a evalua",
+      "lesson_id": "NEWKB0124"
+    },
+    {
+      "term": "Entscheidung",
+      "level": "C1",
+      "topic": "Beruf / Redemittel",
+      "example": "Ich kann Ihre Entscheidung nachvollziehen.",
+      "translation": "a înțelege raționamentul",
+      "lesson_id": "NEWKB0125"
+    },
+    {
+      "term": "Entwicklung",
+      "level": "C1",
+      "topic": "Beruf / Redemittel",
+      "example": "Wir treiben die Entwicklung voran.",
+      "translation": "a impulsiona",
+      "lesson_id": "NEWKB0127"
+    },
+    {
+      "term": "Zusammenhang",
+      "level": "C1",
+      "topic": "Beruf / Redemittel",
+      "example": "Das Beispiel verdeutlicht den Zusammenhang.",
+      "translation": "a clarifica / a evidenția",
+      "lesson_id": "NEWKB0129"
+    },
+    {
+      "term": "erforderlich",
+      "level": "C1",
+      "topic": "Beruf / Redemittel",
+      "example": "Eine sorgfältige Abwägung ist erforderlich.",
+      "translation": "evaluarea comparativă",
+      "lesson_id": "NEWKB0162"
+    },
+    {
+      "term": "erheblich",
+      "level": "C1",
+      "topic": "Beruf / Redemittel",
+      "example": "Die Tragweite der Entscheidung ist erheblich.",
+      "translation": "amploarea / implicațiile",
+      "lesson_id": "NEWKB0164"
+    },
+    {
+      "term": "obwohl",
+      "level": "B1",
+      "topic": "Grammatik / Alltag",
+      "example": "Obwohl ich müde bin, lerne ich weiter.",
+      "translation": "Deși sunt obosit, continui să învăț.",
+      "lesson_id": "G015"
+    },
+    {
+      "term": "vermeiden",
+      "level": "B1",
+      "topic": "Grammatik / Alltag",
+      "example": "Wir möchten Fehler vermeiden.",
+      "translation": "a evita",
+      "lesson_id": "NEWKB0103"
+    },
+    {
+      "term": "Verantwortung",
+      "level": "B1",
+      "topic": "Grammatik / Alltag",
+      "example": "Ich übernehme gern Verantwortung.",
+      "translation": "responsabilitatea",
+      "lesson_id": "NEWKB0145"
+    },
+    {
+      "term": "gemeinsam",
+      "level": "B1",
+      "topic": "Grammatik / Alltag",
+      "example": "Wir suchen gemeinsam eine Lösung.",
+      "translation": "soluția",
+      "lesson_id": "NEWKB0150"
+    },
+    {
+      "term": "Lösung",
+      "level": "B1",
+      "topic": "Grammatik / Alltag",
+      "example": "Wir suchen gemeinsam eine Lösung.",
+      "translation": "soluția",
+      "lesson_id": "NEWKB0150"
+    },
+    {
+      "term": "erklären",
+      "level": "A2",
+      "topic": "Grammatik / Alltag",
+      "example": "Können Sie mir das bitte erklären?",
+      "translation": "a explica",
+      "lesson_id": "NEWKB0095"
+    },
+    {
+      "term": "vereinbaren",
+      "level": "A2",
+      "topic": "Grammatik / Alltag",
+      "example": "Wir vereinbaren einen Termin.",
+      "translation": "a stabili",
+      "lesson_id": "NEWKB0100"
+    },
+    {
+      "term": "Erfahrung",
+      "level": "A2",
+      "topic": "Grammatik / Alltag",
+      "example": "Ich habe Erfahrung im Bauwesen.",
+      "translation": "experiența",
+      "lesson_id": "NEWKB0138"
+    },
+    {
+      "term": "Bewerbung",
+      "level": "A2",
+      "topic": "Grammatik / Alltag",
+      "example": "Ich schicke meine Bewerbung heute ab.",
+      "translation": "candidatura",
+      "lesson_id": "NEWKB0142"
+    },
+    {
+      "term": "teilnehmen",
+      "level": "A2",
+      "topic": "Grammatik / Alltag",
+      "example": "Ich möchte an einer Weiterbildung teilnehmen.",
+      "translation": "formarea continuă",
+      "lesson_id": "NEWKB0143"
+    },
+    {
+      "term": "Kontakt",
+      "level": "B2",
+      "topic": "Beruf / Wortschatz",
+      "example": "Einerseits spare ich Zeit, andererseits fehlt der Kontakt.",
+      "translation": "Pe de o parte economisesc timp, pe de altă parte lipsește contactul.",
+      "lesson_id": "G026"
+    },
+    {
+      "term": "Deutsch",
+      "level": "B2",
+      "topic": "Beruf / Wortschatz",
+      "example": "Ich übe täglich, um besser Deutsch zu sprechen.",
+      "translation": "Exersez zilnic pentru a vorbi germană mai bine.",
+      "lesson_id": "G028"
+    },
+    {
+      "term": "Regeln",
+      "level": "C1",
+      "topic": "Beruf / Wortschatz",
+      "example": "Die Einführung neuer Regeln erfordert Zeit.",
+      "translation": "Introducerea unor reguli noi necesită timp.",
+      "lesson_id": "G030"
+    },
+    {
+      "term": "Besprechung",
+      "level": "C1",
+      "topic": "Beruf / Wortschatz",
+      "example": "Der Chef sagt, die Besprechung beginne um zehn Uhr.",
+      "translation": "Șeful spune că ședința începe la ora zece.",
+      "lesson_id": "G032"
+    },
+    {
+      "term": "Ungeachtet",
+      "level": "C1",
+      "topic": "Beruf / Wortschatz",
+      "example": "Ungeachtet der Schwierigkeiten setzen wir das Projekt fort.",
+      "translation": "În ciuda dificultăților, continuăm proiectul.",
+      "lesson_id": "G033"
+    },
+    {
+      "term": "Schwierigkeiten",
+      "level": "C1",
+      "topic": "Beruf / Wortschatz",
+      "example": "Ungeachtet der Schwierigkeiten setzen wir das Projekt fort.",
+      "translation": "În ciuda dificultăților, continuăm proiectul.",
+      "lesson_id": "G033"
+    },
+    {
+      "term": "Projekt",
+      "level": "C1",
+      "topic": "Beruf / Wortschatz",
+      "example": "Ungeachtet der Schwierigkeiten setzen wir das Projekt fort.",
+      "translation": "În ciuda dificultăților, continuăm proiectul.",
+      "lesson_id": "G033"
+    },
+    {
+      "term": "Anbetracht",
+      "level": "C1",
+      "topic": "Beruf / Wortschatz",
+      "example": "In Anbetracht der Lage müssen wir schnell handeln.",
+      "translation": "Având în vedere situația, trebuie să acționăm repede.",
+      "lesson_id": "G034"
+    },
+    {
+      "term": "Problem",
+      "level": "C1",
+      "topic": "Beruf / Wortschatz",
+      "example": "Das Problem lässt sich leicht lösen.",
+      "translation": "Problema se poate rezolva ușor.",
+      "lesson_id": "G035"
+    },
+    {
+      "term": "Freizeit",
+      "level": "B2",
+      "topic": "Beruf / Wortschatz",
+      "example": "Ein Nachteil ist, dass man weniger Freizeit hat.",
+      "translation": "Un dezavantaj este că ai mai puțin timp liber.",
+      "lesson_id": "Q010"
+    },
+    {
+      "term": "Meiner",
+      "level": "B2",
+      "topic": "Beruf / Wortschatz",
+      "example": "Meiner Meinung nach sind flexible Arbeitszeiten sinnvoll.",
+      "translation": "După părerea mea, programul flexibil este util.",
+      "lesson_id": "Q011"
+    },
+    {
+      "term": "Meinung",
+      "level": "B2",
+      "topic": "Beruf / Wortschatz",
+      "example": "Meiner Meinung nach sind flexible Arbeitszeiten sinnvoll.",
+      "translation": "După părerea mea, programul flexibil este util.",
+      "lesson_id": "Q011"
+    },
+    {
+      "term": "Beteiligten",
+      "level": "B2",
+      "topic": "Beruf / Wortschatz",
+      "example": "Ich würde zunächst mit den Beteiligten sprechen.",
+      "translation": "Aș vorbi mai întâi cu persoanele implicate.",
+      "lesson_id": "Q012"
+    },
+    {
+      "term": "Pausen",
+      "level": "B2",
+      "topic": "Beruf / Wortschatz",
+      "example": "Meiner Meinung nach sind regelmäßige Pausen notwendig.",
+      "translation": "După părerea mea, pauzele regulate sunt necesare.",
+      "lesson_id": "F004"
+    },
+    {
+      "term": "Teamarbeit",
+      "level": "B2",
+      "topic": "Beruf / Wortschatz",
+      "example": "Meiner Meinung nach ist Teamarbeit sehr wichtig.",
+      "translation": "După părerea mea, munca în echipă este foarte importantă.",
+      "lesson_id": "F005"
+    },
+    {
+      "term": "Fahrten",
+      "level": "B2",
+      "topic": "Beruf / Wortschatz",
+      "example": "Ein Vorteil besteht darin, dass lange Fahrten entfallen.",
+      "translation": "Un avantaj este că dispar deplasările lungi.",
+      "lesson_id": "F010"
+    },
+    {
+      "term": "Planung",
+      "level": "B2",
+      "topic": "Beruf / Wortschatz",
+      "example": "Ein Nachteil ist, dass die Planung schwieriger wird.",
+      "translation": "Un dezavantaj este că planificarea devine mai dificilă.",
+      "lesson_id": "F013"
+    },
+    {
+      "term": "Gespräche",
+      "level": "B2",
+      "topic": "Beruf / Wortschatz",
+      "example": "Ein Nachteil ist, dass persönliche Gespräche fehlen.",
+      "translation": "Un dezavantaj este că lipsesc discuțiile personale.",
+      "lesson_id": "F014"
+    },
+    {
+      "term": "Erholung",
+      "level": "B2",
+      "topic": "Beruf / Wortschatz",
+      "example": "Ein Nachteil ist, dass die Erholung nicht ausreicht.",
+      "translation": "Un dezavantaj este că odihna nu este suficientă.",
+      "lesson_id": "F015"
+    },
+    {
+      "term": "Abschließend",
+      "level": "B2",
+      "topic": "Beruf / Wortschatz",
+      "example": "Abschließend lässt sich sagen, dass Homeoffice viele Vorteile bietet.",
+      "translation": "În concluzie, munca de acasă oferă multe avantaje.",
+      "lesson_id": "F016"
+    },
+    {
+      "term": "Vorteile",
+      "level": "B2",
+      "topic": "Beruf / Wortschatz",
+      "example": "Abschließend lässt sich sagen, dass Homeoffice viele Vorteile bietet.",
+      "translation": "În concluzie, munca de acasă oferă multe avantaje.",
+      "lesson_id": "F016"
+    },
+    {
+      "term": "Zeiten",
+      "level": "B2",
+      "topic": "Beruf / Wortschatz",
+      "example": "Abschließend lässt sich sagen, dass flexible Zeiten sinnvoll sind.",
+      "translation": "În concluzie, programul flexibil este util.",
+      "lesson_id": "F020"
+    },
+    {
+      "term": "Wartezeit",
+      "level": "B2",
+      "topic": "Beruf / Wortschatz",
+      "example": "Wir möchten uns für die lange Wartezeit entschuldigen.",
+      "translation": "Dorim să ne cerem scuze pentru timpul lung de așteptare.",
+      "lesson_id": "E022"
+    },
+    {
+      "term": "Missverständnis",
+      "level": "B2",
+      "topic": "Beruf / Wortschatz",
+      "example": "Wir möchten uns für das Missverständnis entschuldigen.",
+      "translation": "Dorim să ne cerem scuze pentru neînțelegere.",
+      "lesson_id": "E025"
+    },
+    {
+      "term": "Ersatz",
+      "level": "B2",
+      "topic": "Beruf / Wortschatz",
+      "example": "Wir bieten Ihnen einen Ersatz an.",
+      "translation": "Vă oferim un produs de schimb.",
+      "lesson_id": "E026"
+    },
+    {
+      "term": "Rabatt",
+      "level": "B2",
+      "topic": "Beruf / Wortschatz",
+      "example": "Wir bieten Ihnen einen Rabatt an.",
+      "translation": "Vă oferim o reducere.",
+      "lesson_id": "E027"
+    },
+    {
+      "term": "Gutschrift",
+      "level": "B2",
+      "topic": "Beruf / Wortschatz",
+      "example": "Wir bieten Ihnen eine Gutschrift an.",
+      "translation": "Vă oferim un credit pe factură.",
+      "lesson_id": "E029"
+    },
+    {
+      "term": "Vielen",
+      "level": "B2",
+      "topic": "Beruf / Wortschatz",
+      "example": "Vielen Dank für Ihre Nachricht.",
+      "translation": "Vă mulțumim pentru mesaj.",
+      "lesson_id": "E031"
+    },
+    {
+      "term": "Nachricht",
+      "level": "B2",
+      "topic": "Beruf / Wortschatz",
+      "example": "Vielen Dank für Ihre Nachricht.",
+      "translation": "Vă mulțumim pentru mesaj.",
+      "lesson_id": "E031"
+    },
+    {
+      "term": "Hinweis",
+      "level": "B2",
+      "topic": "Beruf / Wortschatz",
+      "example": "Vielen Dank für Ihren Hinweis.",
+      "translation": "Vă mulțumim pentru observație.",
+      "lesson_id": "E032"
+    },
+    {
+      "term": "Geduld",
+      "level": "B2",
+      "topic": "Beruf / Wortschatz",
+      "example": "Vielen Dank für Ihre Geduld.",
+      "translation": "Vă mulțumim pentru răbdare.",
+      "lesson_id": "E033"
+    },
+    {
+      "term": "Verständnis",
+      "level": "B2",
+      "topic": "Beruf / Wortschatz",
+      "example": "Vielen Dank für Ihr Verständnis.",
+      "translation": "Vă mulțumim pentru înțelegere.",
+      "lesson_id": "E035"
+    },
+    {
+      "term": "Bestellung",
+      "level": "B2",
+      "topic": "Beruf / Wortschatz",
+      "example": "Wir werden Ihre Bestellung überprüfen.",
+      "translation": "Vom verifica comanda dumneavoastră.",
+      "lesson_id": "E037"
+    },
+    {
+      "term": "Wünsche",
+      "level": "B2",
+      "topic": "Beruf / Wortschatz",
+      "example": "Wir berücksichtigen Ihre Wünsche.",
+      "translation": "a lua în considerare",
+      "lesson_id": "NEWKB0112"
+    },
+    {
+      "term": "Bearbeitung",
+      "level": "B2",
+      "topic": "Beruf / Wortschatz",
+      "example": "Wir gewährleisten eine sorgfältige Bearbeitung.",
+      "translation": "a garanta / a asigura",
+      "lesson_id": "NEWKB0113"
+    },
+    {
+      "term": "Überprüfung",
+      "level": "B2",
+      "topic": "Beruf / Wortschatz",
+      "example": "Wir haben eine Überprüfung veranlasst.",
+      "translation": "a dispune / a iniția",
+      "lesson_id": "NEWKB0114"
+    },
+    {
+      "term": "Verzögerung",
+      "level": "B2",
+      "topic": "Beruf / Wortschatz",
+      "example": "Die Verzögerung beeinträchtigt den Ablauf.",
+      "translation": "a afecta",
+      "lesson_id": "NEWKB0115"
+    },
+    {
+      "term": "Ablauf",
+      "level": "B2",
+      "topic": "Beruf / Wortschatz",
+      "example": "Die Verzögerung beeinträchtigt den Ablauf.",
+      "translation": "a afecta",
+      "lesson_id": "NEWKB0115"
+    },
+    {
+      "term": "Betrag",
+      "level": "B2",
+      "topic": "Beruf / Wortschatz",
+      "example": "Wir erstatten Ihnen den Betrag.",
+      "translation": "a rambursa",
+      "lesson_id": "NEWKB0117"
+    },
+    {
+      "term": "Qualifikation",
+      "level": "B2",
+      "topic": "Beruf / Wortschatz",
+      "example": "Bitte weisen Sie Ihre Qualifikation nach.",
+      "translation": "a dovedi",
+      "lesson_id": "NEWKB0118"
+    },
+    {
+      "term": "Alternative",
+      "level": "B2",
+      "topic": "Beruf / Wortschatz",
+      "example": "Wir bieten Ihnen eine Alternative an.",
+      "translation": "a oferi",
+      "lesson_id": "NEWKB0122"
+    },
+    {
+      "term": "Vorschrift",
+      "level": "C1",
+      "topic": "Beruf / Wortschatz",
+      "example": "Die Vorschrift schränkt unsere Möglichkeiten ein.",
+      "translation": "a limita",
+      "lesson_id": "NEWKB0126"
+    },
+    {
+      "term": "Möglichkeiten",
+      "level": "C1",
+      "topic": "Beruf / Wortschatz",
+      "example": "Die Vorschrift schränkt unsere Möglichkeiten ein.",
+      "translation": "a limita",
+      "lesson_id": "NEWKB0126"
+    },
+    {
+      "term": "Qualität",
+      "level": "C1",
+      "topic": "Beruf / Wortschatz",
+      "example": "Wir stellen die Qualität sicher.",
+      "translation": "a se asigura",
+      "lesson_id": "NEWKB0128"
+    },
+    {
+      "term": "Zustandspassiv",
+      "level": "B2",
+      "topic": "Grammatik",
+      "example": "Die Tür ist geschlossen.",
+      "translation": "",
+      "lesson_id": "NEWKB0053",
+      "classification_note": "Niveau des Beispiels, nicht des Einzelworts"
+    },
+    {
+      "term": "falls",
+      "level": "B2",
+      "topic": "Grammatik",
+      "example": "Falls Sie Fragen haben, kontaktieren Sie uns bitte.",
+      "translation": "",
+      "lesson_id": "NEWKB0057",
+      "classification_note": "Niveau des Beispiels, nicht des Einzelworts"
+    },
+    {
+      "term": "sofern",
+      "level": "B2",
+      "topic": "Grammatik",
+      "example": "Sofern alle Unterlagen vorliegen, bearbeiten wir Ihren Antrag.",
+      "translation": "",
+      "lesson_id": "NEWKB0058",
+      "classification_note": "Niveau des Beispiels, nicht des Einzelworts"
+    },
+    {
+      "term": "obgleich",
+      "level": "B2",
+      "topic": "Grammatik",
+      "example": "Obgleich es Probleme gab, blieb das Team motiviert.",
+      "translation": "",
+      "lesson_id": "NEWKB0059",
+      "classification_note": "Niveau des Beispiels, nicht des Einzelworts"
+    },
+    {
+      "term": "aufgrund",
+      "level": "B2",
+      "topic": "Grammatik",
+      "example": "Aufgrund der hohen Nachfrage verlängern wir die Frist.",
+      "translation": "",
+      "lesson_id": "NEWKB0061",
+      "classification_note": "Niveau des Beispiels, nicht des Einzelworts"
+    },
+    {
+      "term": "trotz",
+      "level": "B2",
+      "topic": "Grammatik",
+      "example": "Trotz des Zeitdrucks arbeiten wir sorgfältig.",
+      "translation": "",
+      "lesson_id": "NEWKB0062",
+      "classification_note": "Niveau des Beispiels, nicht des Einzelworts"
+    },
+    {
+      "term": "Nominalisierung",
+      "level": "B2",
+      "topic": "Grammatik",
+      "example": "Die Überprüfung der Unterlagen dauert zwei Tage.",
+      "translation": "",
+      "lesson_id": "NEWKB0067",
+      "classification_note": "Niveau des Beispiels, nicht des Einzelworts"
+    },
+    {
+      "term": "veranlassen",
+      "level": "B2",
+      "topic": "Verben",
+      "example": "Wir haben eine Überprüfung veranlasst.",
+      "translation": "a dispune / a iniția",
+      "lesson_id": "NEWKB0114",
+      "classification_note": "Niveau des Beispiels, nicht des Einzelworts"
+    },
+    {
+      "term": "beeinträchtigen",
+      "level": "B2",
+      "topic": "Verben",
+      "example": "Die Verzögerung beeinträchtigt den Ablauf.",
+      "translation": "a afecta",
+      "lesson_id": "NEWKB0115",
+      "classification_note": "Niveau des Beispiels, nicht des Einzelworts"
+    },
+    {
+      "term": "beanstanden",
+      "level": "B2",
+      "topic": "Verben",
+      "example": "Der Kunde beanstandet die Lieferung.",
+      "translation": "a reclama / a contesta",
+      "lesson_id": "NEWKB0116",
+      "classification_note": "Niveau des Beispiels, nicht des Einzelworts"
+    },
+    {
+      "term": "nachweisen",
+      "level": "B2",
+      "topic": "Verben",
+      "example": "Bitte weisen Sie Ihre Qualifikation nach.",
+      "translation": "a dovedi",
+      "lesson_id": "NEWKB0118",
+      "classification_note": "Niveau des Beispiels, nicht des Einzelworts"
+    },
+    {
+      "term": "einführen",
+      "level": "B2",
+      "topic": "Verben",
+      "example": "Die Firma führt flexible Arbeitszeiten ein.",
+      "translation": "a introduce",
+      "lesson_id": "NEWKB0119",
+      "classification_note": "Niveau des Beispiels, nicht des Einzelworts"
+    },
+    {
+      "term": "abschaffen",
+      "level": "B2",
+      "topic": "Verben",
+      "example": "Die Firma möchte die Regel abschaffen.",
+      "translation": "a elimina / a desființa",
+      "lesson_id": "NEWKB0120",
+      "classification_note": "Niveau des Beispiels, nicht des Einzelworts"
+    },
+    {
+      "term": "einhalten",
+      "level": "B2",
+      "topic": "Verben",
+      "example": "Wir müssen die Frist einhalten.",
+      "translation": "a respecta",
+      "lesson_id": "NEWKB0121",
+      "classification_note": "Niveau des Beispiels, nicht des Einzelworts"
+    },
+    {
+      "term": "anbieten",
+      "level": "B2",
+      "topic": "Verben",
+      "example": "Wir bieten Ihnen eine Alternative an.",
+      "translation": "a oferi",
+      "lesson_id": "NEWKB0122",
+      "classification_note": "Niveau des Beispiels, nicht des Einzelworts"
+    },
+    {
+      "term": "ausgleichen",
+      "level": "B2",
+      "topic": "Verben",
+      "example": "Wir möchten den Nachteil ausgleichen.",
+      "translation": "a compensa",
+      "lesson_id": "NEWKB0123",
+      "classification_note": "Niveau des Beispiels, nicht des Einzelworts"
+    },
+    {
+      "term": "lesen",
+      "level": "B2",
+      "topic": "Wortschatz / Grammatik",
+      "example": "Wenn ich mehr Zeit hätte, würde ich mehr lesen.",
+      "translation": "Dacă aș avea mai mult timp, aș citi mai mult.",
+      "lesson_id": "G024",
+      "classification_note": "Niveau des Beispiels, nicht des Einzelworts"
+    },
+    {
+      "term": "praktisch",
+      "level": "B2",
+      "topic": "Wortschatz / Grammatik",
+      "example": "Der Kurs ist sowohl praktisch als auch interessant.",
+      "translation": "Cursul este atât practic, cât și interesant.",
+      "lesson_id": "G025",
+      "classification_note": "Niveau des Beispiels, nicht des Einzelworts"
+    },
+    {
+      "term": "interessant",
+      "level": "B2",
+      "topic": "Wortschatz / Grammatik",
+      "example": "Der Kurs ist sowohl praktisch als auch interessant.",
+      "translation": "Cursul este atât practic, cât și interesant.",
+      "lesson_id": "G025",
+      "classification_note": "Niveau des Beispiels, nicht des Einzelworts"
+    },
+    {
+      "term": "spare",
+      "level": "B2",
+      "topic": "Wortschatz / Grammatik",
+      "example": "Einerseits spare ich Zeit, andererseits fehlt der Kontakt.",
+      "translation": "Pe de o parte economisesc timp, pe de altă parte lipsește contactul.",
+      "lesson_id": "G026",
+      "classification_note": "Niveau des Beispiels, nicht des Einzelworts"
+    },
+    {
+      "term": "fehlt",
+      "level": "B2",
+      "topic": "Wortschatz / Grammatik",
+      "example": "Einerseits spare ich Zeit, andererseits fehlt der Kontakt.",
+      "translation": "Pe de o parte economisesc timp, pe de altă parte lipsește contactul.",
+      "lesson_id": "G026",
+      "classification_note": "Niveau des Beispiels, nicht des Einzelworts"
+    },
+    {
+      "term": "desto",
+      "level": "B2",
+      "topic": "Wortschatz / Grammatik",
+      "example": "Je mehr ich übe, desto sicherer spreche ich.",
+      "translation": "Cu cât exersez mai mult, cu atât vorbesc mai sigur.",
+      "lesson_id": "G027",
+      "classification_note": "Niveau des Beispiels, nicht des Einzelworts"
+    },
+    {
+      "term": "sicherer",
+      "level": "B2",
+      "topic": "Wortschatz / Grammatik",
+      "example": "Je mehr ich übe, desto sicherer spreche ich.",
+      "translation": "Cu cât exersez mai mult, cu atât vorbesc mai sigur.",
+      "lesson_id": "G027",
+      "classification_note": "Niveau des Beispiels, nicht des Einzelworts"
+    },
+    {
+      "term": "spreche",
+      "level": "B2",
+      "topic": "Wortschatz / Grammatik",
+      "example": "Je mehr ich übe, desto sicherer spreche ich.",
+      "translation": "Cu cât exersez mai mult, cu atât vorbesc mai sigur.",
+      "lesson_id": "G027",
+      "classification_note": "Niveau des Beispiels, nicht des Einzelworts"
+    },
+    {
+      "term": "täglich",
+      "level": "B2",
+      "topic": "Wortschatz / Grammatik",
+      "example": "Ich übe täglich, um besser Deutsch zu sprechen.",
+      "translation": "Exersez zilnic pentru a vorbi germană mai bine.",
+      "lesson_id": "G028",
+      "classification_note": "Niveau des Beispiels, nicht des Einzelworts"
+    },
+    {
+      "term": "besser",
+      "level": "B2",
+      "topic": "Wortschatz / Grammatik",
+      "example": "Ich übe täglich, um besser Deutsch zu sprechen.",
+      "translation": "Exersez zilnic pentru a vorbi germană mai bine.",
+      "lesson_id": "G028",
+      "classification_note": "Niveau des Beispiels, nicht des Einzelworts"
+    },
+    {
+      "term": "verbessere",
+      "level": "B2",
+      "topic": "Wortschatz / Grammatik",
+      "example": "Ich verbessere mein Deutsch, indem ich täglich lese.",
+      "translation": "Îmi îmbunătățesc germana citind zilnic.",
+      "lesson_id": "G029",
+      "classification_note": "Niveau des Beispiels, nicht des Einzelworts"
+    },
+    {
+      "term": "besteht",
+      "level": "B2",
+      "topic": "Wortschatz / Grammatik",
+      "example": "Ein Vorteil besteht darin, dass man Zeit spart.",
+      "translation": "Un avantaj este că se economisește timp.",
+      "lesson_id": "Q009",
+      "classification_note": "Niveau des Beispiels, nicht des Einzelworts"
+    },
+    {
+      "term": "darin",
+      "level": "B2",
+      "topic": "Wortschatz / Grammatik",
+      "example": "Ein Vorteil besteht darin, dass man Zeit spart.",
+      "translation": "Un avantaj este că se economisește timp.",
+      "lesson_id": "Q009",
+      "classification_note": "Niveau des Beispiels, nicht des Einzelworts"
+    },
+    {
+      "term": "spart",
+      "level": "B2",
+      "topic": "Wortschatz / Grammatik",
+      "example": "Ein Vorteil besteht darin, dass man Zeit spart.",
+      "translation": "Un avantaj este că se economisește timp.",
+      "lesson_id": "Q009",
+      "classification_note": "Niveau des Beispiels, nicht des Einzelworts"
+    },
+    {
+      "term": "weniger",
+      "level": "B2",
+      "topic": "Wortschatz / Grammatik",
+      "example": "Ein Nachteil ist, dass man weniger Freizeit hat.",
+      "translation": "Un dezavantaj este că ai mai puțin timp liber.",
+      "lesson_id": "Q010",
+      "classification_note": "Niveau des Beispiels, nicht des Einzelworts"
+    },
+    {
+      "term": "flexible",
+      "level": "B2",
+      "topic": "Wortschatz / Grammatik",
+      "example": "Meiner Meinung nach sind flexible Arbeitszeiten sinnvoll.",
+      "translation": "După părerea mea, programul flexibil este util.",
+      "lesson_id": "Q011",
+      "classification_note": "Niveau des Beispiels, nicht des Einzelworts"
+    },
+    {
+      "term": "zunächst",
+      "level": "B2",
+      "topic": "Wortschatz / Grammatik",
+      "example": "Ich würde zunächst mit den Beteiligten sprechen.",
+      "translation": "Aș vorbi mai întâi cu persoanele implicate.",
+      "lesson_id": "Q012",
+      "classification_note": "Niveau des Beispiels, nicht des Einzelworts"
+    },
+    {
+      "term": "regelmäßige",
+      "level": "B2",
+      "topic": "Beruf / Redemittel",
+      "example": "Meiner Meinung nach sind regelmäßige Pausen notwendig.",
+      "translation": "După părerea mea, pauzele regulate sunt necesare.",
+      "lesson_id": "F004",
+      "classification_note": "Niveau des Beispiels, nicht des Einzelworts"
+    },
+    {
+      "term": "sparen",
+      "level": "B2",
+      "topic": "Beruf / Redemittel",
+      "example": "Ein Vorteil besteht darin, dass wir Zeit sparen.",
+      "translation": "Un avantaj este că economisim timp.",
+      "lesson_id": "F006",
+      "classification_note": "Niveau des Beispiels, nicht des Einzelworts"
+    },
+    {
+      "term": "Neues",
+      "level": "B2",
+      "topic": "Beruf / Redemittel",
+      "example": "Ein Vorteil besteht darin, dass wir Neues lernen.",
+      "translation": "Un avantaj este că învățăm lucruri noi.",
+      "lesson_id": "F007",
+      "classification_note": "Niveau des Beispiels, nicht des Einzelworts"
+    },
+    {
+      "term": "lernen",
+      "level": "B2",
+      "topic": "Beruf / Redemittel",
+      "example": "Ein Vorteil besteht darin, dass wir Neues lernen.",
+      "translation": "Un avantaj este că învățăm lucruri noi.",
+      "lesson_id": "F007",
+      "classification_note": "Niveau des Beispiels, nicht des Einzelworts"
+    },
+    {
+      "term": "helfen",
+      "level": "B2",
+      "topic": "Beruf / Redemittel",
+      "example": "Ein Vorteil besteht darin, dass wir uns gegenseitig helfen.",
+      "translation": "Un avantaj este că ne ajutăm reciproc.",
+      "lesson_id": "F008",
+      "classification_note": "Niveau des Beispiels, nicht des Einzelworts"
+    },
+    {
+      "term": "flexibler",
+      "level": "B2",
+      "topic": "Beruf / Redemittel",
+      "example": "Ein Vorteil besteht darin, dass Mitarbeiter flexibler planen können.",
+      "translation": "Un avantaj este că angajații pot planifica mai flexibil.",
+      "lesson_id": "F009",
+      "classification_note": "Niveau des Beispiels, nicht des Einzelworts"
+    },
+    {
+      "term": "planen",
+      "level": "B2",
+      "topic": "Beruf / Redemittel",
+      "example": "Ein Vorteil besteht darin, dass Mitarbeiter flexibler planen können.",
+      "translation": "Un avantaj este că angajații pot planifica mai flexibil.",
+      "lesson_id": "F009",
+      "classification_note": "Niveau des Beispiels, nicht des Einzelworts"
+    },
+    {
+      "term": "lange",
+      "level": "B2",
+      "topic": "Beruf / Redemittel",
+      "example": "Ein Vorteil besteht darin, dass lange Fahrten entfallen.",
+      "translation": "Un avantaj este că dispar deplasările lungi.",
+      "lesson_id": "F010",
+      "classification_note": "Niveau des Beispiels, nicht des Einzelworts"
+    },
+    {
+      "term": "entfallen",
+      "level": "B2",
+      "topic": "Beruf / Redemittel",
+      "example": "Ein Vorteil besteht darin, dass lange Fahrten entfallen.",
+      "translation": "Un avantaj este că dispar deplasările lungi.",
+      "lesson_id": "F010",
+      "classification_note": "Niveau des Beispiels, nicht des Einzelworts"
+    },
+    {
+      "term": "kürzer",
+      "level": "B2",
+      "topic": "Beruf / Redemittel",
+      "example": "Ein Nachteil ist, dass die Freizeit kürzer wird.",
+      "translation": "Un dezavantaj este că timpul liber se reduce.",
+      "lesson_id": "F012",
+      "classification_note": "Niveau des Beispiels, nicht des Einzelworts"
+    },
+    {
+      "term": "schwieriger",
+      "level": "B2",
+      "topic": "Beruf / Redemittel",
+      "example": "Ein Nachteil ist, dass die Planung schwieriger wird.",
+      "translation": "Un dezavantaj este că planificarea devine mai dificilă.",
+      "lesson_id": "F013",
+      "classification_note": "Niveau des Beispiels, nicht des Einzelworts"
+    },
+    {
+      "term": "persönliche",
+      "level": "B2",
+      "topic": "Beruf / Redemittel",
+      "example": "Ein Nachteil ist, dass persönliche Gespräche fehlen.",
+      "translation": "Un dezavantaj este că lipsesc discuțiile personale.",
+      "lesson_id": "F014",
+      "classification_note": "Niveau des Beispiels, nicht des Einzelworts"
+    },
+    {
+      "term": "fehlen",
+      "level": "B2",
+      "topic": "Beruf / Redemittel",
+      "example": "Ein Nachteil ist, dass persönliche Gespräche fehlen.",
+      "translation": "Un dezavantaj este că lipsesc discuțiile personale.",
+      "lesson_id": "F014",
+      "classification_note": "Niveau des Beispiels, nicht des Einzelworts"
+    },
+    {
+      "term": "ausreicht",
+      "level": "B2",
+      "topic": "Beruf / Redemittel",
+      "example": "Ein Nachteil ist, dass die Erholung nicht ausreicht.",
+      "translation": "Un dezavantaj este că odihna nu este suficientă.",
+      "lesson_id": "F015",
+      "classification_note": "Niveau des Beispiels, nicht des Einzelworts"
+    },
+    {
+      "term": "lässt",
+      "level": "B2",
+      "topic": "Beruf / Redemittel",
+      "example": "Abschließend lässt sich sagen, dass Homeoffice viele Vorteile bietet.",
+      "translation": "În concluzie, munca de acasă oferă multe avantaje.",
+      "lesson_id": "F016",
+      "classification_note": "Niveau des Beispiels, nicht des Einzelworts"
+    },
+    {
+      "term": "sagen",
+      "level": "B2",
+      "topic": "Beruf / Redemittel",
+      "example": "Abschließend lässt sich sagen, dass Homeoffice viele Vorteile bietet.",
+      "translation": "În concluzie, munca de acasă oferă multe avantaje.",
+      "lesson_id": "F016",
+      "classification_note": "Niveau des Beispiels, nicht des Einzelworts"
+    },
+    {
+      "term": "viele",
+      "level": "B2",
+      "topic": "Beruf / Redemittel",
+      "example": "Abschließend lässt sich sagen, dass Homeoffice viele Vorteile bietet.",
+      "translation": "În concluzie, munca de acasă oferă multe avantaje.",
+      "lesson_id": "F016",
+      "classification_note": "Niveau des Beispiels, nicht des Einzelworts"
+    },
+    {
+      "term": "bietet",
+      "level": "B2",
+      "topic": "Beruf / Redemittel",
+      "example": "Abschließend lässt sich sagen, dass Homeoffice viele Vorteile bietet.",
+      "translation": "În concluzie, munca de acasă oferă multe avantaje.",
+      "lesson_id": "F016",
+      "classification_note": "Niveau des Beispiels, nicht des Einzelworts"
+    },
+    {
+      "term": "möchten",
+      "level": "B2",
+      "topic": "Beruf / Redemittel",
+      "example": "Wir möchten uns für die verspätete Lieferung entschuldigen.",
+      "translation": "Dorim să ne cerem scuze pentru livrarea întârziată.",
+      "lesson_id": "E021",
+      "classification_note": "Niveau des Beispiels, nicht des Einzelworts"
+    },
+    {
+      "term": "verspätete",
+      "level": "B2",
+      "topic": "Beruf / Redemittel",
+      "example": "Wir möchten uns für die verspätete Lieferung entschuldigen.",
+      "translation": "Dorim să ne cerem scuze pentru livrarea întârziată.",
+      "lesson_id": "E021",
+      "classification_note": "Niveau des Beispiels, nicht des Einzelworts"
+    },
+    {
+      "term": "entschuldigen",
+      "level": "B2",
+      "topic": "Beruf / Redemittel",
+      "example": "Wir möchten uns für die verspätete Lieferung entschuldigen.",
+      "translation": "Dorim să ne cerem scuze pentru livrarea întârziată.",
+      "lesson_id": "E021",
+      "classification_note": "Niveau des Beispiels, nicht des Einzelworts"
+    },
+    {
+      "term": "fehlerhafte",
+      "level": "B2",
+      "topic": "Beruf / Redemittel",
+      "example": "Wir möchten uns für die fehlerhafte Rechnung entschuldigen.",
+      "translation": "Dorim să ne cerem scuze pentru factura greșită.",
+      "lesson_id": "E023",
+      "classification_note": "Niveau des Beispiels, nicht des Einzelworts"
+    },
+    {
+      "term": "beschädigte",
+      "level": "B2",
+      "topic": "Beruf / Redemittel",
+      "example": "Wir möchten uns für die beschädigte Ware entschuldigen.",
+      "translation": "Dorim să ne cerem scuze pentru marfa deteriorată.",
+      "lesson_id": "E024",
+      "classification_note": "Niveau des Beispiels, nicht des Einzelworts"
+    },
+    {
+      "term": "bieten",
+      "level": "B2",
+      "topic": "Beruf / Redemittel",
+      "example": "Wir bieten Ihnen einen Ersatz an.",
+      "translation": "Vă oferim un produs de schimb.",
+      "lesson_id": "E026",
+      "classification_note": "Niveau des Beispiels, nicht des Einzelworts"
+    },
+    {
+      "term": "neuen",
+      "level": "B2",
+      "topic": "Beruf / Redemittel",
+      "example": "Wir bieten Ihnen einen neuen Termin an.",
+      "translation": "Vă oferim o nouă programare.",
+      "lesson_id": "E028",
+      "classification_note": "Niveau des Beispiels, nicht des Einzelworts"
+    },
+    {
+      "term": "kostenlose",
+      "level": "B2",
+      "topic": "Beruf / Redemittel",
+      "example": "Wir bieten Ihnen eine kostenlose Lieferung an.",
+      "translation": "Vă oferim livrare gratuită.",
+      "lesson_id": "E030",
+      "classification_note": "Niveau des Beispiels, nicht des Einzelworts"
+    },
+    {
+      "term": "Ihren",
+      "level": "B2",
+      "topic": "Beruf / Redemittel",
+      "example": "Vielen Dank für Ihren Hinweis.",
+      "translation": "Vă mulțumim pentru observație.",
+      "lesson_id": "E032",
+      "classification_note": "Niveau des Beispiels, nicht des Einzelworts"
+    },
+    {
+      "term": "überprüfen",
+      "level": "B2",
+      "topic": "Beruf / Redemittel",
+      "example": "Wir werden Ihre Rechnung überprüfen.",
+      "translation": "Vom verifica factura dumneavoastră.",
+      "lesson_id": "E036",
+      "classification_note": "Niveau des Beispiels, nicht des Einzelworts"
+    },
+    {
+      "term": "versendet",
+      "level": "B2",
+      "topic": "Wortschatz / Grammatik",
+      "example": "Die Bestellung wurde gestern versendet.",
+      "translation": "",
+      "lesson_id": "NEWKB0051",
+      "classification_note": "Niveau des Beispiels, nicht des Einzelworts"
+    },
+    {
+      "term": "bereits",
+      "level": "B2",
+      "topic": "Wortschatz / Grammatik",
+      "example": "Die Rechnung ist bereits korrigiert worden.",
+      "translation": "",
+      "lesson_id": "NEWKB0052",
+      "classification_note": "Niveau des Beispiels, nicht des Einzelworts"
+    },
+    {
+      "term": "korrigiert",
+      "level": "B2",
+      "topic": "Wortschatz / Grammatik",
+      "example": "Die Rechnung ist bereits korrigiert worden.",
+      "translation": "",
+      "lesson_id": "NEWKB0052",
+      "classification_note": "Niveau des Beispiels, nicht des Einzelworts"
+    },
+    {
+      "term": "worden",
+      "level": "B2",
+      "topic": "Wortschatz / Grammatik",
+      "example": "Die Rechnung ist bereits korrigiert worden.",
+      "translation": "",
+      "lesson_id": "NEWKB0052",
+      "classification_note": "Niveau des Beispiels, nicht des Einzelworts"
+    },
+    {
+      "term": "geschlossen",
+      "level": "B2",
+      "topic": "Wortschatz / Grammatik",
+      "example": "Die Tür ist geschlossen.",
+      "translation": "",
+      "lesson_id": "NEWKB0053",
+      "classification_note": "Niveau des Beispiels, nicht des Einzelworts"
+    },
+    {
+      "term": "früher",
+      "level": "B2",
+      "topic": "Wortschatz / Grammatik",
+      "example": "Wenn ich früher gelernt hätte, hätte ich mehr verstanden.",
+      "translation": "",
+      "lesson_id": "NEWKB0054",
+      "classification_note": "Niveau des Beispiels, nicht des Einzelworts"
+    },
+    {
+      "term": "gelernt",
+      "level": "B2",
+      "topic": "Wortschatz / Grammatik",
+      "example": "Wenn ich früher gelernt hätte, hätte ich mehr verstanden.",
+      "translation": "",
+      "lesson_id": "NEWKB0054",
+      "classification_note": "Niveau des Beispiels, nicht des Einzelworts"
+    },
+    {
+      "term": "verstanden",
+      "level": "B2",
+      "topic": "Wortschatz / Grammatik",
+      "example": "Wenn ich früher gelernt hätte, hätte ich mehr verstanden.",
+      "translation": "",
+      "lesson_id": "NEWKB0054",
+      "classification_note": "Niveau des Beispiels, nicht des Einzelworts"
+    },
+    {
+      "term": "krank",
+      "level": "B2",
+      "topic": "Wortschatz / Grammatik",
+      "example": "Der Mitarbeiter sagt, er sei krank.",
+      "translation": "",
+      "lesson_id": "NEWKB0055",
+      "classification_note": "Niveau des Beispiels, nicht des Einzelworts"
+    },
+    {
+      "term": "Aufgaben",
+      "level": "B2",
+      "topic": "Wortschatz / Grammatik",
+      "example": "Wir sparen Zeit, indem wir Aufgaben besser planen.",
+      "translation": "",
+      "lesson_id": "NEWKB0056",
+      "classification_note": "Niveau des Beispiels, nicht des Einzelworts"
+    },
+    {
+      "term": "Fragen",
+      "level": "B2",
+      "topic": "Wortschatz / Grammatik",
+      "example": "Falls Sie Fragen haben, kontaktieren Sie uns bitte.",
+      "translation": "",
+      "lesson_id": "NEWKB0057",
+      "classification_note": "Niveau des Beispiels, nicht des Einzelworts"
+    },
+    {
+      "term": "kontaktieren",
+      "level": "B2",
+      "topic": "Wortschatz / Grammatik",
+      "example": "Falls Sie Fragen haben, kontaktieren Sie uns bitte.",
+      "translation": "",
+      "lesson_id": "NEWKB0057",
+      "classification_note": "Niveau des Beispiels, nicht des Einzelworts"
+    },
+    {
+      "term": "bitte",
+      "level": "B2",
+      "topic": "Wortschatz / Grammatik",
+      "example": "Falls Sie Fragen haben, kontaktieren Sie uns bitte.",
+      "translation": "",
+      "lesson_id": "NEWKB0057",
+      "classification_note": "Niveau des Beispiels, nicht des Einzelworts"
+    },
+    {
+      "term": "vorliegen",
+      "level": "B2",
+      "topic": "Wortschatz / Grammatik",
+      "example": "Sofern alle Unterlagen vorliegen, bearbeiten wir Ihren Antrag.",
+      "translation": "",
+      "lesson_id": "NEWKB0058",
+      "classification_note": "Niveau des Beispiels, nicht des Einzelworts"
+    },
+    {
+      "term": "bearbeiten",
+      "level": "B2",
+      "topic": "Wortschatz / Grammatik",
+      "example": "Sofern alle Unterlagen vorliegen, bearbeiten wir Ihren Antrag.",
+      "translation": "",
+      "lesson_id": "NEWKB0058",
+      "classification_note": "Niveau des Beispiels, nicht des Einzelworts"
+    },
+    {
+      "term": "Antrag",
+      "level": "B2",
+      "topic": "Wortschatz / Grammatik",
+      "example": "Sofern alle Unterlagen vorliegen, bearbeiten wir Ihren Antrag.",
+      "translation": "",
+      "lesson_id": "NEWKB0058",
+      "classification_note": "Niveau des Beispiels, nicht des Einzelworts"
+    },
+    {
+      "term": "Probleme",
+      "level": "B2",
+      "topic": "Wortschatz / Grammatik",
+      "example": "Obgleich es Probleme gab, blieb das Team motiviert.",
+      "translation": "",
+      "lesson_id": "NEWKB0059",
+      "classification_note": "Niveau des Beispiels, nicht des Einzelworts"
+    },
+    {
+      "term": "blieb",
+      "level": "B2",
+      "topic": "Wortschatz / Grammatik",
+      "example": "Obgleich es Probleme gab, blieb das Team motiviert.",
+      "translation": "",
+      "lesson_id": "NEWKB0059",
+      "classification_note": "Niveau des Beispiels, nicht des Einzelworts"
+    },
+    {
+      "term": "motiviert",
+      "level": "B2",
+      "topic": "Wortschatz / Grammatik",
+      "example": "Obgleich es Probleme gab, blieb das Team motiviert.",
+      "translation": "",
+      "lesson_id": "NEWKB0059",
+      "classification_note": "Niveau des Beispiels, nicht des Einzelworts"
+    },
+    {
+      "term": "Streiks",
+      "level": "B2",
+      "topic": "Wortschatz / Grammatik",
+      "example": "Wegen des Streiks kommt es zu Verspätungen.",
+      "translation": "",
+      "lesson_id": "NEWKB0060",
+      "classification_note": "Niveau des Beispiels, nicht des Einzelworts"
+    },
+    {
+      "term": "kommt",
+      "level": "B2",
+      "topic": "Wortschatz / Grammatik",
+      "example": "Wegen des Streiks kommt es zu Verspätungen.",
+      "translation": "",
+      "lesson_id": "NEWKB0060",
+      "classification_note": "Niveau des Beispiels, nicht des Einzelworts"
+    },
+    {
+      "term": "Verspätungen",
+      "level": "B2",
+      "topic": "Wortschatz / Grammatik",
+      "example": "Wegen des Streiks kommt es zu Verspätungen.",
+      "translation": "",
+      "lesson_id": "NEWKB0060",
+      "classification_note": "Niveau des Beispiels, nicht des Einzelworts"
+    },
+    {
+      "term": "hohen",
+      "level": "B2",
+      "topic": "Wortschatz / Grammatik",
+      "example": "Aufgrund der hohen Nachfrage verlängern wir die Frist.",
+      "translation": "",
+      "lesson_id": "NEWKB0061",
+      "classification_note": "Niveau des Beispiels, nicht des Einzelworts"
+    },
+    {
+      "term": "Nachfrage",
+      "level": "B2",
+      "topic": "Wortschatz / Grammatik",
+      "example": "Aufgrund der hohen Nachfrage verlängern wir die Frist.",
+      "translation": "",
+      "lesson_id": "NEWKB0061",
+      "classification_note": "Niveau des Beispiels, nicht des Einzelworts"
+    },
+    {
+      "term": "verlängern",
+      "level": "B2",
+      "topic": "Wortschatz / Grammatik",
+      "example": "Aufgrund der hohen Nachfrage verlängern wir die Frist.",
+      "translation": "",
+      "lesson_id": "NEWKB0061",
+      "classification_note": "Niveau des Beispiels, nicht des Einzelworts"
+    },
+    {
+      "term": "Zeitdrucks",
+      "level": "B2",
+      "topic": "Wortschatz / Grammatik",
+      "example": "Trotz des Zeitdrucks arbeiten wir sorgfältig.",
+      "translation": "",
+      "lesson_id": "NEWKB0062",
+      "classification_note": "Niveau des Beispiels, nicht des Einzelworts"
+    },
+    {
+      "term": "arbeiten",
+      "level": "B2",
+      "topic": "Wortschatz / Grammatik",
+      "example": "Trotz des Zeitdrucks arbeiten wir sorgfältig.",
+      "translation": "",
+      "lesson_id": "NEWKB0062",
+      "classification_note": "Niveau des Beispiels, nicht des Einzelworts"
+    },
+    {
+      "term": "sorgfältig",
+      "level": "B2",
+      "topic": "Wortschatz / Grammatik",
+      "example": "Trotz des Zeitdrucks arbeiten wir sorgfältig.",
+      "translation": "",
+      "lesson_id": "NEWKB0062",
+      "classification_note": "Niveau des Beispiels, nicht des Einzelworts"
+    },
+    {
+      "term": "Anstatt",
+      "level": "B2",
+      "topic": "Wortschatz / Grammatik",
+      "example": "Anstatt zu warten, rufe ich direkt an.",
+      "translation": "",
+      "lesson_id": "NEWKB0063",
+      "classification_note": "Niveau des Beispiels, nicht des Einzelworts"
+    },
+    {
+      "term": "warten",
+      "level": "B2",
+      "topic": "Wortschatz / Grammatik",
+      "example": "Anstatt zu warten, rufe ich direkt an.",
+      "translation": "",
+      "lesson_id": "NEWKB0063",
+      "classification_note": "Niveau des Beispiels, nicht des Einzelworts"
+    },
+    {
+      "term": "direkt",
+      "level": "B2",
+      "topic": "Wortschatz / Grammatik",
+      "example": "Anstatt zu warten, rufe ich direkt an.",
+      "translation": "",
+      "lesson_id": "NEWKB0063",
+      "classification_note": "Niveau des Beispiels, nicht des Einzelworts"
+    },
+    {
+      "term": "verabschieden",
+      "level": "B2",
+      "topic": "Wortschatz / Grammatik",
+      "example": "Er ging, ohne sich zu verabschieden.",
+      "translation": "",
+      "lesson_id": "NEWKB0064",
+      "classification_note": "Niveau des Beispiels, nicht des Einzelworts"
+    },
+    {
+      "term": "wartenden",
+      "level": "B2",
+      "topic": "Wortschatz / Grammatik",
+      "example": "Die wartenden Kunden wurden informiert.",
+      "translation": "",
+      "lesson_id": "NEWKB0065",
+      "classification_note": "Niveau des Beispiels, nicht des Einzelworts"
+    },
+    {
+      "term": "Kunden",
+      "level": "B2",
+      "topic": "Wortschatz / Grammatik",
+      "example": "Die wartenden Kunden wurden informiert.",
+      "translation": "",
+      "lesson_id": "NEWKB0065",
+      "classification_note": "Niveau des Beispiels, nicht des Einzelworts"
+    },
+    {
+      "term": "informiert",
+      "level": "B2",
+      "topic": "Wortschatz / Grammatik",
+      "example": "Die wartenden Kunden wurden informiert.",
+      "translation": "",
+      "lesson_id": "NEWKB0065",
+      "classification_note": "Niveau des Beispiels, nicht des Einzelworts"
+    },
+    {
+      "term": "ersetzt",
+      "level": "B2",
+      "topic": "Wortschatz / Grammatik",
+      "example": "Die beschädigte Ware wurde ersetzt.",
+      "translation": "",
+      "lesson_id": "NEWKB0066",
+      "classification_note": "Niveau des Beispiels, nicht des Einzelworts"
+    },
+    {
+      "term": "dauert",
+      "level": "B2",
+      "topic": "Wortschatz / Grammatik",
+      "example": "Die Überprüfung der Unterlagen dauert zwei Tage.",
+      "translation": "",
+      "lesson_id": "NEWKB0067",
+      "classification_note": "Niveau des Beispiels, nicht des Einzelworts"
+    },
+    {
+      "term": "treffen",
+      "level": "B2",
+      "topic": "Wortschatz / Grammatik",
+      "example": "Wir treffen morgen eine Entscheidung.",
+      "translation": "",
+      "lesson_id": "NEWKB0068",
+      "classification_note": "Niveau des Beispiels, nicht des Einzelworts"
+    },
+    {
+      "term": "Ansicht",
+      "level": "B2",
+      "topic": "Wortschatz / Grammatik",
+      "example": "Meiner Ansicht nach sollte die Firma flexiblere Arbeitszeiten anbieten.",
+      "translation": "",
+      "lesson_id": "NEWKB0069",
+      "classification_note": "Niveau des Beispiels, nicht des Einzelworts"
+    },
+    {
+      "term": "sollte",
+      "level": "B2",
+      "topic": "Wortschatz / Grammatik",
+      "example": "Meiner Ansicht nach sollte die Firma flexiblere Arbeitszeiten anbieten.",
+      "translation": "",
+      "lesson_id": "NEWKB0069",
+      "classification_note": "Niveau des Beispiels, nicht des Einzelworts"
+    },
+    {
+      "term": "Firma",
+      "level": "B2",
+      "topic": "Wortschatz / Grammatik",
+      "example": "Meiner Ansicht nach sollte die Firma flexiblere Arbeitszeiten anbieten.",
+      "translation": "",
+      "lesson_id": "NEWKB0069",
+      "classification_note": "Niveau des Beispiels, nicht des Einzelworts"
+    },
+    {
+      "term": "flexiblere",
+      "level": "B2",
+      "topic": "Wortschatz / Grammatik",
+      "example": "Meiner Ansicht nach sollte die Firma flexiblere Arbeitszeiten anbieten.",
+      "translation": "",
+      "lesson_id": "NEWKB0069",
+      "classification_note": "Niveau des Beispiels, nicht des Einzelworts"
+    },
+    {
+      "term": "sorgfältige",
+      "level": "B2",
+      "topic": "Wortschatz / Grammatik",
+      "example": "Wir gewährleisten eine sorgfältige Bearbeitung.",
+      "translation": "a garanta / a asigura",
+      "lesson_id": "NEWKB0113",
+      "classification_note": "Niveau des Beispiels, nicht des Einzelworts"
+    },
+    {
+      "term": "veranlasst",
+      "level": "B2",
+      "topic": "Wortschatz / Grammatik",
+      "example": "Wir haben eine Überprüfung veranlasst.",
+      "translation": "a dispune / a iniția",
+      "lesson_id": "NEWKB0114",
+      "classification_note": "Niveau des Beispiels, nicht des Einzelworts"
+    },
+    {
+      "term": "beeinträchtigt",
+      "level": "B2",
+      "topic": "Wortschatz / Grammatik",
+      "example": "Die Verzögerung beeinträchtigt den Ablauf.",
+      "translation": "a afecta",
+      "lesson_id": "NEWKB0115",
+      "classification_note": "Niveau des Beispiels, nicht des Einzelworts"
+    },
+    {
+      "term": "Kunde",
+      "level": "B2",
+      "topic": "Wortschatz / Grammatik",
+      "example": "Der Kunde beanstandet die Lieferung.",
+      "translation": "a reclama / a contesta",
+      "lesson_id": "NEWKB0116",
+      "classification_note": "Niveau des Beispiels, nicht des Einzelworts"
+    },
+    {
+      "term": "beanstandet",
+      "level": "B2",
+      "topic": "Wortschatz / Grammatik",
+      "example": "Der Kunde beanstandet die Lieferung.",
+      "translation": "a reclama / a contesta",
+      "lesson_id": "NEWKB0116",
+      "classification_note": "Niveau des Beispiels, nicht des Einzelworts"
+    },
+    {
+      "term": "weisen",
+      "level": "B2",
+      "topic": "Wortschatz / Grammatik",
+      "example": "Bitte weisen Sie Ihre Qualifikation nach.",
+      "translation": "a dovedi",
+      "lesson_id": "NEWKB0118",
+      "classification_note": "Niveau des Beispiels, nicht des Einzelworts"
+    },
+    {
+      "term": "führt",
+      "level": "B2",
+      "topic": "Wortschatz / Grammatik",
+      "example": "Die Firma führt flexible Arbeitszeiten ein.",
+      "translation": "a introduce",
+      "lesson_id": "NEWKB0119",
+      "classification_note": "Niveau des Beispiels, nicht des Einzelworts"
+    },
+    {
+      "term": "möchte",
+      "level": "B2",
+      "topic": "Wortschatz / Grammatik",
+      "example": "Die Firma möchte die Regel abschaffen.",
+      "translation": "a elimina / a desființa",
+      "lesson_id": "NEWKB0120",
+      "classification_note": "Niveau des Beispiels, nicht des Einzelworts"
+    },
+    {
+      "term": "Regel",
+      "level": "B2",
+      "topic": "Wortschatz / Grammatik",
+      "example": "Die Firma möchte die Regel abschaffen.",
+      "translation": "a elimina / a desființa",
+      "lesson_id": "NEWKB0120",
+      "classification_note": "Niveau des Beispiels, nicht des Einzelworts"
+    },
+    {
+      "term": "müssen",
+      "level": "B2",
+      "topic": "Wortschatz / Grammatik",
+      "example": "Wir müssen die Frist einhalten.",
+      "translation": "a respecta",
+      "lesson_id": "NEWKB0121",
+      "classification_note": "Niveau des Beispiels, nicht des Einzelworts"
+    },
+    {
+      "term": "Erstattung",
+      "level": "B2",
+      "topic": "Wortschatz / Grammatik",
+      "example": "Die Erstattung erfolgt innerhalb von sieben Tagen.",
+      "translation": "rambursarea",
+      "lesson_id": "NEWKB0154",
+      "classification_note": "Niveau des Beispiels, nicht des Einzelworts"
+    },
+    {
+      "term": "erfolgt",
+      "level": "B2",
+      "topic": "Wortschatz / Grammatik",
+      "example": "Die Erstattung erfolgt innerhalb von sieben Tagen.",
+      "translation": "rambursarea",
+      "lesson_id": "NEWKB0154",
+      "classification_note": "Niveau des Beispiels, nicht des Einzelworts"
+    },
+    {
+      "term": "sieben",
+      "level": "B2",
+      "topic": "Wortschatz / Grammatik",
+      "example": "Die Erstattung erfolgt innerhalb von sieben Tagen.",
+      "translation": "rambursarea",
+      "lesson_id": "NEWKB0154",
+      "classification_note": "Niveau des Beispiels, nicht des Einzelworts"
+    },
+    {
+      "term": "Tagen",
+      "level": "B2",
+      "topic": "Wortschatz / Grammatik",
+      "example": "Die Erstattung erfolgt innerhalb von sieben Tagen.",
+      "translation": "rambursarea",
+      "lesson_id": "NEWKB0154",
+      "classification_note": "Niveau des Beispiels, nicht des Einzelworts"
+    },
+    {
+      "term": "Maßnahme",
+      "level": "B2",
+      "topic": "Wortschatz / Grammatik",
+      "example": "Diese Maßnahme spart Zeit.",
+      "translation": "măsura",
+      "lesson_id": "NEWKB0156",
+      "classification_note": "Niveau des Beispiels, nicht des Einzelworts"
+    },
+    {
+      "term": "Wochen",
+      "level": "B2",
+      "topic": "Wortschatz / Grammatik",
+      "example": "Die Umsetzung dauert zwei Wochen.",
+      "translation": "implementarea",
+      "lesson_id": "NEWKB0157",
+      "classification_note": "Niveau des Beispiels, nicht des Einzelworts"
+    },
+    {
+      "term": "Montag",
+      "level": "B2",
+      "topic": "Wortschatz / Grammatik",
+      "example": "Die Vereinbarung gilt ab Montag.",
+      "translation": "acordul",
+      "lesson_id": "NEWKB0159",
+      "classification_note": "Niveau des Beispiels, nicht des Einzelworts"
+    },
+    {
+      "term": "Teilnahme",
+      "level": "B2",
+      "topic": "Wortschatz / Grammatik",
+      "example": "Die Teilnahme ist freiwillig.",
+      "translation": "participarea",
+      "lesson_id": "NEWKB0160",
+      "classification_note": "Niveau des Beispiels, nicht des Einzelworts"
+    },
+    {
+      "term": "freiwillig",
+      "level": "B2",
+      "topic": "Wortschatz / Grammatik",
+      "example": "Die Teilnahme ist freiwillig.",
+      "translation": "participarea",
+      "lesson_id": "NEWKB0160",
+      "classification_note": "Niveau des Beispiels, nicht des Einzelworts"
+    },
+    {
+      "term": "Zustimmung",
+      "level": "B2",
+      "topic": "Wortschatz / Grammatik",
+      "example": "Eine Voraussetzung ist die Zustimmung des Teams.",
+      "translation": "premisa / condiția",
+      "lesson_id": "NEWKB0161",
+      "classification_note": "Niveau des Beispiels, nicht des Einzelworts"
+    },
+    {
+      "term": "Teams",
+      "level": "B2",
+      "topic": "Wortschatz / Grammatik",
+      "example": "Eine Voraussetzung ist die Zustimmung des Teams.",
+      "translation": "premisa / condiția",
+      "lesson_id": "NEWKB0161",
+      "classification_note": "Niveau des Beispiels, nicht des Einzelworts"
+    },
+    {
+      "term": "Sicht",
+      "level": "B2",
+      "topic": "Beruf / Redemittel",
+      "example": "Aus meiner Sicht sollte die Firma mehr Schulungen anbieten.",
+      "translation": "",
+      "lesson_id": "NEWKB0173",
+      "classification_note": "Niveau des Beispiels, nicht des Einzelworts"
+    },
+    {
+      "term": "Schulungen",
+      "level": "B2",
+      "topic": "Beruf / Redemittel",
+      "example": "Aus meiner Sicht sollte die Firma mehr Schulungen anbieten.",
+      "translation": "",
+      "lesson_id": "NEWKB0173",
+      "classification_note": "Niveau des Beispiels, nicht des Einzelworts"
+    },
+    {
+      "term": "großer",
+      "level": "B2",
+      "topic": "Beruf / Redemittel",
+      "example": "Ein großer Vorteil besteht darin, dass wir Zeit sparen.",
+      "translation": "",
+      "lesson_id": "NEWKB0174",
+      "classification_note": "Niveau des Beispiels, nicht des Einzelworts"
+    },
+    {
+      "term": "weiterer",
+      "level": "B2",
+      "topic": "Beruf / Redemittel",
+      "example": "Ein weiterer wichtiger Punkt ist, dass alle Mitarbeiter profitieren.",
+      "translation": "",
+      "lesson_id": "NEWKB0175",
+      "classification_note": "Niveau des Beispiels, nicht des Einzelworts"
+    },
+    {
+      "term": "wichtiger",
+      "level": "B2",
+      "topic": "Beruf / Redemittel",
+      "example": "Ein weiterer wichtiger Punkt ist, dass alle Mitarbeiter profitieren.",
+      "translation": "",
+      "lesson_id": "NEWKB0175",
+      "classification_note": "Niveau des Beispiels, nicht des Einzelworts"
+    },
+    {
+      "term": "Punkt",
+      "level": "B2",
+      "topic": "Beruf / Redemittel",
+      "example": "Ein weiterer wichtiger Punkt ist, dass alle Mitarbeiter profitieren.",
+      "translation": "",
+      "lesson_id": "NEWKB0175",
+      "classification_note": "Niveau des Beispiels, nicht des Einzelworts"
+    },
+    {
+      "term": "profitieren",
+      "level": "B2",
+      "topic": "Beruf / Redemittel",
+      "example": "Ein weiterer wichtiger Punkt ist, dass alle Mitarbeiter profitieren.",
+      "translation": "",
+      "lesson_id": "NEWKB0175",
+      "classification_note": "Niveau des Beispiels, nicht des Einzelworts"
+    },
+    {
+      "term": "möglicher",
+      "level": "B2",
+      "topic": "Beruf / Redemittel",
+      "example": "Ein möglicher Nachteil ist, dass der Kontakt im Team abnimmt.",
+      "translation": "",
+      "lesson_id": "NEWKB0176",
+      "classification_note": "Niveau des Beispiels, nicht des Einzelworts"
+    },
+    {
+      "term": "abnimmt",
+      "level": "B2",
+      "topic": "Beruf / Redemittel",
+      "example": "Ein möglicher Nachteil ist, dass der Kontakt im Team abnimmt.",
+      "translation": "",
+      "lesson_id": "NEWKB0176",
+      "classification_note": "Niveau des Beispiels, nicht des Einzelworts"
+    },
+    {
+      "term": "Allerdings",
+      "level": "B2",
+      "topic": "Beruf / Redemittel",
+      "example": "Allerdings sollte man berücksichtigen, dass die Kosten steigen.",
+      "translation": "",
+      "lesson_id": "NEWKB0177",
+      "classification_note": "Niveau des Beispiels, nicht des Einzelworts"
+    },
+    {
+      "term": "Kosten",
+      "level": "B2",
+      "topic": "Beruf / Redemittel",
+      "example": "Allerdings sollte man berücksichtigen, dass die Kosten steigen.",
+      "translation": "",
+      "lesson_id": "NEWKB0177",
+      "classification_note": "Niveau des Beispiels, nicht des Einzelworts"
+    },
+    {
+      "term": "steigen",
+      "level": "B2",
+      "topic": "Beruf / Redemittel",
+      "example": "Allerdings sollte man berücksichtigen, dass die Kosten steigen.",
+      "translation": "",
+      "lesson_id": "NEWKB0177",
+      "classification_note": "Niveau des Beispiels, nicht des Einzelworts"
+    },
+    {
+      "term": "anderen",
+      "level": "B2",
+      "topic": "Beruf / Redemittel",
+      "example": "Auf der anderen Seite entstehen zusätzliche Kosten.",
+      "translation": "",
+      "lesson_id": "NEWKB0178",
+      "classification_note": "Niveau des Beispiels, nicht des Einzelworts"
+    },
+    {
+      "term": "Seite",
+      "level": "B2",
+      "topic": "Beruf / Redemittel",
+      "example": "Auf der anderen Seite entstehen zusätzliche Kosten.",
+      "translation": "",
+      "lesson_id": "NEWKB0178",
+      "classification_note": "Niveau des Beispiels, nicht des Einzelworts"
+    },
+    {
+      "term": "entstehen",
+      "level": "B2",
+      "topic": "Beruf / Redemittel",
+      "example": "Auf der anderen Seite entstehen zusätzliche Kosten.",
+      "translation": "",
+      "lesson_id": "NEWKB0178",
+      "classification_note": "Niveau des Beispiels, nicht des Einzelworts"
+    },
+    {
+      "term": "zusätzliche",
+      "level": "B2",
+      "topic": "Beruf / Redemittel",
+      "example": "Auf der anderen Seite entstehen zusätzliche Kosten.",
+      "translation": "",
+      "lesson_id": "NEWKB0178",
+      "classification_note": "Niveau des Beispiels, nicht des Einzelworts"
+    },
+    {
+      "term": "gutes",
+      "level": "B2",
+      "topic": "Beruf / Redemittel",
+      "example": "Ein gutes Beispiel dafür ist die flexible Pausenregelung.",
+      "translation": "",
+      "lesson_id": "NEWKB0179",
+      "classification_note": "Niveau des Beispiels, nicht des Einzelworts"
+    },
+    {
+      "term": "Beispiel",
+      "level": "B2",
+      "topic": "Beruf / Redemittel",
+      "example": "Ein gutes Beispiel dafür ist die flexible Pausenregelung.",
+      "translation": "",
+      "lesson_id": "NEWKB0179",
+      "classification_note": "Niveau des Beispiels, nicht des Einzelworts"
+    },
+    {
+      "term": "dafür",
+      "level": "B2",
+      "topic": "Beruf / Redemittel",
+      "example": "Ein gutes Beispiel dafür ist die flexible Pausenregelung.",
+      "translation": "",
+      "lesson_id": "NEWKB0179",
+      "classification_note": "Niveau des Beispiels, nicht des Einzelworts"
+    },
+    {
+      "term": "Pausenregelung",
+      "level": "B2",
+      "topic": "Beruf / Redemittel",
+      "example": "Ein gutes Beispiel dafür ist die flexible Pausenregelung.",
+      "translation": "",
+      "lesson_id": "NEWKB0179",
+      "classification_note": "Niveau des Beispiels, nicht des Einzelworts"
+    },
+    {
+      "term": "Hauptgrund",
+      "level": "B2",
+      "topic": "Beruf / Redemittel",
+      "example": "Der Hauptgrund dafür ist, dass wir effizienter arbeiten können.",
+      "translation": "",
+      "lesson_id": "NEWKB0180",
+      "classification_note": "Niveau des Beispiels, nicht des Einzelworts"
+    },
+    {
+      "term": "effizienter",
+      "level": "B2",
+      "topic": "Beruf / Redemittel",
+      "example": "Der Hauptgrund dafür ist, dass wir effizienter arbeiten können.",
+      "translation": "",
+      "lesson_id": "NEWKB0180",
+      "classification_note": "Niveau des Beispiels, nicht des Einzelworts"
+    },
+    {
+      "term": "daher",
+      "level": "B2",
+      "topic": "Beruf / Redemittel",
+      "example": "Ich würde daher vorschlagen, dass wir eine Testphase einführen.",
+      "translation": "",
+      "lesson_id": "NEWKB0181",
+      "classification_note": "Niveau des Beispiels, nicht des Einzelworts"
+    },
+    {
+      "term": "vorschlagen",
+      "level": "B2",
+      "topic": "Beruf / Redemittel",
+      "example": "Ich würde daher vorschlagen, dass wir eine Testphase einführen.",
+      "translation": "",
+      "lesson_id": "NEWKB0181",
+      "classification_note": "Niveau des Beispiels, nicht des Einzelworts"
+    },
+    {
+      "term": "Testphase",
+      "level": "B2",
+      "topic": "Beruf / Redemittel",
+      "example": "Ich würde daher vorschlagen, dass wir eine Testphase einführen.",
+      "translation": "",
+      "lesson_id": "NEWKB0181",
+      "classification_note": "Niveau des Beispiels, nicht des Einzelworts"
+    },
+    {
+      "term": "Vorschlag",
+      "level": "B2",
+      "topic": "Beruf / Redemittel",
+      "example": "Diesem Vorschlag kann ich zustimmen, weil er praktikabel ist.",
+      "translation": "",
+      "lesson_id": "NEWKB0182",
+      "classification_note": "Niveau des Beispiels, nicht des Einzelworts"
+    },
+    {
+      "term": "zustimmen",
+      "level": "B2",
+      "topic": "Beruf / Redemittel",
+      "example": "Diesem Vorschlag kann ich zustimmen, weil er praktikabel ist.",
+      "translation": "",
+      "lesson_id": "NEWKB0182",
+      "classification_note": "Niveau des Beispiels, nicht des Einzelworts"
+    },
+    {
+      "term": "praktikabel",
+      "level": "B2",
+      "topic": "Beruf / Redemittel",
+      "example": "Diesem Vorschlag kann ich zustimmen, weil er praktikabel ist.",
+      "translation": "",
+      "lesson_id": "NEWKB0182",
+      "classification_note": "Niveau des Beispiels, nicht des Einzelworts"
+    },
+    {
+      "term": "halte",
+      "level": "B2",
+      "topic": "Beruf / Redemittel",
+      "example": "Ich halte es nicht für sinnvoll, die Pausen abzuschaffen.",
+      "translation": "",
+      "lesson_id": "NEWKB0183",
+      "classification_note": "Niveau des Beispiels, nicht des Einzelworts"
+    },
+    {
+      "term": "abzuschaffen",
+      "level": "B2",
+      "topic": "Beruf / Redemittel",
+      "example": "Ich halte es nicht für sinnvoll, die Pausen abzuschaffen.",
+      "translation": "",
+      "lesson_id": "NEWKB0183",
+      "classification_note": "Niveau des Beispiels, nicht des Einzelworts"
+    },
+    {
+      "term": "Zusammenfassend",
+      "level": "B2",
+      "topic": "Beruf / Redemittel",
+      "example": "Zusammenfassend lässt sich sagen, dass die Vorteile überwiegen.",
+      "translation": "",
+      "lesson_id": "NEWKB0185",
+      "classification_note": "Niveau des Beispiels, nicht des Einzelworts"
+    },
+    {
+      "term": "überwiegen",
+      "level": "B2",
+      "topic": "Beruf / Redemittel",
+      "example": "Zusammenfassend lässt sich sagen, dass die Vorteile überwiegen.",
+      "translation": "",
+      "lesson_id": "NEWKB0185",
+      "classification_note": "Niveau des Beispiels, nicht des Einzelworts"
+    },
+    {
+      "term": "Gründen",
+      "level": "B2",
+      "topic": "Beruf / Redemittel",
+      "example": "Aus diesen Gründen bin ich dafür, dass wir Homeoffice ermöglichen.",
+      "translation": "",
+      "lesson_id": "NEWKB0186",
+      "classification_note": "Niveau des Beispiels, nicht des Einzelworts"
+    },
+    {
+      "term": "ermöglichen",
+      "level": "B2",
+      "topic": "Beruf / Redemittel",
+      "example": "Aus diesen Gründen bin ich dafür, dass wir Homeoffice ermöglichen.",
+      "translation": "",
+      "lesson_id": "NEWKB0186",
+      "classification_note": "Niveau des Beispiels, nicht des Einzelworts"
+    },
+    {
+      "term": "betonen",
+      "level": "B2",
+      "topic": "Beruf / Redemittel",
+      "example": "Abschließend möchte ich betonen, dass die Gesundheit wichtig bleibt.",
+      "translation": "",
+      "lesson_id": "NEWKB0187",
+      "classification_note": "Niveau des Beispiels, nicht des Einzelworts"
+    },
+    {
+      "term": "Gesundheit",
+      "level": "B2",
+      "topic": "Beruf / Redemittel",
+      "example": "Abschließend möchte ich betonen, dass die Gesundheit wichtig bleibt.",
+      "translation": "",
+      "lesson_id": "NEWKB0187",
+      "classification_note": "Niveau des Beispiels, nicht des Einzelworts"
+    },
+    {
+      "term": "bleibt",
+      "level": "B2",
+      "topic": "Beruf / Redemittel",
+      "example": "Abschließend möchte ich betonen, dass die Gesundheit wichtig bleibt.",
+      "translation": "",
+      "lesson_id": "NEWKB0187",
+      "classification_note": "Niveau des Beispiels, nicht des Einzelworts"
+    },
+    {
+      "term": "prüfen",
+      "level": "B2",
+      "topic": "Beruf / Redemittel",
+      "example": "Wir haben Ihre Beschwerde erhalten und prüfen den Sachverhalt.",
+      "translation": "",
+      "lesson_id": "NEWKB0196",
+      "classification_note": "Niveau des Beispiels, nicht des Einzelworts"
+    },
+    {
+      "term": "Sachverhalt",
+      "level": "B2",
+      "topic": "Beruf / Redemittel",
+      "example": "Wir haben Ihre Beschwerde erhalten und prüfen den Sachverhalt.",
+      "translation": "",
+      "lesson_id": "NEWKB0196",
+      "classification_note": "Niveau des Beispiels, nicht des Einzelworts"
+    },
+    {
+      "term": "verstehen",
+      "level": "B2",
+      "topic": "Beruf / Redemittel",
+      "example": "Wir verstehen Ihren Ärger über die verspätete Lieferung.",
+      "translation": "",
+      "lesson_id": "NEWKB0197",
+      "classification_note": "Niveau des Beispiels, nicht des Einzelworts"
+    },
+    {
+      "term": "Ärger",
+      "level": "B2",
+      "topic": "Beruf / Redemittel",
+      "example": "Wir verstehen Ihren Ärger über die verspätete Lieferung.",
+      "translation": "",
+      "lesson_id": "NEWKB0197",
+      "classification_note": "Niveau des Beispiels, nicht des Einzelworts"
+    },
+    {
+      "term": "Enttäuschung",
+      "level": "B2",
+      "topic": "Beruf / Redemittel",
+      "example": "Wir können Ihre Enttäuschung über die Qualität nachvollziehen.",
+      "translation": "",
+      "lesson_id": "NEWKB0198",
+      "classification_note": "Niveau des Beispiels, nicht des Einzelworts"
+    },
+    {
+      "term": "nachvollziehen",
+      "level": "B2",
+      "topic": "Beruf / Redemittel",
+      "example": "Wir können Ihre Enttäuschung über die Qualität nachvollziehen.",
+      "translation": "",
+      "lesson_id": "NEWKB0198",
+      "classification_note": "Niveau des Beispiels, nicht des Einzelworts"
+    },
+    {
+      "term": "verspätet",
+      "level": "B2",
+      "topic": "Beruf / Redemittel",
+      "example": "Wir bedauern sehr, dass Ihre Bestellung verspätet angekommen ist.",
+      "translation": "",
+      "lesson_id": "NEWKB0199",
+      "classification_note": "Niveau des Beispiels, nicht des Einzelworts"
+    },
+    {
+      "term": "angekommen",
+      "level": "B2",
+      "topic": "Beruf / Redemittel",
+      "example": "Wir bedauern sehr, dass Ihre Bestellung verspätet angekommen ist.",
+      "translation": "",
+      "lesson_id": "NEWKB0199",
+      "classification_note": "Niveau des Beispiels, nicht des Einzelworts"
+    },
+    {
+      "term": "mussten",
+      "level": "B2",
+      "topic": "Beruf / Redemittel",
+      "example": "Es tut uns leid, dass Sie so lange warten mussten.",
+      "translation": "",
+      "lesson_id": "NEWKB0200",
+      "classification_note": "Niveau des Beispiels, nicht des Einzelworts"
+    },
+    {
+      "term": "entstandenen",
+      "level": "B2",
+      "topic": "Beruf / Redemittel",
+      "example": "Wir möchten uns für die entstandenen Unannehmlichkeiten entschuldigen.",
+      "translation": "",
+      "lesson_id": "NEWKB0201",
+      "classification_note": "Niveau des Beispiels, nicht des Einzelworts"
+    },
+    {
+      "term": "darauf",
+      "level": "B2",
+      "topic": "Beruf / Redemittel",
+      "example": "Die Verzögerung ist darauf zurückzuführen, dass ein Teil gefehlt hat.",
+      "translation": "",
+      "lesson_id": "NEWKB0203",
+      "classification_note": "Niveau des Beispiels, nicht des Einzelworts"
+    },
+    {
+      "term": "zurückzuführen",
+      "level": "B2",
+      "topic": "Beruf / Redemittel",
+      "example": "Die Verzögerung ist darauf zurückzuführen, dass ein Teil gefehlt hat.",
+      "translation": "",
+      "lesson_id": "NEWKB0203",
+      "classification_note": "Niveau des Beispiels, nicht des Einzelworts"
+    },
+    {
+      "term": "gefehlt",
+      "level": "B2",
+      "topic": "Beruf / Redemittel",
+      "example": "Die Verzögerung ist darauf zurückzuführen, dass ein Teil gefehlt hat.",
+      "translation": "",
+      "lesson_id": "NEWKB0203",
+      "classification_note": "Niveau des Beispiels, nicht des Einzelworts"
+    },
+    {
+      "term": "Leider",
+      "level": "B2",
+      "topic": "Beruf / Redemittel",
+      "example": "Leider kam es zu einem technischen Problem bei der Bestellung.",
+      "translation": "",
+      "lesson_id": "NEWKB0204",
+      "classification_note": "Niveau des Beispiels, nicht des Einzelworts"
+    },
+    {
+      "term": "technischen",
+      "level": "B2",
+      "topic": "Beruf / Redemittel",
+      "example": "Leider kam es zu einem technischen Problem bei der Bestellung.",
+      "translation": "",
+      "lesson_id": "NEWKB0204",
+      "classification_note": "Niveau des Beispiels, nicht des Einzelworts"
+    },
+    {
+      "term": "festgestellt",
+      "level": "B2",
+      "topic": "Beruf / Redemittel",
+      "example": "Wir haben festgestellt, dass die Rechnung fehlerhaft war.",
+      "translation": "",
+      "lesson_id": "NEWKB0205",
+      "classification_note": "Niveau des Beispiels, nicht des Einzelworts"
+    },
+    {
+      "term": "fehlerhaft",
+      "level": "B2",
+      "topic": "Beruf / Redemittel",
+      "example": "Wir haben festgestellt, dass die Rechnung fehlerhaft war.",
+      "translation": "",
+      "lesson_id": "NEWKB0205",
+      "classification_note": "Niveau des Beispiels, nicht des Einzelworts"
+    },
+    {
+      "term": "umgehend",
+      "level": "B2",
+      "topic": "Beruf / Redemittel",
+      "example": "Wir werden den Sachverhalt umgehend überprüfen.",
+      "translation": "",
+      "lesson_id": "NEWKB0206",
+      "classification_note": "Niveau des Beispiels, nicht des Einzelworts"
+    },
+    {
+      "term": "Prüfung",
+      "level": "B2",
+      "topic": "Beruf / Redemittel",
+      "example": "Wir haben bereits eine Prüfung Ihrer Bestellung veranlasst.",
+      "translation": "",
+      "lesson_id": "NEWKB0207",
+      "classification_note": "Niveau des Beispiels, nicht des Einzelworts"
+    },
+    {
+      "term": "Ersatzlieferung",
+      "level": "B2",
+      "topic": "Beruf / Redemittel",
+      "example": "Wir bieten Ihnen eine kostenlose Ersatzlieferung an.",
+      "translation": "",
+      "lesson_id": "NEWKB0208",
+      "classification_note": "Niveau des Beispiels, nicht des Einzelworts"
+    },
+    {
+      "term": "Selbstverständlich",
+      "level": "B2",
+      "topic": "Beruf / Redemittel",
+      "example": "Selbstverständlich erstatten wir Ihnen den bereits gezahlten Betrag.",
+      "translation": "",
+      "lesson_id": "NEWKB0209",
+      "classification_note": "Niveau des Beispiels, nicht des Einzelworts"
+    },
+    {
+      "term": "gezahlten",
+      "level": "B2",
+      "topic": "Beruf / Redemittel",
+      "example": "Selbstverständlich erstatten wir Ihnen den bereits gezahlten Betrag.",
+      "translation": "",
+      "lesson_id": "NEWKB0209",
+      "classification_note": "Niveau des Beispiels, nicht des Einzelworts"
+    },
+    {
+      "term": "senden",
+      "level": "B2",
+      "topic": "Beruf / Redemittel",
+      "example": "Wir senden Ihnen die korrigierte Rechnung noch heute zu.",
+      "translation": "",
+      "lesson_id": "NEWKB0210",
+      "classification_note": "Niveau des Beispiels, nicht des Einzelworts"
+    },
+    {
+      "term": "korrigierte",
+      "level": "B2",
+      "topic": "Beruf / Redemittel",
+      "example": "Wir senden Ihnen die korrigierte Rechnung noch heute zu.",
+      "translation": "",
+      "lesson_id": "NEWKB0210",
+      "classification_note": "Niveau des Beispiels, nicht des Einzelworts"
+    },
+    {
+      "term": "schlagen",
+      "level": "B2",
+      "topic": "Beruf / Redemittel",
+      "example": "Wir schlagen Ihnen folgende Lösung vor: eine kostenlose Nachlieferung.",
+      "translation": "",
+      "lesson_id": "NEWKB0211",
+      "classification_note": "Niveau des Beispiels, nicht des Einzelworts"
+    },
+    {
+      "term": "folgende",
+      "level": "B2",
+      "topic": "Beruf / Redemittel",
+      "example": "Wir schlagen Ihnen folgende Lösung vor: eine kostenlose Nachlieferung.",
+      "translation": "",
+      "lesson_id": "NEWKB0211",
+      "classification_note": "Niveau des Beispiels, nicht des Einzelworts"
+    },
+    {
+      "term": "Nachlieferung",
+      "level": "B2",
+      "topic": "Beruf / Redemittel",
+      "example": "Wir schlagen Ihnen folgende Lösung vor: eine kostenlose Nachlieferung.",
+      "translation": "",
+      "lesson_id": "NEWKB0211",
+      "classification_note": "Niveau des Beispiels, nicht des Einzelworts"
+    },
+    {
+      "term": "Werktagen",
+      "level": "B2",
+      "topic": "Beruf / Redemittel",
+      "example": "Sie erhalten innerhalb von drei Werktagen eine Rückmeldung von uns.",
+      "translation": "",
+      "lesson_id": "NEWKB0212",
+      "classification_note": "Niveau des Beispiels, nicht des Einzelworts"
+    },
+    {
+      "term": "stehen",
+      "level": "B2",
+      "topic": "Beruf / Redemittel",
+      "example": "Falls Sie weitere Fragen haben, stehen wir Ihnen gern zur Verfügung.",
+      "translation": "",
+      "lesson_id": "NEWKB0213",
+      "classification_note": "Niveau des Beispiels, nicht des Einzelworts"
+    },
+    {
+      "term": "Verfügung",
+      "level": "B2",
+      "topic": "Beruf / Redemittel",
+      "example": "Falls Sie weitere Fragen haben, stehen wir Ihnen gern zur Verfügung.",
+      "translation": "",
+      "lesson_id": "NEWKB0213",
+      "classification_note": "Niveau des Beispiels, nicht des Einzelworts"
+    },
+    {
+      "term": "hoffen",
+      "level": "B2",
+      "topic": "Beruf / Redemittel",
+      "example": "Wir hoffen, dass wir eine zufriedenstellende Lösung für Sie gefunden haben.",
+      "translation": "",
+      "lesson_id": "NEWKB0215",
+      "classification_note": "Niveau des Beispiels, nicht des Einzelworts"
+    },
+    {
+      "term": "zufriedenstellende",
+      "level": "B2",
+      "topic": "Beruf / Redemittel",
+      "example": "Wir hoffen, dass wir eine zufriedenstellende Lösung für Sie gefunden haben.",
+      "translation": "",
+      "lesson_id": "NEWKB0215",
+      "classification_note": "Niveau des Beispiels, nicht des Einzelworts"
+    },
+    {
+      "term": "gefunden",
+      "level": "B2",
+      "topic": "Beruf / Redemittel",
+      "example": "Wir hoffen, dass wir eine zufriedenstellende Lösung für Sie gefunden haben.",
+      "translation": "",
+      "lesson_id": "NEWKB0215",
+      "classification_note": "Niveau des Beispiels, nicht des Einzelworts"
+    },
+    {
+      "term": "wobei",
+      "level": "C1",
+      "topic": "Grammatik",
+      "example": "Die Kosten sinken, wobei die Qualität erhalten bleibt.",
+      "translation": "",
+      "lesson_id": "NEWKB0071",
+      "classification_note": "Niveau des Beispiels, nicht des Einzelworts"
+    },
+    {
+      "term": "wohingegen",
+      "level": "C1",
+      "topic": "Grammatik",
+      "example": "Die Nachfrage steigt, wohingegen die Kapazität gleich bleibt.",
+      "translation": "",
+      "lesson_id": "NEWKB0072",
+      "classification_note": "Niveau des Beispiels, nicht des Einzelworts"
+    },
+    {
+      "term": "zumal",
+      "level": "C1",
+      "topic": "Grammatik",
+      "example": "Wir sollten handeln, zumal die Frist bald endet.",
+      "translation": "",
+      "lesson_id": "NEWKB0074",
+      "classification_note": "Niveau des Beispiels, nicht des Einzelworts"
+    },
+    {
+      "term": "nichtsdestotrotz",
+      "level": "C1",
+      "topic": "Grammatik",
+      "example": "Die Umsetzung ist aufwendig; nichtsdestotrotz lohnt sie sich.",
+      "translation": "",
+      "lesson_id": "NEWKB0076",
+      "classification_note": "Niveau des Beispiels, nicht des Einzelworts"
+    },
+    {
+      "term": "Nominalstil",
+      "level": "C1",
+      "topic": "Grammatik",
+      "example": "Nach Abschluss der Prüfung erhalten Sie eine Nachricht.",
+      "translation": "",
+      "lesson_id": "NEWKB0077",
+      "classification_note": "Niveau des Beispiels, nicht des Einzelworts"
+    },
+    {
+      "term": "Funktionsverbgefüge",
+      "level": "C1",
+      "topic": "Grammatik",
+      "example": "Wir ziehen mehrere Lösungen in Betracht.",
+      "translation": "",
+      "lesson_id": "NEWKB0078",
+      "classification_note": "Niveau des Beispiels, nicht des Einzelworts"
+    },
+    {
+      "term": "abwägen",
+      "level": "C1",
+      "topic": "Verben",
+      "example": "Wir wägen die Vor- und Nachteile ab.",
+      "translation": "a cântări / a evalua",
+      "lesson_id": "NEWKB0124",
+      "classification_note": "Niveau des Beispiels, nicht des Einzelworts"
+    },
+    {
+      "term": "einschränken",
+      "level": "C1",
+      "topic": "Verben",
+      "example": "Die Vorschrift schränkt unsere Möglichkeiten ein.",
+      "translation": "a limita",
+      "lesson_id": "NEWKB0126",
+      "classification_note": "Niveau des Beispiels, nicht des Einzelworts"
+    },
+    {
+      "term": "vorantreiben",
+      "level": "C1",
+      "topic": "Verben",
+      "example": "Wir treiben die Entwicklung voran.",
+      "translation": "a impulsiona",
+      "lesson_id": "NEWKB0127",
+      "classification_note": "Niveau des Beispiels, nicht des Einzelworts"
+    },
+    {
+      "term": "sicherstellen",
+      "level": "C1",
+      "topic": "Verben",
+      "example": "Wir stellen die Qualität sicher.",
+      "translation": "a se asigura",
+      "lesson_id": "NEWKB0128",
+      "classification_note": "Niveau des Beispiels, nicht des Einzelworts"
+    },
+    {
+      "term": "verdeutlichen",
+      "level": "C1",
+      "topic": "Verben",
+      "example": "Das Beispiel verdeutlicht den Zusammenhang.",
+      "translation": "a clarifica / a evidenția",
+      "lesson_id": "NEWKB0129",
+      "classification_note": "Niveau des Beispiels, nicht des Einzelworts"
+    },
+    {
+      "term": "hervorheben",
+      "level": "C1",
+      "topic": "Verben",
+      "example": "Ich möchte einen Punkt hervorheben.",
+      "translation": "a sublinia",
+      "lesson_id": "NEWKB0130",
+      "classification_note": "Niveau des Beispiels, nicht des Einzelworts"
+    },
+    {
+      "term": "entgegenwirken",
+      "level": "C1",
+      "topic": "Verben",
+      "example": "Wir wirken diesem Problem entgegen.",
+      "translation": "a contracara",
+      "lesson_id": "NEWKB0131",
+      "classification_note": "Niveau des Beispiels, nicht des Einzelworts"
+    },
+    {
+      "term": "einräumen",
+      "level": "C1",
+      "topic": "Verben",
+      "example": "Ich räume ein, dass es schwierig ist.",
+      "translation": "a admite",
+      "lesson_id": "NEWKB0132",
+      "classification_note": "Niveau des Beispiels, nicht des Einzelworts"
+    },
+    {
+      "term": "umsetzen",
+      "level": "C1",
+      "topic": "Verben",
+      "example": "Wir setzen den Vorschlag schrittweise um.",
+      "translation": "a implementa",
+      "lesson_id": "NEWKB0133",
+      "classification_note": "Niveau des Beispiels, nicht des Einzelworts"
+    },
+    {
+      "term": "neuer",
+      "level": "C1",
+      "topic": "Wortschatz / Grammatik",
+      "example": "Die Einführung neuer Regeln erfordert Zeit.",
+      "translation": "Introducerea unor reguli noi necesită timp.",
+      "lesson_id": "G030",
+      "classification_note": "Niveau des Beispiels, nicht des Einzelworts"
+    },
+    {
+      "term": "erfordert",
+      "level": "C1",
+      "topic": "Wortschatz / Grammatik",
+      "example": "Die Einführung neuer Regeln erfordert Zeit.",
+      "translation": "Introducerea unor reguli noi necesită timp.",
+      "lesson_id": "G030",
+      "classification_note": "Niveau des Beispiels, nicht des Einzelworts"
+    },
+    {
+      "term": "eingereichten",
+      "level": "C1",
+      "topic": "Wortschatz / Grammatik",
+      "example": "Die gestern eingereichten Unterlagen sind vollständig.",
+      "translation": "Documentele depuse ieri sunt complete.",
+      "lesson_id": "G031",
+      "classification_note": "Niveau des Beispiels, nicht des Einzelworts"
+    },
+    {
+      "term": "vollständig",
+      "level": "C1",
+      "topic": "Wortschatz / Grammatik",
+      "example": "Die gestern eingereichten Unterlagen sind vollständig.",
+      "translation": "Documentele depuse ieri sunt complete.",
+      "lesson_id": "G031",
+      "classification_note": "Niveau des Beispiels, nicht des Einzelworts"
+    },
+    {
+      "term": "beginne",
+      "level": "C1",
+      "topic": "Wortschatz / Grammatik",
+      "example": "Der Chef sagt, die Besprechung beginne um zehn Uhr.",
+      "translation": "Șeful spune că ședința începe la ora zece.",
+      "lesson_id": "G032",
+      "classification_note": "Niveau des Beispiels, nicht des Einzelworts"
+    },
+    {
+      "term": "setzen",
+      "level": "C1",
+      "topic": "Wortschatz / Grammatik",
+      "example": "Ungeachtet der Schwierigkeiten setzen wir das Projekt fort.",
+      "translation": "În ciuda dificultăților, continuăm proiectul.",
+      "lesson_id": "G033",
+      "classification_note": "Niveau des Beispiels, nicht des Einzelworts"
+    },
+    {
+      "term": "schnell",
+      "level": "C1",
+      "topic": "Wortschatz / Grammatik",
+      "example": "In Anbetracht der Lage müssen wir schnell handeln.",
+      "translation": "Având în vedere situația, trebuie să acționăm repede.",
+      "lesson_id": "G034",
+      "classification_note": "Niveau des Beispiels, nicht des Einzelworts"
+    },
+    {
+      "term": "handeln",
+      "level": "C1",
+      "topic": "Wortschatz / Grammatik",
+      "example": "In Anbetracht der Lage müssen wir schnell handeln.",
+      "translation": "Având în vedere situația, trebuie să acționăm repede.",
+      "lesson_id": "G034",
+      "classification_note": "Niveau des Beispiels, nicht des Einzelworts"
+    },
+    {
+      "term": "leicht",
+      "level": "C1",
+      "topic": "Wortschatz / Grammatik",
+      "example": "Das Problem lässt sich leicht lösen.",
+      "translation": "Problema se poate rezolva ușor.",
+      "lesson_id": "G035",
+      "classification_note": "Niveau des Beispiels, nicht des Einzelworts"
+    },
+    {
+      "term": "lösen",
+      "level": "C1",
+      "topic": "Wortschatz / Grammatik",
+      "example": "Das Problem lässt sich leicht lösen.",
+      "translation": "Problema se poate rezolva ușor.",
+      "lesson_id": "G035",
+      "classification_note": "Niveau des Beispiels, nicht des Einzelworts"
+    },
+    {
+      "term": "sinken",
+      "level": "C1",
+      "topic": "Wortschatz / Grammatik",
+      "example": "Die Kosten sinken, wobei die Qualität erhalten bleibt.",
+      "translation": "",
+      "lesson_id": "NEWKB0071",
+      "classification_note": "Niveau des Beispiels, nicht des Einzelworts"
+    },
+    {
+      "term": "steigt",
+      "level": "C1",
+      "topic": "Wortschatz / Grammatik",
+      "example": "Die Nachfrage steigt, wohingegen die Kapazität gleich bleibt.",
+      "translation": "",
+      "lesson_id": "NEWKB0072",
+      "classification_note": "Niveau des Beispiels, nicht des Einzelworts"
+    },
+    {
+      "term": "Kapazität",
+      "level": "C1",
+      "topic": "Wortschatz / Grammatik",
+      "example": "Die Nachfrage steigt, wohingegen die Kapazität gleich bleibt.",
+      "translation": "",
+      "lesson_id": "NEWKB0072",
+      "classification_note": "Niveau des Beispiels, nicht des Einzelworts"
+    },
+    {
+      "term": "gleich",
+      "level": "C1",
+      "topic": "Wortschatz / Grammatik",
+      "example": "Die Nachfrage steigt, wohingegen die Kapazität gleich bleibt.",
+      "translation": "",
+      "lesson_id": "NEWKB0072",
+      "classification_note": "Niveau des Beispiels, nicht des Einzelworts"
+    },
+    {
+      "term": "insofern",
+      "level": "C1",
+      "topic": "Wortschatz / Grammatik",
+      "example": "Der Vorschlag ist sinnvoll, insofern als er Zeit spart.",
+      "translation": "",
+      "lesson_id": "NEWKB0073",
+      "classification_note": "Niveau des Beispiels, nicht des Einzelworts"
+    },
+    {
+      "term": "sollten",
+      "level": "C1",
+      "topic": "Wortschatz / Grammatik",
+      "example": "Wir sollten handeln, zumal die Frist bald endet.",
+      "translation": "",
+      "lesson_id": "NEWKB0074",
+      "classification_note": "Niveau des Beispiels, nicht des Einzelworts"
+    },
+    {
+      "term": "endet",
+      "level": "C1",
+      "topic": "Wortschatz / Grammatik",
+      "example": "Wir sollten handeln, zumal die Frist bald endet.",
+      "translation": "",
+      "lesson_id": "NEWKB0074",
+      "classification_note": "Niveau des Beispiels, nicht des Einzelworts"
+    },
+    {
+      "term": "geschweige",
+      "level": "C1",
+      "topic": "Wortschatz / Grammatik",
+      "example": "Er hatte keine Zeit für Pausen, geschweige denn für Urlaub.",
+      "translation": "",
+      "lesson_id": "NEWKB0075",
+      "classification_note": "Niveau des Beispiels, nicht des Einzelworts"
+    },
+    {
+      "term": "Urlaub",
+      "level": "C1",
+      "topic": "Wortschatz / Grammatik",
+      "example": "Er hatte keine Zeit für Pausen, geschweige denn für Urlaub.",
+      "translation": "",
+      "lesson_id": "NEWKB0075",
+      "classification_note": "Niveau des Beispiels, nicht des Einzelworts"
+    },
+    {
+      "term": "aufwendig",
+      "level": "C1",
+      "topic": "Wortschatz / Grammatik",
+      "example": "Die Umsetzung ist aufwendig; nichtsdestotrotz lohnt sie sich.",
+      "translation": "",
+      "lesson_id": "NEWKB0076",
+      "classification_note": "Niveau des Beispiels, nicht des Einzelworts"
+    },
+    {
+      "term": "lohnt",
+      "level": "C1",
+      "topic": "Wortschatz / Grammatik",
+      "example": "Die Umsetzung ist aufwendig; nichtsdestotrotz lohnt sie sich.",
+      "translation": "",
+      "lesson_id": "NEWKB0076",
+      "classification_note": "Niveau des Beispiels, nicht des Einzelworts"
+    },
+    {
+      "term": "Abschluss",
+      "level": "C1",
+      "topic": "Wortschatz / Grammatik",
+      "example": "Nach Abschluss der Prüfung erhalten Sie eine Nachricht.",
+      "translation": "",
+      "lesson_id": "NEWKB0077",
+      "classification_note": "Niveau des Beispiels, nicht des Einzelworts"
+    },
+    {
+      "term": "ziehen",
+      "level": "C1",
+      "topic": "Wortschatz / Grammatik",
+      "example": "Wir ziehen mehrere Lösungen in Betracht.",
+      "translation": "",
+      "lesson_id": "NEWKB0078",
+      "classification_note": "Niveau des Beispiels, nicht des Einzelworts"
+    },
+    {
+      "term": "mehrere",
+      "level": "C1",
+      "topic": "Wortschatz / Grammatik",
+      "example": "Wir ziehen mehrere Lösungen in Betracht.",
+      "translation": "",
+      "lesson_id": "NEWKB0078",
+      "classification_note": "Niveau des Beispiels, nicht des Einzelworts"
+    },
+    {
+      "term": "Lösungen",
+      "level": "C1",
+      "topic": "Wortschatz / Grammatik",
+      "example": "Wir ziehen mehrere Lösungen in Betracht.",
+      "translation": "",
+      "lesson_id": "NEWKB0078",
+      "classification_note": "Niveau des Beispiels, nicht des Einzelworts"
+    },
+    {
+      "term": "Betracht",
+      "level": "C1",
+      "topic": "Wortschatz / Grammatik",
+      "example": "Wir ziehen mehrere Lösungen in Betracht.",
+      "translation": "",
+      "lesson_id": "NEWKB0078",
+      "classification_note": "Niveau des Beispiels, nicht des Einzelworts"
+    },
+    {
+      "term": "eingegangene",
+      "level": "C1",
+      "topic": "Wortschatz / Grammatik",
+      "example": "Die gestern eingegangene Beschwerde wird heute bearbeitet.",
+      "translation": "",
+      "lesson_id": "NEWKB0079",
+      "classification_note": "Niveau des Beispiels, nicht des Einzelworts"
+    },
+    {
+      "term": "bearbeitet",
+      "level": "C1",
+      "topic": "Wortschatz / Grammatik",
+      "example": "Die gestern eingegangene Beschwerde wird heute bearbeitet.",
+      "translation": "",
+      "lesson_id": "NEWKB0079",
+      "classification_note": "Niveau des Beispiels, nicht des Einzelworts"
+    },
+    {
+      "term": "Leitung",
+      "level": "C1",
+      "topic": "Wortschatz / Grammatik",
+      "example": "Die Leitung erklärte, die Maßnahme sei notwendig.",
+      "translation": "",
+      "lesson_id": "NEWKB0080",
+      "classification_note": "Niveau des Beispiels, nicht des Einzelworts"
+    },
+    {
+      "term": "erklärte",
+      "level": "C1",
+      "topic": "Wortschatz / Grammatik",
+      "example": "Die Leitung erklärte, die Maßnahme sei notwendig.",
+      "translation": "",
+      "lesson_id": "NEWKB0080",
+      "classification_note": "Niveau des Beispiels, nicht des Einzelworts"
+    },
+    {
+      "term": "Hinsichtlich",
+      "level": "C1",
+      "topic": "Wortschatz / Grammatik",
+      "example": "Hinsichtlich der Kosten bestehen noch offene Fragen.",
+      "translation": "",
+      "lesson_id": "NEWKB0082",
+      "classification_note": "Niveau des Beispiels, nicht des Einzelworts"
+    },
+    {
+      "term": "bestehen",
+      "level": "C1",
+      "topic": "Wortschatz / Grammatik",
+      "example": "Hinsichtlich der Kosten bestehen noch offene Fragen.",
+      "translation": "",
+      "lesson_id": "NEWKB0082",
+      "classification_note": "Niveau des Beispiels, nicht des Einzelworts"
+    },
+    {
+      "term": "offene",
+      "level": "C1",
+      "topic": "Wortschatz / Grammatik",
+      "example": "Hinsichtlich der Kosten bestehen noch offene Fragen.",
+      "translation": "",
+      "lesson_id": "NEWKB0082",
+      "classification_note": "Niveau des Beispiels, nicht des Einzelworts"
+    },
+    {
+      "term": "Zwecks",
+      "level": "C1",
+      "topic": "Wortschatz / Grammatik",
+      "example": "Zwecks weiterer Klärung bitten wir um Rückmeldung.",
+      "translation": "",
+      "lesson_id": "NEWKB0083",
+      "classification_note": "Niveau des Beispiels, nicht des Einzelworts"
+    },
+    {
+      "term": "Klärung",
+      "level": "C1",
+      "topic": "Wortschatz / Grammatik",
+      "example": "Zwecks weiterer Klärung bitten wir um Rückmeldung.",
+      "translation": "",
+      "lesson_id": "NEWKB0083",
+      "classification_note": "Niveau des Beispiels, nicht des Einzelworts"
+    },
+    {
+      "term": "bitten",
+      "level": "C1",
+      "topic": "Wortschatz / Grammatik",
+      "example": "Zwecks weiterer Klärung bitten wir um Rückmeldung.",
+      "translation": "",
+      "lesson_id": "NEWKB0083",
+      "classification_note": "Niveau des Beispiels, nicht des Einzelworts"
+    },
+    {
+      "term": "erhöht",
+      "level": "C1",
+      "topic": "Wortschatz / Grammatik",
+      "example": "Einerseits erhöht die Maßnahme die Effizienz, andererseits entstehen neue Kosten.",
+      "translation": "",
+      "lesson_id": "NEWKB0084",
+      "classification_note": "Niveau des Beispiels, nicht des Einzelworts"
+    },
+    {
+      "term": "Effizienz",
+      "level": "C1",
+      "topic": "Wortschatz / Grammatik",
+      "example": "Einerseits erhöht die Maßnahme die Effizienz, andererseits entstehen neue Kosten.",
+      "translation": "",
+      "lesson_id": "NEWKB0084",
+      "classification_note": "Niveau des Beispiels, nicht des Einzelworts"
+    },
+    {
+      "term": "Daraus",
+      "level": "C1",
+      "topic": "Wortschatz / Grammatik",
+      "example": "Daraus lässt sich schließen, dass weitere Maßnahmen erforderlich sind.",
+      "translation": "",
+      "lesson_id": "NEWKB0085",
+      "classification_note": "Niveau des Beispiels, nicht des Einzelworts"
+    },
+    {
+      "term": "schließen",
+      "level": "C1",
+      "topic": "Wortschatz / Grammatik",
+      "example": "Daraus lässt sich schließen, dass weitere Maßnahmen erforderlich sind.",
+      "translation": "",
+      "lesson_id": "NEWKB0085",
+      "classification_note": "Niveau des Beispiels, nicht des Einzelworts"
+    },
+    {
+      "term": "Maßnahmen",
+      "level": "C1",
+      "topic": "Wortschatz / Grammatik",
+      "example": "Daraus lässt sich schließen, dass weitere Maßnahmen erforderlich sind.",
+      "translation": "",
+      "lesson_id": "NEWKB0085",
+      "classification_note": "Niveau des Beispiels, nicht des Einzelworts"
+    },
+    {
+      "term": "wägen",
+      "level": "C1",
+      "topic": "Wortschatz / Grammatik",
+      "example": "Wir wägen die Vor- und Nachteile ab.",
+      "translation": "a cântări / a evalua",
+      "lesson_id": "NEWKB0124",
+      "classification_note": "Niveau des Beispiels, nicht des Einzelworts"
+    },
+    {
+      "term": "schränkt",
+      "level": "C1",
+      "topic": "Wortschatz / Grammatik",
+      "example": "Die Vorschrift schränkt unsere Möglichkeiten ein.",
+      "translation": "a limita",
+      "lesson_id": "NEWKB0126",
+      "classification_note": "Niveau des Beispiels, nicht des Einzelworts"
+    },
+    {
+      "term": "unsere",
+      "level": "C1",
+      "topic": "Wortschatz / Grammatik",
+      "example": "Die Vorschrift schränkt unsere Möglichkeiten ein.",
+      "translation": "a limita",
+      "lesson_id": "NEWKB0126",
+      "classification_note": "Niveau des Beispiels, nicht des Einzelworts"
+    },
+    {
+      "term": "treiben",
+      "level": "C1",
+      "topic": "Wortschatz / Grammatik",
+      "example": "Wir treiben die Entwicklung voran.",
+      "translation": "a impulsiona",
+      "lesson_id": "NEWKB0127",
+      "classification_note": "Niveau des Beispiels, nicht des Einzelworts"
+    },
+    {
+      "term": "voran",
+      "level": "C1",
+      "topic": "Wortschatz / Grammatik",
+      "example": "Wir treiben die Entwicklung voran.",
+      "translation": "a impulsiona",
+      "lesson_id": "NEWKB0127",
+      "classification_note": "Niveau des Beispiels, nicht des Einzelworts"
+    },
+    {
+      "term": "stellen",
+      "level": "C1",
+      "topic": "Wortschatz / Grammatik",
+      "example": "Wir stellen die Qualität sicher.",
+      "translation": "a se asigura",
+      "lesson_id": "NEWKB0128",
+      "classification_note": "Niveau des Beispiels, nicht des Einzelworts"
+    },
+    {
+      "term": "sicher",
+      "level": "C1",
+      "topic": "Wortschatz / Grammatik",
+      "example": "Wir stellen die Qualität sicher.",
+      "translation": "a se asigura",
+      "lesson_id": "NEWKB0128",
+      "classification_note": "Niveau des Beispiels, nicht des Einzelworts"
+    },
+    {
+      "term": "verdeutlicht",
+      "level": "C1",
+      "topic": "Wortschatz / Grammatik",
+      "example": "Das Beispiel verdeutlicht den Zusammenhang.",
+      "translation": "a clarifica / a evidenția",
+      "lesson_id": "NEWKB0129",
+      "classification_note": "Niveau des Beispiels, nicht des Einzelworts"
+    },
+    {
+      "term": "wirken",
+      "level": "C1",
+      "topic": "Wortschatz / Grammatik",
+      "example": "Wir wirken diesem Problem entgegen.",
+      "translation": "a contracara",
+      "lesson_id": "NEWKB0131",
+      "classification_note": "Niveau des Beispiels, nicht des Einzelworts"
+    },
+    {
+      "term": "entgegen",
+      "level": "C1",
+      "topic": "Wortschatz / Grammatik",
+      "example": "Wir wirken diesem Problem entgegen.",
+      "translation": "a contracara",
+      "lesson_id": "NEWKB0131",
+      "classification_note": "Niveau des Beispiels, nicht des Einzelworts"
+    },
+    {
+      "term": "räume",
+      "level": "C1",
+      "topic": "Wortschatz / Grammatik",
+      "example": "Ich räume ein, dass es schwierig ist.",
+      "translation": "a admite",
+      "lesson_id": "NEWKB0132",
+      "classification_note": "Niveau des Beispiels, nicht des Einzelworts"
+    },
+    {
+      "term": "schwierig",
+      "level": "C1",
+      "topic": "Wortschatz / Grammatik",
+      "example": "Ich räume ein, dass es schwierig ist.",
+      "translation": "a admite",
+      "lesson_id": "NEWKB0132",
+      "classification_note": "Niveau des Beispiels, nicht des Einzelworts"
+    },
+    {
+      "term": "schrittweise",
+      "level": "C1",
+      "topic": "Wortschatz / Grammatik",
+      "example": "Wir setzen den Vorschlag schrittweise um.",
+      "translation": "a implementa",
+      "lesson_id": "NEWKB0133",
+      "classification_note": "Niveau des Beispiels, nicht des Einzelworts"
+    },
+    {
+      "term": "Abwägung",
+      "level": "C1",
+      "topic": "Wortschatz / Grammatik",
+      "example": "Eine sorgfältige Abwägung ist erforderlich.",
+      "translation": "evaluarea comparativă",
+      "lesson_id": "NEWKB0162",
+      "classification_note": "Niveau des Beispiels, nicht des Einzelworts"
+    },
+    {
+      "term": "Nachvollziehbarkeit",
+      "level": "C1",
+      "topic": "Wortschatz / Grammatik",
+      "example": "Die Nachvollziehbarkeit der Entscheidung ist wichtig.",
+      "translation": "caracterul inteligibil",
+      "lesson_id": "NEWKB0163",
+      "classification_note": "Niveau des Beispiels, nicht des Einzelworts"
+    },
+    {
+      "term": "Tragweite",
+      "level": "C1",
+      "topic": "Wortschatz / Grammatik",
+      "example": "Die Tragweite der Entscheidung ist erheblich.",
+      "translation": "amploarea / implicațiile",
+      "lesson_id": "NEWKB0164",
+      "classification_note": "Niveau des Beispiels, nicht des Einzelworts"
+    },
+    {
+      "term": "Verhältnismäßigkeit",
+      "level": "C1",
+      "topic": "Wortschatz / Grammatik",
+      "example": "Die Verhältnismäßigkeit muss geprüft werden.",
+      "translation": "proporționalitatea",
+      "lesson_id": "NEWKB0165",
+      "classification_note": "Niveau des Beispiels, nicht des Einzelworts"
+    },
+    {
+      "term": "Gewährleistung",
+      "level": "C1",
+      "topic": "Wortschatz / Grammatik",
+      "example": "Die Gewährleistung der Qualität ist entscheidend.",
+      "translation": "asigurarea / garantarea",
+      "lesson_id": "NEWKB0166",
+      "classification_note": "Niveau des Beispiels, nicht des Einzelworts"
+    },
+    {
+      "term": "entscheidend",
+      "level": "C1",
+      "topic": "Wortschatz / Grammatik",
+      "example": "Die Gewährleistung der Qualität ist entscheidend.",
+      "translation": "asigurarea / garantarea",
+      "lesson_id": "NEWKB0166",
+      "classification_note": "Niveau des Beispiels, nicht des Einzelworts"
+    },
+    {
+      "term": "Rahmenbedingungen",
+      "level": "C1",
+      "topic": "Wortschatz / Grammatik",
+      "example": "Die Rahmenbedingungen haben sich verändert.",
+      "translation": "condiția-cadru",
+      "lesson_id": "NEWKB0167",
+      "classification_note": "Niveau des Beispiels, nicht des Einzelworts"
+    },
+    {
+      "term": "verändert",
+      "level": "C1",
+      "topic": "Wortschatz / Grammatik",
+      "example": "Die Rahmenbedingungen haben sich verändert.",
+      "translation": "condiția-cadru",
+      "lesson_id": "NEWKB0167",
+      "classification_note": "Niveau des Beispiels, nicht des Einzelworts"
+    },
+    {
+      "term": "Schlussfolgerung",
+      "level": "C1",
+      "topic": "Wortschatz / Grammatik",
+      "example": "Diese Schlussfolgerung ist nachvollziehbar.",
+      "translation": "concluzia",
+      "lesson_id": "NEWKB0168",
+      "classification_note": "Niveau des Beispiels, nicht des Einzelworts"
+    },
+    {
+      "term": "nachvollziehbar",
+      "level": "C1",
+      "topic": "Wortschatz / Grammatik",
+      "example": "Diese Schlussfolgerung ist nachvollziehbar.",
+      "translation": "concluzia",
+      "lesson_id": "NEWKB0168",
+      "classification_note": "Niveau des Beispiels, nicht des Einzelworts"
+    },
+    {
+      "term": "Durchführbarkeit",
+      "level": "C1",
+      "topic": "Wortschatz / Grammatik",
+      "example": "Die Durchführbarkeit wird untersucht.",
+      "translation": "fezabilitatea",
+      "lesson_id": "NEWKB0169",
+      "classification_note": "Niveau des Beispiels, nicht des Einzelworts"
+    },
+    {
+      "term": "untersucht",
+      "level": "C1",
+      "topic": "Wortschatz / Grammatik",
+      "example": "Die Durchführbarkeit wird untersucht.",
+      "translation": "fezabilitatea",
+      "lesson_id": "NEWKB0169",
+      "classification_note": "Niveau des Beispiels, nicht des Einzelworts"
+    },
+    {
+      "term": "inwiefern",
+      "level": "C1",
+      "topic": "Beruf / Redemittel",
+      "example": "Es ist zu berücksichtigen, inwiefern alle Abteilungen betroffen sind.",
+      "translation": "",
+      "lesson_id": "NEWKB0188",
+      "classification_note": "Niveau des Beispiels, nicht des Einzelworts"
+    },
+    {
+      "term": "Abteilungen",
+      "level": "C1",
+      "topic": "Beruf / Redemittel",
+      "example": "Es ist zu berücksichtigen, inwiefern alle Abteilungen betroffen sind.",
+      "translation": "",
+      "lesson_id": "NEWKB0188",
+      "classification_note": "Niveau des Beispiels, nicht des Einzelworts"
+    },
+    {
+      "term": "betroffen",
+      "level": "C1",
+      "topic": "Beruf / Redemittel",
+      "example": "Es ist zu berücksichtigen, inwiefern alle Abteilungen betroffen sind.",
+      "translation": "",
+      "lesson_id": "NEWKB0188",
+      "classification_note": "Niveau des Beispiels, nicht des Einzelworts"
+    },
+    {
+      "term": "Ansatz",
+      "level": "C1",
+      "topic": "Beruf / Redemittel",
+      "example": "Zwar ist dieser Ansatz sinnvoll, jedoch entstehen zusätzliche Kosten.",
+      "translation": "",
+      "lesson_id": "NEWKB0189",
+      "classification_note": "Niveau des Beispiels, nicht des Einzelworts"
+    },
+    {
+      "term": "jedoch",
+      "level": "C1",
+      "topic": "Beruf / Redemittel",
+      "example": "Zwar ist dieser Ansatz sinnvoll, jedoch entstehen zusätzliche Kosten.",
+      "translation": "",
+      "lesson_id": "NEWKB0189",
+      "classification_note": "Niveau des Beispiels, nicht des Einzelworts"
+    },
+    {
+      "term": "Aufwand",
+      "level": "C1",
+      "topic": "Beruf / Redemittel",
+      "example": "Einerseits profitieren die Mitarbeiter, andererseits steigt der Aufwand.",
+      "translation": "",
+      "lesson_id": "NEWKB0190",
+      "classification_note": "Niveau des Beispiels, nicht des Einzelworts"
+    },
+    {
+      "term": "ergibt",
+      "level": "C1",
+      "topic": "Beruf / Redemittel",
+      "example": "Daraus ergibt sich die Notwendigkeit, neue Regeln einzuführen.",
+      "translation": "",
+      "lesson_id": "NEWKB0191",
+      "classification_note": "Niveau des Beispiels, nicht des Einzelworts"
+    },
+    {
+      "term": "Notwendigkeit",
+      "level": "C1",
+      "topic": "Beruf / Redemittel",
+      "example": "Daraus ergibt sich die Notwendigkeit, neue Regeln einzuführen.",
+      "translation": "",
+      "lesson_id": "NEWKB0191",
+      "classification_note": "Niveau des Beispiels, nicht des Einzelworts"
+    },
+    {
+      "term": "einzuführen",
+      "level": "C1",
+      "topic": "Beruf / Redemittel",
+      "example": "Daraus ergibt sich die Notwendigkeit, neue Regeln einzuführen.",
+      "translation": "",
+      "lesson_id": "NEWKB0191",
+      "classification_note": "Niveau des Beispiels, nicht des Einzelworts"
+    },
+    {
+      "term": "beginnen",
+      "level": "C1",
+      "topic": "Beruf / Redemittel",
+      "example": "Unter der Voraussetzung, dass alle zustimmen, können wir beginnen.",
+      "translation": "",
+      "lesson_id": "NEWKB0192",
+      "classification_note": "Niveau des Beispiels, nicht des Einzelworts"
+    },
+    {
+      "term": "Berücksichtigung",
+      "level": "C1",
+      "topic": "Beruf / Redemittel",
+      "example": "Unter Berücksichtigung dieser Aspekte empfehle ich eine Testphase.",
+      "translation": "",
+      "lesson_id": "NEWKB0193",
+      "classification_note": "Niveau des Beispiels, nicht des Einzelworts"
+    },
+    {
+      "term": "Aspekte",
+      "level": "C1",
+      "topic": "Beruf / Redemittel",
+      "example": "Unter Berücksichtigung dieser Aspekte empfehle ich eine Testphase.",
+      "translation": "",
+      "lesson_id": "NEWKB0193",
+      "classification_note": "Niveau des Beispiels, nicht des Einzelworts"
+    },
+    {
+      "term": "empfehle",
+      "level": "C1",
+      "topic": "Beruf / Redemittel",
+      "example": "Unter Berücksichtigung dieser Aspekte empfehle ich eine Testphase.",
+      "translation": "",
+      "lesson_id": "NEWKB0193",
+      "classification_note": "Niveau des Beispiels, nicht des Einzelworts"
+    },
+    {
+      "term": "Hintergrund",
+      "level": "C1",
+      "topic": "Beruf / Redemittel",
+      "example": "Wir möchten Ihnen den Hintergrund der Entscheidung näher erläutern.",
+      "translation": "",
+      "lesson_id": "NEWKB0216",
+      "classification_note": "Niveau des Beispiels, nicht des Einzelworts"
+    },
+    {
+      "term": "näher",
+      "level": "C1",
+      "topic": "Beruf / Redemittel",
+      "example": "Wir möchten Ihnen den Hintergrund der Entscheidung näher erläutern.",
+      "translation": "",
+      "lesson_id": "NEWKB0216",
+      "classification_note": "Niveau des Beispiels, nicht des Einzelworts"
+    },
+    {
+      "term": "erläutern",
+      "level": "C1",
+      "topic": "Beruf / Redemittel",
+      "example": "Wir möchten Ihnen den Hintergrund der Entscheidung näher erläutern.",
+      "translation": "",
+      "lesson_id": "NEWKB0216",
+      "classification_note": "Niveau des Beispiels, nicht des Einzelworts"
+    },
+    {
+      "term": "Fehler",
+      "level": "C1",
+      "topic": "Beruf / Redemittel",
+      "example": "Wir werden sicherstellen, dass sich dieser Fehler nicht wiederholt.",
+      "translation": "",
+      "lesson_id": "NEWKB0217",
+      "classification_note": "Niveau des Beispiels, nicht des Einzelworts"
+    },
+    {
+      "term": "wiederholt",
+      "level": "C1",
+      "topic": "Beruf / Redemittel",
+      "example": "Wir werden sicherstellen, dass sich dieser Fehler nicht wiederholt.",
+      "translation": "",
+      "lesson_id": "NEWKB0217",
+      "classification_note": "Niveau des Beispiels, nicht des Einzelworts"
+    },
+    {
+      "term": "Angaben",
+      "level": "C1",
+      "topic": "Beruf / Redemittel",
+      "example": "Unter Berücksichtigung Ihrer Angaben haben wir die Rechnung angepasst.",
+      "translation": "",
+      "lesson_id": "NEWKB0218",
+      "classification_note": "Niveau des Beispiels, nicht des Einzelworts"
+    },
+    {
+      "term": "angepasst",
+      "level": "C1",
+      "topic": "Beruf / Redemittel",
+      "example": "Unter Berücksichtigung Ihrer Angaben haben wir die Rechnung angepasst.",
+      "translation": "",
+      "lesson_id": "NEWKB0218",
+      "classification_note": "Niveau des Beispiels, nicht des Einzelworts"
+    },
+    {
+      "term": "Kulanz",
+      "level": "C1",
+      "topic": "Beruf / Redemittel",
+      "example": "Aus Kulanz bieten wir Ihnen eine teilweise Erstattung an.",
+      "translation": "",
+      "lesson_id": "NEWKB0219",
+      "classification_note": "Niveau des Beispiels, nicht des Einzelworts"
+    },
+    {
+      "term": "teilweise",
+      "level": "C1",
+      "topic": "Beruf / Redemittel",
+      "example": "Aus Kulanz bieten wir Ihnen eine teilweise Erstattung an.",
+      "translation": "",
+      "lesson_id": "NEWKB0219",
+      "classification_note": "Niveau des Beispiels, nicht des Einzelworts"
+    },
+    {
+      "term": "notwendigen",
+      "level": "C1",
+      "topic": "Beruf / Redemittel",
+      "example": "Wir haben die notwendigen Schritte zur Beschleunigung eingeleitet.",
+      "translation": "",
+      "lesson_id": "NEWKB0220",
+      "classification_note": "Niveau des Beispiels, nicht des Einzelworts"
+    },
+    {
+      "term": "Schritte",
+      "level": "C1",
+      "topic": "Beruf / Redemittel",
+      "example": "Wir haben die notwendigen Schritte zur Beschleunigung eingeleitet.",
+      "translation": "",
+      "lesson_id": "NEWKB0220",
+      "classification_note": "Niveau des Beispiels, nicht des Einzelworts"
+    },
+    {
+      "term": "Beschleunigung",
+      "level": "C1",
+      "topic": "Beruf / Redemittel",
+      "example": "Wir haben die notwendigen Schritte zur Beschleunigung eingeleitet.",
+      "translation": "",
+      "lesson_id": "NEWKB0220",
+      "classification_note": "Niveau des Beispiels, nicht des Einzelworts"
+    },
+    {
+      "term": "eingeleitet",
+      "level": "C1",
+      "topic": "Beruf / Redemittel",
+      "example": "Wir haben die notwendigen Schritte zur Beschleunigung eingeleitet.",
+      "translation": "",
+      "lesson_id": "NEWKB0220",
+      "classification_note": "Niveau des Beispiels, nicht des Einzelworts"
+    },
+    {
+      "term": "danken",
+      "level": "C1",
+      "topic": "Beruf / Redemittel",
+      "example": "Wir danken Ihnen für die Gelegenheit zur Klärung des Sachverhalts.",
+      "translation": "",
+      "lesson_id": "NEWKB0221",
+      "classification_note": "Niveau des Beispiels, nicht des Einzelworts"
+    },
+    {
+      "term": "Gelegenheit",
+      "level": "C1",
+      "topic": "Beruf / Redemittel",
+      "example": "Wir danken Ihnen für die Gelegenheit zur Klärung des Sachverhalts.",
+      "translation": "",
+      "lesson_id": "NEWKB0221",
+      "classification_note": "Niveau des Beispiels, nicht des Einzelworts"
+    },
+    {
+      "term": "Sachverhalts",
+      "level": "C1",
+      "topic": "Beruf / Redemittel",
+      "example": "Wir danken Ihnen für die Gelegenheit zur Klärung des Sachverhalts.",
+      "translation": "",
+      "lesson_id": "NEWKB0221",
+      "classification_note": "Niveau des Beispiels, nicht des Einzelworts"
+    }
+  ]
+}
