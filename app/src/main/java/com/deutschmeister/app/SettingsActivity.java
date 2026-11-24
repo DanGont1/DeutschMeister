@@ -321,9 +321,9 @@ public class SettingsActivity extends Activity {
         LinearLayout.LayoutParams p=new LinearLayout.LayoutParams(-1,dp(51));p.setMargins(0,dp(7),0,dp(7));
         b.setLayoutParams(p);return b;
     }
-    private void text(LinearLayout p,String value,int size,int color,boolean bold){
+    private TextView text(LinearLayout p,String value,int size,int color,boolean bold){
         TextView t=new TextView(this);t.setText(value);t.setTextSize(size);t.setTextColor(color);
-        t.setPadding(dp(4),dp(11),dp(4),dp(11));if(bold)t.setTypeface(null,Typeface.BOLD);p.addView(t);
+        t.setPadding(dp(4),dp(11),dp(4),dp(11));if(bold)t.setTypeface(null,Typeface.BOLD);p.addView(t);return t;
     }
     private void toggle(LinearLayout p,String title,String key,boolean def){
         CheckBox cb=new CheckBox(this);cb.setText(title);cb.setTextSize(16);cb.setTextColor(WHITE);
