@@ -28,6 +28,7 @@
         <activity android:name=".PersonalLibraryActivity" android:exported="false" android:windowSoftInputMode="adjustResize" />
         <activity android:name=".MainActivity" android:exported="false" android:windowSoftInputMode="adjustResize" />
         <activity android:name=".KnowledgeSyncActivity" android:exported="false" />
+        <activity android:name=".LibraryInventoryActivity" android:exported="false" />
         <service android:name=".KnowledgeSyncScheduler" android:permission="android.permission.BIND_JOB_SERVICE" android:exported="true" />
     </application>
 </manifest>
