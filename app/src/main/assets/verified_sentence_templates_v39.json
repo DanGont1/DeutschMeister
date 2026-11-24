@@ -1,0 +1,342 @@
+{
+  "version": 1,
+  "source": "DeutschMeister reviewed curated grammar frames; NOT web-generated",
+  "families": [
+    {
+      "level": "A2",
+      "register": "neutral",
+      "grammar": "Präsens / Akkusativ",
+      "pattern": "Ich brauche {x}.",
+      "translation_pattern": "Am nevoie de {x}.",
+      "choices": [
+        {
+          "de": "mehr Zeit",
+          "ro": "mai mult timp"
+        },
+        {
+          "de": "eine Erklärung",
+          "ro": "o explicație"
+        },
+        {
+          "de": "Hilfe bei der Aufgabe",
+          "ro": "ajutor la exercițiu"
+        }
+      ]
+    },
+    {
+      "level": "B1",
+      "register": "neutral",
+      "grammar": "Nebensatz mit weil",
+      "pattern": "Ich lerne Deutsch, weil {x}.",
+      "translation_pattern": "Învăț germană deoarece {x}.",
+      "choices": [
+        {
+          "de": "ich hier arbeite",
+          "ro": "lucrez aici"
+        },
+        {
+          "de": "ich mich verbessern möchte",
+          "ro": "vreau să progresez"
+        },
+        {
+          "de": "ich die Prüfung bestehen will",
+          "ro": "vreau să promovez examenul"
+        }
+      ]
+    },
+    {
+      "level": "B1",
+      "register": "neutral",
+      "grammar": "Nebensatz mit obwohl",
+      "pattern": "Obwohl {x}, lerne ich weiter.",
+      "translation_pattern": "Deși {x}, continui să învăț.",
+      "choices": [
+        {
+          "de": "ich müde bin",
+          "ro": "sunt obosit"
+        },
+        {
+          "de": "ich wenig Zeit habe",
+          "ro": "am puțin timp"
+        },
+        {
+          "de": "die Aufgabe schwierig ist",
+          "ro": "exercițiul este dificil"
+        }
+      ]
+    },
+    {
+      "level": "B1",
+      "register": "neutral",
+      "grammar": "Nebensatz mit bevor",
+      "pattern": "Bevor {x}, lese ich die Anleitung.",
+      "translation_pattern": "Înainte să {x}, citesc instrucțiunile.",
+      "choices": [
+        {
+          "de": "ich anfange",
+          "ro": "încep"
+        },
+        {
+          "de": "ich das Gerät benutze",
+          "ro": "folosesc aparatul"
+        },
+        {
+          "de": "ich die Aufgabe bearbeite",
+          "ro": "rezolv exercițiul"
+        }
+      ]
+    },
+    {
+      "level": "B1",
+      "register": "neutral",
+      "grammar": "Konjunktiv II",
+      "pattern": "Wenn ich {x}, würde ich öfter lesen.",
+      "translation_pattern": "Dacă aș avea {x}, aș citi mai des.",
+      "choices": [
+        {
+          "de": "mehr Zeit hätte",
+          "ro": "mai mult timp"
+        },
+        {
+          "de": "weniger Stress hätte",
+          "ro": "mai puțin stres"
+        },
+        {
+          "de": "mehr Ruhe hätte",
+          "ro": "mai multă liniște"
+        }
+      ]
+    },
+    {
+      "level": "B2",
+      "register": "formal",
+      "grammar": "Bitte / höfliche Anfrage",
+      "pattern": "Ich möchte {x}.",
+      "translation_pattern": "Aș dori să {x}.",
+      "choices": [
+        {
+          "de": "einen Termin vereinbaren",
+          "ro": "stabilesc o programare"
+        },
+        {
+          "de": "weitere Informationen erhalten",
+          "ro": "primesc mai multe informații"
+        },
+        {
+          "de": "eine Rückmeldung bekommen",
+          "ro": "primesc un răspuns"
+        }
+      ]
+    },
+    {
+      "level": "B2",
+      "register": "formal",
+      "grammar": "Beschwerde / Passiv",
+      "pattern": "Leider wurde {x}.",
+      "translation_pattern": "Din păcate, {x}.",
+      "choices": [
+        {
+          "de": "die Lieferung nicht rechtzeitig zugestellt",
+          "ro": "livrarea nu a fost efectuată la timp"
+        },
+        {
+          "de": "die Rechnung falsch ausgestellt",
+          "ro": "factura a fost emisă greșit"
+        },
+        {
+          "de": "der Termin kurzfristig abgesagt",
+          "ro": "programarea a fost anulată în ultimul moment"
+        }
+      ]
+    },
+    {
+      "level": "B2",
+      "register": "formal",
+      "grammar": "Beschwerde / Aufforderung",
+      "pattern": "Ich bitte Sie, {x}.",
+      "translation_pattern": "Vă rog să {x}.",
+      "choices": [
+        {
+          "de": "den Fehler zu überprüfen",
+          "ro": "verificați eroarea"
+        },
+        {
+          "de": "mir schriftlich zu antworten",
+          "ro": "îmi răspundeți în scris"
+        },
+        {
+          "de": "den Termin zu bestätigen",
+          "ro": "confirmați programarea"
+        }
+      ]
+    },
+    {
+      "level": "B2",
+      "register": "formal",
+      "grammar": "Forumsbeitrag / Meinung",
+      "pattern": "Ich bin der Ansicht, dass {x}.",
+      "translation_pattern": "Sunt de părere că {x}.",
+      "choices": [
+        {
+          "de": "flexible Arbeitszeiten sinnvoll sind",
+          "ro": "programul flexibil este util"
+        },
+        {
+          "de": "Weiterbildungen wichtig sind",
+          "ro": "cursurile de perfecționare sunt importante"
+        },
+        {
+          "de": "Homeoffice viele Vorteile bietet",
+          "ro": "munca de acasă oferă multe avantaje"
+        }
+      ]
+    },
+    {
+      "level": "B2",
+      "register": "formal",
+      "grammar": "Argumentation / Vorteil",
+      "pattern": "Ein Vorteil besteht darin, dass {x}.",
+      "translation_pattern": "Un avantaj constă în faptul că {x}.",
+      "choices": [
+        {
+          "de": "wir Zeit sparen",
+          "ro": "economisim timp"
+        },
+        {
+          "de": "Mitarbeiter flexibler arbeiten können",
+          "ro": "angajații pot lucra mai flexibil"
+        },
+        {
+          "de": "die Kommunikation verbessert wird",
+          "ro": "comunicarea este îmbunătățită"
+        }
+      ]
+    },
+    {
+      "level": "B2",
+      "register": "informal",
+      "grammar": "Alltag / Vorschlag",
+      "pattern": "Wir könnten {x}.",
+      "translation_pattern": "Am putea să {x}.",
+      "choices": [
+        {
+          "de": "morgen darüber sprechen",
+          "ro": "vorbim mâine despre asta"
+        },
+        {
+          "de": "uns am Wochenende treffen",
+          "ro": "ne întâlnim în weekend"
+        },
+        {
+          "de": "gemeinsam Deutsch üben",
+          "ro": "exersăm germana împreună"
+        }
+      ]
+    },
+    {
+      "level": "B1",
+      "register": "informal",
+      "grammar": "Alltag / Mitteilung",
+      "pattern": "Ich habe heute {x}.",
+      "translation_pattern": "Astăzi am {x}.",
+      "choices": [
+        {
+          "de": "leider keine Zeit",
+          "ro": "din păcate, nu am timp"
+        },
+        {
+          "de": "viel zu tun",
+          "ro": "multe de făcut"
+        },
+        {
+          "de": "einen wichtigen Termin",
+          "ro": "o programare importantă"
+        }
+      ]
+    },
+    {
+      "level": "B1",
+      "register": "umgangssprachlich",
+      "grammar": "Alltagssprache / kurz",
+      "pattern": "{x} Das machen wir später.",
+      "translation_pattern": "{x} Facem asta mai târziu.",
+      "choices": [
+        {
+          "de": "Kein Stress.",
+          "ro": "Fără stres."
+        },
+        {
+          "de": "Alles klar.",
+          "ro": "Am înțeles."
+        },
+        {
+          "de": "Kein Problem.",
+          "ro": "Nicio problemă."
+        }
+      ]
+    },
+    {
+      "level": "B2",
+      "register": "umgangssprachlich",
+      "grammar": "Alltagssprache / Reaktion",
+      "pattern": "{x} Ich melde mich später.",
+      "translation_pattern": "{x} Te contactez mai târziu.",
+      "choices": [
+        {
+          "de": "Passt schon.",
+          "ro": "E în regulă."
+        },
+        {
+          "de": "Klingt gut.",
+          "ro": "Sună bine."
+        },
+        {
+          "de": "Alles klar.",
+          "ro": "Am înțeles."
+        }
+      ]
+    },
+    {
+      "level": "C1",
+      "register": "formal",
+      "grammar": "Schlussfolgerung / dass",
+      "pattern": "Daraus lässt sich schließen, dass {x}.",
+      "translation_pattern": "Din aceasta se poate concluziona că {x}.",
+      "choices": [
+        {
+          "de": "weitere Maßnahmen erforderlich sind",
+          "ro": "sunt necesare măsuri suplimentare"
+        },
+        {
+          "de": "die Zusammenarbeit verbessert werden muss",
+          "ro": "colaborarea trebuie îmbunătățită"
+        },
+        {
+          "de": "langfristige Lösungen notwendig sind",
+          "ro": "sunt necesare soluții pe termen lung"
+        }
+      ]
+    },
+    {
+      "level": "C1",
+      "register": "formal",
+      "grammar": "Einräumung / dass",
+      "pattern": "Es ist einzuräumen, dass {x}.",
+      "translation_pattern": "Trebuie admis că {x}.",
+      "choices": [
+        {
+          "de": "die Umsetzung Zeit benötigt",
+          "ro": "implementarea necesită timp"
+        },
+        {
+          "de": "nicht alle Mitarbeitenden zustimmen",
+          "ro": "nu toți angajații sunt de acord"
+        },
+        {
+          "de": "die Kosten zunächst steigen können",
+          "ro": "costurile pot crește inițial"
+        }
+      ]
+    }
+  ]
+}
