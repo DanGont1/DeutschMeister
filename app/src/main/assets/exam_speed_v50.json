@@ -1,6 +1,6 @@
 {
-  "version": 50,
-  "description": "Original authored DTB B2 professional phrases; not examination excerpts",
+  "version": 51,
+  "description": "Original B2-Beruf practice phrases with carefully edited Romanian whole-sentence translations. No automated translation necessary for these 120 phrases.",
   "forum": [
     {
       "id": "EX50_FORUM_01_1",
@@ -9,7 +9,7 @@
       "level": "B2",
       "title": "Forum · Meinung · flexible Arbeitszeiten",
       "model": "Ich bin der Ansicht, dass flexiblere Arbeitszeiten den Beschäftigten mehr Spielraum geben.",
-      "translation": "",
+      "translation": "Sunt de părere că un program de lucru mai flexibil le oferă angajaților mai multă libertate de organizare.",
       "explain": "Redemittel im beruflichen Forumsbeitrag. Formulierung und Stellung des Verbs beachten.",
       "accepted": []
     },
@@ -20,7 +20,7 @@
       "level": "B2",
       "title": "Forum · Vorteil · flexible Arbeitszeiten",
       "model": "Ein wesentlicher Vorteil besteht darin, dass die Vereinbarkeit von Beruf und Familie verbessert werden kann.",
-      "translation": "",
+      "translation": "Un avantaj important constă în faptul că poate fi îmbunătățit echilibrul dintre viața profesională și cea de familie.",
       "explain": "Redemittel im beruflichen Forumsbeitrag. Formulierung und Stellung des Verbs beachten.",
       "accepted": []
     },
@@ -31,7 +31,7 @@
       "level": "B2",
       "title": "Forum · Einwand · flexible Arbeitszeiten",
       "model": "Allerdings sollte man berücksichtigen, dass die Dienstplanung dadurch komplizierter werden könnte.",
-      "translation": "",
+      "translation": "Totuși, trebuie ținut cont de faptul că planificarea turelor ar putea deveni astfel mai complicată.",
       "explain": "Redemittel im beruflichen Forumsbeitrag. Formulierung und Stellung des Verbs beachten.",
       "accepted": []
     },
@@ -42,7 +42,7 @@
       "level": "B2",
       "title": "Forum · Vorschlag · flexible Arbeitszeiten",
       "model": "Aus diesem Grund halte ich es für sinnvoll, frühzeitig verbindliche Absprachen zu treffen.",
-      "translation": "",
+      "translation": "Din acest motiv, consider util să se stabilească din timp înțelegeri clare și obligatorii.",
       "explain": "Redemittel im beruflichen Forumsbeitrag. Formulierung und Stellung des Verbs beachten.",
       "accepted": []
     },
@@ -53,7 +53,7 @@
       "level": "B2",
       "title": "Forum · Fazit · flexible Arbeitszeiten",
       "model": "Zusammenfassend lässt sich sagen, dass eine transparente Planung für alle Beteiligten entscheidend ist.",
-      "translation": "",
+      "translation": "În concluzie, se poate spune că o planificare transparentă este esențială pentru toate persoanele implicate.",
       "explain": "Redemittel im beruflichen Forumsbeitrag. Formulierung und Stellung des Verbs beachten.",
       "accepted": []
     },
@@ -64,7 +64,7 @@
       "level": "B2",
       "title": "Forum · Meinung · Homeoffice",
       "model": "Ich bin der Ansicht, dass regelmäßiges Homeoffice den Arbeitsalltag erleichtern kann.",
-      "translation": "",
+      "translation": "Sunt de părere că munca regulată de acasă poate ușura activitatea profesională de zi cu zi.",
       "explain": "Redemittel im beruflichen Forumsbeitrag. Formulierung und Stellung des Verbs beachten.",
       "accepted": []
     },
@@ -75,7 +75,7 @@
       "level": "B2",
       "title": "Forum · Vorteil · Homeoffice",
       "model": "Ein wesentlicher Vorteil besteht darin, dass lange Arbeitswege entfallen und Zeit eingespart wird.",
-      "translation": "",
+      "translation": "Un avantaj important constă în faptul că se elimină drumurile lungi până la serviciu și se economisește timp.",
       "explain": "Redemittel im beruflichen Forumsbeitrag. Formulierung und Stellung des Verbs beachten.",
       "accepted": []
     },
@@ -86,7 +86,7 @@
       "level": "B2",
       "title": "Forum · Einwand · Homeoffice",
       "model": "Allerdings sollte man berücksichtigen, dass der persönliche Austausch im Team abnehmen könnte.",
-      "translation": "",
+      "translation": "Totuși, trebuie ținut cont de faptul că interacțiunea directă în cadrul echipei s-ar putea reduce.",
       "explain": "Redemittel im beruflichen Forumsbeitrag. Formulierung und Stellung des Verbs beachten.",
       "accepted": []
     },
@@ -97,7 +97,7 @@
       "level": "B2",
       "title": "Forum · Vorschlag · Homeoffice",
       "model": "Aus diesem Grund halte ich es für sinnvoll, feste gemeinsame Präsenztage zu vereinbaren.",
-      "translation": "",
+      "translation": "Din acest motiv, consider util să se stabilească anumite zile comune de lucru la sediu.",
       "explain": "Redemittel im beruflichen Forumsbeitrag. Formulierung und Stellung des Verbs beachten.",
       "accepted": []
     },
@@ -108,7 +108,7 @@
       "level": "B2",
       "title": "Forum · Fazit · Homeoffice",
       "model": "Zusammenfassend lässt sich sagen, dass eine ausgewogene Mischung besonders sinnvoll wäre.",
-      "translation": "",
+      "translation": "În concluzie, se poate spune că o combinație echilibrată între munca de acasă și cea de la sediu ar fi deosebit de utilă.",
       "explain": "Redemittel im beruflichen Forumsbeitrag. Formulierung und Stellung des Verbs beachten.",
       "accepted": []
     },
@@ -119,7 +119,7 @@
       "level": "B2",
       "title": "Forum · Meinung · Fortbildungen",
       "model": "Ich bin der Ansicht, dass regelmäßige Fortbildungen allen Mitarbeitenden zugutekommen.",
-      "translation": "",
+      "translation": "Sunt de părere că formările profesionale regulate sunt benefice pentru toți angajații.",
       "explain": "Redemittel im beruflichen Forumsbeitrag. Formulierung und Stellung des Verbs beachten.",
       "accepted": []
     },
@@ -130,7 +130,7 @@
       "level": "B2",
       "title": "Forum · Vorteil · Fortbildungen",
       "model": "Ein wesentlicher Vorteil besteht darin, dass neue Kompetenzen gezielt entwickelt werden können.",
-      "translation": "",
+      "translation": "Un avantaj important constă în faptul că pot fi dezvoltate în mod țintit competențe noi.",
       "explain": "Redemittel im beruflichen Forumsbeitrag. Formulierung und Stellung des Verbs beachten.",
       "accepted": []
     },
@@ -141,7 +141,7 @@
       "level": "B2",
       "title": "Forum · Einwand · Fortbildungen",
       "model": "Allerdings sollte man berücksichtigen, dass während der Schulungen weniger Personal zur Verfügung steht.",
-      "translation": "",
+      "translation": "Totuși, trebuie ținut cont de faptul că, în timpul cursurilor, sunt disponibili mai puțini angajați.",
       "explain": "Redemittel im beruflichen Forumsbeitrag. Formulierung und Stellung des Verbs beachten.",
       "accepted": []
     },
@@ -152,7 +152,7 @@
       "level": "B2",
       "title": "Forum · Vorschlag · Fortbildungen",
       "model": "Aus diesem Grund halte ich es für sinnvoll, die Angebote frühzeitig und verbindlich zu planen.",
-      "translation": "",
+      "translation": "Din acest motiv, consider util ca ofertele de formare să fie planificate din timp și în mod ferm.",
       "explain": "Redemittel im beruflichen Forumsbeitrag. Formulierung und Stellung des Verbs beachten.",
       "accepted": []
     },
@@ -163,7 +163,7 @@
       "level": "B2",
       "title": "Forum · Fazit · Fortbildungen",
       "model": "Zusammenfassend lässt sich sagen, dass Weiterbildung eine Investition in die Zukunft darstellt.",
-      "translation": "",
+      "translation": "În concluzie, se poate spune că formarea profesională continuă reprezintă o investiție în viitor.",
       "explain": "Redemittel im beruflichen Forumsbeitrag. Formulierung und Stellung des Verbs beachten.",
       "accepted": []
     },
@@ -174,7 +174,7 @@
       "level": "B2",
       "title": "Forum · Meinung · digitale Kommunikation",
       "model": "Ich bin der Ansicht, dass digitale Kommunikationswege sinnvoll eingesetzt werden sollten.",
-      "translation": "",
+      "translation": "Sunt de părere că mijloacele digitale de comunicare ar trebui folosite în mod eficient.",
       "explain": "Redemittel im beruflichen Forumsbeitrag. Formulierung und Stellung des Verbs beachten.",
       "accepted": []
     },
@@ -185,7 +185,7 @@
       "level": "B2",
       "title": "Forum · Vorteil · digitale Kommunikation",
       "model": "Ein wesentlicher Vorteil besteht darin, dass Informationen schneller weitergegeben werden können.",
-      "translation": "",
+      "translation": "Un avantaj important constă în faptul că informațiile pot fi transmise mai rapid.",
       "explain": "Redemittel im beruflichen Forumsbeitrag. Formulierung und Stellung des Verbs beachten.",
       "accepted": []
     },
@@ -196,7 +196,7 @@
       "level": "B2",
       "title": "Forum · Einwand · digitale Kommunikation",
       "model": "Allerdings sollte man berücksichtigen, dass wichtige Nachrichten leichter übersehen werden.",
-      "translation": "",
+      "translation": "Totuși, trebuie ținut cont de faptul că mesajele importante pot fi trecute mai ușor cu vederea.",
       "explain": "Redemittel im beruflichen Forumsbeitrag. Formulierung und Stellung des Verbs beachten.",
       "accepted": []
     },
@@ -207,7 +207,7 @@
       "level": "B2",
       "title": "Forum · Vorschlag · digitale Kommunikation",
       "model": "Aus diesem Grund halte ich es für sinnvoll, klare Regeln für die interne Kommunikation einzuführen.",
-      "translation": "",
+      "translation": "Din acest motiv, consider util să fie introduse reguli clare pentru comunicarea internă.",
       "explain": "Redemittel im beruflichen Forumsbeitrag. Formulierung und Stellung des Verbs beachten.",
       "accepted": []
     },
@@ -218,7 +218,7 @@
       "level": "B2",
       "title": "Forum · Fazit · digitale Kommunikation",
       "model": "Zusammenfassend lässt sich sagen, dass digitale Lösungen persönliche Gespräche ergänzen sollten.",
-      "translation": "",
+      "translation": "În concluzie, se poate spune că soluțiile digitale ar trebui să completeze discuțiile față în față.",
       "explain": "Redemittel im beruflichen Forumsbeitrag. Formulierung und Stellung des Verbs beachten.",
       "accepted": []
     },
@@ -229,7 +229,7 @@
       "level": "B2",
       "title": "Forum · Meinung · Teamarbeit",
       "model": "Ich bin der Ansicht, dass gute Zusammenarbeit einen großen Einfluss auf die Arbeitsqualität hat.",
-      "translation": "",
+      "translation": "Sunt de părere că o bună colaborare are o influență majoră asupra calității muncii.",
       "explain": "Redemittel im beruflichen Forumsbeitrag. Formulierung und Stellung des Verbs beachten.",
       "accepted": []
     },
@@ -240,7 +240,7 @@
       "level": "B2",
       "title": "Forum · Vorteil · Teamarbeit",
       "model": "Ein wesentlicher Vorteil besteht darin, dass Aufgaben gerechter verteilt werden können.",
-      "translation": "",
+      "translation": "Un avantaj important constă în faptul că sarcinile pot fi distribuite mai echitabil.",
       "explain": "Redemittel im beruflichen Forumsbeitrag. Formulierung und Stellung des Verbs beachten.",
       "accepted": []
     },
@@ -251,7 +251,7 @@
       "level": "B2",
       "title": "Forum · Einwand · Teamarbeit",
       "model": "Allerdings sollte man berücksichtigen, dass unklare Zuständigkeiten Konflikte verursachen können.",
-      "translation": "",
+      "translation": "Totuși, trebuie ținut cont de faptul că responsabilitățile neclare pot provoca conflicte.",
       "explain": "Redemittel im beruflichen Forumsbeitrag. Formulierung und Stellung des Verbs beachten.",
       "accepted": []
     },
@@ -262,7 +262,7 @@
       "level": "B2",
       "title": "Forum · Vorschlag · Teamarbeit",
       "model": "Aus diesem Grund halte ich es für sinnvoll, Verantwortlichkeiten eindeutig festzulegen.",
-      "translation": "",
+      "translation": "Din acest motiv, consider util ca responsabilitățile să fie stabilite fără echivoc.",
       "explain": "Redemittel im beruflichen Forumsbeitrag. Formulierung und Stellung des Verbs beachten.",
       "accepted": []
     },
@@ -273,7 +273,7 @@
       "level": "B2",
       "title": "Forum · Fazit · Teamarbeit",
       "model": "Zusammenfassend lässt sich sagen, dass offene Kommunikation die Grundlage eines erfolgreichen Teams bildet.",
-      "translation": "",
+      "translation": "În concluzie, se poate spune că o comunicare deschisă reprezintă baza unei echipe de succes.",
       "explain": "Redemittel im beruflichen Forumsbeitrag. Formulierung und Stellung des Verbs beachten.",
       "accepted": []
     },
@@ -284,7 +284,7 @@
       "level": "B2",
       "title": "Forum · Meinung · Pausenregelung",
       "model": "Ich bin der Ansicht, dass faire Pausenregelungen für alle Beschäftigten wichtig sind.",
-      "translation": "",
+      "translation": "Sunt de părere că regulile echitabile privind pauzele sunt importante pentru toți angajații.",
       "explain": "Redemittel im beruflichen Forumsbeitrag. Formulierung und Stellung des Verbs beachten.",
       "accepted": []
     },
@@ -295,7 +295,7 @@
       "level": "B2",
       "title": "Forum · Vorteil · Pausenregelung",
       "model": "Ein wesentlicher Vorteil besteht darin, dass sich Mitarbeitende während ihrer Pausen besser erholen können.",
-      "translation": "",
+      "translation": "Un avantaj important constă în faptul că angajații se pot odihni mai bine în timpul pauzelor.",
       "explain": "Redemittel im beruflichen Forumsbeitrag. Formulierung und Stellung des Verbs beachten.",
       "accepted": []
     },
@@ -306,7 +306,7 @@
       "level": "B2",
       "title": "Forum · Einwand · Pausenregelung",
       "model": "Allerdings sollte man berücksichtigen, dass unterschiedliche Schichten eine gemeinsame Lösung erschweren.",
-      "translation": "",
+      "translation": "Totuși, trebuie ținut cont de faptul că turele diferite îngreunează găsirea unei soluții comune.",
       "explain": "Redemittel im beruflichen Forumsbeitrag. Formulierung und Stellung des Verbs beachten.",
       "accepted": []
     },
@@ -317,7 +317,7 @@
       "level": "B2",
       "title": "Forum · Vorschlag · Pausenregelung",
       "model": "Aus diesem Grund halte ich es für sinnvoll, die Pausenzeiten gemeinsam zu besprechen.",
-      "translation": "",
+      "translation": "Din acest motiv, consider util ca orele de pauză să fie discutate împreună.",
       "explain": "Redemittel im beruflichen Forumsbeitrag. Formulierung und Stellung des Verbs beachten.",
       "accepted": []
     },
@@ -328,7 +328,7 @@
       "level": "B2",
       "title": "Forum · Fazit · Pausenregelung",
       "model": "Zusammenfassend lässt sich sagen, dass eine nachvollziehbare Regelung die Zufriedenheit erhöht.",
-      "translation": "",
+      "translation": "În concluzie, se poate spune că o regulă clară și ușor de înțeles crește satisfacția angajaților.",
       "explain": "Redemittel im beruflichen Forumsbeitrag. Formulierung und Stellung des Verbs beachten.",
       "accepted": []
     },
@@ -339,7 +339,7 @@
       "level": "B2",
       "title": "Forum · Meinung · Gesundheitsförderung",
       "model": "Ich bin der Ansicht, dass betriebliche Gesundheitsangebote weiter ausgebaut werden sollten.",
-      "translation": "",
+      "translation": "Sunt de părere că programele de promovare a sănătății la locul de muncă ar trebui extinse.",
       "explain": "Redemittel im beruflichen Forumsbeitrag. Formulierung und Stellung des Verbs beachten.",
       "accepted": []
     },
@@ -350,7 +350,7 @@
       "level": "B2",
       "title": "Forum · Vorteil · Gesundheitsförderung",
       "model": "Ein wesentlicher Vorteil besteht darin, dass gesundheitliche Belastungen frühzeitig erkannt werden können.",
-      "translation": "",
+      "translation": "Un avantaj important constă în faptul că problemele și suprasolicitările care afectează sănătatea pot fi identificate din timp.",
       "explain": "Redemittel im beruflichen Forumsbeitrag. Formulierung und Stellung des Verbs beachten.",
       "accepted": []
     },
@@ -361,7 +361,7 @@
       "level": "B2",
       "title": "Forum · Einwand · Gesundheitsförderung",
       "model": "Allerdings sollte man berücksichtigen, dass zusätzliche Angebote zunächst Kosten verursachen.",
-      "translation": "",
+      "translation": "Totuși, trebuie ținut cont de faptul că ofertele suplimentare generează inițial costuri.",
       "explain": "Redemittel im beruflichen Forumsbeitrag. Formulierung und Stellung des Verbs beachten.",
       "accepted": []
     },
@@ -372,7 +372,7 @@
       "level": "B2",
       "title": "Forum · Vorschlag · Gesundheitsförderung",
       "model": "Aus diesem Grund halte ich es für sinnvoll, mit freiwilligen und leicht zugänglichen Maßnahmen zu beginnen.",
-      "translation": "",
+      "translation": "Din acest motiv, consider util să se înceapă cu măsuri voluntare și ușor accesibile.",
       "explain": "Redemittel im beruflichen Forumsbeitrag. Formulierung und Stellung des Verbs beachten.",
       "accepted": []
     },
@@ -383,7 +383,7 @@
       "level": "B2",
       "title": "Forum · Fazit · Gesundheitsförderung",
       "model": "Zusammenfassend lässt sich sagen, dass gesunde Arbeitsbedingungen langfristig allen nutzen.",
-      "translation": "",
+      "translation": "În concluzie, se poate spune că niște condiții de muncă sănătoase sunt benefice tuturor pe termen lung.",
       "explain": "Redemittel im beruflichen Forumsbeitrag. Formulierung und Stellung des Verbs beachten.",
       "accepted": []
     },
@@ -394,7 +394,7 @@
       "level": "B2",
       "title": "Forum · Meinung · Einarbeitung",
       "model": "Ich bin der Ansicht, dass neue Kolleginnen und Kollegen systematisch eingearbeitet werden sollten.",
-      "translation": "",
+      "translation": "Sunt de părere că noii colegi și noile colege ar trebui instruiți în mod sistematic la începutul activității.",
       "explain": "Redemittel im beruflichen Forumsbeitrag. Formulierung und Stellung des Verbs beachten.",
       "accepted": []
     },
@@ -405,7 +405,7 @@
       "level": "B2",
       "title": "Forum · Vorteil · Einarbeitung",
       "model": "Ein wesentlicher Vorteil besteht darin, dass Fehler durch klare Anleitungen vermieden werden können.",
-      "translation": "",
+      "translation": "Un avantaj important constă în faptul că greșelile pot fi evitate prin instrucțiuni clare.",
       "explain": "Redemittel im beruflichen Forumsbeitrag. Formulierung und Stellung des Verbs beachten.",
       "accepted": []
     },
@@ -416,7 +416,7 @@
       "level": "B2",
       "title": "Forum · Einwand · Einarbeitung",
       "model": "Allerdings sollte man berücksichtigen, dass erfahrene Mitarbeitende dafür Zeit benötigen.",
-      "translation": "",
+      "translation": "Totuși, trebuie ținut cont de faptul că angajații cu experiență au nevoie de timp pentru această instruire.",
       "explain": "Redemittel im beruflichen Forumsbeitrag. Formulierung und Stellung des Verbs beachten.",
       "accepted": []
     },
@@ -427,7 +427,7 @@
       "level": "B2",
       "title": "Forum · Vorschlag · Einarbeitung",
       "model": "Aus diesem Grund halte ich es für sinnvoll, für die Einarbeitung feste Ansprechpersonen zu benennen.",
-      "translation": "",
+      "translation": "Din acest motiv, consider util să fie desemnate persoane de contact stabile pentru perioada de integrare.",
       "explain": "Redemittel im beruflichen Forumsbeitrag. Formulierung und Stellung des Verbs beachten.",
       "accepted": []
     },
@@ -438,7 +438,7 @@
       "level": "B2",
       "title": "Forum · Fazit · Einarbeitung",
       "model": "Zusammenfassend lässt sich sagen, dass eine gute Einführung spätere Missverständnisse verhindert.",
-      "translation": "",
+      "translation": "În concluzie, se poate spune că o bună instruire inițială previne neînțelegerile ulterioare.",
       "explain": "Redemittel im beruflichen Forumsbeitrag. Formulierung und Stellung des Verbs beachten.",
       "accepted": []
     },
@@ -449,7 +449,7 @@
       "level": "B2",
       "title": "Forum · Meinung · Überstunden",
       "model": "Ich bin der Ansicht, dass Überstunden möglichst gerecht verteilt werden sollten.",
-      "translation": "",
+      "translation": "Sunt de părere că orele suplimentare ar trebui distribuite cât mai echitabil posibil.",
       "explain": "Redemittel im beruflichen Forumsbeitrag. Formulierung und Stellung des Verbs beachten.",
       "accepted": []
     },
@@ -460,7 +460,7 @@
       "level": "B2",
       "title": "Forum · Vorteil · Überstunden",
       "model": "Ein wesentlicher Vorteil besteht darin, dass Engpässe kurzfristig überbrückt werden können.",
-      "translation": "",
+      "translation": "Un avantaj important constă în faptul că lipsa temporară de personal poate fi compensată pe termen scurt.",
       "explain": "Redemittel im beruflichen Forumsbeitrag. Formulierung und Stellung des Verbs beachten.",
       "accepted": []
     },
@@ -471,7 +471,7 @@
       "level": "B2",
       "title": "Forum · Einwand · Überstunden",
       "model": "Allerdings sollte man berücksichtigen, dass dauerhafte Mehrarbeit die Gesundheit beeinträchtigt.",
-      "translation": "",
+      "translation": "Totuși, trebuie ținut cont de faptul că munca suplimentară permanentă afectează sănătatea.",
       "explain": "Redemittel im beruflichen Forumsbeitrag. Formulierung und Stellung des Verbs beachten.",
       "accepted": []
     },
@@ -482,7 +482,7 @@
       "level": "B2",
       "title": "Forum · Vorschlag · Überstunden",
       "model": "Aus diesem Grund halte ich es für sinnvoll, Überstunden frühzeitig anzukündigen und zu dokumentieren.",
-      "translation": "",
+      "translation": "Din acest motiv, consider util ca orele suplimentare să fie anunțate din timp și înregistrate.",
       "explain": "Redemittel im beruflichen Forumsbeitrag. Formulierung und Stellung des Verbs beachten.",
       "accepted": []
     },
@@ -493,7 +493,7 @@
       "level": "B2",
       "title": "Forum · Fazit · Überstunden",
       "model": "Zusammenfassend lässt sich sagen, dass eine nachhaltige Personalplanung langfristig besser ist.",
-      "translation": "",
+      "translation": "În concluzie, se poate spune că o planificare durabilă a personalului este mai bună pe termen lung.",
       "explain": "Redemittel im beruflichen Forumsbeitrag. Formulierung und Stellung des Verbs beachten.",
       "accepted": []
     },
@@ -504,7 +504,7 @@
       "level": "B2",
       "title": "Forum · Meinung · betriebliche Kinderbetreuung",
       "model": "Ich bin der Ansicht, dass familienfreundliche Angebote den Betrieb attraktiver machen.",
-      "translation": "",
+      "translation": "Sunt de părere că măsurile care sprijină familiile fac compania mai atractivă.",
       "explain": "Redemittel im beruflichen Forumsbeitrag. Formulierung und Stellung des Verbs beachten.",
       "accepted": []
     },
@@ -515,7 +515,7 @@
       "level": "B2",
       "title": "Forum · Vorteil · betriebliche Kinderbetreuung",
       "model": "Ein wesentlicher Vorteil besteht darin, dass Eltern Beruf und Familie leichter vereinbaren können.",
-      "translation": "",
+      "translation": "Un avantaj important constă în faptul că părinții își pot îmbina mai ușor viața profesională cu cea de familie.",
       "explain": "Redemittel im beruflichen Forumsbeitrag. Formulierung und Stellung des Verbs beachten.",
       "accepted": []
     },
@@ -526,7 +526,7 @@
       "level": "B2",
       "title": "Forum · Einwand · betriebliche Kinderbetreuung",
       "model": "Allerdings sollte man berücksichtigen, dass die Finanzierung sorgfältig geplant werden muss.",
-      "translation": "",
+      "translation": "Totuși, trebuie ținut cont de faptul că finanțarea trebuie planificată cu atenție.",
       "explain": "Redemittel im beruflichen Forumsbeitrag. Formulierung und Stellung des Verbs beachten.",
       "accepted": []
     },
@@ -537,7 +537,7 @@
       "level": "B2",
       "title": "Forum · Vorschlag · betriebliche Kinderbetreuung",
       "model": "Aus diesem Grund halte ich es für sinnvoll, zunächst den tatsächlichen Bedarf zu ermitteln.",
-      "translation": "",
+      "translation": "Din acest motiv, consider util să fie identificate mai întâi nevoile reale.",
       "explain": "Redemittel im beruflichen Forumsbeitrag. Formulierung und Stellung des Verbs beachten.",
       "accepted": []
     },
@@ -548,7 +548,7 @@
       "level": "B2",
       "title": "Forum · Fazit · betriebliche Kinderbetreuung",
       "model": "Zusammenfassend lässt sich sagen, dass eine gerechte Finanzierung besonders wichtig bleibt.",
-      "translation": "",
+      "translation": "În concluzie, se poate spune că o finanțare echitabilă rămâne deosebit de importantă.",
       "explain": "Redemittel im beruflichen Forumsbeitrag. Formulierung und Stellung des Verbs beachten.",
       "accepted": []
     },
@@ -559,7 +559,7 @@
       "level": "B2",
       "title": "Forum · Meinung · Nachhaltigkeit am Arbeitsplatz",
       "model": "Ich bin der Ansicht, dass umweltfreundliche Lösungen auch im Berufsalltag möglich sind.",
-      "translation": "",
+      "translation": "Sunt de părere că soluțiile ecologice sunt posibile și în activitatea profesională de zi cu zi.",
       "explain": "Redemittel im beruflichen Forumsbeitrag. Formulierung und Stellung des Verbs beachten.",
       "accepted": []
     },
@@ -570,7 +570,7 @@
       "level": "B2",
       "title": "Forum · Vorteil · Nachhaltigkeit am Arbeitsplatz",
       "model": "Ein wesentlicher Vorteil besteht darin, dass Ressourcen eingespart und Kosten reduziert werden können.",
-      "translation": "",
+      "translation": "Un avantaj important constă în faptul că pot fi economisite resurse și reduse costurile.",
       "explain": "Redemittel im beruflichen Forumsbeitrag. Formulierung und Stellung des Verbs beachten.",
       "accepted": []
     },
@@ -581,7 +581,7 @@
       "level": "B2",
       "title": "Forum · Einwand · Nachhaltigkeit am Arbeitsplatz",
       "model": "Allerdings sollte man berücksichtigen, dass manche Umstellungen anfangs zusätzlichen Aufwand erfordern.",
-      "translation": "",
+      "translation": "Totuși, trebuie ținut cont de faptul că unele schimbări necesită la început un efort suplimentar.",
       "explain": "Redemittel im beruflichen Forumsbeitrag. Formulierung und Stellung des Verbs beachten.",
       "accepted": []
     },
@@ -592,7 +592,7 @@
       "level": "B2",
       "title": "Forum · Vorschlag · Nachhaltigkeit am Arbeitsplatz",
       "model": "Aus diesem Grund halte ich es für sinnvoll, schrittweise mit einfachen Maßnahmen zu beginnen.",
-      "translation": "",
+      "translation": "Din acest motiv, consider util să se înceapă treptat, cu măsuri simple.",
       "explain": "Redemittel im beruflichen Forumsbeitrag. Formulierung und Stellung des Verbs beachten.",
       "accepted": []
     },
@@ -603,7 +603,7 @@
       "level": "B2",
       "title": "Forum · Fazit · Nachhaltigkeit am Arbeitsplatz",
       "model": "Zusammenfassend lässt sich sagen, dass kleine Veränderungen langfristig eine große Wirkung haben können.",
-      "translation": "",
+      "translation": "În concluzie, se poate spune că schimbările mici pot avea un efect important pe termen lung.",
       "explain": "Redemittel im beruflichen Forumsbeitrag. Formulierung und Stellung des Verbs beachten.",
       "accepted": []
     },
@@ -614,7 +614,7 @@
       "level": "B2",
       "title": "Forum · Meinung · Arbeitsorganisation",
       "model": "Ich bin der Ansicht, dass klare Arbeitsabläufe den Berufsalltag erleichtern.",
-      "translation": "",
+      "translation": "Sunt de părere că procedurile de lucru clare ușurează activitatea profesională de zi cu zi.",
       "explain": "Redemittel im beruflichen Forumsbeitrag. Formulierung und Stellung des Verbs beachten.",
       "accepted": []
     },
@@ -625,7 +625,7 @@
       "level": "B2",
       "title": "Forum · Vorteil · Arbeitsorganisation",
       "model": "Ein wesentlicher Vorteil besteht darin, dass Missverständnisse und unnötige Wartezeiten verringert werden können.",
-      "translation": "",
+      "translation": "Un avantaj important constă în faptul că pot fi reduse neînțelegerile și timpii inutili de așteptare.",
       "explain": "Redemittel im beruflichen Forumsbeitrag. Formulierung und Stellung des Verbs beachten.",
       "accepted": []
     },
@@ -636,7 +636,7 @@
       "level": "B2",
       "title": "Forum · Einwand · Arbeitsorganisation",
       "model": "Allerdings sollte man berücksichtigen, dass zu viele Regeln die notwendige Flexibilität einschränken.",
-      "translation": "",
+      "translation": "Totuși, trebuie ținut cont de faptul că prea multe reguli limitează flexibilitatea necesară.",
       "explain": "Redemittel im beruflichen Forumsbeitrag. Formulierung und Stellung des Verbs beachten.",
       "accepted": []
     },
@@ -647,7 +647,7 @@
       "level": "B2",
       "title": "Forum · Vorschlag · Arbeitsorganisation",
       "model": "Aus diesem Grund halte ich es für sinnvoll, Arbeitsabläufe regelmäßig gemeinsam zu überprüfen.",
-      "translation": "",
+      "translation": "Din acest motiv, consider util ca procedurile de lucru să fie analizate periodic împreună.",
       "explain": "Redemittel im beruflichen Forumsbeitrag. Formulierung und Stellung des Verbs beachten.",
       "accepted": []
     },
@@ -658,7 +658,7 @@
       "level": "B2",
       "title": "Forum · Fazit · Arbeitsorganisation",
       "model": "Zusammenfassend lässt sich sagen, dass klare Zuständigkeiten und Flexibilität miteinander vereinbar sind.",
-      "translation": "",
+      "translation": "În concluzie, se poate spune că responsabilitățile clare și flexibilitatea sunt compatibile.",
       "explain": "Redemittel im beruflichen Forumsbeitrag. Formulierung und Stellung des Verbs beachten.",
       "accepted": []
     }
@@ -671,7 +671,7 @@
       "level": "B2",
       "title": "Antwort auf Beschwerde · Bezugnahme · eine verspätete Lieferung",
       "model": "Vielen Dank, dass Sie uns auf eine verspätete Lieferung aufmerksam gemacht haben.",
-      "translation": "",
+      "translation": "Vă mulțumim că ne-ați atras atenția asupra unei livrări întârziate.",
       "explain": "Professionelle Antwort auf eine Kundenbeschwerde: höflich, sachlich und lösungsorientiert.",
       "accepted": []
     },
@@ -682,7 +682,7 @@
       "level": "B2",
       "title": "Antwort auf Beschwerde · Entschuldigung · eine verspätete Lieferung",
       "model": "Wir möchten uns für die entstandenen Unannehmlichkeiten entschuldigen und bedauern, dass die bestellte Ware später als angekündigt eingetroffen ist.",
-      "translation": "",
+      "translation": "Dorim să ne cerem scuze pentru neplăcerile create și regretăm că marfa comandată a ajuns mai târziu decât fusese anunțat.",
       "explain": "Professionelle Antwort auf eine Kundenbeschwerde: höflich, sachlich und lösungsorientiert.",
       "accepted": []
     },
@@ -693,7 +693,7 @@
       "level": "B2",
       "title": "Antwort auf Beschwerde · Begründung · eine verspätete Lieferung",
       "model": "Leider ist die Situation entstanden, weil unser Transportdienstleister kurzfristig ausgefallen ist.",
-      "translation": "",
+      "translation": "Din păcate, această situație a apărut deoarece firma noastră de transport nu și-a putut presta serviciile în mod neașteptat.",
       "explain": "Professionelle Antwort auf eine Kundenbeschwerde: höflich, sachlich und lösungsorientiert.",
       "accepted": []
     },
@@ -704,7 +704,7 @@
       "level": "B2",
       "title": "Antwort auf Beschwerde · Lösung · eine verspätete Lieferung",
       "model": "Um eine zufriedenstellende Lösung zu finden, werden wir die aktuelle Sendungsverfolgung noch heute überprüfen.",
-      "translation": "",
+      "translation": "Pentru a găsi o soluție satisfăcătoare, vom verifica chiar astăzi stadiul actual al expedierii.",
       "explain": "Professionelle Antwort auf eine Kundenbeschwerde: höflich, sachlich und lösungsorientiert.",
       "accepted": []
     },
@@ -715,7 +715,7 @@
       "level": "B2",
       "title": "Antwort auf Beschwerde · Zusage · eine verspätete Lieferung",
       "model": "Wir versichern Ihnen, dass Sie bis morgen eine verbindliche Rückmeldung erhalten.",
-      "translation": "",
+      "translation": "Vă asigurăm că veți primi până mâine un răspuns ferm.",
       "explain": "Professionelle Antwort auf eine Kundenbeschwerde: höflich, sachlich und lösungsorientiert.",
       "accepted": []
     },
@@ -726,7 +726,7 @@
       "level": "B2",
       "title": "Antwort auf Beschwerde · Bezugnahme · fehlerhafte Rechnungsangaben",
       "model": "Vielen Dank, dass Sie uns auf fehlerhafte Rechnungsangaben aufmerksam gemacht haben.",
-      "translation": "",
+      "translation": "Vă mulțumim că ne-ați atras atenția asupra datelor incorecte de pe factură.",
       "explain": "Professionelle Antwort auf eine Kundenbeschwerde: höflich, sachlich und lösungsorientiert.",
       "accepted": []
     },
@@ -737,7 +737,7 @@
       "level": "B2",
       "title": "Antwort auf Beschwerde · Entschuldigung · fehlerhafte Rechnungsangaben",
       "model": "Wir möchten uns für die entstandenen Unannehmlichkeiten entschuldigen und bedauern, dass Ihre Rechnung nicht alle vereinbarten Angaben enthält.",
-      "translation": "",
+      "translation": "Dorim să ne cerem scuze pentru neplăcerile create și regretăm că factura dumneavoastră nu conține toate informațiile convenite.",
       "explain": "Professionelle Antwort auf eine Kundenbeschwerde: höflich, sachlich und lösungsorientiert.",
       "accepted": []
     },
@@ -748,7 +748,7 @@
       "level": "B2",
       "title": "Antwort auf Beschwerde · Begründung · fehlerhafte Rechnungsangaben",
       "model": "Leider ist die Situation entstanden, weil bei der Datenerfassung ein Fehler aufgetreten ist.",
-      "translation": "",
+      "translation": "Din păcate, această situație a apărut deoarece s-a produs o eroare la introducerea datelor.",
       "explain": "Professionelle Antwort auf eine Kundenbeschwerde: höflich, sachlich und lösungsorientiert.",
       "accepted": []
     },
@@ -759,7 +759,7 @@
       "level": "B2",
       "title": "Antwort auf Beschwerde · Lösung · fehlerhafte Rechnungsangaben",
       "model": "Um eine zufriedenstellende Lösung zu finden, werden wir Ihnen umgehend eine berichtigte Rechnung zusenden.",
-      "translation": "",
+      "translation": "Pentru a găsi o soluție satisfăcătoare, vă vom trimite imediat o factură corectată.",
       "explain": "Professionelle Antwort auf eine Kundenbeschwerde: höflich, sachlich und lösungsorientiert.",
       "accepted": []
     },
@@ -770,7 +770,7 @@
       "level": "B2",
       "title": "Antwort auf Beschwerde · Zusage · fehlerhafte Rechnungsangaben",
       "model": "Wir versichern Ihnen, dass die neuen Rechnungsdaten sorgfältig kontrolliert werden.",
-      "translation": "",
+      "translation": "Vă asigurăm că noile date de facturare vor fi verificate cu atenție.",
       "explain": "Professionelle Antwort auf eine Kundenbeschwerde: höflich, sachlich und lösungsorientiert.",
       "accepted": []
     },
@@ -781,7 +781,7 @@
       "level": "B2",
       "title": "Antwort auf Beschwerde · Bezugnahme · eine beschädigte Lieferung",
       "model": "Vielen Dank, dass Sie uns auf eine beschädigte Lieferung aufmerksam gemacht haben.",
-      "translation": "",
+      "translation": "Vă mulțumim că ne-ați atras atenția asupra unei livrări deteriorate.",
       "explain": "Professionelle Antwort auf eine Kundenbeschwerde: höflich, sachlich und lösungsorientiert.",
       "accepted": []
     },
@@ -792,7 +792,7 @@
       "level": "B2",
       "title": "Antwort auf Beschwerde · Entschuldigung · eine beschädigte Lieferung",
       "model": "Wir möchten uns für die entstandenen Unannehmlichkeiten entschuldigen und bedauern, dass ein Teil der gelieferten Ware beschädigt angekommen ist.",
-      "translation": "",
+      "translation": "Dorim să ne cerem scuze pentru neplăcerile create și regretăm că o parte din marfa livrată a ajuns deteriorată.",
       "explain": "Professionelle Antwort auf eine Kundenbeschwerde: höflich, sachlich und lösungsorientiert.",
       "accepted": []
     },
@@ -803,7 +803,7 @@
       "level": "B2",
       "title": "Antwort auf Beschwerde · Begründung · eine beschädigte Lieferung",
       "model": "Leider ist die Situation entstanden, weil die Verpackung während des Transports nicht ausreichend geschützt war.",
-      "translation": "",
+      "translation": "Din păcate, această situație a apărut deoarece ambalajul nu a protejat suficient marfa în timpul transportului.",
       "explain": "Professionelle Antwort auf eine Kundenbeschwerde: höflich, sachlich und lösungsorientiert.",
       "accepted": []
     },
@@ -814,7 +814,7 @@
       "level": "B2",
       "title": "Antwort auf Beschwerde · Lösung · eine beschädigte Lieferung",
       "model": "Um eine zufriedenstellende Lösung zu finden, werden wir Ihnen schnellstmöglich einen Ersatzartikel zusenden.",
-      "translation": "",
+      "translation": "Pentru a găsi o soluție satisfăcătoare, vă vom trimite cât mai repede posibil un produs de schimb.",
       "explain": "Professionelle Antwort auf eine Kundenbeschwerde: höflich, sachlich und lösungsorientiert.",
       "accepted": []
     },
@@ -825,7 +825,7 @@
       "level": "B2",
       "title": "Antwort auf Beschwerde · Zusage · eine beschädigte Lieferung",
       "model": "Wir versichern Ihnen, dass wir unsere Verpackungsabläufe zusätzlich überprüfen.",
-      "translation": "",
+      "translation": "Vă asigurăm că vom verifica suplimentar procedurile noastre de ambalare.",
       "explain": "Professionelle Antwort auf eine Kundenbeschwerde: höflich, sachlich und lösungsorientiert.",
       "accepted": []
     },
@@ -836,7 +836,7 @@
       "level": "B2",
       "title": "Antwort auf Beschwerde · Bezugnahme · einen ausgefallenen Termin",
       "model": "Vielen Dank, dass Sie uns auf einen ausgefallenen Termin aufmerksam gemacht haben.",
-      "translation": "",
+      "translation": "Vă mulțumim că ne-ați atras atenția asupra unei programări care nu a mai avut loc.",
       "explain": "Professionelle Antwort auf eine Kundenbeschwerde: höflich, sachlich und lösungsorientiert.",
       "accepted": []
     },
@@ -847,7 +847,7 @@
       "level": "B2",
       "title": "Antwort auf Beschwerde · Entschuldigung · einen ausgefallenen Termin",
       "model": "Wir möchten uns für die entstandenen Unannehmlichkeiten entschuldigen und bedauern, dass der vereinbarte Termin kurzfristig abgesagt werden musste.",
-      "translation": "",
+      "translation": "Dorim să ne cerem scuze pentru neplăcerile create și regretăm că programarea convenită a trebuit anulată în ultimul moment.",
       "explain": "Professionelle Antwort auf eine Kundenbeschwerde: höflich, sachlich und lösungsorientiert.",
       "accepted": []
     },
@@ -858,7 +858,7 @@
       "level": "B2",
       "title": "Antwort auf Beschwerde · Begründung · einen ausgefallenen Termin",
       "model": "Leider ist die Situation entstanden, weil ein unerwarteter Personalausfall eingetreten ist.",
-      "translation": "",
+      "translation": "Din păcate, această situație a apărut din cauza absenței neașteptate a unui angajat.",
       "explain": "Professionelle Antwort auf eine Kundenbeschwerde: höflich, sachlich und lösungsorientiert.",
       "accepted": []
     },
@@ -869,7 +869,7 @@
       "level": "B2",
       "title": "Antwort auf Beschwerde · Lösung · einen ausgefallenen Termin",
       "model": "Um eine zufriedenstellende Lösung zu finden, werden wir Ihnen zwei alternative Termine vorschlagen.",
-      "translation": "",
+      "translation": "Pentru a găsi o soluție satisfăcătoare, vă vom propune două date alternative.",
       "explain": "Professionelle Antwort auf eine Kundenbeschwerde: höflich, sachlich und lösungsorientiert.",
       "accepted": []
     },
@@ -880,7 +880,7 @@
       "level": "B2",
       "title": "Antwort auf Beschwerde · Zusage · einen ausgefallenen Termin",
       "model": "Wir versichern Ihnen, dass wir einen neuen Termin nach Ihren Wünschen vereinbaren können.",
-      "translation": "",
+      "translation": "Vă asigurăm că putem stabili o nouă programare în funcție de preferințele dumneavoastră.",
       "explain": "Professionelle Antwort auf eine Kundenbeschwerde: höflich, sachlich und lösungsorientiert.",
       "accepted": []
     },
@@ -891,7 +891,7 @@
       "level": "B2",
       "title": "Antwort auf Beschwerde · Bezugnahme · eine unvollständige Bestellung",
       "model": "Vielen Dank, dass Sie uns auf eine unvollständige Bestellung aufmerksam gemacht haben.",
-      "translation": "",
+      "translation": "Vă mulțumim că ne-ați atras atenția asupra unei comenzi incomplete.",
       "explain": "Professionelle Antwort auf eine Kundenbeschwerde: höflich, sachlich und lösungsorientiert.",
       "accepted": []
     },
@@ -902,7 +902,7 @@
       "level": "B2",
       "title": "Antwort auf Beschwerde · Entschuldigung · eine unvollständige Bestellung",
       "model": "Wir möchten uns für die entstandenen Unannehmlichkeiten entschuldigen und bedauern, dass mehrere Artikel in Ihrer Lieferung gefehlt haben.",
-      "translation": "",
+      "translation": "Dorim să ne cerem scuze pentru neplăcerile create și regretăm că din livrarea dumneavoastră au lipsit mai multe articole.",
       "explain": "Professionelle Antwort auf eine Kundenbeschwerde: höflich, sachlich und lösungsorientiert.",
       "accepted": []
     },
@@ -913,7 +913,7 @@
       "level": "B2",
       "title": "Antwort auf Beschwerde · Begründung · eine unvollständige Bestellung",
       "model": "Leider ist die Situation entstanden, weil die Bestellung im Lager unvollständig zusammengestellt worden ist.",
-      "translation": "",
+      "translation": "Din păcate, această situație a apărut deoarece comanda a fost pregătită incomplet în depozit.",
       "explain": "Professionelle Antwort auf eine Kundenbeschwerde: höflich, sachlich und lösungsorientiert.",
       "accepted": []
     },
@@ -924,7 +924,7 @@
       "level": "B2",
       "title": "Antwort auf Beschwerde · Lösung · eine unvollständige Bestellung",
       "model": "Um eine zufriedenstellende Lösung zu finden, werden wir die fehlenden Produkte ohne zusätzliche Kosten nachliefern.",
-      "translation": "",
+      "translation": "Pentru a găsi o soluție satisfăcătoare, vom livra ulterior produsele lipsă, fără costuri suplimentare.",
       "explain": "Professionelle Antwort auf eine Kundenbeschwerde: höflich, sachlich und lösungsorientiert.",
       "accepted": []
     },
@@ -935,7 +935,7 @@
       "level": "B2",
       "title": "Antwort auf Beschwerde · Zusage · eine unvollständige Bestellung",
       "model": "Wir versichern Ihnen, dass Sie die vollständige Bestellung in Kürze erhalten.",
-      "translation": "",
+      "translation": "Vă asigurăm că veți primi în curând comanda completă.",
       "explain": "Professionelle Antwort auf eine Kundenbeschwerde: höflich, sachlich und lösungsorientiert.",
       "accepted": []
     },
@@ -946,7 +946,7 @@
       "level": "B2",
       "title": "Antwort auf Beschwerde · Bezugnahme · eine längere Bearbeitungszeit",
       "model": "Vielen Dank, dass Sie uns auf eine längere Bearbeitungszeit aufmerksam gemacht haben.",
-      "translation": "",
+      "translation": "Vă mulțumim că ne-ați atras atenția asupra unei durate mai mari de procesare.",
       "explain": "Professionelle Antwort auf eine Kundenbeschwerde: höflich, sachlich und lösungsorientiert.",
       "accepted": []
     },
@@ -957,7 +957,7 @@
       "level": "B2",
       "title": "Antwort auf Beschwerde · Entschuldigung · eine längere Bearbeitungszeit",
       "model": "Wir möchten uns für die entstandenen Unannehmlichkeiten entschuldigen und bedauern, dass Ihre Anfrage nicht rechtzeitig beantwortet wurde.",
-      "translation": "",
+      "translation": "Dorim să ne cerem scuze pentru neplăcerile create și regretăm că solicitarea dumneavoastră nu a primit un răspuns la timp.",
       "explain": "Professionelle Antwort auf eine Kundenbeschwerde: höflich, sachlich und lösungsorientiert.",
       "accepted": []
     },
@@ -968,7 +968,7 @@
       "level": "B2",
       "title": "Antwort auf Beschwerde · Begründung · eine längere Bearbeitungszeit",
       "model": "Leider ist die Situation entstanden, weil ungewöhnlich viele Anfragen gleichzeitig eingegangen sind.",
-      "translation": "",
+      "translation": "Din păcate, această situație a apărut deoarece am primit simultan un număr neobișnuit de mare de solicitări.",
       "explain": "Professionelle Antwort auf eine Kundenbeschwerde: höflich, sachlich und lösungsorientiert.",
       "accepted": []
     },
@@ -979,7 +979,7 @@
       "level": "B2",
       "title": "Antwort auf Beschwerde · Lösung · eine längere Bearbeitungszeit",
       "model": "Um eine zufriedenstellende Lösung zu finden, werden wir Ihr Anliegen vorrangig bearbeiten.",
-      "translation": "",
+      "translation": "Pentru a găsi o soluție satisfăcătoare, vom trata solicitarea dumneavoastră cu prioritate.",
       "explain": "Professionelle Antwort auf eine Kundenbeschwerde: höflich, sachlich und lösungsorientiert.",
       "accepted": []
     },
@@ -990,7 +990,7 @@
       "level": "B2",
       "title": "Antwort auf Beschwerde · Zusage · eine längere Bearbeitungszeit",
       "model": "Wir versichern Ihnen, dass Sie spätestens morgen eine ausführliche Antwort erhalten.",
-      "translation": "",
+      "translation": "Vă asigurăm că veți primi un răspuns detaliat cel târziu mâine.",
       "explain": "Professionelle Antwort auf eine Kundenbeschwerde: höflich, sachlich und lösungsorientiert.",
       "accepted": []
     },
@@ -1001,7 +1001,7 @@
       "level": "B2",
       "title": "Antwort auf Beschwerde · Bezugnahme · eine fehlerhafte Reservierung",
       "model": "Vielen Dank, dass Sie uns auf eine fehlerhafte Reservierung aufmerksam gemacht haben.",
-      "translation": "",
+      "translation": "Vă mulțumim că ne-ați atras atenția asupra unei rezervări incorecte.",
       "explain": "Professionelle Antwort auf eine Kundenbeschwerde: höflich, sachlich und lösungsorientiert.",
       "accepted": []
     },
@@ -1012,7 +1012,7 @@
       "level": "B2",
       "title": "Antwort auf Beschwerde · Entschuldigung · eine fehlerhafte Reservierung",
       "model": "Wir möchten uns für die entstandenen Unannehmlichkeiten entschuldigen und bedauern, dass Ihre Reservierung nicht korrekt erfasst worden ist.",
-      "translation": "",
+      "translation": "Dorim să ne cerem scuze pentru neplăcerile create și regretăm că rezervarea dumneavoastră nu a fost înregistrată corect.",
       "explain": "Professionelle Antwort auf eine Kundenbeschwerde: höflich, sachlich und lösungsorientiert.",
       "accepted": []
     },
@@ -1023,7 +1023,7 @@
       "level": "B2",
       "title": "Antwort auf Beschwerde · Begründung · eine fehlerhafte Reservierung",
       "model": "Leider ist die Situation entstanden, weil bei der Übertragung der Buchungsdaten ein Fehler entstanden ist.",
-      "translation": "",
+      "translation": "Din păcate, această situație a apărut deoarece s-a produs o eroare la transferul datelor rezervării.",
       "explain": "Professionelle Antwort auf eine Kundenbeschwerde: höflich, sachlich und lösungsorientiert.",
       "accepted": []
     },
@@ -1034,7 +1034,7 @@
       "level": "B2",
       "title": "Antwort auf Beschwerde · Lösung · eine fehlerhafte Reservierung",
       "model": "Um eine zufriedenstellende Lösung zu finden, werden wir die Reservierung umgehend korrigieren.",
-      "translation": "",
+      "translation": "Pentru a găsi o soluție satisfăcătoare, vom corecta imediat rezervarea.",
       "explain": "Professionelle Antwort auf eine Kundenbeschwerde: höflich, sachlich und lösungsorientiert.",
       "accepted": []
     },
@@ -1045,7 +1045,7 @@
       "level": "B2",
       "title": "Antwort auf Beschwerde · Zusage · eine fehlerhafte Reservierung",
       "model": "Wir versichern Ihnen, dass Sie eine aktualisierte Buchungsbestätigung erhalten.",
-      "translation": "",
+      "translation": "Vă asigurăm că veți primi o confirmare actualizată a rezervării.",
       "explain": "Professionelle Antwort auf eine Kundenbeschwerde: höflich, sachlich und lösungsorientiert.",
       "accepted": []
     },
@@ -1056,7 +1056,7 @@
       "level": "B2",
       "title": "Antwort auf Beschwerde · Bezugnahme · einen technischen Ausfall",
       "model": "Vielen Dank, dass Sie uns auf einen technischen Ausfall aufmerksam gemacht haben.",
-      "translation": "",
+      "translation": "Vă mulțumim că ne-ați atras atenția asupra unei defecțiuni tehnice.",
       "explain": "Professionelle Antwort auf eine Kundenbeschwerde: höflich, sachlich und lösungsorientiert.",
       "accepted": []
     },
@@ -1067,7 +1067,7 @@
       "level": "B2",
       "title": "Antwort auf Beschwerde · Entschuldigung · einen technischen Ausfall",
       "model": "Wir möchten uns für die entstandenen Unannehmlichkeiten entschuldigen und bedauern, dass unser Onlineportal vorübergehend nicht erreichbar war.",
-      "translation": "",
+      "translation": "Dorim să ne cerem scuze pentru neplăcerile create și regretăm că portalul nostru online a fost temporar inaccesibil.",
       "explain": "Professionelle Antwort auf eine Kundenbeschwerde: höflich, sachlich und lösungsorientiert.",
       "accepted": []
     },
@@ -1078,7 +1078,7 @@
       "level": "B2",
       "title": "Antwort auf Beschwerde · Begründung · einen technischen Ausfall",
       "model": "Leider ist die Situation entstanden, weil eine technische Störung die Anmeldung verhindert hat.",
-      "translation": "",
+      "translation": "Din păcate, această situație a apărut deoarece o defecțiune tehnică a împiedicat autentificarea.",
       "explain": "Professionelle Antwort auf eine Kundenbeschwerde: höflich, sachlich und lösungsorientiert.",
       "accepted": []
     },
@@ -1089,7 +1089,7 @@
       "level": "B2",
       "title": "Antwort auf Beschwerde · Lösung · einen technischen Ausfall",
       "model": "Um eine zufriedenstellende Lösung zu finden, werden wir Ihnen einen alternativen Zugang zur Verfügung stellen.",
-      "translation": "",
+      "translation": "Pentru a găsi o soluție satisfăcătoare, vă vom pune la dispoziție o modalitate alternativă de acces.",
       "explain": "Professionelle Antwort auf eine Kundenbeschwerde: höflich, sachlich und lösungsorientiert.",
       "accepted": []
     },
@@ -1100,7 +1100,7 @@
       "level": "B2",
       "title": "Antwort auf Beschwerde · Zusage · einen technischen Ausfall",
       "model": "Wir versichern Ihnen, dass der Zugang inzwischen wieder zuverlässig funktioniert.",
-      "translation": "",
+      "translation": "Vă asigurăm că, între timp, accesul funcționează din nou în mod fiabil.",
       "explain": "Professionelle Antwort auf eine Kundenbeschwerde: höflich, sachlich und lösungsorientiert.",
       "accepted": []
     },
@@ -1111,7 +1111,7 @@
       "level": "B2",
       "title": "Antwort auf Beschwerde · Bezugnahme · eine fehlerhafte Dienstleistung",
       "model": "Vielen Dank, dass Sie uns auf eine fehlerhafte Dienstleistung aufmerksam gemacht haben.",
-      "translation": "",
+      "translation": "Vă mulțumim că ne-ați atras atenția asupra unui serviciu prestat necorespunzător.",
       "explain": "Professionelle Antwort auf eine Kundenbeschwerde: höflich, sachlich und lösungsorientiert.",
       "accepted": []
     },
@@ -1122,7 +1122,7 @@
       "level": "B2",
       "title": "Antwort auf Beschwerde · Entschuldigung · eine fehlerhafte Dienstleistung",
       "model": "Wir möchten uns für die entstandenen Unannehmlichkeiten entschuldigen und bedauern, dass die vereinbarte Leistung nicht vollständig erbracht wurde.",
-      "translation": "",
+      "translation": "Dorim să ne cerem scuze pentru neplăcerile create și regretăm că serviciul convenit nu a fost prestat în întregime.",
       "explain": "Professionelle Antwort auf eine Kundenbeschwerde: höflich, sachlich und lösungsorientiert.",
       "accepted": []
     },
@@ -1133,7 +1133,7 @@
       "level": "B2",
       "title": "Antwort auf Beschwerde · Begründung · eine fehlerhafte Dienstleistung",
       "model": "Leider ist die Situation entstanden, weil die interne Abstimmung nicht wie geplant funktioniert hat.",
-      "translation": "",
+      "translation": "Din păcate, această situație a apărut deoarece coordonarea internă nu a funcționat conform planului.",
       "explain": "Professionelle Antwort auf eine Kundenbeschwerde: höflich, sachlich und lösungsorientiert.",
       "accepted": []
     },
@@ -1144,7 +1144,7 @@
       "level": "B2",
       "title": "Antwort auf Beschwerde · Lösung · eine fehlerhafte Dienstleistung",
       "model": "Um eine zufriedenstellende Lösung zu finden, werden wir die noch ausstehenden Arbeiten zeitnah nachholen.",
-      "translation": "",
+      "translation": "Pentru a găsi o soluție satisfăcătoare, vom efectua în curând lucrările rămase nefinalizate.",
       "explain": "Professionelle Antwort auf eine Kundenbeschwerde: höflich, sachlich und lösungsorientiert.",
       "accepted": []
     },
@@ -1155,7 +1155,7 @@
       "level": "B2",
       "title": "Antwort auf Beschwerde · Zusage · eine fehlerhafte Dienstleistung",
       "model": "Wir versichern Ihnen, dass wir die Qualität künftig sorgfältiger überprüfen.",
-      "translation": "",
+      "translation": "Vă asigurăm că, pe viitor, vom verifica mai atent calitatea serviciilor.",
       "explain": "Professionelle Antwort auf eine Kundenbeschwerde: höflich, sachlich und lösungsorientiert.",
       "accepted": []
     },
@@ -1166,7 +1166,7 @@
       "level": "B2",
       "title": "Antwort auf Beschwerde · Bezugnahme · eine verspätete Rückerstattung",
       "model": "Vielen Dank, dass Sie uns auf eine verspätete Rückerstattung aufmerksam gemacht haben.",
-      "translation": "",
+      "translation": "Vă mulțumim că ne-ați atras atenția asupra unei rambursări întârziate.",
       "explain": "Professionelle Antwort auf eine Kundenbeschwerde: höflich, sachlich und lösungsorientiert.",
       "accepted": []
     },
@@ -1177,7 +1177,7 @@
       "level": "B2",
       "title": "Antwort auf Beschwerde · Entschuldigung · eine verspätete Rückerstattung",
       "model": "Wir möchten uns für die entstandenen Unannehmlichkeiten entschuldigen und bedauern, dass die Rückzahlung nicht innerhalb der zugesagten Frist erfolgt ist.",
-      "translation": "",
+      "translation": "Dorim să ne cerem scuze pentru neplăcerile create și regretăm că rambursarea nu a fost efectuată în termenul promis.",
       "explain": "Professionelle Antwort auf eine Kundenbeschwerde: höflich, sachlich und lösungsorientiert.",
       "accepted": []
     },
@@ -1188,7 +1188,7 @@
       "level": "B2",
       "title": "Antwort auf Beschwerde · Begründung · eine verspätete Rückerstattung",
       "model": "Leider ist die Situation entstanden, weil ein technischer Fehler die Überweisung verzögert hat.",
-      "translation": "",
+      "translation": "Din păcate, această situație a apărut deoarece o eroare tehnică a întârziat transferul bancar.",
       "explain": "Professionelle Antwort auf eine Kundenbeschwerde: höflich, sachlich und lösungsorientiert.",
       "accepted": []
     },
@@ -1199,7 +1199,7 @@
       "level": "B2",
       "title": "Antwort auf Beschwerde · Lösung · eine verspätete Rückerstattung",
       "model": "Um eine zufriedenstellende Lösung zu finden, werden wir die Rückzahlung umgehend erneut veranlassen.",
-      "translation": "",
+      "translation": "Pentru a găsi o soluție satisfăcătoare, vom dispune imediat din nou efectuarea rambursării.",
       "explain": "Professionelle Antwort auf eine Kundenbeschwerde: höflich, sachlich und lösungsorientiert.",
       "accepted": []
     },
@@ -1210,7 +1210,7 @@
       "level": "B2",
       "title": "Antwort auf Beschwerde · Zusage · eine verspätete Rückerstattung",
       "model": "Wir versichern Ihnen, dass der Betrag so bald wie möglich auf Ihrem Konto eingeht.",
-      "translation": "",
+      "translation": "Vă asigurăm că suma va ajunge în contul dumneavoastră cât mai curând posibil.",
       "explain": "Professionelle Antwort auf eine Kundenbeschwerde: höflich, sachlich und lösungsorientiert.",
       "accepted": []
     },
@@ -1221,7 +1221,7 @@
       "level": "B2",
       "title": "Antwort auf Beschwerde · Bezugnahme · eine mangelhafte Beratung",
       "model": "Vielen Dank, dass Sie uns auf eine mangelhafte Beratung aufmerksam gemacht haben.",
-      "translation": "",
+      "translation": "Vă mulțumim că ne-ați atras atenția asupra unei consilieri necorespunzătoare.",
       "explain": "Professionelle Antwort auf eine Kundenbeschwerde: höflich, sachlich und lösungsorientiert.",
       "accepted": []
     },
@@ -1232,7 +1232,7 @@
       "level": "B2",
       "title": "Antwort auf Beschwerde · Entschuldigung · eine mangelhafte Beratung",
       "model": "Wir möchten uns für die entstandenen Unannehmlichkeiten entschuldigen und bedauern, dass Sie während des Beratungsgesprächs nicht ausreichend informiert wurden.",
-      "translation": "",
+      "translation": "Dorim să ne cerem scuze pentru neplăcerile create și regretăm că nu ați primit suficiente informații în timpul discuției de consiliere.",
       "explain": "Professionelle Antwort auf eine Kundenbeschwerde: höflich, sachlich und lösungsorientiert.",
       "accepted": []
     },
@@ -1243,7 +1243,7 @@
       "level": "B2",
       "title": "Antwort auf Beschwerde · Begründung · eine mangelhafte Beratung",
       "model": "Leider ist die Situation entstanden, weil einige wichtige Informationen nicht weitergegeben wurden.",
-      "translation": "",
+      "translation": "Din păcate, această situație a apărut deoarece unele informații importante nu au fost transmise mai departe.",
       "explain": "Professionelle Antwort auf eine Kundenbeschwerde: höflich, sachlich und lösungsorientiert.",
       "accepted": []
     },
@@ -1254,7 +1254,7 @@
       "level": "B2",
       "title": "Antwort auf Beschwerde · Lösung · eine mangelhafte Beratung",
       "model": "Um eine zufriedenstellende Lösung zu finden, werden wir Ihnen ein weiteres kostenfreies Beratungsgespräch anbieten.",
-      "translation": "",
+      "translation": "Pentru a găsi o soluție satisfăcătoare, vă vom oferi o nouă ședință de consiliere gratuită.",
       "explain": "Professionelle Antwort auf eine Kundenbeschwerde: höflich, sachlich und lösungsorientiert.",
       "accepted": []
     },
@@ -1265,7 +1265,7 @@
       "level": "B2",
       "title": "Antwort auf Beschwerde · Zusage · eine mangelhafte Beratung",
       "model": "Wir versichern Ihnen, dass alle offenen Fragen ausführlich beantwortet werden.",
-      "translation": "",
+      "translation": "Vă asigurăm că toate întrebările rămase fără răspuns vor fi clarificate în detaliu.",
       "explain": "Professionelle Antwort auf eine Kundenbeschwerde: höflich, sachlich und lösungsorientiert.",
       "accepted": []
     },
@@ -1276,7 +1276,7 @@
       "level": "B2",
       "title": "Antwort auf Beschwerde · Bezugnahme · eine falsche Artikelgröße",
       "model": "Vielen Dank, dass Sie uns auf eine falsche Artikelgröße aufmerksam gemacht haben.",
-      "translation": "",
+      "translation": "Vă mulțumim că ne-ați atras atenția asupra unui articol livrat în mărimea greșită.",
       "explain": "Professionelle Antwort auf eine Kundenbeschwerde: höflich, sachlich und lösungsorientiert.",
       "accepted": []
     },
@@ -1287,7 +1287,7 @@
       "level": "B2",
       "title": "Antwort auf Beschwerde · Entschuldigung · eine falsche Artikelgröße",
       "model": "Wir möchten uns für die entstandenen Unannehmlichkeiten entschuldigen und bedauern, dass die gelieferte Größe nicht Ihrer Bestellung entspricht.",
-      "translation": "",
+      "translation": "Dorim să ne cerem scuze pentru neplăcerile create și regretăm că mărimea livrată nu corespunde comenzii dumneavoastră.",
       "explain": "Professionelle Antwort auf eine Kundenbeschwerde: höflich, sachlich und lösungsorientiert.",
       "accepted": []
     },
@@ -1298,7 +1298,7 @@
       "level": "B2",
       "title": "Antwort auf Beschwerde · Begründung · eine falsche Artikelgröße",
       "model": "Leider ist die Situation entstanden, weil bei der Kommissionierung eine Verwechslung passiert ist.",
-      "translation": "",
+      "translation": "Din păcate, această situație a apărut deoarece s-a făcut o confuzie la pregătirea produselor pentru expediere.",
       "explain": "Professionelle Antwort auf eine Kundenbeschwerde: höflich, sachlich und lösungsorientiert.",
       "accepted": []
     },
@@ -1309,7 +1309,7 @@
       "level": "B2",
       "title": "Antwort auf Beschwerde · Lösung · eine falsche Artikelgröße",
       "model": "Um eine zufriedenstellende Lösung zu finden, werden wir Ihnen das Produkt in der richtigen Größe zusenden.",
-      "translation": "",
+      "translation": "Pentru a găsi o soluție satisfăcătoare, vă vom trimite produsul în mărimea corectă.",
       "explain": "Professionelle Antwort auf eine Kundenbeschwerde: höflich, sachlich und lösungsorientiert.",
       "accepted": []
     },
@@ -1320,7 +1320,7 @@
       "level": "B2",
       "title": "Antwort auf Beschwerde · Zusage · eine falsche Artikelgröße",
       "model": "Wir versichern Ihnen, dass der Umtausch für Sie selbstverständlich kostenlos ist.",
-      "translation": "",
+      "translation": "Vă asigurăm că schimbul produsului este, bineînțeles, gratuit pentru dumneavoastră.",
       "explain": "Professionelle Antwort auf eine Kundenbeschwerde: höflich, sachlich und lösungsorientiert.",
       "accepted": []
     }
