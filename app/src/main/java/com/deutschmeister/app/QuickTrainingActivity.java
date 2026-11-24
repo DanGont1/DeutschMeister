@@ -102,6 +102,8 @@ public class QuickTrainingActivity extends Activity {
 
     @Override public void onCreate(Bundle state){
         super.onCreate(state);
+        KnowledgeSyncScheduler.schedule(this);
+        KnowledgeSyncEngine.maybeSync(this);
         getWindow().setSoftInputMode(WindowManager.LayoutParams.SOFT_INPUT_ADJUST_RESIZE |
                 WindowManager.LayoutParams.SOFT_INPUT_STATE_ALWAYS_HIDDEN);
         if(Build.VERSION.SDK_INT>=30)getWindow().setDecorFitsSystemWindows(true);

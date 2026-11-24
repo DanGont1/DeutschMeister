@@ -171,6 +171,7 @@ public class LearningActivity extends Activity {
         button("C • Forum / Redemittel / E-Mail",v->start("C"));
         button("🔄 Wiederholen und festigen",v->start("R"));
         button("📚 Grammatik / Verben / Wortschatz / Redemittel",v->startActivity(new Intent(this,KnowledgeLibraryActivity.class)));
+        button("🌐 Bibliothek-Updates",v->startActivity(new Intent(this,KnowledgeSyncActivity.class)));
         button("⚖ Kasus, Artikel & Satzbau",v->{Intent i=new Intent(this,KnowledgeLibraryActivity.class);i.putExtra("open_cases",true);startActivity(i);});
         button("➕ Eigene Wörter und Sätze",v->startActivity(new Intent(this,PersonalLibraryActivity.class)));
         button("📊 Lernfortschritt und Fehleranalyse",v->startActivity(new Intent(this,LearningAnalyticsActivity.class)));
