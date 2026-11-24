@@ -101,6 +101,21 @@ public class SettingsActivity extends Activity {
         adapter.setDropDownViewResource(android.R.layout.simple_spinner_dropdown_item);
         spinner.setAdapter(adapter);card.addView(spinner,new LinearLayout.LayoutParams(-1,dp(62)));
         String lang=prefs.getString("translation","de");spinner.setSelection("ro".equals(lang)?1:"en".equals(lang)?2:0);
+        text(pane,"DEUTSCH → RUMÄNISCH (OFFLINE)",17,GOLD,true);
+        text(pane,"Einmal über WLAN Sprachpakete installieren; danach werden fehlende Übersetzungen nach der Antwort auf dem Gerät erstellt. Bereits geprüfte Übersetzungen haben Vorrang.",14,WHITE,false);
+        final TextView modelStatus=text(pane,"Sprachpaketstatus wird geprüft …",14,WHITE,false);
+        OfflineRomanianTranslator.status(this,message->modelStatus.setText(message));
+        Button installModels=action("⬇ Übersetzer (DE → RO) über WLAN installieren");pane.addView(installModels);
+        installModels.setOnClickListener(v->{
+            modelStatus.setText("Sprachpaket wird über WLAN vorbereitet …");
+            installModels.setEnabled(false);
+            OfflineRomanianTranslator.install(this,message->{modelStatus.setText(message);installModels.setEnabled(true);});
+        });
+        Button testTranslate=action("▶ Offline-Übersetzung testen");pane.addView(testTranslate);
+        testTranslate.setOnClickListener(v->{
+            modelStatus.setText("Test: Ich lerne jeden Tag Deutsch.");
+            OfflineRomanianTranslator.afterAnswer(this,"Ich lerne jeden Tag Deutsch.","",modelStatus);
+        });
         text(pane,"Weitere Sprachen können später als Offline-Pakete ergänzt werden.",13,Color.rgb(174,189,206),false);
         buildTestSettings(pane);
         text(pane,"DATENSICHERUNG UND ANALYSE",18,GOLD,true);

@@ -181,11 +181,12 @@ public final class VerifiedSentenceTrainingActivity extends Activity {
       memory.edit().putInt("seen_"+current.id,seen).putInt("streak_"+current.id,streak)
         .putLong("due_"+current.id,System.currentTimeMillis()+delay).apply();
       if(ok){correct++;}else if(help){assisted++;}else{wrong++;}
-      String translation=current.translation.trim().isEmpty()?"Noch keine geprüfte rumänische Übersetzung.":current.translation;
+      String translation=current.translation.trim().isEmpty()?"Wird nach Antwort offline ergänzt, falls Sprachpaket installiert.":current.translation;
       result.setText((ok?"✓ Richtig!":help?"💡 Lösung angezeigt":"✗ Noch einmal üben")+
         "\nDeutsch: "+current.sentence+"\nRO: "+translation+"\nRegister: "+current.register+
         "\nGrammatik: "+current.grammar);
       result.setTextColor(ok?GREEN:GOLD);result.setVisibility(View.VISIBLE);
+      if(current.translation.trim().isEmpty())OfflineRomanianTranslator.afterAnswer(this,current.sentence,"",result);
       button("Weiter →",v->next());
       if(scroll!=null)scroll.post(()->scroll.smoothScrollTo(0,result.getBottom()));
     }

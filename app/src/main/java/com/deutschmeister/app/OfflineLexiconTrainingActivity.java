@@ -166,6 +166,7 @@ public final class OfflineLexiconTrainingActivity extends Activity {
                 (current.translation.trim().isEmpty()?"Übersetzung: noch nicht verfügbar":("RO: "+current.translation))+"\n"+
                 "Lernwort: "+current.term;
         message.setText(info);message.setTextColor(ok?GREEN:GOLD);message.setVisibility(View.VISIBLE);
+        if(current.translation.trim().isEmpty())OfflineRomanianTranslator.afterAnswer(this,current.example,"",message);
         button("Weiter →",v->next());
         if(sc!=null)sc.post(()->sc.smoothScrollTo(0,message.getBottom()));
     }

@@ -618,6 +618,7 @@ public class QuickTrainingActivity extends Activity {
         }
         updateScoreBar();
         feedback.setVisibility(View.VISIBLE);
+        OfflineRomanianTranslator.afterAnswer(this,expected,card().optString("translation",""),feedback);
         button("Weiter →",v->{questionIndex++;nextQuestion();});
         // Manual Weiter avoids advancing while a menu or settings screen is open.
     }
@@ -650,7 +651,7 @@ public class QuickTrainingActivity extends Activity {
     }
     private String explanation(){
         String lang=settings.getString("translation","de");
-        if("ro".equals(lang))return card().optString("explain")+"\nTraducere: "+card().optString("translation");
+        if("ro".equals(lang))return card().optString("explain");
         if("en".equals(lang))return "Compare the model answer. The German explanation remains available in the grammar section.";
         return "Vergleiche deine Antwort mit der Musterlösung und wiederhole den Satz.";
     }

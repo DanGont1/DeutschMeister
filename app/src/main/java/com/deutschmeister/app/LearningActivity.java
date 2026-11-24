@@ -376,8 +376,9 @@ public class LearningActivity extends Activity {
             receivedHelp=true;
             int p=commonPrefix(typed,model());
             String hint=p<model().length()?"An Position "+(p+1)+" steht «"+model().charAt(p)+"». ":"";
-            feedback.setText("Noch einmal! "+hint+"\nREGEL (RO): "+card().optString("explain")+"\nÜBERSETZUNG (RO): "+card().optString("translation"));
+            feedback.setText("Noch einmal! "+hint+"\nREGEL: "+card().optString("explain"));
             feedback.setTextColor(GOLD);
+            OfflineRomanianTranslator.afterAnswer(this,model(),card().optString("translation",""),feedback);
             refreshGuide();
             return;
         }
@@ -387,6 +388,7 @@ public class LearningActivity extends Activity {
             else{assisted++;save(false);feedback.setText("✓ Richtig, aber mit Hilfe. Der Satz kommt noch einmal.");}
         }else feedback.setText(phase==0?"✓ Richtig abgeschrieben! Weiter zur nächsten Aufgabe.":"✓ Richtig! Danach überprüfen wir dein Gedächtnis.");
         feedback.setTextColor(GREEN);
+        OfflineRomanianTranslator.afterAnswer(this,model(),card().optString("translation",""),feedback);
         continueButton.setText("Weiter →");
         continueButton.setOnClickListener(v->advance());
     }
