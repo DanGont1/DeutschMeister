@@ -619,7 +619,10 @@ public class QuickTrainingActivity extends Activity {
             correctCount++;playFeedback(true);if(!assisted&&!withModel){cleanCount++;progress.edit().putInt("clean_"+id,progress.getInt("clean_"+id,0)+1).apply();}
             progress.edit().putInt("ok_"+id,progress.getInt("ok_"+id,0)+1).apply();
             feedback.setText(withModel?"✓ Gut abgeschrieben! Beim nächsten Mal ohne Vorlage.":assisted?"✓ Richtig! Mit Hilfe gelernt.":"✓ Super! Sehr gut gemacht!");
-            feedback.setTextColor(GREEN);speak(assisted?"Gut gemacht!":"Super! Sehr gut!");
+            feedback.setTextColor(GREEN);
+            String phrase=FunnyFeedback.next(this,true,false,withModel,assisted,card().optString("level"));
+            feedback.append("\n🎙 "+phrase);
+            speak(phrase);
         }else{
             wrongCount++;playFeedback(false);
             missedInSession.put(id,missedInSession.getOrDefault(id,0)+1);
@@ -627,7 +630,10 @@ public class QuickTrainingActivity extends Activity {
             feedback.setText((timedOut?"⏰ Die Zeit ist abgelaufen. ":"Noch einmal üben. ")+
                 "\nMusterlösung: "+expected+
                 "\n"+explanation());
-            feedback.setTextColor(GOLD);speak(timedOut?"Die Zeit ist abgelaufen. Weiter geht's!":"Versuch es noch einmal!");
+            feedback.setTextColor(GOLD);
+            String phrase=FunnyFeedback.next(this,false,timedOut,withModel,assisted,card().optString("level"));
+            feedback.append("\n🎙 "+phrase);
+            speak(phrase);
         }
         int coinChange=coins.apply(card(),ok,assisted,withModel,timedOut,
                 missedInSession.getOrDefault(id,0));
