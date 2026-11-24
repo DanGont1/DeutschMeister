@@ -15,7 +15,8 @@ import java.util.Set;
 public final class LocalBackup {
     private static final String[] PREFS={"deutschmeister_settings","deutschmeister_quick_v25",
         "deutschmeister_lessons_v21","deutschmeister_adaptive_v31","personal_knowledge_v33",
-        "deutschmeister_review_queue_v1","deutschmeister_progress","adaptive_memory_v1"};
+        "deutschmeister_review_queue_v1","deutschmeister_progress","adaptive_memory_v1",
+        "deutschmeister_lexicon_practice_v38"};
     private static final int VERSION=1;
     public static JSONObject exportData(Context ctx)throws Exception {
         JSONObject root=new JSONObject();root.put("format","DeutschMeisterOfflineBackup");root.put("version",VERSION);
@@ -54,7 +55,8 @@ public final class LocalBackup {
         if(root.optInt("version",-1)!=VERSION)throw new Exception("Nicht unterstützte Backup-Version.");
         JSONObject preferences=root.getJSONObject("preferences");JSONArray materials=root.getJSONArray("personalMaterials");
         if(materials.length()>100000)throw new Exception("Zu viele Einträge.");
-        for(String name:PREFS){JSONObject section=preferences.optJSONObject(name);if(section==null)throw new Exception("Fehlender Bereich: "+name);}
+        for(String name:PREFS){JSONObject section=preferences.optJSONObject(name);
+            if(section==null && !"deutschmeister_lexicon_practice_v38".equals(name))throw new Exception("Fehlender Bereich: "+name);}
         HashSet<Long> ids=new HashSet<>();
         for(int i=0;i<materials.length();i++){
             JSONObject row=materials.getJSONObject(i);long id=row.getLong("id");
@@ -66,7 +68,9 @@ public final class LocalBackup {
         validate(root);
         JSONArray materials=root.getJSONArray("personalMaterials");JSONObject preferences=root.getJSONObject("preferences");
         // Validate all preference item types BEFORE mutating any data.
-        for(String name:PREFS){JSONObject section=preferences.getJSONObject(name);java.util.Iterator<String> it=section.keys();
+        for(String name:PREFS){JSONObject section=preferences.optJSONObject(name);
+            if(section==null)continue; // Old backups do not contain the new lexicon-training progress.
+            java.util.Iterator<String> it=section.keys();
             while(it.hasNext()){JSONObject record=section.getJSONObject(it.next());String type=record.getString("type");
                 if(!"string".equals(type)&&!"boolean".equals(type)&&!"int".equals(type)&&!"long".equals(type)&&!"float".equals(type)&&!"set".equals(type))throw new Exception("Unbekannter Datentyp: "+type);
                 record.get("value");}
@@ -84,7 +88,9 @@ public final class LocalBackup {
                 sql.setTransactionSuccessful();
             }finally{sql.endTransaction();}
         }
-        for(String name:PREFS){JSONObject section=preferences.getJSONObject(name);SharedPreferences.Editor ed=ctx.getSharedPreferences(name,Context.MODE_PRIVATE).edit().clear();
+        for(String name:PREFS){JSONObject section=preferences.optJSONObject(name);
+            if(section==null)continue;
+            SharedPreferences.Editor ed=ctx.getSharedPreferences(name,Context.MODE_PRIVATE).edit().clear();
             java.util.Iterator<String> keys=section.keys();while(keys.hasNext()){
                 String key=keys.next();JSONObject item=section.getJSONObject(key);String type=item.getString("type");
                 switch(type){

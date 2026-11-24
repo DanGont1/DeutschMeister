@@ -175,6 +175,7 @@ public class LearningActivity extends Activity {
         button("📊 Offline-Bibliothek & Bestand",v->startActivity(new Intent(this,LibraryInventoryActivity.class)));
         button("⚖ Kasus, Artikel & Satzbau",v->{Intent i=new Intent(this,KnowledgeLibraryActivity.class);i.putExtra("open_cases",true);startActivity(i);});
         button("➕ Eigene Wörter und Sätze",v->startActivity(new Intent(this,PersonalLibraryActivity.class)));
+        button("🧩 Offline-Wortschatztraining",v->startActivity(new Intent(this,OfflineLexiconTrainingActivity.class)));
         button("📊 Lernfortschritt und Fehleranalyse",v->startActivity(new Intent(this,LearningAnalyticsActivity.class)));
         bottomBack(v->backToQuick());
     }

@@ -60,6 +60,7 @@ public final class KnowledgeSyncActivity extends Activity {
         status=text("Die Aktualisierung benötigt eine Internetverbindung.",14,MUTED);
         button("🔄 Heute prüfen / fortsetzen",v->fetch());
         button("📊 Bibliotheksbestand & Tagesbericht",v->startActivity(new Intent(this,LibraryInventoryActivity.class)));
+        button("🧩 Offline-Wortschatztraining",v->startActivity(new Intent(this,OfflineLexiconTrainingActivity.class)));
         CheckBox enabled=new CheckBox(this);enabled.setText("Tägliche Updates aktivieren");enabled.setTextColor(WHITE);
         enabled.setChecked(KnowledgeSyncEngine.options(this).getBoolean("enabled",true));pane.addView(enabled);
         enabled.setOnCheckedChangeListener((b,on)->{

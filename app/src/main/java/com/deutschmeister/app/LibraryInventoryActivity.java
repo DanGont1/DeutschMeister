@@ -80,6 +80,25 @@ public final class LibraryInventoryActivity extends Activity {
         section("🌐 Lexikon aus dem Internet",lexCount+" offline gespeicherte Lexik-Einträge\n"+
                 "B2-Beispielniveau: "+b2+"  ·  C1-Beispielniveau: "+c1+"  ·  Andere: "+other+"\n"+
                 "Wortarten (soweit online erkannt): Verben "+verbs+", Adjektive "+adjs+", Substantive "+nouns+", Adverbien "+adv+", Konjunktionen "+conj);
+        // Only unique cached sentences containing the exact cached term are currently usable
+        // for the new fill-in-the-word exercise. Not every dictionary entry is a new sentence.
+        Set<String> usablePairs=new HashSet<>();int practicedPairs=0;
+        android.content.SharedPreferences drill=getSharedPreferences("deutschmeister_lexicon_practice_v38",MODE_PRIVATE);
+        if(cache!=null)for(int i=0;i<cache.length();i++){
+            JSONObject item=cache.optJSONObject(i);if(item==null)continue;
+            String term=item.optString("term","").trim(),example=item.optString("example","").trim();
+            if(term.isEmpty()||example.isEmpty())continue;
+            java.util.regex.Matcher match=java.util.regex.Pattern.compile("(?iu)(?<![\\p{L}\\p{M}])"+
+                java.util.regex.Pattern.quote(term)+"(?![\\p{L}\\p{M}])").matcher(example);
+            if(!match.find())continue;
+            String pair=term.toLowerCase(Locale.GERMAN)+"|"+example.toLowerCase(Locale.GERMAN);
+            if(!usablePairs.add(pair))continue;
+            String key=Integer.toHexString(pair.hashCode());
+            if(drill.getInt("ok_"+key,0)+drill.getInt("wrong_"+key,0)>0)practicedPairs++;
+        }
+        section("🧩 Offline-Wortschatztraining",usablePairs.size()+" verschiedene Wort/Satz-Paare direkt übbar"+
+                "\nDavon bereits getestet: "+practicedPairs+
+                "\nHinweis: Ein Lexikon-Eintrag ist nicht automatisch ein neuer Übungssatz.");
         JSONObject stored=lex.optJSONObject("history");if(stored==null)stored=new JSONObject();
         StringBuilder days=new StringBuilder();
         for(int i=0;i<7;i++){
