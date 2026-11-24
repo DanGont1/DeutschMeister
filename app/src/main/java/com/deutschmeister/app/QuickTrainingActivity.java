@@ -27,6 +27,8 @@ import android.widget.Spinner;
 import android.widget.ArrayAdapter;
 import android.media.AudioManager;
 import android.media.ToneGenerator;
+import android.media.SoundPool;
+import android.media.AudioAttributes;
 import android.text.Editable;
 import android.text.SpannableStringBuilder;
 import android.text.Spanned;
@@ -81,6 +83,9 @@ public class QuickTrainingActivity extends Activity {
     private Button check,help;
     private CountDownTimer globalTimer,perQuestionTimer;
     private ToneGenerator tone;
+    private SoundPool typingPool;
+    private int typingSoundId=0;
+    private boolean typingSoundReady=false;
     private TextToSpeech speech;
     private boolean ttsReady=false,finished=false,assisted=false,questionEnded=false,withModel=false;
     private int questionIndex=0,correctCount=0,cleanCount=0,highWater=0,bonusSeconds=0,currentSeconds=0,lastBeep=-1;
@@ -145,6 +150,15 @@ public class QuickTrainingActivity extends Activity {
         if(settings.getBoolean("sound",true)||settings.getBoolean("feedback_sound",true)){
             try{tone=new ToneGenerator(AudioManager.STREAM_MUSIC,45);}catch(Exception ignored){}
         }
+        // A preloaded micro-click allows quick keystrokes without restarting a phone-tone generator.
+        try{
+            AudioAttributes attrs=new AudioAttributes.Builder()
+                    .setUsage(AudioAttributes.USAGE_ASSISTANCE_SONIFICATION)
+                    .setContentType(AudioAttributes.CONTENT_TYPE_SONIFICATION).build();
+            typingPool=new SoundPool.Builder().setMaxStreams(5).setAudioAttributes(attrs).build();
+            typingPool.setOnLoadCompleteListener((pool,sample,status)->typingSoundReady=(status==0));
+            typingSoundId=typingPool.load(this,R.raw.dm_typing_tick,1);
+        }catch(Exception ignored){typingSoundReady=false;}
         initializeSpeech();
         configureTest();
         showStartScreen();
@@ -510,16 +524,13 @@ public class QuickTrainingActivity extends Activity {
         while(i<n && s.charAt(i)==expected.charAt(i))i++;
         return i;
     }
-    // A subtle, rate-limited tick for each manually entered character.
-    // Respects the existing feedback-sound option in Einstellungen.
-    private long lastTypingTick=0L;
+    // Smooth, short click from a preloaded PCM sample; each actual keystroke gets its own tick.
+    // Unlike ToneGenerator.startTone, this does not restart or cut off the preceding sound.
     private void typingTick(){
-        if(tone==null || settings==null || questionEnded || finished || manuallyStopped || !sessionStarted)return;
+        if(typingPool==null || !typingSoundReady || settings==null || questionEnded || finished
+                || manuallyStopped || !sessionStarted)return;
         if(!settings.getBoolean("feedback_sound",true))return;
-        long now=SystemClock.elapsedRealtime();
-        if(now-lastTypingTick<65L)return;
-        lastTypingTick=now;
-        try{tone.startTone(ToneGenerator.TONE_PROP_BEEP,22);}catch(Exception ignored){}
+        try{typingPool.play(typingSoundId,0.12f,0.12f,1,0,1f);}catch(Exception ignored){}
     }
 
     private void updateLetters(String typed){
@@ -667,11 +678,14 @@ public class QuickTrainingActivity extends Activity {
         }
         updateScoreBar();
         feedback.setVisibility(View.VISIBLE);
-        // Verified translations take priority; otherwise ML Kit fills the missing RO translation.
-        OfflineRomanianTranslator.afterAnswer(this,expected,card().optString("translation",""),feedback);
-        // Also translate the humorous German spoken phrase, AFTER the user answers.
-        // The empty curated translation forces offline ML Kit (or its cached result).
-        OfflineRomanianTranslator.afterAnswer(this,phraseForTranslation,"",feedback);
+        // Separate outputs. Async translations REPLACE their own loading indicators rather than
+        // appending two identical status messages in the main feedback block.
+        TextView sentenceRo=label("",15,GREEN);
+        TextView spokenRo=label("",15,MUTED);
+        OfflineRomanianTranslator.afterAnswerInto(this,expected,
+                card().optString("translation",""),sentenceRo,"Satz");
+        OfflineRomanianTranslator.afterAnswerInto(this,phraseForTranslation,
+                "",spokenRo,"Spruch");
         button("Weiter →",v->{questionIndex++;nextQuestion();});
         // Manual Weiter avoids advancing while a menu or settings screen is open.
     }
@@ -790,5 +804,5 @@ public class QuickTrainingActivity extends Activity {
         }
     }
     @Override protected void onDestroy(){finished=true;if(globalTimer!=null)globalTimer.cancel();if(perQuestionTimer!=null)perQuestionTimer.cancel();handler.removeCallbacksAndMessages(null);
-        if(tone!=null)tone.release();if(speech!=null){speech.stop();speech.shutdown();}super.onDestroy();}
+        if(typingPool!=null){typingPool.release();typingPool=null;}if(tone!=null)tone.release();if(speech!=null){speech.stop();speech.shutdown();}super.onDestroy();}
 }

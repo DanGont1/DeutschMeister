@@ -96,4 +96,49 @@ public final class OfflineRomanianTranslator {
               }).addOnFailureListener(e->{translator.close();target.append("\nOffline-Übersetzung nicht verfügbar.");});
           }).addOnFailureListener(e->{translator.close();target.append("\nSprachpaketstatus konnte nicht geprüft werden.");});
     }
+
+    /** A single, replaceable output line for the full sentence or the spoken feedback.
+     * Does not download anything during a test. Existing curated translations win.
+     */
+    public static void afterAnswerInto(Context context,String german,String verified,
+                                       TextView target,String kind){
+        if(target==null)return;
+        SharedPreferences choices=context.getSharedPreferences("deutschmeister_settings",Context.MODE_PRIVATE);
+        if(!"ro".equals(choices.getString("translation","de"))){target.setText("");return;}
+        if(german==null||german.trim().isEmpty()){target.setText("");return;}
+        final String sentence=german.trim();
+        final String label="RO · "+kind+": ";
+        if(validSentenceTranslation(sentence,verified)){
+            target.setText(label+verified.trim());return;
+        }
+        SharedPreferences cache=context.getSharedPreferences(PREF,Context.MODE_PRIVATE);
+        String existing=cache.getString(sentence,"");
+        if(!existing.trim().isEmpty()){
+            target.setText(label+existing);return;
+        }
+        target.setText(label+"Übersetzung wird vorbereitet …");
+        final Translator translator=create();
+        RemoteModelManager.getInstance().getDownloadedModels(TranslateRemoteModel.class)
+          .addOnSuccessListener(models->{
+              boolean de=false,ro=false;
+              for(TranslateRemoteModel model:models){
+                  if(TranslateLanguage.GERMAN.equals(model.getLanguage()))de=true;
+                  if(TranslateLanguage.ROMANIAN.equals(model.getLanguage()))ro=true;
+              }
+              if(!(de&&ro)){
+                  translator.close();target.setText(label+"Sprachpaket fehlt.");return;
+              }
+              translator.translate(sentence).addOnSuccessListener(result->{
+                  translator.close();
+                  if(result!=null&&!result.trim().isEmpty()){
+                      cache.edit().putString(sentence,result).apply();
+                      target.setText(label+result);
+                  }else target.setText(label+"Keine Übersetzung verfügbar.");
+              }).addOnFailureListener(e->{
+                  translator.close();target.setText(label+"Offline-Übersetzung nicht verfügbar.");
+              });
+          }).addOnFailureListener(e->{
+              translator.close();target.setText(label+"Sprachpaketstatus nicht verfügbar.");
+          });
+    }
 }
