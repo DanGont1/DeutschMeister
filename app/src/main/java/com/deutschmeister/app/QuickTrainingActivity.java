@@ -167,14 +167,23 @@ public class QuickTrainingActivity extends Activity {
         };
         adapter.setDropDownViewResource(android.R.layout.simple_spinner_dropdown_item);
         pick.setAdapter(adapter);pick.setSelection(Math.max(0,Math.min(3,testNumber-1)));
-        root.addView(pick,new LinearLayout.LayoutParams(-1,dp(65)));
+        LinearLayout choiceRow=new LinearLayout(this);
+        choiceRow.setGravity(Gravity.CENTER_VERTICAL);
+        choiceRow.setBackground(shape(CARD,GOLD,12));
+        LinearLayout.LayoutParams choiceParams=new LinearLayout.LayoutParams(-1,dp(65));
+        choiceParams.setMargins(0,dp(10),0,dp(10));root.addView(choiceRow,choiceParams);
+        choiceRow.addView(pick,new LinearLayout.LayoutParams(0,-1,1f));
+        TextView arrow=new TextView(this);arrow.setText("▼");arrow.setTextColor(WHITE);
+        arrow.setTextSize(20);arrow.setGravity(Gravity.CENTER);
+        choiceRow.addView(arrow,new LinearLayout.LayoutParams(dp(42),-1));
+        arrow.setOnClickListener(v->pick.performClick());
         button("▶ Test starten",v->{
             selectedTest=pick.getSelectedItemPosition()+1;
             testNumber=selectedTest;
             if(testNumber>testCount)testCount=testNumber;
             remainingSession=(testNumber==1?5:20)*60*1000L;
-            testCards.clear();for(JSONObject c:cards)if(allowed(c,testNumber))testCards.add(c);
-            if(testCards.isEmpty())testCards.addAll(cards);
+            selectEligibleCards();
+            if(testCards.isEmpty()){noExercisesForLevel();return;}
             questionIndex=correctCount=wrongCount=cleanCount=0;
             recentIds.clear();missedInSession.clear();
             finished=false;manuallyStopped=false;timerPaused=false;
@@ -185,24 +194,50 @@ public class QuickTrainingActivity extends Activity {
     }
     private String today(){return new java.text.SimpleDateFormat("yyyyMMdd",Locale.GERMAN).format(new java.util.Date());}
     private int colorForTest(){return testPalette[Math.min(3,testNumber-1)];}
+    /** A selected difficulty is strict: never fill it with A1 cards. */
     private boolean allowed(JSONObject c,int n){
-        int level=rank(c.optString("level"));
-        if(n==1)return level<=2; // 5-minute warm-up, mostly A1–B1
+        String lvl=c.optString("level", "").trim();
+        if(!lvl.matches("A1|A2|B1|B2|C1"))return false;
+        int level=rank(lvl);
+        if(n==1)return level<=2;
         if(n==2)return level>=1 && level<=2;
         if(n==3)return level>=2 && level<=3;
-        if(n==4)return level>=3 && level<=4;
-        return true; // extra tests: mixed revision
+        if(n==4){
+            if(level<3)return false;
+            // B2-C1 focuses on argumentation, Redemittel, professional writing
+            // and actual advanced grammatical constructions. Short elementary
+            // sentences are excluded even when misclassified in user data.
+            String mode=c.optString("mode", "");
+            String title=c.optString("title", "").toLowerCase(Locale.GERMAN);
+            String model=c.optString("model", "").trim();
+            if(model.split("\\s+").length<5)return false;
+            if(model.matches("(?iu)^(ich (bin|heiße|habe|wohne|lerne)|du (bist|hast)|das ist)\\b.*")
+                    && !model.matches("(?iu).*(weil|obwohl|während|damit|dass|falls|würde|hätte|wäre|aufgrund|trotz|indem)\\b.*"))return false;
+            return "C".equals(mode) ||
+                    title.matches(".*(konjunktiv|passiv|nominal|relativ|partizip|genitiv|präposition|indirekt|redemittel|argument|beschwerde|forum|satzverknüpf|funktionsverb|attribut|konsekutiv).*" ) ||
+                    model.matches("(?iu).*(obwohl|während|damit|aufgrund|ungeachtet|sofern|indem|folglich|dennoch|meiner meinung nach|einerseits|andererseits|in betracht|dass).*" );
+        }
+        return true; // supplementary mixed practice only
+    }
+    private void selectEligibleCards(){
+        testCards.clear();
+        for(JSONObject c:cards)if(allowed(c,testNumber))testCards.add(c);
+    }
+    private void noExercisesForLevel(){
+        makeScreen();
+        label("Für dieses Niveau sind momentan keine passenden Übungen verfügbar.",20,GOLD);
+        label("Bitte wähle ein anderes Niveau oder ergänze die Bibliothek. Leichte Sätze werden hier nicht als Ersatz angezeigt.",15,MUTED);
+        button("← Schwierigkeit wählen",v->showStartScreen());
     }
     private void configureTest(){
         testCount=Math.max(4,Math.min(8,settings.getInt("daily_tests",4)));
         String date=today();
         testNumber=Math.min(testCount,progress.getInt("completed_"+date,0)+1);
         remainingSession=(testNumber==1?5:20)*60*1000L;
-        testCards.clear();
-        for(JSONObject c:cards)if(allowed(c,testNumber))testCards.add(c);
+        selectEligibleCards();
         // Order is determined on every question by the adaptive scheduler.
         // No static sort: missed units become eligible again after several other questions.
-        if(testCards.isEmpty())testCards.addAll(cards);
+        // No cross-level fallback: absence is reported instead.
     }
     private int priority(JSONObject c){
         String id=c.optString("id");
@@ -346,7 +381,18 @@ public class QuickTrainingActivity extends Activity {
         if(finished)return;
         if(perQuestionTimer!=null)perQuestionTimer.cancel();
         activeCard=adaptive.choose(testCards,recentIds,testNumber);
-        if(activeCard==null){finishSession(false);return;}
+        if(activeCard!=null && !allowed(activeCard,testNumber)){
+            // Defensive check: never show a lower-level card in B2-C1.
+            testCards.remove(activeCard);
+            activeCard=adaptive.choose(testCards,recentIds,testNumber);
+        }
+        if(activeCard==null){
+            if(questionIndex==0){
+                if(globalTimer!=null)globalTimer.cancel();
+                noExercisesForLevel();
+            }else finishSession(false);
+            return;
+        }
         String currentId=activeCard.optString("id");
         recentIds.add(currentId);
         if(recentIds.size()>3)recentIds.remove(0);
@@ -585,10 +631,13 @@ public class QuickTrainingActivity extends Activity {
             if(settings.getBoolean("error_vibrate",true)){
                 try{Vibrator vib=(Vibrator)getSystemService(Context.VIBRATOR_SERVICE);
                     if(vib!=null && vib.hasVibrator()){
-                        if(Build.VERSION.SDK_INT>=26)vib.vibrate(VibrationEffect.createOneShot(100,VibrationEffect.DEFAULT_AMPLITUDE));
-                        else vib.vibrate(100);
+                        if(Build.VERSION.SDK_INT>=26)vib.vibrate(VibrationEffect.createOneShot(180,150));
+                        else vib.vibrate(180);
                     }
                 }catch(Exception ignored){}
+                if(answerFrame!=null)answerFrame.performHapticFeedback(
+                        android.view.HapticFeedbackConstants.LONG_PRESS,
+                        android.view.HapticFeedbackConstants.FLAG_IGNORE_VIEW_SETTING);
             }
             if(settings.getBoolean("error_animation",true) && answerFrame!=null){
                 answerFrame.animate().translationX(dp(6)).setDuration(55).withEndAction(()->{
