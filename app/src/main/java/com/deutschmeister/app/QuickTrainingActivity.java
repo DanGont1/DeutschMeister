@@ -16,6 +16,15 @@ import android.os.Looper;
 import android.speech.tts.TextToSpeech;
 import android.speech.tts.Voice;
 import android.os.SystemClock;
+import android.os.Vibrator;
+import android.os.VibrationEffect;
+import android.content.Context;
+import android.graphics.Rect;
+import android.view.WindowManager;
+import android.view.WindowInsets;
+import android.os.Build;
+import android.widget.Spinner;
+import android.widget.ArrayAdapter;
 import android.media.AudioManager;
 import android.media.ToneGenerator;
 import android.text.Editable;
@@ -57,6 +66,15 @@ public class QuickTrainingActivity extends Activity {
     private SharedPreferences progress,settings;
     private LinearLayout root;
     private ScrollView exerciseScroll;
+    private View scoreBar;
+    private TextView scoreCaption;
+    private final ArrayList<View> compactWhenKeyboard=new ArrayList<>();
+    private boolean keyboardVisible=false;
+    private int wrongCount=0;
+    private boolean sessionStarted=false;
+    private int selectedTest=0;
+    private LinearLayout mainContainer;
+    private View answerFrame;
     private Button toolbarHelp, toolbarStop;
     private EditText input;
     private TextView painted,clock,questionClock,feedback,helpLabel,streakLabel;
@@ -84,6 +102,9 @@ public class QuickTrainingActivity extends Activity {
 
     @Override public void onCreate(Bundle state){
         super.onCreate(state);
+        getWindow().setSoftInputMode(WindowManager.LayoutParams.SOFT_INPUT_ADJUST_RESIZE |
+                WindowManager.LayoutParams.SOFT_INPUT_STATE_ALWAYS_HIDDEN);
+        if(Build.VERSION.SDK_INT>=30)getWindow().setDecorFitsSystemWindows(true);
         progress=getSharedPreferences("deutschmeister_quick_v25",MODE_PRIVATE);
         settings=getSharedPreferences("deutschmeister_settings",MODE_PRIVATE);
         adaptive=new AdaptiveStudyEngine(this);
@@ -117,13 +138,50 @@ public class QuickTrainingActivity extends Activity {
             }
         }catch(Exception ignored){}
         if(cards.isEmpty()){makeScreen();label("Keine Übungen verfügbar.",20,RED);return;}
-        if(settings.getBoolean("sound",true)){
+        if(settings.getBoolean("sound",true)||settings.getBoolean("feedback_sound",true)){
             try{tone=new ToneGenerator(AudioManager.STREAM_MUSIC,45);}catch(Exception ignored){}
         }
         initializeSpeech();
         configureTest();
-        startSessionTimer();nextQuestion();
-        timersInitialized=true;
+        showStartScreen();
+    }
+    /** User explicitly chooses a test and starts both clocks. */
+    private void showStartScreen(){
+        sessionStarted=false;
+        makeScreen();
+        label("TRAINING VORBEREITEN",22,GOLD);
+        label("Wähle den Schwierigkeitsgrad. Die Zeit beginnt erst mit ▶ Test starten.",16,MUTED);
+        String[] choices={"Test 1 · Aufwärmen · A1–B1 · 5 Min.",
+            "Test 2 · Grundlagen · A2–B1 · 20 Min.",
+            "Test 3 · Fortschritt · B1–B2 · 20 Min.",
+            "Test 4 · Herausforderung · B2–C1 · 20 Min.",
+            "Gemischtes Zusatztraining · alle Niveaus · 20 Min."};
+        Spinner pick=new Spinner(this);
+        ArrayAdapter<String> adapter=new ArrayAdapter<String>(this,android.R.layout.simple_spinner_item,choices){
+            @Override public View getView(int position,View convert,android.view.ViewGroup parent){
+                TextView t=(TextView)super.getView(position,convert,parent);t.setTextColor(WHITE);t.setTextSize(16);t.setPadding(dp(10),dp(14),dp(10),dp(14));return t;
+            }
+            @Override public View getDropDownView(int position,View convert,android.view.ViewGroup parent){
+                TextView t=(TextView)super.getDropDownView(position,convert,parent);t.setTextColor(WHITE);t.setBackgroundColor(CARD);t.setPadding(dp(12),dp(16),dp(12),dp(16));return t;
+            }
+        };
+        adapter.setDropDownViewResource(android.R.layout.simple_spinner_dropdown_item);
+        pick.setAdapter(adapter);pick.setSelection(Math.max(0,Math.min(3,testNumber-1)));
+        root.addView(pick,new LinearLayout.LayoutParams(-1,dp(65)));
+        button("▶ Test starten",v->{
+            selectedTest=pick.getSelectedItemPosition()+1;
+            testNumber=selectedTest;
+            if(testNumber>testCount)testCount=testNumber;
+            remainingSession=(testNumber==1?5:20)*60*1000L;
+            testCards.clear();for(JSONObject c:cards)if(allowed(c,testNumber))testCards.add(c);
+            if(testCards.isEmpty())testCards.addAll(cards);
+            questionIndex=correctCount=wrongCount=cleanCount=0;
+            recentIds.clear();missedInSession.clear();
+            finished=false;manuallyStopped=false;timerPaused=false;
+            sessionStarted=true;timersInitialized=true;
+            startSessionTimer();nextQuestion();
+        });
+        label("Alle Übungen funktionieren offline. Du kannst jederzeit pausieren.",14,MUTED);
     }
     private String today(){return new java.text.SimpleDateFormat("yyyyMMdd",Locale.GERMAN).format(new java.util.Date());}
     private int colorForTest(){return testPalette[Math.min(3,testNumber-1)];}
@@ -159,7 +217,8 @@ public class QuickTrainingActivity extends Activity {
     }
     private int dp(int px){return Math.round(px*getResources().getDisplayMetrics().density);}
     private void makeScreen(){
-        LinearLayout outer=new LinearLayout(this);
+        compactWhenKeyboard.clear();keyboardVisible=false;
+        LinearLayout outer=new LinearLayout(this);mainContainer=outer;
         outer.setOrientation(LinearLayout.VERTICAL);outer.setBackgroundColor(BG);
         LinearLayout header=new LinearLayout(this);header.setOrientation(LinearLayout.HORIZONTAL);
         header.setGravity(Gravity.CENTER_VERTICAL);
@@ -177,15 +236,80 @@ public class QuickTrainingActivity extends Activity {
             bp.setMargins(dp(5),0,0,0);header.addView(b,bp);
         }
         outer.addView(header,new LinearLayout.LayoutParams(-1,-2));
-        View divider=new View(this);divider.setBackgroundColor(BORDER);
-        outer.addView(divider,new LinearLayout.LayoutParams(-1,dp(1)));
+        scoreBar=new View(this){
+            final Paint paint=new Paint(3);
+            @Override protected void onDraw(Canvas canvas){
+                super.onDraw(canvas);
+                float w=getWidth(),h=getHeight();int total=correctCount+wrongCount;
+                paint.setColor(BORDER);canvas.drawRect(0,0,w,h,paint);
+                if(total>0){float green=w*correctCount/total;
+                    paint.setColor(GREEN);canvas.drawRect(0,0,green,h,paint);
+                    paint.setColor(RED);canvas.drawRect(green,0,w,h,paint);}
+            }
+        };
+        outer.addView(scoreBar,new LinearLayout.LayoutParams(-1,dp(6)));
+        scoreCaption=new TextView(this);scoreCaption.setTextSize(12);
+        scoreCaption.setGravity(Gravity.END);scoreCaption.setPadding(dp(16),dp(2),dp(16),dp(1));
+        outer.addView(scoreCaption,new LinearLayout.LayoutParams(-1,-2));updateScoreBar();
         ScrollView sc=new ScrollView(this);sc.setFillViewport(false);sc.setClipToPadding(false);
         exerciseScroll=sc;
         sc.setVerticalScrollBarEnabled(false);
+        sc.setDescendantFocusability(android.view.ViewGroup.FOCUS_AFTER_DESCENDANTS);
+        sc.setFocusableInTouchMode(true);
         outer.addView(sc,new LinearLayout.LayoutParams(-1,0,1));
         root=new LinearLayout(this);root.setOrientation(LinearLayout.VERTICAL);
         root.setGravity(Gravity.TOP);root.setPadding(dp(18),dp(12),dp(18),dp(90));
         sc.addView(root);setContentView(outer);
+        // IME-aware layout on Samsung, Gboard and smaller displays.
+        // Hide metadata while typing; keep the answer at the top and avoid a scroll on every key.
+        outer.getViewTreeObserver().addOnGlobalLayoutListener(()->{
+            if(exerciseScroll!=sc || mainContainer!=outer)return;
+            Rect rect=new Rect();outer.getWindowVisibleDisplayFrame(rect);
+            int hidden=Math.max(outer.getRootView().getHeight()-rect.bottom,
+                    getResources().getDisplayMetrics().heightPixels-rect.bottom);
+            boolean open=hidden>dp(150);
+            if(Build.VERSION.SDK_INT>=30){WindowInsets wi=outer.getRootWindowInsets();
+                if(wi!=null)open |= wi.getInsets(WindowInsets.Type.ime()).bottom>
+                        wi.getInsets(WindowInsets.Type.navigationBars()).bottom+dp(100);
+            }
+            if(open!=keyboardVisible){
+                keyboardVisible=open;
+                for(View v:compactWhenKeyboard)if(v!=null)v.setVisibility(open?View.GONE:View.VISIBLE);
+                if(open)sc.postDelayed(()->ensureAnswerVisible(),80);
+            }
+        });
+        if(Build.VERSION.SDK_INT>=30){
+            outer.setOnApplyWindowInsetsListener((view,insets)->{
+                int bottom=insets.getInsets(WindowInsets.Type.ime()).bottom;
+                int nav=insets.getInsets(WindowInsets.Type.navigationBars()).bottom;
+                Rect available=new Rect();outer.getWindowVisibleDisplayFrame(available);
+                boolean open=bottom>nav+dp(100) ||
+                    getResources().getDisplayMetrics().heightPixels-available.bottom>dp(150);
+                // Apply additional bottom scroll capacity only if the IME overlays the app.
+                Rect bounds=new Rect();outer.getWindowVisibleDisplayFrame(bounds);
+                int covered=Math.max(0,outer.getBottom()-bounds.bottom);
+                int extra=open && covered<dp(60)?Math.max(0,bottom-nav):0;
+                if(sc.getPaddingBottom()!=extra)sc.setPadding(0,0,0,extra);
+                if(open!=keyboardVisible){keyboardVisible=open;
+                    for(View v:compactWhenKeyboard)if(v!=null)v.setVisibility(open?View.GONE:View.VISIBLE);
+                    if(open)sc.postDelayed(()->ensureAnswerVisible(),80);
+                }
+                return view.onApplyWindowInsets(insets);
+            });
+        }
+    }
+    private void updateScoreBar(){
+        if(scoreBar!=null)scoreBar.invalidate();
+        if(scoreCaption!=null){
+            SpannableStringBuilder counts=new SpannableStringBuilder("✓ "+correctCount+"    ✕ "+wrongCount);
+            int cross=counts.toString().indexOf('✕');
+            counts.setSpan(new ForegroundColorSpan(GREEN),0,cross,Spanned.SPAN_EXCLUSIVE_EXCLUSIVE);
+            counts.setSpan(new ForegroundColorSpan(RED),cross,counts.length(),Spanned.SPAN_EXCLUSIVE_EXCLUSIVE);
+            scoreCaption.setText(counts);
+        }
+    }
+    private TextView compactLabel(String value,int size,int color){
+        TextView t=label(value,size,color);compactWhenKeyboard.add(t);return t;
     }
     private TextView label(String value,int size,int color){
         TextView t=new TextView(this);t.setText(value);t.setTextSize(size);t.setTextColor(color);
@@ -232,17 +356,21 @@ public class QuickTrainingActivity extends Activity {
         baseSeconds=calculateBaseSeconds(card());
         bonusSeconds=0;highWater=0;lastBeep=-1;assisted=false;questionEnded=false;
         makeScreen();
-        label("TEST "+testNumber+" / "+testCount+"   •   "+testLevelName()+"   •   "+(testNumber==1?"5":"20")+" Min.",17,colorForTest());
+        compactLabel("TEST "+testNumber+" / "+testCount+"   •   "+testLevelName()+"   •   "+(testNumber==1?"5":"20")+" Min.",17,colorForTest());
         int due=adaptive.dueCount(testCards);
-        label("🧠 Wiederholen: "+due+"  •  Gezieltes Lernen",13,MUTED);
-        clock=label("⏱ Training  •  "+fmt(remainingSession),17,GOLD);
+        compactLabel("🧠 Wiederholen: "+due+"  •  Gezieltes Lernen",13,MUTED);
+        clock=compactLabel("⏱ Training  •  "+fmt(remainingSession),17,GOLD);
         questionClock=label("⏳ Antwortzeit  "+baseSeconds+" s",18,WHITE);
-        streakLabel=label("Aufgabe "+(questionIndex+1)+"  •  Richtig: "+correctCount+"  •  Ohne Hilfe: "+cleanCount,14,MUTED);
+        streakLabel=compactLabel("Aufgabe "+(questionIndex+1)+"  •  Richtig: "+correctCount+"  •  Ohne Hilfe: "+cleanCount,14,MUTED);
         label("📘 "+card().optString("title").replace("prezent","Präsens").replace("trecut","Vergangenheit"),20,WHITE);
-        label(withModel?"Neue Aufgabe: Schreibe die graue Vorlage ab. Danach übst du ohne Vorlage.":"Schreibe den Satz aus dem Gedächtnis. Jeder richtige Buchstabe bringt eine Sekunde.",16,MUTED);
+        compactLabel(withModel?"Neue Aufgabe: Schreibe die graue Vorlage ab. Danach übst du ohne Vorlage.":"Schreibe den Satz aus dem Gedächtnis. Tippe auf 💡, wenn du Hilfe brauchst.",15,MUTED);
+        if(!withModel){
+            String[] words=expected.trim().split("\\s+");
+            label("Startwort: "+(words.length>0?words[0]:"–")+"  ·  "+words.length+" Wörter",14,ACCENT);
+        }
         label("DEIN SATZ",14,GOLD);
         FrameLayout frame=new FrameLayout(this);
-        LinearLayout.LayoutParams fp=new LinearLayout.LayoutParams(-1,-2);fp.setMargins(6,6,6,12);root.addView(frame,fp);
+        LinearLayout.LayoutParams fp=new LinearLayout.LayoutParams(-1,-2);fp.setMargins(6,6,6,12);root.addView(frame,fp);answerFrame=frame;
         painted=new TextView(this);painted.setTextSize(22);painted.setTypeface(Typeface.DEFAULT);
         painted.setGravity(Gravity.TOP|Gravity.START);painted.setPadding(0,12,0,16);
         painted.setMinLines(3);painted.setTextColor(MUTED);
@@ -256,7 +384,7 @@ public class QuickTrainingActivity extends Activity {
         frame.addView(input,new FrameLayout.LayoutParams(-1,-2));
         // Keep the editable sentence visible after the IME resizes the screen.
         input.setOnFocusChangeListener((v, focused) -> {
-            if (focused) ensureAnswerVisible();
+            if(focused)exerciseScroll.postDelayed(()->ensureAnswerVisible(),220);
         });
         if (exerciseScroll != null) {
             exerciseScroll.addOnLayoutChangeListener((v,left,top,right,bottom,oldLeft,oldTop,oldRight,oldBottom)->{
@@ -268,7 +396,10 @@ public class QuickTrainingActivity extends Activity {
         input.addTextChangedListener(new TextWatcher(){
             public void beforeTextChanged(CharSequence s,int st,int cnt,int after){}
             public void onTextChanged(CharSequence s,int st,int before,int cnt){updateLetters(s.toString());
-                if (input!=null && input.hasFocus()) ensureAnswerVisible();}
+                // No scrolling on every character: doing so bounces on some OEM keyboards.
+                if(input!=null && input.hasFocus() && keyboardVisible && (s.length()%55==0)){
+                    input.post(()->input.bringPointIntoView(input.getSelectionStart()));
+                }}
             public void afterTextChanged(Editable e){}
         });
         // Actions remain in the fixed header and do not take space from the exercise.
@@ -277,7 +408,7 @@ public class QuickTrainingActivity extends Activity {
         feedback=label("",17,GOLD);feedback.setVisibility(View.GONE);
         check=button("✓ Satz prüfen",v->verify());
         updateLetters("");
-        if(!manuallyStopped)runQuestionTimer();
+        if(sessionStarted && !manuallyStopped)runQuestionTimer();
     }
     /** Scrolls the active answer above the software keyboard without moving the fixed header. */
     private void ensureAnswerVisible(){
@@ -312,14 +443,14 @@ public class QuickTrainingActivity extends Activity {
     }
     private int prefix(String s){
         int n=Math.min(s.length(),expected.length()),i=0;
-        while(i<n && Character.toLowerCase(s.charAt(i))==Character.toLowerCase(expected.charAt(i)))i++;
+        while(i<n && s.charAt(i)==expected.charAt(i))i++;
         return i;
     }
     private void updateLetters(String typed){
         if(painted==null || finished)return;
         SpannableStringBuilder s=new SpannableStringBuilder();
         for(int i=0;i<typed.length();i++){
-            char ch=typed.charAt(i);int color=i<expected.length()&&Character.toLowerCase(ch)==Character.toLowerCase(expected.charAt(i))?GREEN:RED;
+            char ch=typed.charAt(i);int color=i<expected.length()&&ch==expected.charAt(i)?GREEN:RED;
             int p=s.length();s.append(ch);s.setSpan(new ForegroundColorSpan(color),p,s.length(),Spanned.SPAN_EXCLUSIVE_EXCLUSIVE);
         }
         if(withModel){
@@ -398,7 +529,7 @@ public class QuickTrainingActivity extends Activity {
         else {char ch=expected.charAt(p);helpLabel.setText("💡 Nächster Buchstabe: "+(ch==' '?'␣':ch));}
         helpLabel.setVisibility(View.VISIBLE);
     }
-    private String norm(String s){return s.toLowerCase(Locale.GERMAN).trim().replaceAll("[.!?,;:]+$","").replaceAll("\\s+"," ");}
+    private String norm(String s){return s.trim().replaceAll("[.!?,;:]+$","").replaceAll("\\s+"," ");}
     private boolean accepted(String s){
         if(norm(s).equals(norm(expected)))return true;
         JSONArray a=card().optJSONArray("accepted");if(a!=null)for(int i=0;i<a.length();i++)if(norm(s).equals(norm(a.optString(i))))return true;
@@ -413,17 +544,23 @@ public class QuickTrainingActivity extends Activity {
     private void timeout(){if(!questionEnded&&!finished)endQuestion(false,true);}
     private void endQuestion(boolean ok,boolean timedOut){
         questionEnded=true;if(perQuestionTimer!=null)perQuestionTimer.cancel();
+        if(input!=null){
+            android.view.inputmethod.InputMethodManager keyboard=(android.view.inputmethod.InputMethodManager)
+                    getSystemService(Context.INPUT_METHOD_SERVICE);
+            if(keyboard!=null)keyboard.hideSoftInputFromWindow(input.getWindowToken(),0);
+        }
         if(input!=null)input.setEnabled(false);if(help!=null)help.setEnabled(false);if(check!=null)check.setEnabled(false);
         String id=card().optString("id");
         adaptive.record(id,ok,assisted,withModel,timedOut,
                 (int)((SystemClock.elapsedRealtime()-questionStartAt)/1000L),
                 input==null?"":input.getText().toString(),expected,card().optString("title"),card().optString("level"));
         if(ok){
-            correctCount++;if(!assisted&&!withModel){cleanCount++;progress.edit().putInt("clean_"+id,progress.getInt("clean_"+id,0)+1).apply();}
+            correctCount++;playFeedback(true);if(!assisted&&!withModel){cleanCount++;progress.edit().putInt("clean_"+id,progress.getInt("clean_"+id,0)+1).apply();}
             progress.edit().putInt("ok_"+id,progress.getInt("ok_"+id,0)+1).apply();
             feedback.setText(withModel?"✓ Gut abgeschrieben! Beim nächsten Mal ohne Vorlage.":assisted?"✓ Richtig! Mit Hilfe gelernt.":"✓ Super! Sehr gut gemacht!");
             feedback.setTextColor(GREEN);speak(assisted?"Gut gemacht!":"Super! Sehr gut!");
         }else{
+            wrongCount++;playFeedback(false);
             missedInSession.put(id,missedInSession.getOrDefault(id,0)+1);
             progress.edit().putInt("miss_"+id,progress.getInt("miss_"+id,0)+1).apply();
             feedback.setText((timedOut?"⏰ Die Zeit ist abgelaufen. ":"Noch einmal üben. ")+
@@ -431,9 +568,34 @@ public class QuickTrainingActivity extends Activity {
                 "\n"+explanation());
             feedback.setTextColor(GOLD);speak(timedOut?"Die Zeit ist abgelaufen. Weiter geht's!":"Versuch es noch einmal!");
         }
+        updateScoreBar();
         feedback.setVisibility(View.VISIBLE);
         button("Weiter →",v->{questionIndex++;nextQuestion();});
         // Manual Weiter avoids advancing while a menu or settings screen is open.
+    }
+    private void playFeedback(boolean correct){
+        if(settings.getBoolean("feedback_sound",true) && tone!=null){
+            int style=settings.getInt(correct?"success_tone":"error_tone",0);
+            int sound=correct?
+                (style==1?ToneGenerator.TONE_PROP_ACK:style==2?ToneGenerator.TONE_DTMF_3:ToneGenerator.TONE_PROP_BEEP2):
+                (style==1?ToneGenerator.TONE_PROP_NACK:style==2?ToneGenerator.TONE_DTMF_0:ToneGenerator.TONE_PROP_BEEP);
+            try{tone.startTone(sound,correct?160:230);}catch(Exception ignored){}
+        }
+        if(!correct){
+            if(settings.getBoolean("error_vibrate",true)){
+                try{Vibrator vib=(Vibrator)getSystemService(Context.VIBRATOR_SERVICE);
+                    if(vib!=null && vib.hasVibrator()){
+                        if(Build.VERSION.SDK_INT>=26)vib.vibrate(VibrationEffect.createOneShot(100,VibrationEffect.DEFAULT_AMPLITUDE));
+                        else vib.vibrate(100);
+                    }
+                }catch(Exception ignored){}
+            }
+            if(settings.getBoolean("error_animation",true) && answerFrame!=null){
+                answerFrame.animate().translationX(dp(6)).setDuration(55).withEndAction(()->{
+                    if(answerFrame!=null)answerFrame.animate().translationX(0).setDuration(100).start();
+                }).start();
+            }
+        }
     }
     private String explanation(){
         String lang=settings.getString("translation","de");
@@ -445,7 +607,10 @@ public class QuickTrainingActivity extends Activity {
         if(finished)return;finished=true;
         // Both timed and completely learned sessions count as finished tests.
         {String d=today();int done=progress.getInt("completed_"+d,0);
-            if(done<testNumber)progress.edit().putInt("completed_"+d,testNumber).apply();}
+            SharedPreferences.Editor editor=progress.edit().putBoolean("finished_"+d+"_"+testNumber,true);
+            // An independently chosen hard test must not mark earlier tests as passed.
+            if(done+1==testNumber)editor.putInt("completed_"+d,testNumber);
+            editor.apply();}
         if(globalTimer!=null)globalTimer.cancel();if(perQuestionTimer!=null)perQuestionTimer.cancel();
         makeScreen();
         label(elapsed?"🏁 Test "+testNumber+" abgeschlossen!":"✓ Alle aktuell passenden Übungen erledigt",24,GREEN);
@@ -487,7 +652,7 @@ public class QuickTrainingActivity extends Activity {
         settings=getSharedPreferences("deutschmeister_settings",MODE_PRIVATE);
         initializeSpeech();
         if(ttsReady)applyVoiceSettings();
-        if(timersInitialized && timerPaused && !finished && !manuallyStopped){
+        if(sessionStarted && timersInitialized && timerPaused && !finished && !manuallyStopped){
             timerPaused=false;
             startSessionTimer();
             if(!questionEnded){

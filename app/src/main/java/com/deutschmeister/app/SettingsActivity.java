@@ -58,6 +58,12 @@ public class SettingsActivity extends Activity {
         toggle(pane,"🔔 Signaltöne in den letzten 5 Sekunden","sound",true);
         toggle(pane,"🗣 Deutsches Lob vorlesen (Offline-Stimme)","voice",true);
         toggle(pane,"✨ Animationen und Zeitbonus anzeigen","animations",true);
+        text(pane,"ANTWORT-FEEDBACK",17,GOLD,true);
+        toggle(pane,"🔊 Ton bei richtiger oder falscher Antwort","feedback_sound",true);
+        toggle(pane,"📳 Bei Fehler kurz vibrieren","error_vibrate",true);
+        toggle(pane,"↔ Bei Fehler leicht wackeln","error_animation",true);
+        toneChoice(pane,"Erfolgston","success_tone");
+        toneChoice(pane,"Fehlerton","error_tone");
         text(pane,"DEUTSCHE STIMME",17,GOLD,true);
         text(pane,"Wähle eine installierte Offline-Stimme. Nicht jedes Gerät bietet männliche Stimmen an.",15,WHITE,false);
         LinearLayout voiceCard=new LinearLayout(this);voiceCard.setOrientation(LinearLayout.VERTICAL);
@@ -106,6 +112,45 @@ public class SettingsActivity extends Activity {
         Button save=action("✓ Einstellungen speichern");pane.addView(save);
         save.setOnClickListener(v->{prefs.edit().putString("translation",spinner.getSelectedItemPosition()==1?"ro":spinner.getSelectedItemPosition()==2?"en":"de").apply();saveVoicePreferences();NotificationScheduler.scheduleAll(this);finish();});
         Button back=action("← Zurück");pane.addView(back);back.setOnClickListener(v->finish());
+    }
+    private void toneChoice(LinearLayout pane,String title,String key){
+        text(pane,title,15,WHITE,false);
+        String[] options={"Dezent","Kurz und deutlich","Spielerisch"};
+        Spinner selector=new Spinner(this);
+        ArrayAdapter<String> adapter=new ArrayAdapter<String>(this,android.R.layout.simple_spinner_item,options){
+            @Override public View getView(int position,View convert,android.view.ViewGroup parent){
+                TextView t=(TextView)super.getView(position,convert,parent);t.setTextColor(WHITE);t.setPadding(dp(12),dp(8),dp(12),dp(8));return t;
+            }
+            @Override public View getDropDownView(int position,View convert,android.view.ViewGroup parent){
+                TextView t=(TextView)super.getDropDownView(position,convert,parent);t.setTextColor(WHITE);t.setBackgroundColor(CARD);return t;
+            }
+        };
+        adapter.setDropDownViewResource(android.R.layout.simple_spinner_dropdown_item);
+        selector.setAdapter(adapter);
+        selector.setSelection(Math.max(0,Math.min(2,prefs.getInt(key,0))));
+        selector.setOnItemSelectedListener(new android.widget.AdapterView.OnItemSelectedListener(){
+            public void onNothingSelected(android.widget.AdapterView<?> parent){}
+            public void onItemSelected(android.widget.AdapterView<?> parent,View view,int position,long id){
+                prefs.edit().putInt(key,position).apply();
+            }
+        });
+        pane.addView(selector,new LinearLayout.LayoutParams(-1,dp(48)));
+        Button preview=action("▶ "+title+" anhören");
+        pane.addView(preview);
+        preview.setOnClickListener(v->{
+            android.media.ToneGenerator tg=null;
+            try{
+                tg=new android.media.ToneGenerator(android.media.AudioManager.STREAM_MUSIC,50);
+                int style=selector.getSelectedItemPosition();
+                boolean good="success_tone".equals(key);
+                int sound=good?
+                    (style==1?android.media.ToneGenerator.TONE_PROP_ACK:style==2?android.media.ToneGenerator.TONE_DTMF_3:android.media.ToneGenerator.TONE_PROP_BEEP2):
+                    (style==1?android.media.ToneGenerator.TONE_PROP_NACK:style==2?android.media.ToneGenerator.TONE_DTMF_0:android.media.ToneGenerator.TONE_PROP_BEEP);
+                tg.startTone(sound,good?160:230);
+                final android.media.ToneGenerator playing=tg;
+                new android.os.Handler(android.os.Looper.getMainLooper()).postDelayed(playing::release,350);
+            }catch(Exception ignored){if(tg!=null)tg.release();}
+        });
     }
     private void createBackup(){
         Intent intent=new Intent(Intent.ACTION_CREATE_DOCUMENT);

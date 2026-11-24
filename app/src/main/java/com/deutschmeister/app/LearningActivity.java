@@ -7,6 +7,10 @@ import android.content.SharedPreferences;
 import android.content.res.ColorStateList;
 import android.graphics.Color;
 import android.os.Bundle;
+import android.os.Build;
+import android.view.WindowManager;
+import android.view.WindowInsets;
+import android.graphics.Rect;
 import android.speech.RecognizerIntent;
 import android.text.Editable;
 import android.text.SpannableString;
@@ -44,6 +48,8 @@ public class LearningActivity extends Activity {
     private static final long DAY=86400000L;
     private LinearLayout root;
     private ScrollView learningScroll;
+    private boolean learningKeyboardVisible=false;
+    private final ArrayList<View> learningKeyboardCompact=new ArrayList<>();
     private static final int BORDER=Color.rgb(63,82,108), WHITE=Color.rgb(239,243,249);
     private boolean menuVisible=true;
     private int dp(int n){return Math.round(n*getResources().getDisplayMetrics().density);}
@@ -64,6 +70,9 @@ public class LearningActivity extends Activity {
 
     @Override public void onCreate(Bundle saved) {
         super.onCreate(saved);
+        getWindow().setSoftInputMode(WindowManager.LayoutParams.SOFT_INPUT_ADJUST_RESIZE |
+                WindowManager.LayoutParams.SOFT_INPUT_STATE_ALWAYS_HIDDEN);
+        if(Build.VERSION.SDK_INT>=30)getWindow().setDecorFitsSystemWindows(true);
         memory=getSharedPreferences("deutschmeister_lessons_v21",MODE_PRIVATE);
         try (InputStream in=getAssets().open("learning_path_v21.json");
              ByteArrayOutputStream out=new ByteArrayOutputStream()) {
@@ -99,11 +108,45 @@ public class LearningActivity extends Activity {
         }
     }
     private void createScreen(){
+        learningKeyboardCompact.clear();learningKeyboardVisible=false;
         ScrollView sc=new ScrollView(this);sc.setFillViewport(false);sc.setBackgroundColor(BG);
         learningScroll=sc;
         sc.setVerticalScrollBarEnabled(false);
         root=new LinearLayout(this);root.setOrientation(LinearLayout.VERTICAL);
-        root.setPadding(dp(18),dp(20),dp(18),dp(26));sc.addView(root);setContentView(sc);
+        root.setPadding(dp(18),dp(12),dp(18),dp(26));sc.addView(root);setContentView(sc);
+        sc.setFocusableInTouchMode(true);
+        final int threshold=dp(120);
+        sc.getViewTreeObserver().addOnGlobalLayoutListener(()->{
+            if(learningScroll!=sc)return;
+            Rect visible=new Rect();sc.getWindowVisibleDisplayFrame(visible);
+            int height=getResources().getDisplayMetrics().heightPixels;
+            boolean open=height-visible.bottom>threshold;
+            if(Build.VERSION.SDK_INT>=30){WindowInsets wi=sc.getRootWindowInsets();
+                if(wi!=null)open |= wi.getInsets(WindowInsets.Type.ime()).bottom>
+                    wi.getInsets(WindowInsets.Type.navigationBars()).bottom+threshold;
+            }
+            applyLearningKeyboard(open);
+        });
+        if(Build.VERSION.SDK_INT>=30){
+            sc.setOnApplyWindowInsetsListener((v,insets)->{
+                int ime=insets.getInsets(WindowInsets.Type.ime()).bottom;
+                int nav=insets.getInsets(WindowInsets.Type.navigationBars()).bottom;
+                Rect visible=new Rect();sc.getWindowVisibleDisplayFrame(visible);
+                boolean open=ime>nav+threshold ||
+                    getResources().getDisplayMetrics().heightPixels-visible.bottom>threshold;
+                applyLearningKeyboard(open);
+                return v.onApplyWindowInsets(insets);
+            });
+        }
+    }
+    private void applyLearningKeyboard(boolean open){
+        if(open==learningKeyboardVisible)return;
+        learningKeyboardVisible=open;
+        for(View item:learningKeyboardCompact)item.setVisibility(open?View.GONE:View.VISIBLE);
+        if(open && learningScroll!=null)learningScroll.postDelayed(()->ensureWritingVisible(),90);
+    }
+    private TextView compactLearningLabel(String text,int size,int color){
+        TextView label=label(text,size,color);learningKeyboardCompact.add(label);return label;
     }
     private TextView label(String text,int size,int color){
         TextView t=new TextView(this);t.setText(text);t.setTextSize(size);t.setTextColor(color);
@@ -175,7 +218,7 @@ public class LearningActivity extends Activity {
     }
     private JSONObject card(){return batch.get(index);}
     private String model(){return card().optString("model");}
-    private String normalize(String s){return (s==null?"":s).toLowerCase(Locale.GERMAN).trim()
+    private String normalize(String s){return (s==null?"":s).trim()
         .replaceAll("[.!?,;:]+$","").replaceAll("\\s+"," ");}
     private boolean correct(String typed){
         if(normalize(typed).equals(normalize(model())))return true;
@@ -185,20 +228,20 @@ public class LearningActivity extends Activity {
     }
     private int commonPrefix(String typed,String expected){
         int n=Math.min(typed.length(),expected.length());int i=0;
-        while(i<n && Character.toLowerCase(typed.charAt(i))==Character.toLowerCase(expected.charAt(i)))i++;
+        while(i<n && typed.charAt(i)==expected.charAt(i))i++;
         return i;
     }
     private void render(){
         menuVisible=false;completed=false;receivedHelp=false;hintChars=0;showingFirstLetter=false;
         createScreen();
         JSONObject c=card();
-        label("DEUTSCHMEISTER",24,GOLD).setGravity(Gravity.CENTER);
+        compactLearningLabel("DEUTSCHMEISTER",24,GOLD).setGravity(Gravity.CENTER);
         label("📘 "+germanTitle(c.optString("title")),22,WHITE);
-        label("Aufgabe "+(index+1)+"/"+batch.size()+"  •  "+
+        compactLearningLabel("Aufgabe "+(index+1)+"/"+batch.size()+"  •  "+
             (phase==0?"1/3 • Mit Vorlage":phase==1?"2/3 • Mit Hilfe":"3/3 • Aus dem Gedächtnis"),16,GOLD);
-        if(phase==0)label("Schreibe den Satz ab. Richtige Buchstaben werden grün, falsche rot.",16,MUTED);
-        else if(phase==1)label("Schreibe aus dem Gedächtnis. Wenn du nicht weiterweißt, tippe auf Hilfe.",16,MUTED);
-        else label("Abschlusstest: Schreibe ohne Vorlage. Mit Hilfe wird der Satz erneut geübt.",16,MUTED);
+        if(phase==0)compactLearningLabel("Schreibe den Satz ab. Richtige Buchstaben werden grün, falsche rot.",16,MUTED);
+        else if(phase==1)compactLearningLabel("Schreibe aus dem Gedächtnis. Wenn du nicht weiterweißt, tippe auf Hilfe.",16,MUTED);
+        else compactLearningLabel("Abschlusstest: Schreibe ohne Vorlage. Mit Hilfe wird der Satz erneut geübt.",16,MUTED);
         label("DEIN VOLLSTÄNDIGER SATZ:",16,GOLD);
         // The learner sees exactly ONE writing line. A transparent editor accepts text,
         // and a non-interactive label paints typed letters green/red over that editor.
@@ -225,12 +268,8 @@ public class LearningActivity extends Activity {
             cursor.setSize(3,48);input.setTextCursorDrawable(cursor);
         }
         writingSurface.addView(input,new FrameLayout.LayoutParams(-1,-2));
-        input.setOnFocusChangeListener((v,focused)->{if(focused)ensureWritingVisible();});
-        if(learningScroll!=null){
-            learningScroll.addOnLayoutChangeListener((v,l,t,r,b,ol,ot,or_,ob)->{
-                if(input!=null && input.hasFocus() && b-t!=ob-ot)ensureWritingVisible();
-            });
-        }
+        input.setOnFocusChangeListener((v,focused)->{if(focused)learningScroll.postDelayed(()->ensureWritingVisible(),210);});
+
         promptText=new TextView(this);
         promptText.setTextSize(21);promptText.setTypeface(Typeface.DEFAULT);
         promptText.setGravity(Gravity.TOP|Gravity.START);
@@ -291,7 +330,7 @@ public class LearningActivity extends Activity {
             for(int i=0;i<typed.length();i++){
                 char ch=typed.charAt(i);
                 boolean right=i<expected.length() &&
-                     Character.toLowerCase(ch)==Character.toLowerCase(expected.charAt(i));
+                     ch==expected.charAt(i);
                 appendCharacter(out,ch,right?GREEN:RED);
             }
             // A small, explicit character clue is added only after tapping Hilfe.
