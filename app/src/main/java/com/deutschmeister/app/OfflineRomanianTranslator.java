@@ -10,11 +10,11 @@ import com.google.mlkit.nl.translate.Translator;
 import com.google.mlkit.nl.translate.TranslatorOptions;
 import com.google.mlkit.common.model.RemoteModelManager;
 import com.google.mlkit.nl.translate.TranslateRemoteModel;
-import java.util.Locale;
 
-/** German -> Romanian translation. Network model download ONLY via explicit settings action.
- * All runtime translations run on-device. Curated translations always take precedence.
- * Auto-translations are cached separately and labeled as such.
+/**
+ * German -> Romanian. Existing curated whole-sentence translations have priority;
+ * short dictionary glosses are NOT treated as whole-sentence translations.
+ * All actual translation runs on device. Downloads are only initiated from Settings.
  */
 public final class OfflineRomanianTranslator {
     private static final String PREF="deutschmeister_ro_translation_cache_v40";
@@ -43,21 +43,40 @@ public final class OfflineRomanianTranslator {
                    "Sprachpaket fehlt. Bitte über WLAN installieren.");
            }).addOnFailureListener(e->cb.done("Status nicht verfügbar: "+e.getMessage()));
     }
+    private static int words(String s){
+        String trimmed=s==null?"":s.trim();
+        if(trimmed.isEmpty())return 0;
+        return trimmed.split("\\s+").length;
+    }
+    /**
+     * For a complete German sentence (4+ words), an extremely short translation
+     * is usually a lemma/gloss (e.g. "Ich habe eine Frage." -> "a avea").
+     * It is safer to translate the entire German sentence than display a gloss
+     * as if it were a verified translation of that sentence.
+     * Short sentences preserve their supplied translations.
+     */
+    private static boolean validSentenceTranslation(String german,String translated){
+        if(translated==null||translated.trim().isEmpty())return false;
+        int deWords=words(german),roWords=words(translated);
+        if(deWords>=4 && roWords<=2)return false;
+        if(deWords>=3 && translated.trim().matches("(?iu)^a\\s+[^\\s.!?,;:]+[.!?]?$"))return false;
+        return true;
+    }
     public static void afterAnswer(Context context,String german,String verified,TextView target){
         if(target==null||german==null||german.trim().isEmpty())return;
         SharedPreferences choices=context.getSharedPreferences("deutschmeister_settings",Context.MODE_PRIVATE);
         if(!"ro".equals(choices.getString("translation","de")))return;
-        if(verified!=null&&!verified.trim().isEmpty()){
+        String sentence=german.trim();
+        if(validSentenceTranslation(sentence,verified)){
             target.append("\nRO (geprüft): "+verified.trim());return;
         }
         SharedPreferences cache=context.getSharedPreferences(PREF,Context.MODE_PRIVATE);
-        String cached=cache.getString(german.trim(),"");
-        if(!cached.isEmpty()){
+        String cached=cache.getString(sentence,"");
+        if(!cached.trim().isEmpty()){
             target.append("\nRO (automatisch · offline): "+cached);return;
         }
-        target.append("\nRO: Übersetzung wird offline geprüft …");
+        target.append("\nRO: Ganze Satzübersetzung wird offline erstellt …");
         final Translator translator=create();
-        // IMPORTANT: no downloadModelIfNeeded here. Training must never trigger mobile downloads.
         RemoteModelManager.getInstance().getDownloadedModels(TranslateRemoteModel.class)
           .addOnSuccessListener(models->{
               boolean de=false,ro=false;
@@ -68,10 +87,10 @@ public final class OfflineRomanianTranslator {
               if(!(de&&ro)){
                   translator.close();target.append("\nSprachpaket fehlt: Einstellungen → Übersetzer installieren.");return;
               }
-              translator.translate(german.trim()).addOnSuccessListener(result->{
+              translator.translate(sentence).addOnSuccessListener(result->{
                   translator.close();
                   if(result!=null&&!result.trim().isEmpty()){
-                      cache.edit().putString(german.trim(),result).apply();
+                      cache.edit().putString(sentence,result).apply();
                       target.append("\nRO (automatisch · offline): "+result);
                   }else target.append("\nÜbersetzung nicht verfügbar.");
               }).addOnFailureListener(e->{translator.close();target.append("\nOffline-Übersetzung nicht verfügbar.");});
