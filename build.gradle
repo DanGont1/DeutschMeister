@@ -1,4 +1,56 @@
 
 plugins {
-    id 'com.android.application' version '8.7.3' apply false
+    id 'com.android.application'
+}
+
+android {
+    namespace 'com.deutschmeister.app'
+    compileSdk 35
+
+    defaultConfig {
+        applicationId "com.deutschmeister.app"
+        minSdk 26
+        targetSdk 35
+
+        versionCode 5
+        versionName "1.4"
+    }
+
+    signingConfigs {
+        release {
+            storeFile file(
+                System.getenv("SIGNING_KEY_FILE")
+                    ?: "DeutschMeister-release.jks"
+            )
+
+            storePassword System.getenv(
+                "SIGNING_PASSWORD"
+            )
+
+            keyAlias "deutschmeister"
+
+            keyPassword System.getenv(
+                "SIGNING_PASSWORD"
+            )
+        }
+    }
+
+    buildTypes {
+        release {
+            minifyEnabled false
+            shrinkResources false
+
+            signingConfig signingConfigs.release
+        }
+    }
+
+    compileOptions {
+        sourceCompatibility JavaVersion.VERSION_17
+        targetCompatibility JavaVersion.VERSION_17
+    }
+}
+
+// Offline DE → RO model (first download over Wi-Fi)
+dependencies {
+    implementation 'com.google.mlkit:translate:17.0.3'
 }
