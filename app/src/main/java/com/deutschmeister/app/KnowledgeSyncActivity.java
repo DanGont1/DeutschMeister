@@ -8,6 +8,10 @@ import android.graphics.Typeface;
 import android.graphics.drawable.GradientDrawable;
 import android.net.Uri;
 import android.os.Bundle;
+import android.view.WindowManager;
+import java.text.SimpleDateFormat;
+import java.util.Calendar;
+import java.util.Locale;
 import android.view.View;
 import android.widget.Button;
 import android.widget.CheckBox;
@@ -27,7 +31,7 @@ public final class KnowledgeSyncActivity extends Activity {
     private static final int EXPORT=3101,IMPORT=3102;
     private int dp(int value){return Math.round(value*getResources().getDisplayMetrics().density);}
     private GradientDrawable panel(){GradientDrawable d=new GradientDrawable();d.setColor(CARD);d.setCornerRadius(dp(12));return d;}
-    @Override public void onCreate(Bundle saved){super.onCreate(saved);render();KnowledgeSyncScheduler.schedule(this);
+    @Override public void onCreate(Bundle saved){super.onCreate(saved);getWindow().setSoftInputMode(WindowManager.LayoutParams.SOFT_INPUT_ADJUST_RESIZE);render();KnowledgeSyncScheduler.schedule(this);
         KnowledgeSyncEngine.run(this,false,message->{if(!isFinishing()){render();status.setText(message);}});}
     private TextView text(String value,int sp,int color){
         TextView t=new TextView(this);t.setText(value);t.setTextColor(color);t.setTextSize(sp);
@@ -40,18 +44,22 @@ public final class KnowledgeSyncActivity extends Activity {
     }
     private void render(){
         ScrollView scroll=new ScrollView(this);scroll.setFillViewport(false);scroll.setBackgroundColor(BG);
-        pane=new LinearLayout(this);pane.setOrientation(LinearLayout.VERTICAL);pane.setPadding(dp(18),dp(28),dp(18),dp(36));scroll.addView(pane);setContentView(scroll);
+        pane=new LinearLayout(this);pane.setOrientation(LinearLayout.VERTICAL);pane.setPadding(dp(18),dp(48),dp(18),dp(36));scroll.addView(pane);setContentView(scroll);
         TextView title=text("DEUTSCHMEISTER",20,GOLD);title.setTypeface(null,Typeface.BOLD);
         text("📚 Bibliothek-Updates",24,WHITE).setTypeface(null,Typeface.BOLD);
         text("Online ergänzen · offline nutzen. Das ist ein Lexikon-Cache, kein automatisch geprüfter Grammatiklehrer.",15,MUTED);
         JSONObject db=KnowledgeSyncEngine.snapshot(this);JSONArray arr=db.optJSONArray("entries");int total=arr==null?0:arr.length();
         String last=db.optString("last_run","Noch keine Aktualisierung");
         text("Gespeichert offline: "+total+" Wörter / Lexik-Einträge",19,GREEN);
+        JSONObject levels=db.optJSONObject("last_by_level");
+        if(levels!=null)text("Letztes Update: B2 +"+levels.optInt("B2")+" · C1 +"+levels.optInt("C1"),16,GOLD);
+        text("Ziel: bis zu 25 B2-Beruf + 25 C1 täglich. Tatsächliche Ergebnisse hängen von Quelle und Kandidaten ab.",13,MUTED);
         text("Letzte Prüfung: "+last+"\nNeu beim letzten Lauf: "+db.optInt("last_added",0)+
              " · Geprüft: "+db.optInt("last_tried",0)+" · Fehler: "+db.optInt("last_failed",0),15,MUTED);
         if(!db.optString("last_topics","").isEmpty())text("Neu: "+db.optString("last_topics"),15,GOLD);
         status=text("Die Aktualisierung benötigt eine Internetverbindung.",14,MUTED);
         button("🔄 Heute prüfen / fortsetzen",v->fetch());
+        button("📊 Bibliotheksbestand & Tagesbericht",v->startActivity(new Intent(this,LibraryInventoryActivity.class)));
         CheckBox enabled=new CheckBox(this);enabled.setText("Tägliche Updates aktivieren");enabled.setTextColor(WHITE);
         enabled.setChecked(KnowledgeSyncEngine.options(this).getBoolean("enabled",true));pane.addView(enabled);
         enabled.setOnCheckedChangeListener((b,on)->{
@@ -65,7 +73,7 @@ public final class KnowledgeSyncActivity extends Activity {
         text("QUELLEN UND SICHERHEIT",15,GOLD).setTypeface(null,Typeface.BOLD);
         text("Quelle: de.wiktionary.org · CC BY-SA. Autorinnen und Autoren: Versionsgeschichte der verlinkten Artikel. "+
              "Nur Wörter aus der mitgelieferten Lernliste werden nachgeschlagen. Persönliche Sätze werden NICHT an die Quelle gesendet. "+
-             "Wiktionary-Niveauangaben werden nicht als CEFR-Zertifizierung behandelt.",13,MUTED);
+             "Die CEFR-Angabe bezeichnet das Niveau des hinterlegten Übungssatzes, nicht automatisch das Niveau des Wortes.",13,MUTED);
         button("💾 Lexikon exportieren",v->{
             Intent intent=new Intent(Intent.ACTION_CREATE_DOCUMENT);intent.addCategory(Intent.CATEGORY_OPENABLE);
             intent.setType("application/json");intent.putExtra(Intent.EXTRA_TITLE,"DeutschMeister_Wissensbibliothek.json");
@@ -80,7 +88,7 @@ public final class KnowledgeSyncActivity extends Activity {
             int shown=Math.min(total,60);
             for(int i=total-1;i>=Math.max(0,total-shown);i--){
                 JSONObject e=arr.optJSONObject(i);if(e==null)continue;
-                text(e.optString("term")+" · "+e.optString("level")+" · "+e.optString("wortart","Wort"),17,GOLD);
+                text(e.optString("term")+" · Beispielniveau "+e.optString("level")+" · "+e.optString("wortart","Wort"),17,GOLD);
                 if(!e.optString("kurzbedeutung","").isEmpty())text(e.optString("kurzbedeutung"),14,MUTED);
                 text("Beispiel: "+e.optString("example")+"\nRO: "+e.optString("translation"),15,WHITE);
                 final String id=e.optString("lesson_id");
