@@ -16,7 +16,7 @@ public final class LocalBackup {
     private static final String[] PREFS={"deutschmeister_settings","deutschmeister_quick_v25",
         "deutschmeister_lessons_v21","deutschmeister_adaptive_v31","personal_knowledge_v33",
         "deutschmeister_review_queue_v1","deutschmeister_progress","adaptive_memory_v1",
-        "deutschmeister_lexicon_practice_v38"};
+        "deutschmeister_lexicon_practice_v38","deutschmeister_sentence_practice_v39"};
     private static final int VERSION=1;
     public static JSONObject exportData(Context ctx)throws Exception {
         JSONObject root=new JSONObject();root.put("format","DeutschMeisterOfflineBackup");root.put("version",VERSION);
@@ -56,7 +56,7 @@ public final class LocalBackup {
         JSONObject preferences=root.getJSONObject("preferences");JSONArray materials=root.getJSONArray("personalMaterials");
         if(materials.length()>100000)throw new Exception("Zu viele Einträge.");
         for(String name:PREFS){JSONObject section=preferences.optJSONObject(name);
-            if(section==null && !"deutschmeister_lexicon_practice_v38".equals(name))throw new Exception("Fehlender Bereich: "+name);}
+            if(section==null && !"deutschmeister_lexicon_practice_v38".equals(name) && !"deutschmeister_sentence_practice_v39".equals(name))throw new Exception("Fehlender Bereich: "+name);}
         HashSet<Long> ids=new HashSet<>();
         for(int i=0;i<materials.length();i++){
             JSONObject row=materials.getJSONObject(i);long id=row.getLong("id");
