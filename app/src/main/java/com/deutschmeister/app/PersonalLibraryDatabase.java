@@ -69,6 +69,33 @@ public class PersonalLibraryDatabase
         return "word";
     }
 
+    /**
+     * Comparison only: never modifies the original stored text.
+     * Ignore capitalization, punctuation and repeated spaces, but preserve words,
+     * word order and German umlauts (ä, ö, ü, ß).
+     */
+    public static String duplicateKey(String sentence) {
+        if (sentence == null) return "";
+        String text = java.text.Normalizer.normalize(sentence,
+                java.text.Normalizer.Form.NFC).toLowerCase(java.util.Locale.GERMAN);
+        return text.replaceAll("[\\p{P}\\p{S}]", " ")
+                .replaceAll("\\s+", " ").trim();
+    }
+
+    /** Returns an existing, unchanged original if a duplicate is found. */
+    public String findDuplicate(String candidate) {
+        String key = duplicateKey(candidate);
+        if (key.isEmpty()) return null;
+        try (Cursor cursor = getReadableDatabase().query(
+                TABLE, new String[]{"content"}, null, null, null, null, null)) {
+            while (cursor.moveToNext()) {
+                String stored = cursor.getString(0);
+                if (key.equals(duplicateKey(stored))) return stored;
+            }
+        }
+        return null;
+    }
+
     public long addMaterial(String content) {
 
         if (content == null

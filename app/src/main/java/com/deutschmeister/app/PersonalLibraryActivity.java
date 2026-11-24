@@ -65,6 +65,14 @@ public class PersonalLibraryActivity extends Activity {
     private void saveMaterial(){
         final String original=materialInput.getText().toString().trim();
         if(original.isEmpty()){materialInput.setError("Bitte einen Text eingeben.");return;}
+        String existing=database.findDuplicate(original);
+        if(existing!=null){
+            new AlertDialog.Builder(this)
+                .setTitle("Eintrag bereits vorhanden")
+                .setMessage("Dieser Eintrag ist bereits gespeichert (Satzzeichen, Groß-/Kleinschreibung und Leerzeichen werden beim Vergleich ignoriert):\n\n"+existing)
+                .setPositiveButton("OK",null).show();
+            return;
+        }
         PersonalKnowledgeEngine.Analysis a=engine.analyze(original);
         LinearLayout frame=new LinearLayout(this);frame.setOrientation(LinearLayout.VERTICAL);frame.setPadding(dp(16),dp(6),dp(16),dp(6));
         text(frame,"ORIGINAL (unverändert):\n"+original,17,TEXT,true);
@@ -77,6 +85,14 @@ public class PersonalLibraryActivity extends Activity {
         text(frame,"Geprüfte neue Varianten: "+engine.variants(original).size()+". Der Originalsatz bleibt unverändert.",13,GOLD,false);
         new AlertDialog.Builder(this).setTitle("Automatisch einordnen und speichern").setView(frame)
             .setPositiveButton("Speichern",(dialog,which)->{
+                String duplicate=database.findDuplicate(original);
+                if(duplicate!=null){
+                    new AlertDialog.Builder(this)
+                        .setTitle("Eintrag bereits vorhanden")
+                        .setMessage("Bereits gespeichert:\n\n"+duplicate)
+                        .setPositiveButton("OK",null).show();
+                    return;
+                }
                 long id=database.addMaterial(original);
                 if(id>0){
                     if(!a.confident || "Grundstruktur".equals(a.grammar)
