@@ -32,7 +32,11 @@ public class MainActivity extends Activity {
     private static final int BG=0xff101b2b, PANEL=0xff22344b, TEXT=0xfff0f4fa, MUTED=0xffb6c4d5, GOLD=0xffe6bd77, GREEN=0xff82d7ac, RED=0xffffa7a7;
     private static final long DAY=86400000L;
     private static final int[] INTERVAL={0,1,3,7,14,30};
-    private static final String[] MODES={"Forum","Beschwerde","Wortschatz"};
+    private static final String[] MODES={"Forum","Beschwerde","Wortschatz","Sprachbausteine","Hören","Forum · Satztraining","Beschwerde · Satztraining","Grammatik · Satztraining"};
+    private boolean quizActive;
+    private int quizMode, quizIndex, quizQuestion, quizScore;
+    private JSONObject quizSet;
+    private boolean quizAnswered;
     private LinearLayout root;
     private SharedPreferences memory;
     private PersonalLibraryDatabase database;
@@ -62,6 +66,14 @@ public class MainActivity extends Activity {
                 if(voiceReady)tts.setSpeechRate(0.92f);
             }catch(Exception ignored){}
         });
+        // Restore the existing library's daily job and launch-time check.
+        // Do not change the user's saved update or Wi-Fi preferences.
+        try {
+            android.app.job.JobScheduler jobs=(android.app.job.JobScheduler)getSystemService(JOB_SCHEDULER_SERVICE);
+            if(jobs==null || jobs.getPendingJob(36061)==null || !KnowledgeSyncEngine.options(this).getBoolean("enabled",true))
+                KnowledgeSyncScheduler.schedule(this);
+            KnowledgeSyncEngine.maybeSync(this);
+        }catch(RuntimeException e){android.util.Log.w("DeutschMeister","Bibliothek-Update konnte nicht gestartet werden",e);}
         showHome();
     }
     private int dp(int n){return Math.round(n*getResources().getDisplayMetrics().density);}
@@ -79,8 +91,9 @@ public class MainActivity extends Activity {
     private Button button(String t,View.OnClickListener action){Button b=makeButton(t,PANEL);LinearLayout.LayoutParams p=new LinearLayout.LayoutParams(-1,-2);p.setMargins(0,dp(6),0,dp(6));root.addView(b,p);b.setOnClickListener(action);return b;}
     private void speak(String t){if(voiceReady){tts.speak(t,TextToSpeech.QUEUE_FLUSH,null,"dm2");}else{Toast.makeText(this,"Deutsche Offline-Stimme fehlt. Bitte in Android die Sprachausgabe installieren.",Toast.LENGTH_LONG).show();}}
     private void stopVoice(){if(tts!=null)tts.stop();}
-    private void showHome(){inSession=false;stopVoice();screen();atHome=true;label("DeutschMeister",30,GOLD,true);label("5 Karten. Ein Schritt nach dem anderen.",16,MUTED,false);
+    private void showHome(){inSession=false;quizActive=false;stopVoice();screen();atHome=true;label("DeutschMeister",30,GOLD,true);label("5 Karten. Ein Schritt nach dem anderen.",16,MUTED,false);
         button("Forum  ·  Redemittel",v->start(0));button("Beschwerde  ·  Redemittel",v->start(1));button("Wortschatz  ·  Hören & Verstehen",v->start(2));
+        button("Sprachbausteine  ·  Lückentext",v->startQuiz(3));button("Hören  ·  Prüfungsfragen",v->startQuiz(4));
         label("Heute gelernt: "+memory.getInt("count_"+dayKey(),0),15,MUTED,false);
         LinearLayout row=new LinearLayout(this);row.setOrientation(LinearLayout.HORIZONTAL);root.addView(row,new LinearLayout.LayoutParams(-1,-2));
         Button lib=makeButton("Bibliothek",PANEL),add=makeButton("+ Neues Wort",PANEL);for(Button b:new Button[]{lib,add}){LinearLayout.LayoutParams p=new LinearLayout.LayoutParams(0,-2,1);p.setMargins(dp(3),dp(10),dp(3),0);row.addView(b,p);}lib.setOnClickListener(v->showLibrary());add.setOnClickListener(v->addWord(null));
@@ -91,6 +104,7 @@ public class MainActivity extends Activity {
     private JSONObject asset(String filename)throws Exception{try(InputStream in=getAssets().open(filename);ByteArrayOutputStream o=new ByteArrayOutputStream()){byte[] b=new byte[4096];int n;while((n=in.read(b))!=-1)o.write(b,0,n);return new JSONObject(o.toString(StandardCharsets.UTF_8.name()));}}
     private void put(Map<String,Card> out,String prefix,String de,String ro,String cue,String ex){de=de.trim();if(de.isEmpty())return;String k=prefix+key(de);if(!out.containsKey(k))out.put(k,new Card(de,ro.trim(),cue.trim(),ex.trim(),k));}
     private List<Card> cards(int m){Map<String,Card> out=new LinkedHashMap<>();
+        if(m>=5){loadGenerated(out,m);return new ArrayList<>(out.values());}
         if(m==2){
             // User-entered words retain the original SQLite records. Meanings/examples are optional metadata.
             try(Cursor c=database.getAllMaterials()){int col=c.getColumnIndexOrThrow("content");while(c.moveToNext()){String d=c.getString(col);String k="v_"+key(d);put(out,"v_",d,memory.getString("ro_"+k,""),"Eigenes Wort / eigener Satz",memory.getString("ex_"+k,""));}}
@@ -115,8 +129,9 @@ public class MainActivity extends Activity {
             for(String[] a:seeds){String k="v_"+key(a[0]);Card previous=personal.get(k);if(previous!=null&&!previous.ro.isEmpty())out.put(k,previous);else out.put(k,new Card(a[0],memory.getString("ro_"+k,a[1]),"Lernwort",memory.getString("ex_"+k,a[2]),k));}
             for(Map.Entry<String,Card> e:personal.entrySet())out.putIfAbsent(e.getKey(),e.getValue());
             // The old seed's translation translates the entire example, not the term.
-            for(String file:new String[]{"daily_knowledge_seed_v37.json","daily_knowledge_seed_v36.json"})try{addLexicon(out,asset(file).optJSONArray("entries"));}catch(Exception ignored){}
+            // Prefer downloaded definitions to duplicate bundled seed entries.
             try{addLexicon(out,KnowledgeSyncEngine.snapshot(this).optJSONArray("entries"));}catch(Exception ignored){}
+            for(String file:new String[]{"daily_knowledge_seed_v37.json","daily_knowledge_seed_v36.json"})try{addLexicon(out,asset(file).optJSONArray("entries"));}catch(Exception ignored){}
         }else{
             String[][] forum={
                 {"Zu diesem Thema möchte ich meine Meinung äußern.","Despre acest subiect aș dori să-mi exprim părerea.","Einleitung",""},
@@ -141,7 +156,43 @@ public class MainActivity extends Activity {
                 {"Für weitere Fragen stehen wir Ihnen gerne zur Verfügung.","Pentru alte întrebări vă stăm cu plăcere la dispoziție.","Abschluss",""}
             };
             String prefix=m==0?"f_":"b_";for(String[] a:m==0?forum:complaint)put(out,prefix,a[0],a[1],a[2],a[3]);
-            try{JSONArray a=asset("library_b2.json").getJSONArray("units");for(int i=0;i<a.length();i++){JSONObject j=a.getJSONObject(i);if(!(m==0?"forumsbeitrag":"email_beschwerde").equals(j.optString("category")))continue;String d=j.optString("structure").trim();if(d.endsWith("...?"))continue;if(d.endsWith("..."))d=d.substring(0,d.length()-3).trim();if(d.contains("...")||d.isEmpty())continue;put(out,prefix,d,"",j.optString("title"),j.optString("example"));}}catch(Exception ignored){}
+            String[][] extraForum={
+                {"Meiner Meinung nach","După părerea mea","Meinung","Meiner Meinung nach ist diese Maßnahme sinnvoll."},
+                {"Ich halte es nicht für sinnvoll,","Nu consider util să","Ablehnung","Ich halte es nicht für sinnvoll, die Pausen zu verkürzen."},
+                {"Das liegt vor allem daran, dass","Acest lucru se datorează în primul rând faptului că","Begründung","Das liegt vor allem daran, dass viele Mitarbeiter lange Arbeitswege haben."},
+                {"Ein gutes Beispiel dafür ist","Un exemplu bun în acest sens este","Beispiel","Ein gutes Beispiel dafür ist die Einführung flexibler Arbeitszeiten."},
+                {"Ich würde vorschlagen, dass","Aș propune ca","Vorschlag","Ich würde vorschlagen, dass wir eine Umfrage durchführen."},
+                {"Eine mögliche Alternative wäre,","O alternativă posibilă ar fi să","Alternative","Eine mögliche Alternative wäre, die Arbeitszeiten anzupassen."},
+                {"Vorausgesetzt, dass","Cu condiția ca","Bedingung","Vorausgesetzt, dass alle zustimmen, können wir morgen beginnen."},
+                {"Das könnte dazu führen, dass","Aceasta ar putea duce la faptul că","Folge","Das könnte dazu führen, dass zusätzliche Kosten entstehen."},
+                {"Wie seht ihr das?","Cum vedeți voi acest lucru?","Diskussion abschließen",""},
+                {"Ich persönlich bin der Meinung, dass","Personal, sunt de părere că","Meinung","Ich persönlich bin der Meinung, dass wir flexibel bleiben sollten."},
+                {"Darüber hinaus sollte man bedenken, dass","În plus, ar trebui să ținem cont de faptul că","Ergänzung","Darüber hinaus sollte man bedenken, dass die Umsetzung Zeit benötigt."},
+                {"Aus diesem Grund halte ich es für sinnvoll,","Din acest motiv consider util să","Begründeter Vorschlag","Aus diesem Grund halte ich es für sinnvoll, eine Umfrage durchzuführen."},
+                {"Einerseits ist das eine gute Idee.","Pe de o parte, este o idee bună.","Gegensatz","Einerseits ist das eine gute Idee. Andererseits entstehen zusätzliche Kosten."},
+                {"Andererseits darf man nicht vergessen, dass","Pe de altă parte, nu trebuie uitat că","Gegensatz","Andererseits darf man nicht vergessen, dass nicht alle teilnehmen können."},
+                {"Ein entscheidender Nachteil besteht darin, dass","Un dezavantaj decisiv constă în faptul că","Nachteil","Ein entscheidender Nachteil besteht darin, dass die Kosten steigen."},
+                {"Abschließend möchte ich betonen, dass","În încheiere, aș dori să subliniez că","Fazit","Abschließend möchte ich betonen, dass eine gemeinsame Lösung wichtig ist."}
+            };
+            String[][] extraComplaint={
+                {"Wir entschuldigen uns für","Ne cerem scuze pentru","Entschuldigung","Wir entschuldigen uns für die Verspätung."},
+                {"Wir können gut nachvollziehen, dass","Putem înțelege foarte bine că","Verständnis","Wir können gut nachvollziehen, dass Sie enttäuscht sind."},
+                {"Wir werden den Vorfall umgehend prüfen.","Vom verifica imediat incidentul.","Prüfung",""},
+                {"Wir werden uns darum kümmern, dass","Ne vom ocupa ca","Lösung","Wir werden uns darum kümmern, dass Sie die Ware rechtzeitig erhalten."},
+                {"Selbstverständlich erstatten wir Ihnen","Desigur, vă restituim","Erstattung","Selbstverständlich erstatten wir Ihnen den Betrag."},
+                {"Wir möchten Ihnen folgenden Termin anbieten:","Dorim să vă oferim următoarea programare:","Termin","Wir möchten Ihnen folgenden Termin anbieten: Montag um zehn Uhr."},
+                {"Wir bitten Sie noch um etwas Geduld.","Vă rugăm să mai aveți puțină răbdare.","Geduld",""},
+                {"Für die weitere Bearbeitung benötigen wir","Pentru procesarea în continuare avem nevoie de","Unterlagen","Für die weitere Bearbeitung benötigen wir Ihre Bestellnummer."},
+                {"Damit sich dieser Fehler nicht wiederholt,","Pentru ca această eroare să nu se repete,","Vorbeugung","Damit sich dieser Fehler nicht wiederholt, werden wir zusätzliche Kontrollen durchführen."},
+                {"Wir bitten um Ihr Verständnis.","Vă rugăm să ne înțelegeți.","Verständnis",""},
+                {"Vielen Dank für Ihren Hinweis.","Vă mulțumim pentru sesizare.","Einleitung",""},
+                {"Leider ist es zu einem Missverständnis gekommen.","Din păcate, a avut loc o neînțelegere.","Ursache",""},
+                {"Wir haben bereits folgende Maßnahmen ergriffen:","Am luat deja următoarele măsuri:","Maßnahme","Wir haben bereits folgende Maßnahmen ergriffen: zusätzliche Kontrollen und Schulungen."},
+                {"Gerne bieten wir Ihnen eine Ersatzlieferung an.","Vă oferim cu plăcere o livrare de înlocuire.","Ersatz",""},
+                {"Wir werden alles daransetzen,","Vom face tot posibilul să","Vorbeugung","Wir werden alles daransetzen, solche Fehler künftig zu vermeiden."},
+                {"Wir danken Ihnen für Ihre Geduld.","Vă mulțumim pentru răbdare.","Abschluss",""}
+            };
+            for(String[] a:m==0?extraForum:extraComplaint)put(out,prefix,a[0],a[1],a[2],a[3]);
         }
         return new ArrayList<>(out.values());
     }
@@ -155,8 +206,8 @@ public class MainActivity extends Activity {
     private void begin(List<Card> all){if(all.isEmpty()){Toast.makeText(this,"Keine Karten verfügbar",Toast.LENGTH_SHORT).show();showHome();return;}session=new ArrayList<>(all.subList(0,Math.min(5,all.size())));missed=new boolean[session.size()];round=0;position=0;remembered=0;inSession=true;showCard();}
     private void header(){screen();button("← Start",v->exitSession());label(MODES[mode]+"  ·  "+(round+1)+" / 3",18,GOLD,true);ProgressBar p=new ProgressBar(this,null,android.R.attr.progressBarStyleHorizontal);p.setMax(session.size()*3);p.setProgress(round*session.size()+position);p.setProgressTintList(ColorStateList.valueOf(GREEN));root.addView(p,new LinearLayout.LayoutParams(-1,dp(8)));label("Karte "+(position+1)+" von "+session.size(),14,MUTED,false);}
     private void showCard(){stopVoice();header();Card c=session.get(position);
-        if(round==0){label("Lesen & verstehen",20,MUTED,true);label(c.de,28,TEXT,true);if(!c.ro.isEmpty())label(c.ro,19,GREEN,false);if(!c.cue.isEmpty())label(c.cue,15,MUTED,false);if(!c.example.isEmpty())label(c.example,19,TEXT,false);button("🔊 Anhören",v->speak(c.de));if(mode==2&&c.ro.isEmpty())button("Bedeutung ergänzen",v->addWord(c));button("Weiter",v->advance(true));}
-        else if(round==1){if(mode==2)listenCard(c);else assemble(c);}
+        if(round==0){label("Lesen & verstehen",20,MUTED,true);label(c.de,28,TEXT,true);if(!c.ro.isEmpty())label(c.ro,19,GREEN,false);if(!c.cue.isEmpty())label(c.cue,15,MUTED,false);if(!c.example.isEmpty())label(c.example,19,TEXT,false);button("🔊 Anhören",v->speak(c.de));if(c.ro.isEmpty())showAutoTranslation(c.de);if(mode==2&&c.ro.isEmpty())button("Bedeutung ergänzen",v->addWord(c));button("Weiter",v->advance(true));}
+        else if(round==1)dictation(c);
         else recall(c);
     }
     private void listenCard(Card c){label("Hören & erinnern",22,TEXT,true);label("Was bedeutet das Wort?",18,MUTED,false);if(voiceReady){button("🔊 Noch einmal hören",v->speak(c.de));speak(c.de);}else{label(c.de,27,TEXT,true);label("Offline-Stimme nicht verfügbar – Lesetraining.",15,MUTED,false);}button("Aufdecken",v->{stopVoice();header();label(c.de,27,TEXT,true);if(!c.ro.isEmpty())label(c.ro,20,GREEN,false);if(!c.example.isEmpty())label(c.example,18,TEXT,false);if(!c.cue.isEmpty())label(c.cue,16,MUTED,false);if(c.ro.isEmpty()&&c.cue.isEmpty())label("Keine Bedeutung gespeichert. Bitte ergänzen.",16,RED,false);if(c.ro.isEmpty())button("Bedeutung ergänzen",w->addWord(c));button("Wusste ich",w->advance(!c.ro.isEmpty()||c.cue.startsWith("Bedeutung (DE):")||c.cue.contains("Beispielsatz (RO):")));button("Noch nicht",w->advance(false));});}
@@ -166,13 +217,69 @@ public class MainActivity extends Activity {
     }
     private String join(List<String> tokens,List<Integer> selected){StringBuilder s=new StringBuilder();for(int i:selected){if(s.length()>0)s.append(' ');s.append(tokens.get(i));}return s.toString();}
     private void recall(Card c){label(mode==2?"Aus dem Gedächtnis":"Schreibe die Formel",22,TEXT,true);
-        if(!c.ro.isEmpty())label(c.ro,20,GREEN,false);else if(!c.cue.isEmpty())label(c.cue,18,MUTED,false);
+        String automatic=mode==2?memory.getString("auto_ro_"+key(c.de),""):"";
+        if(!c.ro.isEmpty())label(c.ro,20,GREEN,false);else if(!automatic.isEmpty())label("RO · automatisch: "+automatic,20,GREEN,false);else if(mode!=2&&!c.cue.isEmpty())label(c.cue,18,MUTED,false);
         if(mode!=2&&!c.cue.isEmpty()&&!c.ro.isEmpty())label(c.cue,15,MUTED,false);
-        if(mode==2&&c.ro.isEmpty()){
+        if(mode==2&&c.ro.isEmpty()&&automatic.isEmpty()){
             if(voiceReady){button("🔊 Anhören",v->speak(c.de));speak(c.de);}else{label("Ohne Übersetzung und Offline-Stimme nicht prüfbar.",17,RED,false);button("Bedeutung ergänzen",v->addWord(c));button("Später wiederholen",v->advance(false));return;}}
         EditText field=new EditText(this);field.setTextColor(TEXT);field.setHintTextColor(MUTED);field.setHint("Auf Deutsch …");field.setTextSize(21);field.setInputType(android.text.InputType.TYPE_CLASS_TEXT|android.text.InputType.TYPE_TEXT_FLAG_NO_SUGGESTIONS|android.text.InputType.TYPE_TEXT_FLAG_MULTI_LINE);field.setMinLines(2);root.addView(field,new LinearLayout.LayoutParams(-1,-2));
         button("Prüfen",v->{String value=field.getText().toString();if(value.trim().isEmpty()){Toast.makeText(this,"Bitte zuerst schreiben.",Toast.LENGTH_SHORT).show();return;}((InputMethodManager)getSystemService(INPUT_METHOD_SERVICE)).hideSoftInputFromWindow(field.getWindowToken(),0);feedback(c,value);});button("Lösung anzeigen",v->{((InputMethodManager)getSystemService(INPUT_METHOD_SERVICE)).hideSoftInputFromWindow(field.getWindowToken(),0);feedback(c,field.getText().toString());});
     }
+    private void dictation(Card c){
+        label("Diktat · Hören und schreiben",22,TEXT,true);
+        label("Höre den Ausdruck. Schreibe genau, was du hörst. Die Lösung bleibt verborgen.",16,MUTED,false);
+        button("🔊 Anhören / wiederholen",v->speak(c.de));
+        if(!voiceReady){label("Falls keine Stimme hörbar ist, installiere eine deutsche Offline-Stimme in Android.",15,MUTED,false);}
+        else speak(c.de);
+        EditText field=new EditText(this);field.setTextColor(TEXT);field.setHintTextColor(MUTED);field.setHint("Was hörst du?");field.setTextSize(21);field.setInputType(android.text.InputType.TYPE_CLASS_TEXT|android.text.InputType.TYPE_TEXT_FLAG_NO_SUGGESTIONS|android.text.InputType.TYPE_TEXT_FLAG_MULTI_LINE);field.setMinLines(2);root.addView(field,new LinearLayout.LayoutParams(-1,-2));
+        button("Prüfen",v->{String value=field.getText().toString();if(value.trim().isEmpty()){Toast.makeText(this,"Bitte zuerst schreiben.",Toast.LENGTH_SHORT).show();return;}hideKeyboard(field);stopVoice();feedback(c,value);});
+        button("Lösung anzeigen",v->{hideKeyboard(field);stopVoice();feedback(c,field.getText().toString());});
+    }
+    private void hideKeyboard(EditText field){InputMethodManager im=(InputMethodManager)getSystemService(INPUT_METHOD_SERVICE);if(im!=null)im.hideSoftInputFromWindow(field.getWindowToken(),0);}
+    private String errorHint(String a,String b){
+        if(a.equalsIgnoreCase(b)&&!a.equals(b))return "Groß- und Kleinschreibung beachten.";
+        if(a.replaceAll("[\\p{P}]","").equals(b.replaceAll("[\\p{P}]","")))return "Satzzeichen beachten. Beim Hören sind Satzzeichen nicht direkt hörbar.";
+        if(a.replace('ä','a').replace('ö','o').replace('ü','u').replace('Ä','A').replace('Ö','O').replace('Ü','U').equals(b.replace('ä','a').replace('ö','o').replace('ü','u').replace('Ä','A').replace('Ö','O').replace('Ü','U')))return "Umlaut beachten: ä, ö, ü.";
+        if(Arrays.asList("der","die","das","den","dem","des","ein","eine","einen","einem","einer","eines").contains(a.toLowerCase(Locale.GERMAN))&&Arrays.asList("der","die","das","den","dem","des","ein","eine","einen","einem","einer","eines").contains(b.toLowerCase(Locale.GERMAN)))return "Artikel prüfen: Genus, Kasus und Numerus beachten.";
+        return "";
+    }
+    private void loadGenerated(Map<String,Card> out,int m){
+        try{JSONArray families=asset(m==7?"verified_sentence_templates_v39.json":"dm23_grammar_templates.json").getJSONArray("families");for(int i=0;i<families.length();i++){
+            JSONObject f=families.getJSONObject(i);if(m!=7&&!(m==5?"forum":"beschwerde").equals(f.optString("mode")))continue;
+            String pattern=f.getString("pattern"),translation=f.optString("translation_pattern"),cue=f.optString("cue",f.optString("grammar"));JSONArray choices=f.getJSONArray("choices");
+            for(int j=0;j<choices.length();j++){JSONObject slot=choices.getJSONObject(j);String de=pattern.replace("{x}",slot.getString("de"));String ro=translation.isEmpty()?"":translation.replace("{x}",slot.optString("ro"));put(out,"g_"+m+"_",de,ro,cue,"");}
+        }}catch(Exception e){android.util.Log.w("DeutschMeister","Satzvorlagen nicht lesbar",e);}
+        // Existing 120 original complete exam sentences remain accessible as additional sentence practice.
+        if(m==5||m==6)try{JSONArray a=asset("exam_speed_v50.json").getJSONArray(m==5?"forum":"email");for(int i=0;i<a.length();i++){JSONObject j=a.getJSONObject(i);put(out,"g_"+m+"_",j.optString("model"),j.optString("translation"),j.optString("explain"),"");}}catch(Exception e){android.util.Log.w("DeutschMeister","Prüfungssätze nicht lesbar",e);}
+    }
+    private void translationSettings(){screen();button("← Bibliothek",v->showLibrary());label("Offline-Übersetzung DE → RO",25,GOLD,true);label("Geprüfte Übersetzungen bleiben erhalten. Unbekannte Wörter werden bei Bedarf auf dem Gerät automatisch übersetzt. Automatische Bedeutungen können vom Kontext abweichen.",17,MUTED,false);
+        TextView status=label("Sprachpaket wird geprüft …",16,MUTED,false);OfflineRomanianTranslator.status(this,status::setText);
+        button("Sprachpaket über WLAN installieren",v->{v.setEnabled(false);status.setText("Download läuft …");OfflineRomanianTranslator.install(this,msg->{status.setText(msg);v.setEnabled(true);});});
+    }
+    private void showAutoTranslation(String german){
+        if(german==null||german.trim().isEmpty())return;
+        TextView target=label("RO · automatisch: …",17,MUTED,false);String cacheKey="auto_ro_"+key(german);String cached=memory.getString(cacheKey,"");if(!cached.isEmpty()){target.setText("RO · automatisch: "+cached);return;}
+        final com.google.mlkit.nl.translate.Translator client=com.google.mlkit.nl.translate.Translation.getClient(new com.google.mlkit.nl.translate.TranslatorOptions.Builder().setSourceLanguage(com.google.mlkit.nl.translate.TranslateLanguage.GERMAN).setTargetLanguage(com.google.mlkit.nl.translate.TranslateLanguage.ROMANIAN).build());
+        client.translate(german).addOnSuccessListener(value->{client.close();if(value!=null&&!value.trim().isEmpty()){memory.edit().putString(cacheKey,value).apply();target.setText("RO · automatisch (Kontext prüfen): "+value);}else target.setText("RO · keine Übersetzung verfügbar.");}).addOnFailureListener(e->{client.close();target.setText("RO · Offline-Übersetzung nicht verfügbar. Sprachpaket in der Bibliothek prüfen.");});
+    }
+    private String quizKey(){return quizMode==4?"hoeren":"sprachbausteine";}
+    private void startQuiz(int m){inSession=false;quizActive=true;quizMode=m;stopVoice();try{JSONArray sets=asset("dm23_exam_original.json").getJSONArray(quizKey());if(sets.length()==0)throw new IOException("Keine Aufgaben");quizIndex=Math.floorMod(memory.getInt("quiz_next_"+quizKey(),0),sets.length());quizSet=sets.getJSONObject(quizIndex);quizQuestion=0;quizScore=0;quizAnswered=false;showQuizQuestion();}catch(Exception e){quizActive=false;screen();label("Aufgaben konnten nicht geladen werden.",20,RED,true);button("← Start",v->showHome());}}
+    private void quizHeader(){screen();button("← Start",v->exitQuiz());label(MODES[quizMode]+" · Mini-Test "+(quizIndex+1)+" / 25",18,GOLD,true);label(quizSet.optString("title")+" · Aufgabe "+(quizQuestion+1)+" / "+quizSet.optJSONArray("questions").length(),15,MUTED,false);}
+    private void showQuizQuestion(){quizAnswered=false;stopVoice();quizHeader();JSONObject q=quizSet.optJSONArray("questions").optJSONObject(quizQuestion);if(q==null){showHome();return;}
+        label(q.optString("prompt"),23,TEXT,true);
+        if(quizMode==4){label("Lies die Frage und die Antworten. Höre dann den Text.",15,MUTED,false);button("🔊 Text anhören",v->speak(quizSet.optString("audio")));if(!voiceReady)label("Falls kein Ton hörbar ist, installiere eine deutsche Offline-Stimme in Android.",14,MUTED,false);}
+        JSONArray a=q.optJSONArray("choices");List<Integer> order=new ArrayList<>();for(int i=0;i<a.length();i++)order.add(i);Collections.shuffle(order,rng);
+        for(int i:order)button(a.optString(i),v->quizFeedback(q,i));
+    }
+    private String fillGaps(String prompt,String answer){String result=prompt;String[] parts=answer.split(" / ",-1);for(String part:parts)result=result.replaceFirst("___",java.util.regex.Matcher.quoteReplacement(part));return result.replaceAll(" +([,.!?])","$1");}
+    private void quizFeedback(JSONObject q,int chosen){if(quizAnswered)return;quizAnswered=true;stopVoice();int correct=q.optInt("correct");boolean ok=chosen==correct;if(ok)quizScore++;quizHeader();label(ok?"Richtig!":"Noch einmal merken",24,ok?GREEN:RED,true);JSONArray opts=q.optJSONArray("choices");label("Deine Antwort: "+opts.optString(chosen),19,ok?GREEN:RED,true);label("Richtig: "+opts.optString(correct),19,GREEN,true);if(quizMode==3)label(fillGaps(q.optString("prompt"),opts.optString(correct)),21,TEXT,true);label(q.optString("explain"),17,MUTED,false);
+        // Do not reveal the transcript before the last listening question.
+        boolean last=quizQuestion+1>=quizSet.optJSONArray("questions").length();
+        if(quizMode==4){if(last)label(quizSet.optString("audio"),18,TEXT,false);button("🔊 Text noch einmal hören",v->speak(quizSet.optString("audio")));}
+        button(last?"Ergebnis":"Nächste Frage",v->{if(last)finishQuiz();else{quizQuestion++;showQuizQuestion();}});
+    }
+    private void finishQuiz(){stopVoice();quizActive=false;screen();int count=quizSet.optJSONArray("questions").length();label("Mini-Test abgeschlossen",27,GOLD,true);label(quizScore+" / "+count+" richtig",25,quizScore==count?GREEN:RED,true);memory.edit().putInt("quiz_next_"+quizKey(),quizIndex+1).putInt("quiz_best_"+quizKey()+"_"+quizIndex,Math.max(quizScore,memory.getInt("quiz_best_"+quizKey()+"_"+quizIndex,0))).apply();if(quizScore<count)button("Diesen Test wiederholen",v->{quizQuestion=0;quizScore=0;quizActive=true;showQuizQuestion();});button("Nächster Mini-Test",v->startQuiz(quizMode));button("← Start",v->showHome());}
+    private void exitQuiz(){new AlertDialog.Builder(this).setTitle("Mini-Test verlassen?").setMessage("Der Test kann später von vorne begonnen werden.").setPositiveButton("Verlassen",(d,w)->showHome()).setNegativeButton("Weiterlernen",null).show();}
     /** Word alignment prevents one omitted word from marking the whole sentence wrong. */
     private static final class Difference {
         final String actual, expected;
@@ -232,18 +339,19 @@ public class MainActivity extends Activity {
             else if(d.expected.isEmpty()){note.append("Zu viel: ");colored(note,d.actual,RED,false);}
             else{colored(note,d.actual,RED,false);note.append("  →  ");colored(note,d.expected,GREEN,false);}
             label("",17,TEXT,false).setText(note);
+            if(!d.actual.isEmpty()&&!d.expected.isEmpty()){String hint=errorHint(d.actual,d.expected);if(!hint.isEmpty())label(hint,14,MUTED,false);}
         }
     }
-    private void feedback(Card c,String entered){String actual=normal(entered),expected=normal(c.de);boolean ok=actual.equals(expected);header();label(ok?"Richtig!":"Noch einmal merken",24,ok?GREEN:RED,true);if(ok)label(c.de,26,TEXT,true);else showDifferences(actual,expected);if(!c.ro.isEmpty())label(c.ro,18,MUTED,false);if(!c.example.isEmpty())label(c.example,18,TEXT,false);button("🔊 Anhören",v->speak(c.de));button("Weiter",v->advance(ok));}
+    private void feedback(Card c,String entered){String actual=normal(entered),expected=normal(c.de);boolean ok=actual.equals(expected);header();label(ok?"Richtig!":"Noch einmal merken",24,ok?GREEN:RED,true);if(ok)label(c.de,26,TEXT,true);else showDifferences(actual,expected);if(!c.ro.isEmpty())label(c.ro,18,MUTED,false);else showAutoTranslation(c.de);if(mode>=5&&!c.cue.isEmpty())label(c.cue,16,GOLD,false);if(!c.example.isEmpty())label(c.example,18,TEXT,false);button("🔊 Anhören",v->speak(c.de));button("Weiter",v->advance(ok));}
     private void advance(boolean ok){if(!ok)missed[position]=true;Card c=session.get(position);if(round==2){int old=memory.getInt("level_"+c.key,0);boolean good=!missed[position];int next=good?Math.min(INTERVAL.length-1,old+1):0;long due=good?System.currentTimeMillis()+DAY*INTERVAL[next]:0;SharedPreferences.Editor ed=memory.edit().putInt("level_"+c.key,next).putLong("due_"+c.key,due).putBoolean("retry_"+c.key,!good);if(good){remembered++;ed.putInt("count_"+dayKey(),memory.getInt("count_"+dayKey(),0)+1);}ed.apply();}position++;if(position>=session.size()){position=0;round++;}if(round>=3){finishSession();return;}showCard();}
-    private void finishSession(){inSession=false;stopVoice();screen();label("Einheit geschafft",28,GOLD,true);label(remembered+" von "+session.size()+" sicher in dieser Einheit",23,GREEN,true);label((session.size()-remembered)+" zur erneuten Wiederholung. Richtige Karten kommen an späteren Tagen zurück.",16,MUTED,false);button("Weiterlernen",v->start(mode));button("Fertig für jetzt",v->showHome());}
+    private void finishSession(){inSession=false;stopVoice();screen();label("Einheit geschafft",28,GOLD,true);label(remembered+" von "+session.size()+" sicher in dieser Einheit",23,GREEN,true);label((session.size()-remembered)+" zur erneuten Wiederholung. Richtige Karten kommen an späteren Tagen zurück.",16,MUTED,false);button("Weiterlernen",v->start(mode));if(mode==0||mode==1)button("Formeln in ganzen Sätzen üben",v->start(mode+5));button("Fertig für jetzt",v->showHome());}
     private void exitSession(){new AlertDialog.Builder(this).setTitle("Einheit verlassen?").setMessage("Bereits abgeschlossene Karten bleiben gespeichert.").setPositiveButton("Verlassen",(d,w)->showHome()).setNegativeButton("Weiterlernen",null).show();}
     private void addWord(Card c){LinearLayout fields=new LinearLayout(this);fields.setOrientation(LinearLayout.VERTICAL);fields.setPadding(dp(20),dp(8),dp(20),dp(8));EditText de=new EditText(this),ro=new EditText(this),ex=new EditText(this);de.setHint("Wort / Ausdruck (DE)");ro.setHint("Bedeutung (RO), optional");ex.setHint("Beispielsatz (DE), optional");for(EditText f:new EditText[]{de,ro,ex})fields.addView(f,new LinearLayout.LayoutParams(-1,-2));if(c!=null){de.setText(c.de);de.setEnabled(false);ro.setText(c.ro);ex.setText(c.example);}
         AlertDialog dialog=new AlertDialog.Builder(this).setTitle("Mein Lernwort").setView(fields).setNegativeButton("Abbrechen",null).setPositiveButton("Speichern",null).create();dialog.setOnShowListener(d->dialog.getButton(AlertDialog.BUTTON_POSITIVE).setOnClickListener(v->{String word=de.getText().toString().trim();if(word.isEmpty()){de.setError("Bitte ein Wort eingeben");return;}try{if(database.findDuplicate(word)==null&&database.addMaterial(word)<0){de.setError("Speichern fehlgeschlagen");return;}String k="v_"+key(word);String meaning=ro.getText().toString().trim(),example=ex.getText().toString().trim();memory.edit().putString("ro_"+k,meaning).putString("ex_"+k,example).putLong("due_"+k,0).putBoolean("retry_"+k,true).apply();if(c!=null&&inSession){session.set(position,new Card(word,meaning,c.cue,example,k));dialog.dismiss();showCard();}else{dialog.dismiss();showHome();}Toast.makeText(this,"Gespeichert",Toast.LENGTH_SHORT).show();}catch(Exception e){de.setError("Speichern fehlgeschlagen");}}));dialog.show();
     }
-    private void showLibrary(){inSession=false;screen();label("Bibliothek",28,GOLD,true);button("B2-Beruf · Redemittel",v->showRedemittel());button("Grammatik & Wissen",v->startActivity(new Intent(this,KnowledgeLibraryActivity.class)));button("Eigene Wörter & Sätze",v->startActivity(new Intent(this,PersonalLibraryActivity.class)));button("Offline-Lexikon · Bestand",v->startActivity(new Intent(this,LibraryInventoryActivity.class)));button("Datensicherung",v->startActivity(new Intent(this,FullBackupActivity.class)));button("← Start",v->showHome());}
+    private void showLibrary(){inSession=false;screen();label("Bibliothek",28,GOLD,true);button("B2-Beruf · Redemittel",v->showRedemittel());button("Grammatik & Wissen",v->startActivity(new Intent(this,KnowledgeLibraryActivity.class)));button("Grammatik · Satztraining",v->start(7));button("Forum · Satztraining",v->start(5));button("Beschwerde · Satztraining",v->start(6));button("DE → RO · Offline-Sprachpaket",v->translationSettings());button("Eigene Wörter & Sätze",v->startActivity(new Intent(this,PersonalLibraryActivity.class)));button("🔄 Bibliothek aktualisieren",v->startActivity(new Intent(this,KnowledgeSyncActivity.class)));button("Offline-Lexikon · Bestand",v->startActivity(new Intent(this,LibraryInventoryActivity.class)));button("Datensicherung",v->startActivity(new Intent(this,FullBackupActivity.class)));button("← Start",v->showHome());}
     private void showRedemittel(){screen();button("← Bibliothek",v->showLibrary());label("B2-Beruf · Redemittel",25,GOLD,true);try{JSONArray a=asset("library_b2.json").getJSONArray("units");for(int i=0;i<a.length();i++){JSONObject j=a.getJSONObject(i);label(j.optString("title"),20,GOLD,true);label(j.optString("structure"),19,TEXT,true);label(j.optString("example"),17,MUTED,false);}}catch(Exception e){label("Bibliothek konnte nicht gelesen werden.",17,RED,false);}}
-    @Override public void onBackPressed(){if(inSession)exitSession();else if(atHome)super.onBackPressed();else showHome();}
+    @Override public void onBackPressed(){if(quizActive)exitQuiz();else if(inSession)exitSession();else if(atHome)super.onBackPressed();else showHome();}
     @Override protected void onPause(){stopVoice();super.onPause();}
     @Override protected void onDestroy(){if(tts!=null){tts.stop();tts.shutdown();}if(database!=null)database.close();super.onDestroy();}
 }
