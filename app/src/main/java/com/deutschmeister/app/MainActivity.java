@@ -94,6 +94,7 @@ public class MainActivity extends Activity {
     private void showHome(){inSession=false;quizActive=false;stopVoice();screen();atHome=true;label("DeutschMeister",30,GOLD,true);label("5 Karten. Ein Schritt nach dem anderen.",16,MUTED,false);
         button("Forum  ·  Redemittel",v->start(0));button("Beschwerde  ·  Redemittel",v->start(1));button("Wortschatz  ·  Hören & Verstehen",v->start(2));
         button("Sprachbausteine  ·  Lückentext",v->startQuiz(3));button("Hören  ·  Prüfungsfragen",v->startQuiz(4));
+        button("Meine Lernmaterialien · B2–C1",v->startActivity(new Intent(this,StudyMaterialsActivity.class)));
         label("Heute gelernt: "+memory.getInt("count_"+dayKey(),0),15,MUTED,false);
         LinearLayout row=new LinearLayout(this);row.setOrientation(LinearLayout.HORIZONTAL);root.addView(row,new LinearLayout.LayoutParams(-1,-2));
         Button lib=makeButton("Bibliothek",PANEL),add=makeButton("+ Neues Wort",PANEL);for(Button b:new Button[]{lib,add}){LinearLayout.LayoutParams p=new LinearLayout.LayoutParams(0,-2,1);p.setMargins(dp(3),dp(10),dp(3),0);row.addView(b,p);}lib.setOnClickListener(v->showLibrary());add.setOnClickListener(v->addWord(null));
