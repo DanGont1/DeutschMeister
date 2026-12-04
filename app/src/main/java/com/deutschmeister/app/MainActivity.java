@@ -12,6 +12,10 @@ import android.graphics.drawable.GradientDrawable;
 import android.os.Bundle;
 import android.speech.tts.TextToSpeech;
 import android.speech.tts.Voice;
+import android.text.SpannableStringBuilder;
+import android.text.Spanned;
+import android.text.style.ForegroundColorSpan;
+import android.text.style.UnderlineSpan;
 import android.view.Gravity;
 import android.view.View;
 import android.view.WindowInsets;
@@ -158,7 +162,7 @@ public class MainActivity extends Activity {
     private void listenCard(Card c){label("Hören & erinnern",22,TEXT,true);label("Was bedeutet das Wort?",18,MUTED,false);if(voiceReady){button("🔊 Noch einmal hören",v->speak(c.de));speak(c.de);}else{label(c.de,27,TEXT,true);label("Offline-Stimme nicht verfügbar – Lesetraining.",15,MUTED,false);}button("Aufdecken",v->{stopVoice();header();label(c.de,27,TEXT,true);if(!c.ro.isEmpty())label(c.ro,20,GREEN,false);if(!c.example.isEmpty())label(c.example,18,TEXT,false);if(!c.cue.isEmpty())label(c.cue,16,MUTED,false);if(c.ro.isEmpty()&&c.cue.isEmpty())label("Keine Bedeutung gespeichert. Bitte ergänzen.",16,RED,false);if(c.ro.isEmpty())button("Bedeutung ergänzen",w->addWord(c));button("Wusste ich",w->advance(!c.ro.isEmpty()||c.cue.startsWith("Bedeutung (DE):")||c.cue.contains("Beispielsatz (RO):")));button("Noch nicht",w->advance(false));});}
     private void assemble(Card c){label("Baue die Formel",22,TEXT,true);label(c.cue,16,MUTED,false);if(!c.ro.isEmpty())label(c.ro,18,GREEN,false);List<String> original=Arrays.asList(c.de.split("\\s+"));List<String> tokens=new ArrayList<>(original);Collections.shuffle(tokens,rng);if(tokens.equals(original)&&tokens.size()>1)Collections.rotate(tokens,1);List<Integer> selected=new ArrayList<>();List<Button> choices=new ArrayList<>();TextView answer=label("…",24,TEXT,true);LinearLayout row=null;
         for(int i=0;i<tokens.size();i++){if(i%2==0){row=new LinearLayout(this);row.setOrientation(LinearLayout.HORIZONTAL);root.addView(row,new LinearLayout.LayoutParams(-1,-2));}final int index=i;Button b=makeButton(tokens.get(i),PANEL);LinearLayout.LayoutParams p=new LinearLayout.LayoutParams(0,-2,1);p.setMargins(dp(3),dp(4),dp(3),dp(4));row.addView(b,p);choices.add(b);b.setOnClickListener(v->{selected.add(index);b.setEnabled(false);b.setAlpha(.35f);answer.setText(join(tokens,selected));});}
-        button("Letztes Wort zurück",v->{if(!selected.isEmpty()){int i=selected.remove(selected.size()-1);choices.get(i).setEnabled(true);choices.get(i).setAlpha(1);answer.setText(join(tokens,selected));}});button("Prüfen",v->{if(selected.size()!=tokens.size()){Toast.makeText(this,"Bitte alle Wörter verwenden.",Toast.LENGTH_SHORT).show();return;}feedback(c,normal(join(tokens,selected)).equals(normal(c.de)));});button("Ich weiß es nicht",v->feedback(c,false));
+        button("Letztes Wort zurück",v->{if(!selected.isEmpty()){int i=selected.remove(selected.size()-1);choices.get(i).setEnabled(true);choices.get(i).setAlpha(1);answer.setText(join(tokens,selected));}});button("Prüfen",v->{if(selected.size()!=tokens.size()){Toast.makeText(this,"Bitte alle Wörter verwenden.",Toast.LENGTH_SHORT).show();return;}feedback(c,join(tokens,selected));});button("Ich weiß es nicht",v->feedback(c,join(tokens,selected)));
     }
     private String join(List<String> tokens,List<Integer> selected){StringBuilder s=new StringBuilder();for(int i:selected){if(s.length()>0)s.append(' ');s.append(tokens.get(i));}return s.toString();}
     private void recall(Card c){label(mode==2?"Aus dem Gedächtnis":"Schreibe die Formel",22,TEXT,true);
@@ -167,9 +171,70 @@ public class MainActivity extends Activity {
         if(mode==2&&c.ro.isEmpty()){
             if(voiceReady){button("🔊 Anhören",v->speak(c.de));speak(c.de);}else{label("Ohne Übersetzung und Offline-Stimme nicht prüfbar.",17,RED,false);button("Bedeutung ergänzen",v->addWord(c));button("Später wiederholen",v->advance(false));return;}}
         EditText field=new EditText(this);field.setTextColor(TEXT);field.setHintTextColor(MUTED);field.setHint("Auf Deutsch …");field.setTextSize(21);field.setInputType(android.text.InputType.TYPE_CLASS_TEXT|android.text.InputType.TYPE_TEXT_FLAG_NO_SUGGESTIONS|android.text.InputType.TYPE_TEXT_FLAG_MULTI_LINE);field.setMinLines(2);root.addView(field,new LinearLayout.LayoutParams(-1,-2));
-        button("Prüfen",v->{String value=field.getText().toString();if(value.trim().isEmpty()){Toast.makeText(this,"Bitte zuerst schreiben.",Toast.LENGTH_SHORT).show();return;}((InputMethodManager)getSystemService(INPUT_METHOD_SERVICE)).hideSoftInputFromWindow(field.getWindowToken(),0);feedback(c,normal(value).equals(normal(c.de)));});button("Lösung anzeigen",v->feedback(c,false));
+        button("Prüfen",v->{String value=field.getText().toString();if(value.trim().isEmpty()){Toast.makeText(this,"Bitte zuerst schreiben.",Toast.LENGTH_SHORT).show();return;}((InputMethodManager)getSystemService(INPUT_METHOD_SERVICE)).hideSoftInputFromWindow(field.getWindowToken(),0);feedback(c,value);});button("Lösung anzeigen",v->{((InputMethodManager)getSystemService(INPUT_METHOD_SERVICE)).hideSoftInputFromWindow(field.getWindowToken(),0);feedback(c,field.getText().toString());});
     }
-    private void feedback(Card c,boolean ok){header();label(ok?"Richtig!":"Noch einmal merken",24,ok?GREEN:RED,true);label(c.de,26,TEXT,true);if(!c.ro.isEmpty())label(c.ro,18,MUTED,false);if(!c.example.isEmpty())label(c.example,18,TEXT,false);button("🔊 Anhören",v->speak(c.de));button("Weiter",v->advance(ok));}
+    /** Word alignment prevents one omitted word from marking the whole sentence wrong. */
+    private static final class Difference {
+        final String actual, expected;
+        Difference(String a,String e){actual=a;expected=e;}
+        boolean same(){return actual.equals(expected);}
+    }
+    private static List<Difference> alignWords(String actual,String expected){
+        String[] a=actual.isEmpty()?new String[0]:actual.split("\\s+");
+        String[] b=expected.isEmpty()?new String[0]:expected.split("\\s+");
+        List<Difference> out=new ArrayList<>();
+        // Bound the matrix if a very large text was pasted into the field.
+        if(a.length>500||b.length>500){out.add(new Difference(actual,expected));return out;}
+        int[][] cost=new int[a.length+1][b.length+1];
+        for(int i=0;i<=a.length;i++)cost[i][0]=i;
+        for(int j=0;j<=b.length;j++)cost[0][j]=j;
+        for(int i=1;i<=a.length;i++)for(int j=1;j<=b.length;j++){
+            cost[i][j]=Math.min(cost[i-1][j]+1,Math.min(cost[i][j-1]+1,cost[i-1][j-1]+(a[i-1].equals(b[j-1])?0:1)));
+        }
+        int i=a.length,j=b.length;
+        while(i>0||j>0){
+            if(i>0&&j>0&&a[i-1].equals(b[j-1])&&cost[i][j]==cost[i-1][j-1]){out.add(new Difference(a[--i],b[--j]));}
+            else if(i>0&&j>0&&cost[i][j]==cost[i-1][j-1]+1){out.add(new Difference(a[--i],b[--j]));}
+            else if(j>0&&cost[i][j]==cost[i][j-1]+1){out.add(new Difference("",b[--j]));}
+            else{out.add(new Difference(a[--i],""));}
+        }
+        Collections.reverse(out);return out;
+    }
+    private void colored(SpannableStringBuilder line,String text,int color,boolean underline){
+        int start=line.length();line.append(text);
+        if(line.length()>start){line.setSpan(new ForegroundColorSpan(color),start,line.length(),Spanned.SPAN_EXCLUSIVE_EXCLUSIVE);
+            if(underline)line.setSpan(new UnderlineSpan(),start,line.length(),Spanned.SPAN_EXCLUSIVE_EXCLUSIVE);}
+    }
+    private void appendWord(SpannableStringBuilder line,String word,String other,int color){
+        if(word.isEmpty())return;
+        if(line.length()>0)line.append(' ');
+        if(word.equals(other)){line.append(word);return;}
+        // Keep the common prefix/suffix neutral, highlight the changed letters.
+        int prefix=0,suffix=0;
+        while(prefix<word.length()&&prefix<other.length()&&word.charAt(prefix)==other.charAt(prefix))prefix++;
+        while(suffix<word.length()-prefix&&suffix<other.length()-prefix&&word.charAt(word.length()-1-suffix)==other.charAt(other.length()-1-suffix))suffix++;
+        // A missing character may leave no changed letters in this row: mark the word instead.
+        if(prefix+suffix==word.length()){colored(line,word,color,true);return;}
+        line.append(word.substring(0,prefix));colored(line,word.substring(prefix,word.length()-suffix),color,true);line.append(word.substring(word.length()-suffix));
+    }
+    private void showDifferences(String actual,String expected){
+        label("Deine Antwort",15,MUTED,true);
+        SpannableStringBuilder user=new SpannableStringBuilder(),correct=new SpannableStringBuilder();
+        List<Difference> differences=alignWords(actual,expected);
+        for(Difference d:differences){appendWord(user,d.actual,d.expected,RED);appendWord(correct,d.expected,d.actual,GREEN);}
+        TextView given=label("",24,TEXT,true);given.setText(user.length()==0?"—":user);
+        label("Richtige Lösung",15,MUTED,true);label("",26,TEXT,true).setText(correct);
+        if(actual.isEmpty()){label("Keine Antwort eingegeben.",16,MUTED,false);return;}
+        label("Das war anders:",16,MUTED,true);
+        for(Difference d:differences){if(d.same())continue;
+            SpannableStringBuilder note=new SpannableStringBuilder();
+            if(d.actual.isEmpty()){note.append("Fehlt: ");colored(note,d.expected,GREEN,false);}
+            else if(d.expected.isEmpty()){note.append("Zu viel: ");colored(note,d.actual,RED,false);}
+            else{colored(note,d.actual,RED,false);note.append("  →  ");colored(note,d.expected,GREEN,false);}
+            label("",17,TEXT,false).setText(note);
+        }
+    }
+    private void feedback(Card c,String entered){String actual=normal(entered),expected=normal(c.de);boolean ok=actual.equals(expected);header();label(ok?"Richtig!":"Noch einmal merken",24,ok?GREEN:RED,true);if(ok)label(c.de,26,TEXT,true);else showDifferences(actual,expected);if(!c.ro.isEmpty())label(c.ro,18,MUTED,false);if(!c.example.isEmpty())label(c.example,18,TEXT,false);button("🔊 Anhören",v->speak(c.de));button("Weiter",v->advance(ok));}
     private void advance(boolean ok){if(!ok)missed[position]=true;Card c=session.get(position);if(round==2){int old=memory.getInt("level_"+c.key,0);boolean good=!missed[position];int next=good?Math.min(INTERVAL.length-1,old+1):0;long due=good?System.currentTimeMillis()+DAY*INTERVAL[next]:0;SharedPreferences.Editor ed=memory.edit().putInt("level_"+c.key,next).putLong("due_"+c.key,due).putBoolean("retry_"+c.key,!good);if(good){remembered++;ed.putInt("count_"+dayKey(),memory.getInt("count_"+dayKey(),0)+1);}ed.apply();}position++;if(position>=session.size()){position=0;round++;}if(round>=3){finishSession();return;}showCard();}
     private void finishSession(){inSession=false;stopVoice();screen();label("Einheit geschafft",28,GOLD,true);label(remembered+" von "+session.size()+" sicher in dieser Einheit",23,GREEN,true);label((session.size()-remembered)+" zur erneuten Wiederholung. Richtige Karten kommen an späteren Tagen zurück.",16,MUTED,false);button("Weiterlernen",v->start(mode));button("Fertig für jetzt",v->showHome());}
     private void exitSession(){new AlertDialog.Builder(this).setTitle("Einheit verlassen?").setMessage("Bereits abgeschlossene Karten bleiben gespeichert.").setPositiveButton("Verlassen",(d,w)->showHome()).setNegativeButton("Weiterlernen",null).show();}
