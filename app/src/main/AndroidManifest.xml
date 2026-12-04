@@ -20,6 +20,7 @@
                 <category android:name="android.intent.category.LAUNCHER"/>
             </intent-filter>
         </activity>
+        <activity android:name=".StudyMaterialsActivity" android:exported="false" android:windowSoftInputMode="adjustResize" />
         <activity android:name=".QuickTrainingActivity" android:exported="false" android:windowSoftInputMode="adjustResize" />
         <activity android:name=".SettingsActivity" android:exported="false" android:windowSoftInputMode="adjustResize" />
         <activity android:name=".LearningActivity" android:exported="false" android:windowSoftInputMode="adjustResize" />
