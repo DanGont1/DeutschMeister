@@ -1,0 +1,1283 @@
+{
+  "version": 1,
+  "source": "Original DeutschMeister practice, not official DTB examinations",
+  "hoeren": [
+    {
+      "title": "Dienstplan",
+      "audio": "Guten Morgen, hier ist Frau Berger aus der Personalabteilung. Wegen einer Erkrankung beginnt Ihre Schicht am Dienstag bereits um sieben Uhr statt um neun Uhr. Dafür können Sie am Donnerstag zwei Stunden früher gehen. Bitte bestätigen Sie die Änderung bis heute Mittag per E-Mail.",
+      "questions": [
+        {
+          "prompt": "Wann beginnt die Schicht am Dienstag?",
+          "choices": [
+            "Um sieben Uhr.",
+            "Um neun Uhr.",
+            "Um zwölf Uhr."
+          ],
+          "correct": 0,
+          "explain": "Die Schicht wurde von neun auf sieben Uhr vorverlegt."
+        },
+        {
+          "prompt": "Was soll der Mitarbeiter tun?",
+          "choices": [
+            "Die Änderung per E-Mail bestätigen.",
+            "Am Donnerstag länger bleiben.",
+            "Heute zur Personalabteilung gehen."
+          ],
+          "correct": 0,
+          "explain": "Die Bestätigung soll bis heute Mittag per E-Mail erfolgen."
+        }
+      ]
+    },
+    {
+      "title": "Lieferung",
+      "audio": "Guten Tag, hier spricht Herr Wolf von der Spedition. Ihre Bestellung sollte morgen ankommen. Da unser Fahrzeug in der Werkstatt ist, liefern wir erst am Freitag zwischen zehn und zwölf Uhr. Die zusätzlichen Kosten übernehmen wir selbstverständlich selbst.",
+      "questions": [
+        {
+          "prompt": "Wann kommt die Lieferung?",
+          "choices": [
+            "Am Freitagvormittag.",
+            "Morgen wie geplant.",
+            "Am Freitagabend."
+          ],
+          "correct": 0,
+          "explain": "Die Lieferung erfolgt am Freitag zwischen zehn und zwölf."
+        },
+        {
+          "prompt": "Wer trägt die Mehrkosten?",
+          "choices": [
+            "Die Spedition.",
+            "Der Kunde.",
+            "Die Werkstatt."
+          ],
+          "correct": 0,
+          "explain": "Der Mitarbeiter sagt ausdrücklich, dass die Spedition die Kosten übernimmt."
+        }
+      ]
+    },
+    {
+      "title": "Weiterbildung",
+      "audio": "Liebe Kolleginnen und Kollegen, im nächsten Quartal bieten wir eine Schulung zum neuen Abrechnungssystem an. Die Teilnahme ist für die Buchhaltung verpflichtend, für andere Abteilungen freiwillig. Interessierte melden sich bitte bis zum fünfzehnten Dezember an.",
+      "questions": [
+        {
+          "prompt": "Für wen ist die Schulung verpflichtend?",
+          "choices": [
+            "Für die Buchhaltung.",
+            "Für alle Abteilungen.",
+            "Nur für neue Mitarbeiter."
+          ],
+          "correct": 0,
+          "explain": "Verpflichtend bedeutet hier: Die Buchhaltung muss teilnehmen."
+        },
+        {
+          "prompt": "Bis wann ist die Anmeldung möglich?",
+          "choices": [
+            "Bis zum 15. Dezember.",
+            "Bis zum Ende des nächsten Quartals.",
+            "Bis morgen."
+          ],
+          "correct": 0,
+          "explain": "Als Frist wird der fünfzehnte Dezember genannt."
+        }
+      ]
+    },
+    {
+      "title": "Kundenreklamation",
+      "audio": "Frau Neumann, vielen Dank für Ihren Hinweis. Wir haben festgestellt, dass zwei Artikel bei der Verpackung vertauscht wurden. Die richtige Ware schicken wir Ihnen morgen zu. Die falschen Artikel können Sie kostenlos zurücksenden. Eine Rückerstattung ist daher nicht vorgesehen.",
+      "questions": [
+        {
+          "prompt": "Was ist passiert?",
+          "choices": [
+            "Zwei Artikel wurden vertauscht.",
+            "Die Ware wurde beschädigt.",
+            "Die Rechnung fehlt."
+          ],
+          "correct": 0,
+          "explain": "Der Fehler ist beim Verpacken entstanden."
+        },
+        {
+          "prompt": "Welche Lösung wird angeboten?",
+          "choices": [
+            "Die richtige Ware wird zugeschickt.",
+            "Der Kaufpreis wird erstattet.",
+            "Die Kundin muss neu bestellen."
+          ],
+          "correct": 0,
+          "explain": "Es wird Ersatz geliefert, keine Rückerstattung angeboten."
+        }
+      ]
+    },
+    {
+      "title": "Betriebsausflug",
+      "audio": "Der Betriebsausflug findet dieses Jahr am Samstag statt. Die Firma übernimmt die Fahrt und den Eintritt. Das Mittagessen müssen die Teilnehmer selbst bezahlen. Wer nicht teilnehmen möchte, muss sich nicht abmelden, da die Veranstaltung freiwillig ist.",
+      "questions": [
+        {
+          "prompt": "Was müssen Teilnehmer selbst bezahlen?",
+          "choices": [
+            "Das Mittagessen.",
+            "Den Eintritt.",
+            "Die Fahrt."
+          ],
+          "correct": 0,
+          "explain": "Fahrt und Eintritt werden von der Firma bezahlt."
+        },
+        {
+          "prompt": "Ist die Teilnahme Pflicht?",
+          "choices": [
+            "Nein, sie ist freiwillig.",
+            "Ja, für alle.",
+            "Nur für Teilzeitkräfte."
+          ],
+          "correct": 0,
+          "explain": "Freiwillig bedeutet, dass niemand teilnehmen muss."
+        }
+      ]
+    },
+    {
+      "title": "Urlaubsantrag",
+      "audio": "Herr Klein, Ihr Urlaubsantrag für die erste Augustwoche wurde genehmigt. Die zweite Woche können wir wegen Personalmangels leider nicht freigeben. Alternativ könnten Sie Ende September Urlaub nehmen. Geben Sie uns bitte bis Freitag Bescheid.",
+      "questions": [
+        {
+          "prompt": "Welcher Urlaub ist genehmigt?",
+          "choices": [
+            "Die erste Augustwoche.",
+            "Die zweite Augustwoche.",
+            "Der ganze August."
+          ],
+          "correct": 0,
+          "explain": "Nur die erste Woche ist bereits genehmigt."
+        },
+        {
+          "prompt": "Welche Alternative gibt es?",
+          "choices": [
+            "Urlaub Ende September.",
+            "Urlaub Anfang Juli.",
+            "Eine zusätzliche Schicht im August."
+          ],
+          "correct": 0,
+          "explain": "Ende September wird als Alternative angeboten."
+        }
+      ]
+    },
+    {
+      "title": "Erreichbarkeit",
+      "audio": "Sie sind mit dem Kundendienst der Firma Weber verbunden. Wegen einer internen Besprechung sind wir heute erst ab elf Uhr telefonisch erreichbar. In dringenden Fällen können Sie uns eine E-Mail schicken. Unser Onlineformular steht Ihnen unverändert zur Verfügung.",
+      "questions": [
+        {
+          "prompt": "Ab wann ist der Kundendienst telefonisch erreichbar?",
+          "choices": [
+            "Ab elf Uhr.",
+            "Ab neun Uhr.",
+            "Erst morgen."
+          ],
+          "correct": 0,
+          "explain": "Die telefonische Erreichbarkeit beginnt heute erst um elf."
+        },
+        {
+          "prompt": "Was kann man bei dringenden Anliegen tun?",
+          "choices": [
+            "Eine E-Mail schicken.",
+            "Vor Ort warten.",
+            "Eine neue Nummer wählen."
+          ],
+          "correct": 0,
+          "explain": "Eine E-Mail ist für dringende Fälle möglich."
+        }
+      ]
+    },
+    {
+      "title": "Neue Fachkräfte",
+      "audio": "Die Geschäftsleitung hat entschieden, zwei zusätzliche Fachkräfte für die Produktion einzustellen. Die Stellen werden zunächst intern ausgeschrieben. Externe Bewerbungen sind erst möglich, wenn sich bis Ende des Monats keine geeigneten internen Bewerber finden.",
+      "questions": [
+        {
+          "prompt": "Für welchen Bereich werden Fachkräfte gesucht?",
+          "choices": [
+            "Für die Produktion.",
+            "Für den Vertrieb.",
+            "Für die Buchhaltung."
+          ],
+          "correct": 0,
+          "explain": "Die zusätzlichen Fachkräfte sind für die Produktion vorgesehen."
+        },
+        {
+          "prompt": "Wann können sich externe Personen bewerben?",
+          "choices": [
+            "Falls sich bis Monatsende intern niemand Geeignetes findet.",
+            "Sofort.",
+            "Erst nach einem Jahr."
+          ],
+          "correct": 0,
+          "explain": "Die externe Ausschreibung hängt vom Ergebnis der internen Suche ab."
+        }
+      ]
+    },
+    {
+      "title": "Kantine",
+      "audio": "Ab Januar wird der bisherige Essenszuschuss nicht abgeschafft, sondern von zwei auf drei Euro erhöht. Die Öffnungszeiten der Kantine bleiben gleich. Allerdings müssen die Beschäftigten ihre Mitarbeiterkarte ab Januar auch beim Bezahlen vorzeigen.",
+      "questions": [
+        {
+          "prompt": "Was ändert sich beim Essenszuschuss?",
+          "choices": [
+            "Er wird erhöht.",
+            "Er wird abgeschafft.",
+            "Er bleibt bei zwei Euro."
+          ],
+          "correct": 0,
+          "explain": "Der Zuschuss steigt auf drei Euro."
+        },
+        {
+          "prompt": "Was ist ab Januar erforderlich?",
+          "choices": [
+            "Die Mitarbeiterkarte beim Bezahlen vorzeigen.",
+            "Mittags früher kommen.",
+            "Das Essen vorbestellen."
+          ],
+          "correct": 0,
+          "explain": "Die Karte muss beim Bezahlen gezeigt werden."
+        }
+      ]
+    },
+    {
+      "title": "Sicherheitsunterweisung",
+      "audio": "Wegen eines defekten Notausgangs findet die Sicherheitsunterweisung nicht im Lager, sondern im Raum drei statt. Der Termin am Mittwoch um vierzehn Uhr bleibt bestehen. Wer an diesem Tag frei hat, erhält einen Ersatztermin in der nächsten Woche.",
+      "questions": [
+        {
+          "prompt": "Was hat sich geändert?",
+          "choices": [
+            "Der Raum.",
+            "Die Uhrzeit.",
+            "Der Wochentag."
+          ],
+          "correct": 0,
+          "explain": "Die Unterweisung findet in Raum drei statt."
+        },
+        {
+          "prompt": "Wer erhält einen Ersatztermin?",
+          "choices": [
+            "Beschäftigte, die am Mittwoch frei haben.",
+            "Alle Beschäftigten im Lager.",
+            "Nur Führungskräfte."
+          ],
+          "correct": 0,
+          "explain": "Wer am Mittwoch frei hat, bekommt einen Ersatztermin."
+        }
+      ]
+    },
+    {
+      "title": "Rechnung",
+      "audio": "Guten Tag, Herr Roth. Ihre Rechnung wurde versehentlich zweimal erstellt. Bitte überweisen Sie vorerst nichts. Wir schicken Ihnen bis morgen eine korrigierte Rechnung. Falls Sie bereits gezahlt haben, erstatten wir den zu viel gezahlten Betrag.",
+      "questions": [
+        {
+          "prompt": "Was soll Herr Roth zunächst tun?",
+          "choices": [
+            "Nichts überweisen.",
+            "Beide Rechnungen bezahlen.",
+            "Die Rechnung persönlich abholen."
+          ],
+          "correct": 0,
+          "explain": "Er soll auf die korrigierte Rechnung warten."
+        },
+        {
+          "prompt": "Was passiert bei einer zu hohen Zahlung?",
+          "choices": [
+            "Der zu viel gezahlte Betrag wird erstattet.",
+            "Das Geld wird behalten.",
+            "Der Kunde erhält einen Gutschein."
+          ],
+          "correct": 0,
+          "explain": "Die Rückerstattung wird ausdrücklich zugesagt."
+        }
+      ]
+    },
+    {
+      "title": "Besprechung",
+      "audio": "Unsere Teamsitzung am Montag fällt nicht aus. Sie wird lediglich auf den Nachmittag verschoben, da der Raum vormittags belegt ist. Bitte bringen Sie Ihre Vorschläge zur Verbesserung der Arbeitsabläufe mit. Das Protokoll verschicken wir am Dienstag.",
+      "questions": [
+        {
+          "prompt": "Was passiert mit der Teamsitzung?",
+          "choices": [
+            "Sie findet am Montagnachmittag statt.",
+            "Sie fällt aus.",
+            "Sie findet am Dienstag statt."
+          ],
+          "correct": 0,
+          "explain": "Die Sitzung wird nur zeitlich verschoben."
+        },
+        {
+          "prompt": "Was sollen die Teilnehmer mitbringen?",
+          "choices": [
+            "Vorschläge zur Verbesserung der Abläufe.",
+            "Das fertige Protokoll.",
+            "Neue Arbeitskleidung."
+          ],
+          "correct": 0,
+          "explain": "Vorschläge sind mitzubringen, das Protokoll kommt später."
+        }
+      ]
+    },
+    {
+      "title": "Homeoffice",
+      "audio": "Die neue Homeoffice-Regelung erlaubt zwei Tage pro Woche zu Hause. Voraussetzung ist, dass die Aufgaben auch von dort erledigt werden können. Die Tage müssen jeweils mit der Teamleitung abgestimmt werden. Eine feste Verteilung auf Montag und Freitag gibt es nicht.",
+      "questions": [
+        {
+          "prompt": "Wie viele Homeoffice-Tage sind möglich?",
+          "choices": [
+            "Zwei pro Woche.",
+            "Zwei pro Monat.",
+            "Fünf pro Woche."
+          ],
+          "correct": 0,
+          "explain": "Die Regelung erlaubt zwei Tage pro Woche."
+        },
+        {
+          "prompt": "Wie werden die Tage festgelegt?",
+          "choices": [
+            "In Absprache mit der Teamleitung.",
+            "Automatisch am Montag und Freitag.",
+            "Durch die Personalabteilung allein."
+          ],
+          "correct": 0,
+          "explain": "Abstimmen bedeutet hier, die Tage gemeinsam zu vereinbaren."
+        }
+      ]
+    },
+    {
+      "title": "Arbeitskleidung",
+      "audio": "Die neue Arbeitskleidung ist ab Donnerstag im Lager erhältlich. Bitte geben Sie Ihre alte Jacke zurück, bevor Sie eine neue erhalten. Die Sicherheitsschuhe werden erst nächste Woche geliefert. Ihre bisherigen Schuhe können Sie bis dahin weiter benutzen.",
+      "questions": [
+        {
+          "prompt": "Was muss vor Erhalt einer neuen Jacke passieren?",
+          "choices": [
+            "Die alte Jacke zurückgeben.",
+            "Die Sicherheitsschuhe abholen.",
+            "Eine Rechnung bezahlen."
+          ],
+          "correct": 0,
+          "explain": "Die Rückgabe der alten Jacke ist Voraussetzung."
+        },
+        {
+          "prompt": "Wann kommen die Sicherheitsschuhe?",
+          "choices": [
+            "Nächste Woche.",
+            "Am Donnerstag.",
+            "Heute."
+          ],
+          "correct": 0,
+          "explain": "Die Schuhe werden später als die Jacken geliefert."
+        }
+      ]
+    },
+    {
+      "title": "Probezeit",
+      "audio": "Frau Sommer, wir sind mit Ihrer bisherigen Arbeit sehr zufrieden. Ihre Probezeit endet am kommenden Freitag. Ein abschließendes Gespräch findet bereits am Mittwoch statt. Sie müssen dafür keine Unterlagen vorbereiten; wir möchten vor allem Ihre Erfahrungen besprechen.",
+      "questions": [
+        {
+          "prompt": "Wann findet das Gespräch statt?",
+          "choices": [
+            "Am Mittwoch.",
+            "Am Freitag.",
+            "Nächste Woche Montag."
+          ],
+          "correct": 0,
+          "explain": "Das Gespräch findet vor dem Ende der Probezeit statt."
+        },
+        {
+          "prompt": "Was soll Frau Sommer vorbereiten?",
+          "choices": [
+            "Keine Unterlagen.",
+            "Einen schriftlichen Bericht.",
+            "Eine neue Bewerbung."
+          ],
+          "correct": 0,
+          "explain": "Es sind keine Unterlagen erforderlich."
+        }
+      ]
+    },
+    {
+      "title": "Maschinenwartung",
+      "audio": "Die Maschine vier wird morgen von acht bis zwölf Uhr gewartet. Die Produktion wird in dieser Zeit auf Maschine zwei verlagert. Mitarbeiter der Frühschicht beginnen wie gewohnt. Lediglich die Einweisung findet direkt an Maschine zwei statt.",
+      "questions": [
+        {
+          "prompt": "Wo wird während der Wartung produziert?",
+          "choices": [
+            "An Maschine zwei.",
+            "An Maschine vier.",
+            "Die Produktion wird eingestellt."
+          ],
+          "correct": 0,
+          "explain": "Verlagern bedeutet hier, die Produktion an einen anderen Ort zu verschieben."
+        },
+        {
+          "prompt": "Was ändert sich für die Frühschicht?",
+          "choices": [
+            "Der Ort der Einweisung.",
+            "Der Arbeitsbeginn.",
+            "Die Schichtdauer."
+          ],
+          "correct": 0,
+          "explain": "Der Arbeitsbeginn bleibt gleich, nur die Einweisung findet woanders statt."
+        }
+      ]
+    },
+    {
+      "title": "Telefonnotiz",
+      "audio": "Herr Meier hat angerufen, weil er einen Termin vereinbaren möchte. Er kann weder am Montag noch am Dienstag. Mittwochvormittag wäre für ihn ideal. Bitte rufen Sie ihn zurück, sobald Sie den Kalender geprüft haben.",
+      "questions": [
+        {
+          "prompt": "Wann kann Herr Meier am besten?",
+          "choices": [
+            "Mittwochvormittag.",
+            "Montagvormittag.",
+            "Dienstagnachmittag."
+          ],
+          "correct": 0,
+          "explain": "Weder Montag noch Dienstag sind möglich."
+        },
+        {
+          "prompt": "Was soll der Empfänger tun?",
+          "choices": [
+            "Den Kalender prüfen und zurückrufen.",
+            "Den Termin ohne Rücksprache absagen.",
+            "Eine E-Mail an alle schicken."
+          ],
+          "correct": 0,
+          "explain": "Der Rückruf soll nach der Kalenderprüfung erfolgen."
+        }
+      ]
+    },
+    {
+      "title": "Öffnungszeiten",
+      "audio": "Ab nächster Woche schließt unsere Filiale samstags bereits um vierzehn Uhr. Unter der Woche bleiben die Öffnungszeiten unverändert. Beschäftigte, die bisher samstags bis sechzehn Uhr gearbeitet haben, können die fehlenden Stunden unter der Woche ausgleichen.",
+      "questions": [
+        {
+          "prompt": "Wann schließt die Filiale samstags?",
+          "choices": [
+            "Um 14 Uhr.",
+            "Um 16 Uhr.",
+            "Um 12 Uhr."
+          ],
+          "correct": 0,
+          "explain": "Die Filiale schließt samstags zwei Stunden früher."
+        },
+        {
+          "prompt": "Wie werden fehlende Arbeitsstunden ausgeglichen?",
+          "choices": [
+            "Unter der Woche.",
+            "Durch Urlaubstage.",
+            "Gar nicht."
+          ],
+          "correct": 0,
+          "explain": "Die Beschäftigten können die Stunden werktags nachholen."
+        }
+      ]
+    },
+    {
+      "title": "IT-Störung",
+      "audio": "Wegen einer technischen Störung ist das interne Bestellsystem momentan nicht verfügbar. Bis zur Behebung sollen Sie Bestellungen in der vorbereiteten Tabelle erfassen. Bitte versenden Sie diese Tabelle nicht per E-Mail, sondern speichern Sie sie im gemeinsamen Ordner.",
+      "questions": [
+        {
+          "prompt": "Wie sollen Bestellungen erfasst werden?",
+          "choices": [
+            "In einer vorbereiteten Tabelle.",
+            "Auf dem Handy.",
+            "Im defekten System."
+          ],
+          "correct": 0,
+          "explain": "Die Tabelle dient als vorläufige Lösung."
+        },
+        {
+          "prompt": "Wo soll die Tabelle gespeichert werden?",
+          "choices": [
+            "Im gemeinsamen Ordner.",
+            "Im E-Mail-Postfach.",
+            "Auf einem privaten Gerät."
+          ],
+          "correct": 0,
+          "explain": "Sie soll gespeichert und nicht per E-Mail verschickt werden."
+        }
+      ]
+    },
+    {
+      "title": "Veranstaltung",
+      "audio": "Die Informationsveranstaltung für neue Auszubildende findet am Donnerstag statt. Obwohl die Teilnahme empfohlen wird, ist sie nicht verpflichtend. Wer Fragen zur Ausbildungsvergütung hat, kann sich anschließend an die Personalabteilung wenden.",
+      "questions": [
+        {
+          "prompt": "Wie ist die Teilnahme geregelt?",
+          "choices": [
+            "Sie wird empfohlen, ist aber freiwillig.",
+            "Sie ist verpflichtend.",
+            "Sie ist nur für Vorgesetzte erlaubt."
+          ],
+          "correct": 0,
+          "explain": "Nicht verpflichtend bedeutet freiwillig."
+        },
+        {
+          "prompt": "Wer beantwortet Fragen zur Vergütung?",
+          "choices": [
+            "Die Personalabteilung.",
+            "Die Kantine.",
+            "Der Sicherheitsdienst."
+          ],
+          "correct": 0,
+          "explain": "Die Personalabteilung steht anschließend zur Verfügung."
+        }
+      ]
+    },
+    {
+      "title": "Abholung",
+      "audio": "Ihre Bestellung liegt seit heute zur Abholung bereit. Bitte bringen Sie einen Ausweis und die Bestellnummer mit. Die Ware wird fünf Werktage für Sie reserviert. Sollte Ihnen die Abholung in dieser Zeit nicht möglich sein, melden Sie sich bitte vorher bei uns.",
+      "questions": [
+        {
+          "prompt": "Was ist zur Abholung erforderlich?",
+          "choices": [
+            "Ausweis und Bestellnummer.",
+            "Nur Bargeld.",
+            "Ein neues Bestellformular."
+          ],
+          "correct": 0,
+          "explain": "Beide Dokumente bzw. Angaben werden verlangt."
+        },
+        {
+          "prompt": "Was gilt bei verspäteter Abholung?",
+          "choices": [
+            "Vorher Kontakt aufnehmen.",
+            "Automatisch weitere fünf Tage warten.",
+            "Die Ware wird kostenlos geliefert."
+          ],
+          "correct": 0,
+          "explain": "Der Kunde soll sich vor Ablauf der Frist melden."
+        }
+      ]
+    },
+    {
+      "title": "Krankmeldung",
+      "audio": "Falls Sie krank werden, informieren Sie bitte vor Schichtbeginn Ihre Teamleitung. Die ärztliche Bescheinigung muss nach unserer betrieblichen Regelung spätestens am dritten Kalendertag vorliegen. Eine Nachricht an einen Kollegen allein reicht nicht aus.",
+      "questions": [
+        {
+          "prompt": "Wen müssen kranke Mitarbeiter informieren?",
+          "choices": [
+            "Die Teamleitung.",
+            "Nur einen Kollegen.",
+            "Den Kunden."
+          ],
+          "correct": 0,
+          "explain": "Die Teamleitung muss vor Schichtbeginn informiert werden."
+        },
+        {
+          "prompt": "Bis wann muss laut dieser Regel die Bescheinigung vorliegen?",
+          "choices": [
+            "Spätestens am dritten Kalendertag.",
+            "Nach einer Woche.",
+            "Erst nach der Rückkehr."
+          ],
+          "correct": 0,
+          "explain": "Die genannte betriebliche Regel nennt den dritten Kalendertag."
+        }
+      ]
+    },
+    {
+      "title": "Schichttausch",
+      "audio": "Ein Schichttausch ist möglich, wenn beide Beschäftigten einverstanden sind und die Teamleitung ihn vorab genehmigt. Eine mündliche Absprache unter Kollegen genügt nicht. Tragen Sie den gewünschten Tausch spätestens zwei Tage vorher im System ein.",
+      "questions": [
+        {
+          "prompt": "Wer muss den Tausch genehmigen?",
+          "choices": [
+            "Die Teamleitung.",
+            "Nur die beteiligten Kollegen.",
+            "Die Kundschaft."
+          ],
+          "correct": 0,
+          "explain": "Die Zustimmung der Teamleitung ist zusätzlich erforderlich."
+        },
+        {
+          "prompt": "Wann muss der Tausch eingetragen werden?",
+          "choices": [
+            "Spätestens zwei Tage vorher.",
+            "Am Ende der Schicht.",
+            "Eine Woche danach."
+          ],
+          "correct": 0,
+          "explain": "Die Eintragung muss vor dem Tausch erfolgen."
+        }
+      ]
+    },
+    {
+      "title": "Fortbildungskosten",
+      "audio": "Die Firma bezuschusst eine berufliche Weiterbildung mit bis zu vierhundert Euro. Fahrtkosten sind darin nicht enthalten. Reichen Sie zunächst das Kursangebot ein. Erst nach schriftlicher Zusage sollten Sie die Weiterbildung verbindlich buchen.",
+      "questions": [
+        {
+          "prompt": "Welche Kosten sind nicht im Zuschuss enthalten?",
+          "choices": [
+            "Fahrtkosten.",
+            "Kursgebühren.",
+            "Alle Weiterbildungskosten."
+          ],
+          "correct": 0,
+          "explain": "Fahrtkosten werden ausdrücklich ausgenommen."
+        },
+        {
+          "prompt": "Wann soll der Kurs verbindlich gebucht werden?",
+          "choices": [
+            "Nach schriftlicher Zusage.",
+            "Vor dem Antrag.",
+            "Sofort nach dem Lesen des Angebots."
+          ],
+          "correct": 0,
+          "explain": "Die schriftliche Zusage soll abgewartet werden."
+        }
+      ]
+    },
+    {
+      "title": "Quartalsbericht",
+      "audio": "Im letzten Quartal ist die Zahl der Kundenbeschwerden gesunken, obwohl wir mehr Bestellungen bearbeitet haben. Besonders häufig wurden die kurzen Lieferzeiten gelobt. Im nächsten Quartal wollen wir zusätzlich die telefonische Erreichbarkeit verbessern.",
+      "questions": [
+        {
+          "prompt": "Wie hat sich die Zahl der Beschwerden entwickelt?",
+          "choices": [
+            "Sie ist gesunken.",
+            "Sie ist gestiegen.",
+            "Sie blieb unverändert."
+          ],
+          "correct": 0,
+          "explain": "Trotz mehr Bestellungen gab es weniger Beschwerden."
+        },
+        {
+          "prompt": "Was soll als Nächstes verbessert werden?",
+          "choices": [
+            "Die telefonische Erreichbarkeit.",
+            "Die Verpackungsgröße.",
+            "Die Kantinenöffnungszeiten."
+          ],
+          "correct": 0,
+          "explain": "Das Ziel für das nächste Quartal ist bessere Erreichbarkeit."
+        }
+      ]
+    }
+  ],
+  "sprachbausteine": [
+    {
+      "title": "Entschuldigung",
+      "questions": [
+        {
+          "prompt": "Wir möchten uns ___ die entstandenen Unannehmlichkeiten entschuldigen.",
+          "choices": [
+            "für",
+            "über",
+            "mit"
+          ],
+          "correct": 0,
+          "explain": "sich für etwas entschuldigen: für + Akkusativ."
+        },
+        {
+          "prompt": "Wir bedauern sehr, ___ Sie so lange warten mussten.",
+          "choices": [
+            "dass",
+            "denn",
+            "damit"
+          ],
+          "correct": 0,
+          "explain": "dass leitet einen Nebensatz ein; das Verb steht am Ende."
+        }
+      ]
+    },
+    {
+      "title": "Lieferverzögerung",
+      "questions": [
+        {
+          "prompt": "___ eines technischen Defekts konnte die Ware nicht geliefert werden.",
+          "choices": [
+            "Aufgrund",
+            "Trotzdem",
+            "Deshalb"
+          ],
+          "correct": 0,
+          "explain": "Aufgrund + Genitiv: aufgrund eines Defekts."
+        },
+        {
+          "prompt": "Wir werden die Ware so schnell wie möglich ___ .",
+          "choices": [
+            "nachliefern",
+            "nachgeliefert",
+            "nachzuliefern"
+          ],
+          "correct": 0,
+          "explain": "werden + Infinitiv: wir werden nachliefern."
+        }
+      ]
+    },
+    {
+      "title": "Antrag",
+      "questions": [
+        {
+          "prompt": "Der Antrag muss zunächst von der Geschäftsleitung genehmigt ___ .",
+          "choices": [
+            "werden",
+            "wird",
+            "worden"
+          ],
+          "correct": 0,
+          "explain": "Modalverb + Passiv: muss + Partizip II + werden."
+        },
+        {
+          "prompt": "Bitte teilen Sie uns mit, ___ Sie die Unterlagen erhalten haben.",
+          "choices": [
+            "ob",
+            "denn",
+            "als"
+          ],
+          "correct": 0,
+          "explain": "ob leitet eine indirekte Ja-Nein-Frage ein."
+        }
+      ]
+    },
+    {
+      "title": "Arbeitszeiten",
+      "questions": [
+        {
+          "prompt": "Ein großer Vorteil besteht ___ , dass die Mitarbeiter flexibler arbeiten können.",
+          "choices": [
+            "darin",
+            "damit",
+            "davon"
+          ],
+          "correct": 0,
+          "explain": "Die feste Verbindung lautet: bestehen in etwas / darin bestehen, dass …"
+        },
+        {
+          "prompt": "Allerdings sollte man auch ___ , dass nicht alle Mitarbeiter damit einverstanden sind.",
+          "choices": [
+            "berücksichtigen",
+            "berücksichtigt",
+            "zu berücksichtigen"
+          ],
+          "correct": 0,
+          "explain": "Nach dem Modalverb sollte folgt der Infinitiv ohne zu."
+        }
+      ]
+    },
+    {
+      "title": "Kundenservice",
+      "questions": [
+        {
+          "prompt": "Für weitere Fragen stehen wir Ihnen gerne ___ Verfügung.",
+          "choices": [
+            "zur",
+            "zu",
+            "in"
+          ],
+          "correct": 0,
+          "explain": "Die feste Wendung lautet: jemandem zur Verfügung stehen."
+        },
+        {
+          "prompt": "Wir bitten Sie ___ Ihr Verständnis.",
+          "choices": [
+            "um",
+            "für",
+            "auf"
+          ],
+          "correct": 0,
+          "explain": "jemanden um etwas bitten: um + Akkusativ."
+        }
+      ]
+    },
+    {
+      "title": "Weiterbildung",
+      "questions": [
+        {
+          "prompt": "Die Teilnahme an der Schulung ist für alle Beschäftigten ___ .",
+          "choices": [
+            "verpflichtend",
+            "verpflichtet",
+            "Verpflichtung"
+          ],
+          "correct": 0,
+          "explain": "Nach sein steht hier das prädikative Adjektiv verpflichtend."
+        },
+        {
+          "prompt": "Die Mitarbeiter haben die Möglichkeit, sich beruflich ___ .",
+          "choices": [
+            "weiterzubilden",
+            "weiterbilden",
+            "zu weiterbilden"
+          ],
+          "correct": 0,
+          "explain": "Bei trennbaren Verben steht zu zwischen Vorsilbe und Stamm."
+        }
+      ]
+    },
+    {
+      "title": "Besprechung",
+      "questions": [
+        {
+          "prompt": "___ der Raum bereits belegt ist, verschieben wir die Besprechung.",
+          "choices": [
+            "Da",
+            "Denn",
+            "Deshalb"
+          ],
+          "correct": 0,
+          "explain": "Da leitet einen kausalen Nebensatz ein: … belegt ist."
+        },
+        {
+          "prompt": "Bitte geben Sie uns bis Freitag ___ .",
+          "choices": [
+            "Bescheid",
+            "Bericht",
+            "Antrag"
+          ],
+          "correct": 0,
+          "explain": "Die feste Verbindung lautet: jemandem Bescheid geben."
+        }
+      ]
+    },
+    {
+      "title": "Rechnung",
+      "questions": [
+        {
+          "prompt": "Wir haben Ihnen versehentlich ___ falsche Rechnung zugesandt.",
+          "choices": [
+            "eine",
+            "einer",
+            "eines"
+          ],
+          "correct": 0,
+          "explain": "die Rechnung: Femininum, Akkusativ Singular → eine falsche Rechnung."
+        },
+        {
+          "prompt": "Den zu viel gezahlten Betrag werden wir Ihnen ___ .",
+          "choices": [
+            "erstatten",
+            "erstattet",
+            "Erstattung"
+          ],
+          "correct": 0,
+          "explain": "Futur I: werden + Infinitiv erstatten."
+        }
+      ]
+    },
+    {
+      "title": "Homeoffice",
+      "questions": [
+        {
+          "prompt": "Homeoffice ist möglich, ___ die Aufgaben auch zu Hause erledigt werden können.",
+          "choices": [
+            "sofern",
+            "trotzdem",
+            "denn"
+          ],
+          "correct": 0,
+          "explain": "sofern drückt eine Bedingung aus und leitet einen Nebensatz ein."
+        },
+        {
+          "prompt": "Die Homeoffice-Tage müssen mit der Teamleitung ___ werden.",
+          "choices": [
+            "abgestimmt",
+            "abstimmen",
+            "abstimmend"
+          ],
+          "correct": 0,
+          "explain": "Passiv mit Modalverb: müssen + abgestimmt + werden."
+        }
+      ]
+    },
+    {
+      "title": "Kantine",
+      "questions": [
+        {
+          "prompt": "Der Zuschuss wird erhöht, ___ die Essenspreise gestiegen sind.",
+          "choices": [
+            "weil",
+            "deshalb",
+            "trotz"
+          ],
+          "correct": 0,
+          "explain": "weil begründet im Nebensatz; das finite Verb steht am Ende."
+        },
+        {
+          "prompt": "Die Öffnungszeiten bleiben ___ .",
+          "choices": [
+            "unverändert",
+            "unveränderten",
+            "Unveränderung"
+          ],
+          "correct": 0,
+          "explain": "Nach bleiben steht hier ein prädikatives Adjektiv ohne Endung."
+        }
+      ]
+    },
+    {
+      "title": "Fachkräfte",
+      "questions": [
+        {
+          "prompt": "Die Firma sucht dringend ___ Fachkräfte.",
+          "choices": [
+            "qualifizierte",
+            "qualifizierten",
+            "qualifiziertes"
+          ],
+          "correct": 0,
+          "explain": "Plural ohne Artikel im Akkusativ: qualifizierte Fachkräfte."
+        },
+        {
+          "prompt": "Wir möchten zwei neue Mitarbeiter ___ .",
+          "choices": [
+            "einstellen",
+            "eingestellt",
+            "einzustellen"
+          ],
+          "correct": 0,
+          "explain": "Nach möchten steht der Infinitiv ohne zu."
+        }
+      ]
+    },
+    {
+      "title": "Sicherheit",
+      "questions": [
+        {
+          "prompt": "Es ist besonders wichtig, die Sicherheitsvorschriften ___ .",
+          "choices": [
+            "einzuhalten",
+            "einhalten",
+            "zu einhalten"
+          ],
+          "correct": 0,
+          "explain": "einhalten ist trennbar: einzuhalten."
+        },
+        {
+          "prompt": "Die Mitarbeiter wurden ___ die neuen Vorschriften informiert.",
+          "choices": [
+            "über",
+            "mit",
+            "an"
+          ],
+          "correct": 0,
+          "explain": "jemanden über etwas informieren: über + Akkusativ."
+        }
+      ]
+    },
+    {
+      "title": "Betriebsausflug",
+      "questions": [
+        {
+          "prompt": "Die Fahrtkosten werden ___ der Firma übernommen.",
+          "choices": [
+            "von",
+            "mit",
+            "zu"
+          ],
+          "correct": 0,
+          "explain": "Passiv: von + Dativ benennt den Handelnden."
+        },
+        {
+          "prompt": "Die Teilnahme ist freiwillig; ___ muss niemand mitfahren.",
+          "choices": [
+            "daher",
+            "obwohl",
+            "weil"
+          ],
+          "correct": 0,
+          "explain": "daher verbindet Hauptsätze; das Verb muss direkt danach stehen."
+        }
+      ]
+    },
+    {
+      "title": "Terminvereinbarung",
+      "questions": [
+        {
+          "prompt": "Wäre es möglich, den Termin ___ nächste Woche zu verschieben?",
+          "choices": [
+            "auf",
+            "von",
+            "bei"
+          ],
+          "correct": 0,
+          "explain": "einen Termin auf einen späteren Zeitpunkt verschieben."
+        },
+        {
+          "prompt": "Ich wäre Ihnen dankbar, wenn Sie mir den Termin bestätigen ___ .",
+          "choices": [
+            "könnten",
+            "können Sie",
+            "könntest du"
+          ],
+          "correct": 0,
+          "explain": "Höflicher Konjunktiv II im wenn-Nebensatz: bestätigen könnten."
+        }
+      ]
+    },
+    {
+      "title": "Problemvermeidung",
+      "questions": [
+        {
+          "prompt": "___ sich dieser Fehler nicht wiederholt, werden wir den Ablauf überprüfen.",
+          "choices": [
+            "Damit",
+            "Denn",
+            "Deshalb"
+          ],
+          "correct": 0,
+          "explain": "damit leitet einen finalen Nebensatz ein."
+        },
+        {
+          "prompt": "Wir werden alles tun, um unsere Qualität ___ .",
+          "choices": [
+            "zu verbessern",
+            "verbessern",
+            "verbessert"
+          ],
+          "correct": 0,
+          "explain": "um … zu + Infinitiv drückt ein Ziel aus."
+        }
+      ]
+    },
+    {
+      "title": "Vorschlag im Forum",
+      "questions": [
+        {
+          "prompt": "Meiner Meinung ___ ist diese Maßnahme sinnvoll.",
+          "choices": [
+            "nach",
+            "von",
+            "über"
+          ],
+          "correct": 0,
+          "explain": "Feste Wendung: meiner Meinung nach."
+        },
+        {
+          "prompt": "Ich würde vorschlagen, dass zunächst eine Umfrage durchgeführt ___ .",
+          "choices": [
+            "wird",
+            "werden",
+            "worden"
+          ],
+          "correct": 0,
+          "explain": "Passiv Präsens im dass-Nebensatz: durchgeführt wird."
+        }
+      ]
+    },
+    {
+      "title": "Gegensatz",
+      "questions": [
+        {
+          "prompt": "___ die Einführung teuer ist, halte ich sie für sinnvoll.",
+          "choices": [
+            "Obwohl",
+            "Trotzdem",
+            "Deshalb"
+          ],
+          "correct": 0,
+          "explain": "obwohl leitet einen konzessiven Nebensatz ein."
+        },
+        {
+          "prompt": "Die Maßnahme ist teuer. ___ bietet sie langfristig Vorteile.",
+          "choices": [
+            "Dennoch",
+            "Obwohl",
+            "Weil"
+          ],
+          "correct": 0,
+          "explain": "dennoch leitet einen Hauptsatz mit Verb an Position zwei ein."
+        }
+      ]
+    },
+    {
+      "title": "Personalabteilung",
+      "questions": [
+        {
+          "prompt": "Bei Fragen bin ich telefonisch ___ .",
+          "choices": [
+            "erreichbar",
+            "erreichen",
+            "erreichbaren"
+          ],
+          "correct": 0,
+          "explain": "Das Adjektiv erreichbar steht prädikativ ohne Endung."
+        },
+        {
+          "prompt": "Bitte senden Sie uns die fehlenden Unterlagen ___ Ende des Monats.",
+          "choices": [
+            "bis",
+            "seit",
+            "aus"
+          ],
+          "correct": 0,
+          "explain": "bis Ende des Monats bezeichnet eine Frist."
+        }
+      ]
+    },
+    {
+      "title": "Lager",
+      "questions": [
+        {
+          "prompt": "Die beschädigte Ware wurde bereits ___ .",
+          "choices": [
+            "zurückgeschickt",
+            "zurückschicken",
+            "zurückzuschicken"
+          ],
+          "correct": 0,
+          "explain": "Passiv Präteritum: wurde + Partizip II."
+        },
+        {
+          "prompt": "Bitte achten Sie darauf, ___ alle Pakete korrekt beschriftet sind.",
+          "choices": [
+            "dass",
+            "denn",
+            "deshalb"
+          ],
+          "correct": 0,
+          "explain": "darauf achten, dass … ist eine feste Konstruktion."
+        }
+      ]
+    },
+    {
+      "title": "Bericht",
+      "questions": [
+        {
+          "prompt": "Im letzten Quartal ist die Zahl der Beschwerden deutlich ___ .",
+          "choices": [
+            "gesunken",
+            "sinken",
+            "gesenkt"
+          ],
+          "correct": 0,
+          "explain": "sinken bildet das Perfekt mit sein: ist gesunken."
+        },
+        {
+          "prompt": "Darüber hinaus ___ wir die telefonische Erreichbarkeit verbessern.",
+          "choices": [
+            "möchten",
+            "möchten wir",
+            "wir möchten"
+          ],
+          "correct": 0,
+          "explain": "Darüber hinaus besetzt Position eins; danach folgt das finite Verb."
+        }
+      ]
+    },
+    {
+      "title": "Arbeitsvertrag",
+      "questions": [
+        {
+          "prompt": "Die Regelung gilt sowohl für Vollzeitkräfte ___ auch für Teilzeitkräfte.",
+          "choices": [
+            "als",
+            "wie",
+            "und"
+          ],
+          "correct": 0,
+          "explain": "Der zweiteilige Konnektor lautet sowohl … als auch."
+        },
+        {
+          "prompt": "Die Beschäftigten müssen über ___ Änderung informiert werden.",
+          "choices": [
+            "die",
+            "der",
+            "den"
+          ],
+          "correct": 0,
+          "explain": "über + Akkusativ: die Änderung."
+        }
+      ]
+    },
+    {
+      "title": "IT-Abteilung",
+      "questions": [
+        {
+          "prompt": "Das neue System soll dazu beitragen, die Arbeitsabläufe ___ .",
+          "choices": [
+            "zu vereinfachen",
+            "vereinfachen",
+            "vereinfacht"
+          ],
+          "correct": 0,
+          "explain": "dazu beitragen, etwas zu tun: zu + Infinitiv."
+        },
+        {
+          "prompt": "___ der Umstellung kann es vorübergehend zu Störungen kommen.",
+          "choices": [
+            "Während",
+            "Seitdem",
+            "Sobald"
+          ],
+          "correct": 0,
+          "explain": "während als Präposition kann den Genitiv regieren."
+        }
+      ]
+    },
+    {
+      "title": "Angebot",
+      "questions": [
+        {
+          "prompt": "Wir können Ihnen ___ einen Ersatz ___ eine Rückerstattung anbieten.",
+          "choices": [
+            "entweder / oder",
+            "sowohl / oder",
+            "weder / und"
+          ],
+          "correct": 0,
+          "explain": "entweder … oder verbindet zwei Alternativen."
+        },
+        {
+          "prompt": "Falls Sie mit diesem Angebot nicht einverstanden ___ , melden Sie sich bitte.",
+          "choices": [
+            "sind",
+            "sein",
+            "seid"
+          ],
+          "correct": 0,
+          "explain": "Höflichkeitsform Sie: Sie sind."
+        }
+      ]
+    },
+    {
+      "title": "Teamarbeit",
+      "questions": [
+        {
+          "prompt": "Je besser die Zusammenarbeit funktioniert, ___ schneller können wir Probleme lösen.",
+          "choices": [
+            "desto",
+            "denn",
+            "damit"
+          ],
+          "correct": 0,
+          "explain": "Der zweiteilige Konnektor lautet je … desto."
+        },
+        {
+          "prompt": "Wir sollten gemeinsam nach ___ Lösung suchen.",
+          "choices": [
+            "einer",
+            "eine",
+            "einen"
+          ],
+          "correct": 0,
+          "explain": "nach + Dativ: nach einer Lösung."
+        }
+      ]
+    },
+    {
+      "title": "Abschluss",
+      "questions": [
+        {
+          "prompt": "Zusammenfassend lässt sich sagen, ___ die Vorteile überwiegen.",
+          "choices": [
+            "dass",
+            "obwohl",
+            "denn"
+          ],
+          "correct": 0,
+          "explain": "Die Aussage wird mit einem dass-Nebensatz angeschlossen."
+        },
+        {
+          "prompt": "Wir danken Ihnen ___ Ihre Geduld.",
+          "choices": [
+            "für",
+            "um",
+            "über"
+          ],
+          "correct": 0,
+          "explain": "jemandem für etwas danken: für + Akkusativ."
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,196 @@
+{
+  "families": [
+    {
+      "mode": "forum",
+      "cue": "dass-Nebensatz: finites Verb am Ende",
+      "pattern": "Ein großer Vorteil besteht darin, dass {x}.",
+      "translation_pattern": "Un avantaj important constă în faptul că {x}.",
+      "choices": [
+        {
+          "de": "wir Zeit sparen können",
+          "ro": "putem economisi timp"
+        },
+        {
+          "de": "die Arbeitszeiten flexibler werden",
+          "ro": "programul de lucru devine mai flexibil"
+        },
+        {
+          "de": "die Zusammenarbeit verbessert wird",
+          "ro": "colaborarea este îmbunătățită"
+        },
+        {
+          "de": "die Kosten gesenkt werden können",
+          "ro": "costurile pot fi reduse"
+        }
+      ]
+    },
+    {
+      "mode": "forum",
+      "cue": "Konjunktiv II + dass-Nebensatz",
+      "pattern": "Ich würde vorschlagen, dass {x}.",
+      "translation_pattern": "Aș propune ca {x}.",
+      "choices": [
+        {
+          "de": "wir zunächst eine Umfrage durchführen",
+          "ro": "mai întâi să efectuăm un sondaj"
+        },
+        {
+          "de": "die Geschäftsleitung die Mitarbeiter informiert",
+          "ro": "conducerea să informeze angajații"
+        },
+        {
+          "de": "wir einen gemeinsamen Termin vereinbaren",
+          "ro": "să stabilim o întâlnire comună"
+        },
+        {
+          "de": "die Regelung zunächst getestet wird",
+          "ro": "regulamentul să fie testat mai întâi"
+        }
+      ]
+    },
+    {
+      "mode": "forum",
+      "cue": "Einwand: dass + Verb am Ende",
+      "pattern": "Allerdings sollte man berücksichtigen, dass {x}.",
+      "translation_pattern": "Totuși, ar trebui să luăm în considerare faptul că {x}.",
+      "choices": [
+        {
+          "de": "zusätzliche Kosten entstehen können",
+          "ro": "pot apărea costuri suplimentare"
+        },
+        {
+          "de": "nicht alle Mitarbeiter teilnehmen können",
+          "ro": "nu toți angajații pot participa"
+        },
+        {
+          "de": "die Umsetzung viel Zeit erfordert",
+          "ro": "implementarea necesită mult timp"
+        },
+        {
+          "de": "die Arbeitsbelastung steigen könnte",
+          "ro": "volumul de muncă ar putea crește"
+        }
+      ]
+    },
+    {
+      "mode": "forum",
+      "cue": "zu-Infinitiv: trennbare Verben beachten",
+      "pattern": "Meiner Meinung nach wäre es sinnvoll, {x}.",
+      "translation_pattern": "După părerea mea, ar fi util {x}.",
+      "choices": [
+        {
+          "de": "eine Umfrage durchzuführen",
+          "ro": "să efectuăm un sondaj"
+        },
+        {
+          "de": "die Arbeitszeiten anzupassen",
+          "ro": "să adaptăm programul de lucru"
+        },
+        {
+          "de": "die Mitarbeiter frühzeitig zu informieren",
+          "ro": "să informăm angajații din timp"
+        },
+        {
+          "de": "zusätzliche Fachkräfte einzustellen",
+          "ro": "să angajăm personal calificat suplimentar"
+        }
+      ]
+    },
+    {
+      "mode": "beschwerde",
+      "cue": "sich für + Akkusativ entschuldigen",
+      "pattern": "Wir möchten uns für {x} entschuldigen.",
+      "translation_pattern": "Dorim să ne cerem scuze pentru {x}.",
+      "choices": [
+        {
+          "de": "die verspätete Lieferung",
+          "ro": "livrarea întârziată"
+        },
+        {
+          "de": "den entstandenen Fehler",
+          "ro": "eroarea produsă"
+        },
+        {
+          "de": "das entstandene Missverständnis",
+          "ro": "neînțelegerea produsă"
+        },
+        {
+          "de": "die entstandenen Unannehmlichkeiten",
+          "ro": "inconvenientele create"
+        }
+      ]
+    },
+    {
+      "mode": "beschwerde",
+      "cue": "dass-Nebensatz: Verb am Ende",
+      "pattern": "Wir bedauern sehr, dass {x}.",
+      "translation_pattern": "Regretăm foarte mult că {x}.",
+      "choices": [
+        {
+          "de": "Sie so lange warten mussten",
+          "ro": "a trebuit să așteptați atât de mult"
+        },
+        {
+          "de": "die Lieferung beschädigt angekommen ist",
+          "ro": "livrarea a ajuns deteriorată"
+        },
+        {
+          "de": "Sie eine falsche Rechnung erhalten haben",
+          "ro": "ați primit o factură greșită"
+        },
+        {
+          "de": "unser Kundendienst nicht erreichbar war",
+          "ro": "serviciul nostru pentru clienți nu a fost disponibil"
+        }
+      ]
+    },
+    {
+      "mode": "beschwerde",
+      "cue": "Ihnen = Dativ; Objekt = Akkusativ",
+      "pattern": "Gerne bieten wir Ihnen {x} an.",
+      "translation_pattern": "Vă oferim cu plăcere {x}.",
+      "choices": [
+        {
+          "de": "eine kostenlose Ersatzlieferung",
+          "ro": "o livrare de înlocuire gratuită"
+        },
+        {
+          "de": "einen neuen Termin",
+          "ro": "o nouă programare"
+        },
+        {
+          "de": "eine angemessene Entschädigung",
+          "ro": "o compensație adecvată"
+        },
+        {
+          "de": "ein persönliches Gespräch",
+          "ro": "o discuție personală"
+        }
+      ]
+    },
+    {
+      "mode": "beschwerde",
+      "cue": "damit-Nebensatz, danach Hauptsatz mit Verb zuerst",
+      "pattern": "Damit sich dieser Fehler nicht wiederholt, {x}.",
+      "translation_pattern": "Pentru ca această eroare să nu se repete, {x}.",
+      "choices": [
+        {
+          "de": "werden wir unsere Abläufe überprüfen",
+          "ro": "vom verifica procedurile noastre"
+        },
+        {
+          "de": "werden wir die Mitarbeiter besser schulen",
+          "ro": "vom instrui mai bine angajații"
+        },
+        {
+          "de": "werden wir zusätzliche Kontrollen durchführen",
+          "ro": "vom efectua controale suplimentare"
+        },
+        {
+          "de": "werden wir die Zuständigkeiten klarer regeln",
+          "ro": "vom defini mai clar responsabilitățile"
+        }
+      ]
+    }
+  ]
+}
