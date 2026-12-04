@@ -34,6 +34,8 @@ public final class StudyMaterialsActivity extends Activity {
         WebSettings settings=web.getSettings();settings.setJavaScriptEnabled(true);settings.setDomStorageEnabled(true);settings.setAllowFileAccess(false);settings.setAllowContentAccess(true);settings.setMediaPlaybackRequiresUserGesture(true);settings.setMixedContentMode(WebSettings.MIXED_CONTENT_NEVER_ALLOW);
         web.addJavascriptInterface(new Bridge(),"DMAndroid");
         web.setWebViewClient(new WebViewClient(){
+            @Override public void onPageFinished(WebView v,String url){String cat=getIntent().getStringExtra("dm_category");if(cat!=null&&Arrays.asList("all","hoeren","lesen","sprachbausteine","forum","beschwerde").contains(cat))v.evaluateJavascript("if(window.dmSelectCategory)window.dmSelectCategory("+org.json.JSONObject.quote(cat)+");",null);}
+
             @Override public boolean shouldOverrideUrlLoading(WebView v,WebResourceRequest r){return !r.getUrl().toString().equals(ORIGIN+"/study.html");}
             @Override public WebResourceResponse shouldInterceptRequest(WebView v,WebResourceRequest r){
                 String url=r.getUrl().toString();
