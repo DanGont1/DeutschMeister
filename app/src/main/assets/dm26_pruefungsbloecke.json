@@ -1,0 +1,525 @@
+{
+  "version": 1,
+  "forum": [
+    {
+      "id": "F01",
+      "title": "Einleitung",
+      "usage_ro": "Introducere neutră când trebuie discutată o măsură; numește măsura în propoziția anterioară sau următoare.",
+      "stages": [
+        {
+          "de": "Zu diesem Thema möchte ich meine Meinung äußern. Meiner Ansicht nach sollte man sowohl die Vorteile als auch die Nachteile berücksichtigen.",
+          "ro": "Despre acest subiect aș dori să-mi exprim părerea. În opinia mea, ar trebui luate în considerare atât avantajele, cât și dezavantajele."
+        },
+        {
+          "de": "Zu diesem Thema möchte ich meine Meinung äußern. Meiner Ansicht nach sollte man sowohl die Vorteile als auch die Nachteile berücksichtigen. Dabei sollte man auch die unterschiedlichen Bedürfnisse der Mitarbeiter berücksichtigen.",
+          "ro": "Despre acest subiect aș dori să-mi exprim părerea. În opinia mea, ar trebui luate în considerare atât avantajele, cât și dezavantajele. În acest context, ar trebui să se țină cont și de nevoile diferite ale angajaților."
+        },
+        {
+          "de": "Die geplante Änderung betrifft uns alle. Deshalb möchte ich sowohl auf die möglichen Vorteile als auch auf die Nachteile eingehen.",
+          "ro": "Schimbarea planificată ne privește pe toți. De aceea, aș dori să abordez atât avantajele posibile, cât și dezavantajele."
+        }
+      ]
+    },
+    {
+      "id": "F02",
+      "title": "Vorteil · Entlastung",
+      "usage_ro": "Avantaj: reducerea volumului de muncă; doar dacă măsura chiar ușurează sarcinile.",
+      "stages": [
+        {
+          "de": "Ein großer Vorteil besteht darin, dass die Mitarbeiter dadurch entlastet werden können.",
+          "ro": "Un avantaj important constă în faptul că angajații pot fi astfel degrevați de sarcini."
+        },
+        {
+          "de": "Ein großer Vorteil besteht darin, dass die Mitarbeiter dadurch entlastet werden können. Dadurch könnten sie sich besser auf ihre eigentlichen Aufgaben konzentrieren.",
+          "ro": "Un avantaj important constă în faptul că angajații pot fi astfel degrevați de sarcini. Astfel, ei s-ar putea concentra mai bine asupra sarcinilor lor propriu-zise."
+        },
+        {
+          "de": "Ein großer Vorteil der neuen Arbeitsorganisation besteht darin, dass die Mitarbeiter entlastet werden und mehr Zeit für wichtige Aufgaben haben.",
+          "ro": "Un avantaj important al noii organizări a muncii constă în faptul că angajații sunt degrevați de sarcini și au mai mult timp pentru activitățile importante."
+        }
+      ]
+    },
+    {
+      "id": "F03",
+      "title": "Vorteil · Zusammenarbeit",
+      "usage_ro": "Avantaj: colaborarea între colegi, comunicarea și activitățile de echipă.",
+      "stages": [
+        {
+          "de": "Ein weiterer Vorteil besteht darin, dass dadurch die Zusammenarbeit unter den Kollegen verbessert werden kann.",
+          "ro": "Un alt avantaj constă în faptul că astfel poate fi îmbunătățită colaborarea dintre colegi."
+        },
+        {
+          "de": "Ein weiterer Vorteil besteht darin, dass dadurch die Zusammenarbeit unter den Kollegen verbessert werden kann. Auf diese Weise lassen sich Missverständnisse vermeiden und Probleme schneller lösen.",
+          "ro": "Un alt avantaj constă în faptul că astfel poate fi îmbunătățită colaborarea dintre colegi. În acest mod pot fi evitate neînțelegerile, iar problemele pot fi rezolvate mai repede."
+        },
+        {
+          "de": "Gemeinsame Schulungen bieten den Vorteil, dass sich die Kollegen besser kennenlernen und ihre Erfahrungen miteinander austauschen können.",
+          "ro": "Cursurile comune oferă avantajul că angajații se pot cunoaște mai bine și își pot împărtăși experiențele."
+        }
+      ]
+    },
+    {
+      "id": "F04",
+      "title": "Nachteil · Kosten",
+      "usage_ro": "Dezavantaj: cheltuieli, investiții sau taxe suplimentare.",
+      "stages": [
+        {
+          "de": "Allerdings sollte man auch berücksichtigen, dass dadurch zusätzliche Kosten entstehen könnten.",
+          "ro": "Totuși, ar trebui luat în considerare și faptul că astfel ar putea apărea costuri suplimentare."
+        },
+        {
+          "de": "Allerdings sollte man auch berücksichtigen, dass dadurch zusätzliche Kosten entstehen könnten. Nicht jedes Unternehmen verfügt über die finanziellen Mittel, um eine solche Maßnahme umzusetzen.",
+          "ro": "Totuși, ar trebui luat în considerare și faptul că astfel ar putea apărea costuri suplimentare. Nu fiecare întreprindere dispune de mijloacele financiare pentru a pune în aplicare o asemenea măsură."
+        },
+        {
+          "de": "Ein möglicher Nachteil der Einführung neuer Software besteht darin, dass sowohl die Anschaffung als auch die Schulung der Mitarbeiter zusätzliche Kosten verursachen.",
+          "ro": "Un posibil dezavantaj al introducerii unui program informatic nou constă în faptul că atât achiziționarea, cât și instruirea angajaților generează costuri suplimentare."
+        }
+      ]
+    },
+    {
+      "id": "F05",
+      "title": "Vorschlag · Umfrage",
+      "usage_ro": "Propunere: consultarea angajaților înaintea unei decizii.",
+      "stages": [
+        {
+          "de": "Ich würde deshalb vorschlagen, dass die Geschäftsleitung zunächst eine Umfrage unter den Mitarbeitern durchführt. Auf diese Weise könnte man eine gemeinsame Lösung finden.",
+          "ro": "De aceea, aș propune ca conducerea să efectueze mai întâi un sondaj în rândul angajaților. În acest mod s-ar putea găsi o soluție comună."
+        },
+        {
+          "de": "Ich würde deshalb vorschlagen, dass die Geschäftsleitung zunächst eine Umfrage unter den Mitarbeitern durchführt. Auf diese Weise könnte man eine gemeinsame Lösung finden. Die Ergebnisse sollten anschließend bei der endgültigen Entscheidung berücksichtigt werden.",
+          "ro": "De aceea, aș propune ca conducerea să efectueze mai întâi un sondaj în rândul angajaților. În acest mod s-ar putea găsi o soluție comună. Rezultatele ar trebui luate apoi în considerare la decizia finală."
+        },
+        {
+          "de": "Aus diesem Grund halte ich es für sinnvoll, die Mitarbeiter zunächst nach ihren Bedürfnissen zu fragen, bevor die Geschäftsleitung eine Entscheidung trifft.",
+          "ro": "Din acest motiv consider util ca angajații să fie întrebați mai întâi despre nevoile lor, înainte ca conducerea să ia o decizie."
+        }
+      ]
+    },
+    {
+      "id": "F06",
+      "title": "Abschluss · Rückmeldungen",
+      "usage_ro": "Încheiere neutră pentru un forum între colegi. Nu necesită adaptare.",
+      "stages": [
+        {
+          "de": "Ich bin gespannt, wie ihr darüber denkt, und freue mich auf eure Rückmeldungen.",
+          "ro": "Sunt curios să aflu ce părere aveți despre acest lucru și aștept cu interes răspunsurile voastre."
+        },
+        {
+          "de": "Ich bin gespannt, wie ihr darüber denkt, und freue mich auf eure Rückmeldungen. Vielleicht finden wir gemeinsam eine Lösung, die für alle Beteiligten akzeptabel ist.",
+          "ro": "Sunt curios să aflu ce părere aveți despre acest lucru și aștept cu interes răspunsurile voastre. Poate găsim împreună o soluție acceptabilă pentru toate persoanele implicate."
+        },
+        {
+          "de": "Mich würde interessieren, welche Erfahrungen ihr mit diesem Thema gemacht habt. Ich freue mich auf eure Meinungen und Vorschläge.",
+          "ro": "M-ar interesa ce experiențe ați avut cu acest subiect. Aștept cu interes opiniile și propunerile voastre."
+        }
+      ]
+    },
+    {
+      "id": "F07",
+      "title": "Vorteil · Motivation",
+      "usage_ro": "Avantaj: motivarea și satisfacția personalului.",
+      "stages": [
+        {
+          "de": "Darüber hinaus könnte diese Maßnahme dazu beitragen, dass die Mitarbeiter motivierter und zufriedener sind.",
+          "ro": "În plus, această măsură ar putea contribui la creșterea motivației și satisfacției angajaților."
+        },
+        {
+          "de": "Darüber hinaus könnte diese Maßnahme dazu beitragen, dass die Mitarbeiter motivierter und zufriedener sind. Davon würde langfristig auch das Unternehmen profitieren.",
+          "ro": "În plus, această măsură ar putea contribui la creșterea motivației și satisfacției angajaților. Pe termen lung, de acest lucru ar beneficia și întreprinderea."
+        },
+        {
+          "de": "Wenn die Geschäftsleitung die Wünsche der Mitarbeiter stärker berücksichtigt, könnte dies zu einer höheren Arbeitszufriedenheit führen.",
+          "ro": "Dacă conducerea ține mai mult cont de dorințele angajaților, acest lucru ar putea duce la o satisfacție mai mare la locul de muncă."
+        }
+      ]
+    },
+    {
+      "id": "F08",
+      "title": "Nachteil · Zustimmung",
+      "usage_ro": "Dezavantaj: interese diferite și lipsa acordului.",
+      "stages": [
+        {
+          "de": "Ein möglicher Nachteil wäre, dass nicht alle Mitarbeiter mit dieser Entscheidung einverstanden sind.",
+          "ro": "Un posibil dezavantaj ar fi că nu toți angajații sunt de acord cu această decizie."
+        },
+        {
+          "de": "Ein möglicher Nachteil wäre, dass nicht alle Mitarbeiter mit dieser Entscheidung einverstanden sind. Die Bedürfnisse der einzelnen Mitarbeiter können nämlich sehr unterschiedlich sein.",
+          "ro": "Un posibil dezavantaj ar fi că nu toți angajații sunt de acord cu această decizie. Aceasta deoarece nevoile fiecărui angajat pot fi foarte diferite."
+        },
+        {
+          "de": "Man sollte nicht außer Acht lassen, dass eine einheitliche Regelung nicht unbedingt den unterschiedlichen Bedürfnissen aller Beschäftigten gerecht wird.",
+          "ro": "Nu trebuie trecut cu vederea faptul că o regulă unitară nu răspunde neapărat nevoilor diferite ale tuturor angajaților."
+        }
+      ]
+    },
+    {
+      "id": "F09",
+      "title": "Vorteil · Zeit",
+      "usage_ro": "Avantaj: economie de timp, procese mai eficiente.",
+      "stages": [
+        {
+          "de": "Ein wesentlicher Vorteil besteht darin, dass wir dadurch Zeit sparen und unsere Aufgaben effizienter erledigen könnten.",
+          "ro": "Un avantaj important constă în faptul că am putea economisi astfel timp și ne-am putea îndeplini sarcinile mai eficient."
+        },
+        {
+          "de": "Ein wesentlicher Vorteil besteht darin, dass wir dadurch Zeit sparen und unsere Aufgaben effizienter erledigen könnten. Das könnte sich positiv auf den gesamten Arbeitsablauf auswirken.",
+          "ro": "Un avantaj important constă în faptul că am putea economisi astfel timp și ne-am putea îndeplini sarcinile mai eficient. Acest lucru ar putea avea efecte pozitive asupra întregului proces de lucru."
+        },
+        {
+          "de": "Durch die Digitalisierung bestimmter Arbeitsabläufe könnte nicht nur Zeit gespart, sondern auch die Fehlerquote gesenkt werden.",
+          "ro": "Prin digitalizarea anumitor procese de lucru s-ar putea nu doar economisi timp, ci și reduce rata erorilor."
+        }
+      ]
+    },
+    {
+      "id": "F10",
+      "title": "Vorteil · Flexibilität",
+      "usage_ro": "Avantaj: flexibilitate, program și echilibru între serviciu și familie.",
+      "stages": [
+        {
+          "de": "Ein weiterer Vorteil besteht darin, dass sich Beruf und Familie dadurch besser miteinander vereinbaren lassen.",
+          "ro": "Un alt avantaj constă în faptul că astfel viața profesională și cea de familie pot fi împăcate mai ușor."
+        },
+        {
+          "de": "Ein weiterer Vorteil besteht darin, dass sich Beruf und Familie dadurch besser miteinander vereinbaren lassen. Davon könnten besonders Mitarbeiter mit familiären Verpflichtungen profitieren.",
+          "ro": "Un alt avantaj constă în faptul că astfel viața profesională și cea de familie pot fi împăcate mai ușor. De acest lucru ar putea beneficia în special angajații cu obligații familiale."
+        },
+        {
+          "de": "Flexible Arbeitszeiten ermöglichen es den Beschäftigten, ihre beruflichen Aufgaben besser mit ihren privaten Verpflichtungen in Einklang zu bringen.",
+          "ro": "Programul flexibil le permite angajaților să își armonizeze mai bine sarcinile profesionale cu obligațiile personale."
+        }
+      ]
+    },
+    {
+      "id": "F11",
+      "title": "Nachteil · Aufwand",
+      "usage_ro": "Dezavantaj: efort organizatoric sau de adaptare.",
+      "stages": [
+        {
+          "de": "Andererseits darf man nicht vergessen, dass die Umsetzung dieser Maßnahme mit einem erheblichen organisatorischen Aufwand verbunden sein könnte.",
+          "ro": "Pe de altă parte, nu trebuie uitat că punerea în aplicare a acestei măsuri ar putea presupune un efort organizatoric considerabil."
+        },
+        {
+          "de": "Andererseits darf man nicht vergessen, dass die Umsetzung dieser Maßnahme mit einem erheblichen organisatorischen Aufwand verbunden sein könnte. Gerade in der Anfangsphase könnte es deshalb zu Schwierigkeiten kommen.",
+          "ro": "Pe de altă parte, nu trebuie uitat că punerea în aplicare a acestei măsuri ar putea presupune un efort organizatoric considerabil. Tocmai în faza inițială ar putea apărea, din acest motiv, dificultăți."
+        },
+        {
+          "de": "Die Einführung eines neuen Systems könnte dazu führen, dass die Mitarbeiter zunächst mehr Zeit benötigen, um sich mit den neuen Abläufen vertraut zu machen.",
+          "ro": "Introducerea unui sistem nou ar putea face ca angajații să aibă inițial nevoie de mai mult timp pentru a se familiariza cu noile proceduri."
+        }
+      ]
+    },
+    {
+      "id": "F12",
+      "title": "Nachteil · Belastung",
+      "usage_ro": "Dezavantaj: stres sau sarcini suplimentare.",
+      "stages": [
+        {
+          "de": "Ein weiterer Nachteil könnte darin bestehen, dass einige Mitarbeiter durch die neuen Anforderungen zusätzlich belastet werden.",
+          "ro": "Un alt dezavantaj ar putea consta în faptul că unii angajați sunt solicitați suplimentar din cauza noilor cerințe."
+        },
+        {
+          "de": "Ein weiterer Nachteil könnte darin bestehen, dass einige Mitarbeiter durch die neuen Anforderungen zusätzlich belastet werden. Deshalb wäre es wichtig, die Aufgaben gerecht zu verteilen.",
+          "ro": "Un alt dezavantaj ar putea consta în faptul că unii angajați sunt solicitați suplimentar din cauza noilor cerințe. De aceea ar fi important ca sarcinile să fie repartizate echitabil."
+        }
+      ]
+    },
+    {
+      "id": "F13",
+      "title": "Übergang · Abwägen",
+      "usage_ro": "Tranziție neutră între avantaje și dezavantaje.",
+      "stages": [
+        {
+          "de": "Trotz dieser Vorteile sollte man die möglichen Nachteile nicht außer Acht lassen. Aus meiner Sicht ist es wichtig, beide Seiten sorgfältig abzuwägen.",
+          "ro": "În ciuda acestor avantaje, nu trebuie trecute cu vederea posibilele dezavantaje. Din punctul meu de vedere, este important să cântărim cu atenție ambele aspecte."
+        },
+        {
+          "de": "Trotz dieser Vorteile sollte man die möglichen Nachteile nicht außer Acht lassen. Aus meiner Sicht ist es wichtig, beide Seiten sorgfältig abzuwägen. Erst dann lässt sich beurteilen, ob die geplante Änderung tatsächlich sinnvoll ist.",
+          "ro": "În ciuda acestor avantaje, nu trebuie trecute cu vederea posibilele dezavantaje. Din punctul meu de vedere, este important să cântărim cu atenție ambele aspecte. Abia atunci se poate aprecia dacă schimbarea planificată este într-adevăr utilă."
+        }
+      ]
+    },
+    {
+      "id": "F14",
+      "title": "Vorschlag · Probephase",
+      "usage_ro": "Soluție: testarea temporară înainte de adoptarea definitivă.",
+      "stages": [
+        {
+          "de": "Meiner Meinung nach wäre es sinnvoll, diese Maßnahme zunächst für einen begrenzten Zeitraum zu erproben.",
+          "ro": "În opinia mea, ar fi util să testăm această măsură mai întâi pentru o perioadă limitată."
+        },
+        {
+          "de": "Meiner Meinung nach wäre es sinnvoll, diese Maßnahme zunächst für einen begrenzten Zeitraum zu erproben. Anschließend könnten wir die Erfahrungen auswerten und bei Bedarf Verbesserungen vornehmen.",
+          "ro": "În opinia mea, ar fi util să testăm această măsură mai întâi pentru o perioadă limitată. Ulterior am putea evalua experiențele și, dacă este necesar, am putea aduce îmbunătățiri."
+        }
+      ]
+    },
+    {
+      "id": "F15",
+      "title": "Fazit · gemeinsame Lösung",
+      "usage_ro": "Concluzie: compromis; formulează și propria poziție în funcție de subiect.",
+      "stages": [
+        {
+          "de": "Zusammenfassend lässt sich sagen, dass die Interessen aller Beteiligten berücksichtigt werden sollten. Aus meiner Sicht wäre eine gemeinsame Lösung der beste Weg.",
+          "ro": "În concluzie, se poate spune că ar trebui luate în considerare interesele tuturor celor implicați. Din punctul meu de vedere, o soluție comună ar fi cea mai bună cale."
+        },
+        {
+          "de": "Zusammenfassend lässt sich sagen, dass die Interessen aller Beteiligten berücksichtigt werden sollten. Aus meiner Sicht wäre eine gemeinsame Lösung der beste Weg. So könnten wir sicherstellen, dass sowohl die Mitarbeiter als auch das Unternehmen davon profitieren.",
+          "ro": "În concluzie, se poate spune că ar trebui luate în considerare interesele tuturor celor implicați. Din punctul meu de vedere, o soluție comună ar fi cea mai bună cale. Astfel ne-am putea asigura că atât angajații, cât și întreprinderea beneficiază de acest lucru."
+        }
+      ]
+    }
+  ],
+  "beschwerde": [
+    {
+      "id": "B01",
+      "title": "Einleitung · Entschuldigung",
+      "usage_ro": "Introducere pentru reclamația legată de servicii. Pentru produse, înlocuiește „unserem Service” cu formularea potrivită.",
+      "stages": [
+        {
+          "de": "Vielen Dank für Ihre Nachricht. Wir bedauern sehr, dass Sie mit unserem Service nicht zufrieden waren. Wir möchten uns für die entstandenen Unannehmlichkeiten entschuldigen.",
+          "ro": "Vă mulțumim pentru mesaj. Regretăm foarte mult că nu ați fost mulțumit de serviciile noastre. Dorim să ne cerem scuze pentru inconvenientele create."
+        },
+        {
+          "de": "Vielen Dank für Ihre Nachricht. Wir bedauern sehr, dass Sie mit unserem Service nicht zufrieden waren. Wir möchten uns für die entstandenen Unannehmlichkeiten entschuldigen. Wir nehmen Ihre Beschwerde sehr ernst.",
+          "ro": "Vă mulțumim pentru mesaj. Regretăm foarte mult că nu ați fost mulțumit de serviciile noastre. Dorim să ne cerem scuze pentru inconvenientele create. Tratăm reclamația dumneavoastră cu multă seriozitate."
+        },
+        {
+          "de": "Vielen Dank für Ihre Nachricht. Wir bedauern sehr, dass Sie mit der gelieferten Ware nicht zufrieden waren. Wir möchten uns für die entstandenen Unannehmlichkeiten entschuldigen.",
+          "ro": "Vă mulțumim pentru mesaj. Regretăm foarte mult că nu ați fost mulțumit de marfa livrată. Dorim să ne cerem scuze pentru inconvenientele create."
+        }
+      ]
+    },
+    {
+      "id": "B02",
+      "title": "Verständnis · Ärger",
+      "usage_ro": "Arată empatie față de client; adaptabil la aproape orice reclamație.",
+      "stages": [
+        {
+          "de": "Wir können Ihren Ärger gut nachvollziehen und verstehen, dass Sie mit dieser Situation unzufrieden sind.",
+          "ro": "Putem înțelege foarte bine nemulțumirea dumneavoastră și faptul că nu sunteți mulțumit de această situație."
+        },
+        {
+          "de": "Wir können Ihren Ärger gut nachvollziehen und verstehen, dass Sie mit dieser Situation unzufrieden sind. Wir möchten uns bei Ihnen für die entstandenen Schwierigkeiten entschuldigen.",
+          "ro": "Putem înțelege foarte bine nemulțumirea dumneavoastră și faptul că nu sunteți mulțumit de această situație. Dorim să vă cerem scuze pentru dificultățile create."
+        }
+      ]
+    },
+    {
+      "id": "B03",
+      "title": "Ursache · Missverständnis",
+      "usage_ro": "Cauză posibilă numai dacă documentele indică o neînțelegere internă.",
+      "stages": [
+        {
+          "de": "Leider ist es aufgrund eines internen Missverständnisses zu diesem Fehler gekommen.",
+          "ro": "Din păcate, această greșeală s-a produs din cauza unei neînțelegeri interne."
+        },
+        {
+          "de": "Leider ist es aufgrund eines internen Missverständnisses zu diesem Fehler gekommen. Wir bedauern, dass Ihnen dadurch zusätzliche Umstände entstanden sind.",
+          "ro": "Din păcate, această greșeală s-a produs din cauza unei neînțelegeri interne. Regretăm că acest lucru v-a cauzat inconveniente suplimentare."
+        },
+        {
+          "de": "Aufgrund eines Missverständnisses bei der Bearbeitung Ihrer Bestellung wurde Ihnen leider die falsche Ware geliefert.",
+          "ro": "Din cauza unei neînțelegeri la procesarea comenzii dumneavoastră, din păcate v-a fost livrată marfa greșită."
+        }
+      ]
+    },
+    {
+      "id": "B04",
+      "title": "Lösung · allgemeine Hilfe",
+      "usage_ro": "Promisiune generală; adaugă soluția concretă cerută de subiect.",
+      "stages": [
+        {
+          "de": "Selbstverständlich werden wir uns umgehend darum kümmern, eine zufriedenstellende Lösung für Sie zu finden.",
+          "ro": "Desigur, ne vom ocupa imediat de găsirea unei soluții satisfăcătoare pentru dumneavoastră."
+        },
+        {
+          "de": "Selbstverständlich werden wir uns umgehend darum kümmern, eine zufriedenstellende Lösung für Sie zu finden. Wir werden Sie über die weiteren Schritte informieren.",
+          "ro": "Desigur, ne vom ocupa imediat de găsirea unei soluții satisfăcătoare pentru dumneavoastră. Vă vom informa cu privire la următorii pași."
+        }
+      ]
+    },
+    {
+      "id": "B05",
+      "title": "Vorbeugung · Maßnahmen",
+      "usage_ro": "Prevenire generală; menționează măsura concretă dacă este indicată.",
+      "stages": [
+        {
+          "de": "Wir werden die notwendigen Maßnahmen ergreifen, damit sich ein solcher Fehler in Zukunft nicht wiederholt.",
+          "ro": "Vom lua măsurile necesare pentru ca o asemenea greșeală să nu se repete în viitor."
+        },
+        {
+          "de": "Wir werden die notwendigen Maßnahmen ergreifen, damit sich ein solcher Fehler in Zukunft nicht wiederholt. Dabei werden wir unsere internen Abläufe sorgfältig überprüfen.",
+          "ro": "Vom lua măsurile necesare pentru ca o asemenea greșeală să nu se repete în viitor. În acest scop vom verifica atent procedurile noastre interne."
+        },
+        {
+          "de": "Um solche Fehler künftig zu vermeiden, werden wir die internen Kontrollen verbessern und unsere Mitarbeiter gezielt auf die neuen Abläufe vorbereiten.",
+          "ro": "Pentru a evita asemenea greșeli pe viitor, vom îmbunătăți controalele interne și ne vom pregăti în mod specific angajații pentru noile proceduri."
+        }
+      ]
+    },
+    {
+      "id": "B06",
+      "title": "Abschluss · Vertrauen",
+      "usage_ro": "Încheiere formală, potrivită după prezentarea soluției.",
+      "stages": [
+        {
+          "de": "Wir bitten Sie um Ihr Verständnis und hoffen, dass wir Ihr Vertrauen zurückgewinnen können. Für weitere Fragen stehen wir Ihnen jederzeit gerne zur Verfügung.",
+          "ro": "Vă rugăm să ne acordați înțelegerea dumneavoastră și sperăm că vă vom putea recâștiga încrederea. Pentru alte întrebări vă stăm oricând cu plăcere la dispoziție."
+        },
+        {
+          "de": "Wir bitten Sie um Ihr Verständnis und hoffen, dass wir Ihr Vertrauen zurückgewinnen können. Für weitere Fragen stehen wir Ihnen jederzeit gerne zur Verfügung. Vielen Dank für Ihre Geduld.",
+          "ro": "Vă rugăm să ne acordați înțelegerea dumneavoastră și sperăm că vă vom putea recâștiga încrederea. Pentru alte întrebări vă stăm oricând cu plăcere la dispoziție. Vă mulțumim pentru răbdare."
+        },
+        {
+          "de": "Wir hoffen, dass Sie mit der vorgeschlagenen Lösung einverstanden sind. Sollten Sie noch Fragen haben, stehen wir Ihnen gerne zur Verfügung.",
+          "ro": "Sperăm că sunteți de acord cu soluția propusă. Dacă mai aveți întrebări, vă stăm cu plăcere la dispoziție."
+        }
+      ]
+    },
+    {
+      "id": "B07",
+      "title": "Ursache · Lieferverzögerung",
+      "usage_ro": "Cauză specifică: întârziere din cauza livrărilor furnizorului. Folosește doar dacă este indicată.",
+      "stages": [
+        {
+          "de": "Aufgrund unerwarteter Lieferprobleme bei unserem Lieferanten konnten wir den vereinbarten Termin leider nicht einhalten.",
+          "ro": "Din cauza unor probleme de livrare neașteptate la furnizorul nostru, din păcate nu am putut respecta termenul convenit."
+        },
+        {
+          "de": "Aufgrund unerwarteter Lieferprobleme bei unserem Lieferanten konnten wir den vereinbarten Termin leider nicht einhalten. Wir verstehen, dass diese Verzögerung für Sie ärgerlich ist.",
+          "ro": "Din cauza unor probleme de livrare neașteptate la furnizorul nostru, din păcate nu am putut respecta termenul convenit. Înțelegem că această întârziere este neplăcută pentru dumneavoastră."
+        },
+        {
+          "de": "Leider hat sich die Lieferung aufgrund eines Engpasses bei unserem Lieferanten verzögert, sodass wir Ihnen die Ware nicht zum vereinbarten Termin zustellen konnten.",
+          "ro": "Din păcate, livrarea a întârziat din cauza unui blocaj de aprovizionare la furnizorul nostru, astfel încât nu v-am putut livra marfa la termenul convenit."
+        }
+      ]
+    },
+    {
+      "id": "B08",
+      "title": "Ursache · Personalmangel",
+      "usage_ro": "Cauză: lipsă de personal. Folosește numai când apare în instrucțiuni.",
+      "stages": [
+        {
+          "de": "Aufgrund eines kurzfristigen Personalausfalls konnten wir die vereinbarte Leistung leider nicht vollständig erbringen.",
+          "ro": "Din cauza absenței neprevăzute a unor angajați, din păcate nu am putut presta integral serviciul convenit."
+        },
+        {
+          "de": "Aufgrund eines kurzfristigen Personalausfalls konnten wir die vereinbarte Leistung leider nicht vollständig erbringen. Wir bedauern sehr, dass Ihnen dadurch Unannehmlichkeiten entstanden sind.",
+          "ro": "Din cauza absenței neprevăzute a unor angajați, din păcate nu am putut presta integral serviciul convenit. Regretăm foarte mult că acest lucru v-a cauzat inconveniente."
+        }
+      ]
+    },
+    {
+      "id": "B09",
+      "title": "Ursache · technisches Problem",
+      "usage_ro": "Cauză tehnică, numai când este menționată în sarcină.",
+      "stages": [
+        {
+          "de": "Leider ist bei der Bearbeitung Ihrer Bestellung ein technisches Problem aufgetreten, wodurch sich die Bearbeitung verzögert hat.",
+          "ro": "Din păcate, în timpul procesării comenzii dumneavoastră a apărut o problemă tehnică, ceea ce a întârziat procesarea."
+        },
+        {
+          "de": "Leider ist bei der Bearbeitung Ihrer Bestellung ein technisches Problem aufgetreten, wodurch sich die Bearbeitung verzögert hat. Wir möchten uns für diese Verzögerung bei Ihnen entschuldigen.",
+          "ro": "Din păcate, în timpul procesării comenzii dumneavoastră a apărut o problemă tehnică, ceea ce a întârziat procesarea. Dorim să ne cerem scuze față de dumneavoastră pentru această întârziere."
+        }
+      ]
+    },
+    {
+      "id": "B10",
+      "title": "Lösung · Ersatzlieferung",
+      "usage_ro": "Soluție: marfă de înlocuire, doar dacă firma o autorizează.",
+      "stages": [
+        {
+          "de": "Gerne bieten wir Ihnen eine kostenlose Ersatzlieferung an, damit Sie die bestellte Ware so schnell wie möglich erhalten.",
+          "ro": "Vă oferim cu plăcere o livrare de înlocuire gratuită, pentru a primi marfa comandată cât mai repede posibil."
+        },
+        {
+          "de": "Gerne bieten wir Ihnen eine kostenlose Ersatzlieferung an, damit Sie die bestellte Ware so schnell wie möglich erhalten. Über den genauen Liefertermin werden wir Sie noch informieren.",
+          "ro": "Vă oferim cu plăcere o livrare de înlocuire gratuită, pentru a primi marfa comandată cât mai repede posibil. Vă vom informa ulterior cu privire la termenul exact de livrare."
+        },
+        {
+          "de": "Selbstverständlich werden wir die beschädigte Ware kostenlos ersetzen und Ihnen mitteilen, wann Sie mit der Ersatzlieferung rechnen können.",
+          "ro": "Desigur, vom înlocui gratuit marfa deteriorată și vă vom comunica când puteți aștepta livrarea de înlocuire."
+        }
+      ]
+    },
+    {
+      "id": "B11",
+      "title": "Lösung · Erstattung",
+      "usage_ro": "Soluție: restituirea sumei; nu promite fără autorizare.",
+      "stages": [
+        {
+          "de": "Selbstverständlich werden wir Ihnen den bereits gezahlten Betrag so schnell wie möglich zurückerstatten.",
+          "ro": "Desigur, vă vom restitui cât mai repede posibil suma plătită deja."
+        },
+        {
+          "de": "Selbstverständlich werden wir Ihnen den bereits gezahlten Betrag so schnell wie möglich zurückerstatten. Sobald die Rückerstattung veranlasst wurde, werden wir Sie darüber informieren.",
+          "ro": "Desigur, vă vom restitui cât mai repede posibil suma plătită deja. De îndată ce restituirea a fost inițiată, vă vom informa în această privință."
+        }
+      ]
+    },
+    {
+      "id": "B12",
+      "title": "Lösung · Termin",
+      "usage_ro": "Soluție: nouă programare convenită cu clientul.",
+      "stages": [
+        {
+          "de": "Gerne würden wir mit Ihnen einen neuen Termin vereinbaren, um die ausstehenden Arbeiten schnellstmöglich abzuschließen.",
+          "ro": "Am dori cu plăcere să stabilim împreună cu dumneavoastră o nouă programare, pentru a finaliza cât mai repede lucrările restante."
+        },
+        {
+          "de": "Gerne würden wir mit Ihnen einen neuen Termin vereinbaren, um die ausstehenden Arbeiten schnellstmöglich abzuschließen. Bitte teilen Sie uns mit, welcher Termin Ihnen am besten passt.",
+          "ro": "Am dori cu plăcere să stabilim împreună cu dumneavoastră o nouă programare, pentru a finaliza cât mai repede lucrările restante. Vă rugăm să ne comunicați ce programare vi se potrivește cel mai bine."
+        }
+      ]
+    },
+    {
+      "id": "B13",
+      "title": "Übergang · Prüfung",
+      "usage_ro": "Tranziție: verificarea reclamației. Nu spune că o verificare a avut deja loc dacă nu apare în subiect.",
+      "stages": [
+        {
+          "de": "Wir werden den von Ihnen geschilderten Vorfall sorgfältig prüfen und Sie über die Ergebnisse der Prüfung informieren.",
+          "ro": "Vom verifica atent incidentul descris de dumneavoastră și vă vom informa despre rezultatele verificării."
+        },
+        {
+          "de": "Wir werden den von Ihnen geschilderten Vorfall sorgfältig prüfen und Sie über die Ergebnisse der Prüfung informieren. Bitte haben Sie bis dahin noch etwas Geduld.",
+          "ro": "Vom verifica atent incidentul descris de dumneavoastră și vă vom informa despre rezultatele verificării. Vă rugăm să mai aveți puțină răbdare până atunci."
+        }
+      ]
+    },
+    {
+      "id": "B14",
+      "title": "Lösung · Kulanz",
+      "usage_ro": "Soluție: gest comercial, reducere sau voucher numai dacă este permis.",
+      "stages": [
+        {
+          "de": "Als kleine Wiedergutmachung für die entstandenen Unannehmlichkeiten möchten wir Ihnen einen Preisnachlass anbieten.",
+          "ro": "Ca mică recompensă pentru inconvenientele create, dorim să vă oferim o reducere de preț."
+        },
+        {
+          "de": "Als kleine Wiedergutmachung für die entstandenen Unannehmlichkeiten möchten wir Ihnen einen Preisnachlass anbieten. Wir hoffen, dass wir Ihnen damit entgegenkommen können.",
+          "ro": "Ca mică recompensă pentru inconvenientele create, dorim să vă oferim o reducere de preț. Sperăm că astfel putem veni în întâmpinarea dumneavoastră."
+        }
+      ]
+    },
+    {
+      "id": "B15",
+      "title": "Abschluss · Zufriedenheit",
+      "usage_ro": "Încheiere generală; se poate folosi după o soluție concretă.",
+      "stages": [
+        {
+          "de": "Die Zufriedenheit unserer Kunden ist uns sehr wichtig. Wir hoffen daher, dass wir Ihr Anliegen zu Ihrer Zufriedenheit klären können.",
+          "ro": "Satisfacția clienților noștri este foarte importantă pentru noi. Sperăm, prin urmare, să vă putem rezolva solicitarea în mod satisfăcător."
+        },
+        {
+          "de": "Die Zufriedenheit unserer Kunden ist uns sehr wichtig. Wir hoffen daher, dass wir Ihr Anliegen zu Ihrer Zufriedenheit klären können. Für weitere Fragen können Sie sich jederzeit gerne an uns wenden.",
+          "ro": "Satisfacția clienților noștri este foarte importantă pentru noi. Sperăm, prin urmare, să vă putem rezolva solicitarea în mod satisfăcător. Pentru alte întrebări ne puteți contacta oricând cu încredere."
+        }
+      ]
+    }
+  ]
+}
