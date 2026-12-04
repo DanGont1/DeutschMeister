@@ -5,6 +5,7 @@
     <uses-permission android:name="android.permission.VIBRATE" />
     <uses-permission android:name="android.permission.INTERNET" />
     <uses-permission android:name="android.permission.ACCESS_NETWORK_STATE" />
+    <queries><intent><action android:name="android.intent.action.TTS_SERVICE" /></intent></queries>
     <application android:allowBackup="true" android:label="DeutschMeister"
         android:icon="@drawable/deutschmeister_icon"
         android:roundIcon="@drawable/deutschmeister_icon"
@@ -13,12 +14,13 @@
         <receiver android:name=".NotificationScheduler" android:exported="true">
             <intent-filter><action android:name="android.intent.action.BOOT_COMPLETED" /></intent-filter>
         </receiver>
-        <activity android:name=".QuickTrainingActivity" android:exported="true" android:windowSoftInputMode="adjustResize">
+        <activity android:name=".MainActivity" android:exported="true" android:windowSoftInputMode="adjustResize">
             <intent-filter>
                 <action android:name="android.intent.action.MAIN"/>
                 <category android:name="android.intent.category.LAUNCHER"/>
             </intent-filter>
         </activity>
+        <activity android:name=".QuickTrainingActivity" android:exported="false" android:windowSoftInputMode="adjustResize" />
         <activity android:name=".SettingsActivity" android:exported="false" android:windowSoftInputMode="adjustResize" />
         <activity android:name=".LearningActivity" android:exported="false" android:windowSoftInputMode="adjustResize" />
         <activity android:name=".TrainingActivity" android:exported="false" android:windowSoftInputMode="adjustResize" />
@@ -26,7 +28,6 @@
         <activity android:name=".LearningAnalyticsActivity" android:exported="false" />
         <activity android:name=".ProgressActivity" android:exported="false" />
         <activity android:name=".PersonalLibraryActivity" android:exported="false" android:windowSoftInputMode="adjustResize" />
-        <activity android:name=".MainActivity" android:exported="false" android:windowSoftInputMode="adjustResize" />
         <activity android:name=".KnowledgeSyncActivity" android:exported="false" />
         <activity android:name=".LibraryInventoryActivity" android:exported="false" />
         <service android:name=".KnowledgeSyncScheduler" android:permission="android.permission.BIND_JOB_SERVICE" android:exported="true" />
