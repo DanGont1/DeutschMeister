@@ -37,7 +37,7 @@ public class MainActivity extends Activity {
     private boolean adaptive, b2Menu;
     private int[] adaptiveStages;
     private int totalRounds=3;
-    private JSONObject adaptiveData;
+    private JSONObject adaptiveData, examBlocks;
     private final Map<String,Integer> stageByKey=new HashMap<>();
     private int quizMode, quizIndex, quizQuestion, quizScore;
     private JSONObject quizSet;
@@ -80,6 +80,7 @@ public class MainActivity extends Activity {
             KnowledgeSyncEngine.maybeSync(this);
         }catch(RuntimeException e){android.util.Log.w("DeutschMeister","Bibliothek-Update konnte nicht gestartet werden",e);}
         try{adaptiveData=asset("dm25_adaptive.json");}catch(Exception e){android.util.Log.w("DeutschMeister","Adaptive Sätze fehlen",e);}
+        try{examBlocks=asset("dm26_pruefungsbloecke.json");}catch(Exception e){android.util.Log.w("DeutschMeister","Prüfungsblöcke fehlen",e);}
         showHome();
     }
     private int dp(int n){return Math.round(n*getResources().getDisplayMetrics().density);}
@@ -98,7 +99,7 @@ public class MainActivity extends Activity {
     private void speak(String t){if(voiceReady){tts.speak(t,TextToSpeech.QUEUE_FLUSH,null,"dm2");}else{Toast.makeText(this,"Deutsche Offline-Stimme fehlt. Bitte in Android die Sprachausgabe installieren.",Toast.LENGTH_LONG).show();}}
     private void stopVoice(){if(tts!=null)tts.stop();}
     private void showHome(){inSession=false;quizActive=false;adaptive=false;b2Menu=false;stopVoice();screen();atHome=true;label("DeutschMeister",30,GOLD,true);label("B2 Beruf · Dein Lernsystem",16,MUTED,false);
-        button("Forum · Adaptives Diktat",v->start(0));button("Beschwerde · Adaptives Diktat",v->start(1));button("Wortschatz · Wort zum Satz",v->start(2));
+        button("Forum · Prüfungsblöcke",v->start(0));button("Beschwerde · Prüfungsblöcke",v->start(1));button("Wortschatz · Wort zum Satz",v->start(2));
         button("B2 Beruf · Prüfung & Materialien",v->showB2());button("C1 · später",v->new AlertDialog.Builder(this).setMessage("Der C1-Prüfungsbereich wird später ausgebaut. Bestehende C1-Materialien bleiben in der Bibliothek verfügbar.").setPositiveButton("OK",null).show());
         label("Heute gelernt: "+memory.getInt("count_"+dayKey(),0),15,MUTED,false);
         LinearLayout row=new LinearLayout(this);row.setOrientation(LinearLayout.HORIZONTAL);root.addView(row,new LinearLayout.LayoutParams(-1,-2));
@@ -118,7 +119,30 @@ public class MainActivity extends Activity {
         if(de.trim().isEmpty())de=c.de;if(de.equals(c.de))ro=c.ro;}
         if(m==2&&stage==0)example=c.example;return new Card(de,ro,cue,example,"a25_"+c.key);
     }
-    private void startAdaptive(int m){inSession=false;quizActive=false;stopVoice();adaptive=true;mode=m;totalRounds=2;stageByKey.clear();List<Card> base=cards(m);List<Card> due=new ArrayList<>(),all=new ArrayList<>();long now=System.currentTimeMillis();for(int i=0;i<base.size();i++){Card c=base.get(i);String k="a25_"+c.key;int max=maxStage(c,m,i);int stage=Math.min(max,memory.getInt("stage_"+k,0));stageByKey.put(k,max);Card variant=adaptiveVariant(c,m,i,stage);all.add(variant);if(memory.getLong("due_"+k,0)<=now)due.add(variant);}
+    private JSONArray blockFamilies(int m){return examBlocks==null?null:examBlocks.optJSONArray(m==0?"forum":"beschwerde");}
+    private void startBlocks(int m){
+        inSession=false;quizActive=false;stopVoice();adaptive=true;mode=m;totalRounds=2;stageByKey.clear();
+        List<Card> due=new ArrayList<>(),all=new ArrayList<>();long now=System.currentTimeMillis();
+        JSONArray families=blockFamilies(m);
+        if(families!=null)for(int i=0;i<families.length();i++){
+            JSONObject row=families.optJSONObject(i);if(row==null)continue;JSONArray stages=row.optJSONArray("stages");
+            if(stages==null||stages.length()==0||row.optString("id").isEmpty())continue;
+            String k="b26_"+row.optString("id");int max=stages.length()-1;
+            int st=Math.max(0,Math.min(max,memory.getInt("stage_"+k,0)));JSONObject item=stages.optJSONObject(st);
+            if(item==null||item.optString("de").isEmpty()||item.optString("ro").isEmpty())continue;
+            stageByKey.put(k,max);
+            Card c=new Card(item.optString("de"),item.optString("ro"),row.optString("title")+"\nUtilizare: "+row.optString("usage_ro"),"",k);
+            all.add(c);if(memory.getLong("due_"+k,0)<=now)due.add(c);
+        }
+        // A broad foundation before extensions. Within each stage, rotate older attempts first.
+        Comparator<Card> priority=Comparator.comparingInt((Card c)->memory.getInt("stage_"+c.key,0))
+            .thenComparingLong(c->memory.getLong("last_"+c.key,0));
+        due.sort(priority);
+        if(all.isEmpty()){screen();label("Prüfungsblöcke konnten nicht geladen werden.",20,RED,true);button("← Start",v->showHome());return;}
+        if(due.isEmpty()){screen();label(MODES[m]+" · Prüfungsblöcke",26,GOLD,true);label("Alle fälligen Blöcke sind wiederholt.",19,GREEN,true);button("Frei wiederholen",v->{all.sort(Comparator.comparingLong(c->memory.getLong("due_"+c.key,0)));begin(all);});button("← Start",v->showHome());return;}
+        begin(due);
+    }
+    private void startAdaptive(int m){if(m<=1){startBlocks(m);return;}inSession=false;quizActive=false;stopVoice();adaptive=true;mode=m;totalRounds=2;stageByKey.clear();List<Card> base=cards(m);List<Card> due=new ArrayList<>(),all=new ArrayList<>();long now=System.currentTimeMillis();for(int i=0;i<base.size();i++){Card c=base.get(i);String k="a25_"+c.key;int max=maxStage(c,m,i);int stage=Math.min(max,memory.getInt("stage_"+k,0));stageByKey.put(k,max);Card variant=adaptiveVariant(c,m,i,stage);all.add(variant);if(memory.getLong("due_"+k,0)<=now)due.add(variant);}
         Comparator<Card> priority=Comparator.comparingInt((Card c)->memory.getBoolean("retry_"+c.key,false)?0:memory.contains("stage_"+c.key)?1:2).thenComparingLong(c->memory.getLong("last_"+c.key,0));due.sort(priority);if(due.isEmpty()){screen();label(MODES[m],26,GOLD,true);label("Alle fälligen Karten sind wiederholt.",19,GREEN,true);button("Frei wiederholen",v->{all.sort(Comparator.comparingLong(c->memory.getLong("due_"+c.key,0)));begin(all);});button("← Start",v->showHome());return;}begin(due);
     }
     private String dayKey(){return new java.text.SimpleDateFormat("yyyyMMdd",Locale.GERMANY).format(new Date());}
@@ -229,7 +253,7 @@ public class MainActivity extends Activity {
     private void begin(List<Card> all){if(all.isEmpty()){Toast.makeText(this,"Keine Karten verfügbar",Toast.LENGTH_SHORT).show();showHome();return;}session=new ArrayList<>(all.subList(0,Math.min(5,all.size())));missed=new boolean[session.size()];adaptiveStages=new int[session.size()];for(int i=0;i<session.size();i++)adaptiveStages[i]=Math.min(stageByKey.getOrDefault(session.get(i).key,0),memory.getInt("stage_"+session.get(i).key,0));round=0;position=0;remembered=0;inSession=true;showCard();}
     private void header(){screen();button("← Start",v->exitSession());label(MODES[mode]+"  ·  "+(round+1)+" / "+totalRounds,18,GOLD,true);ProgressBar p=new ProgressBar(this,null,android.R.attr.progressBarStyleHorizontal);p.setMax(session.size()*totalRounds);p.setProgress(round*session.size()+position);p.setProgressTintList(ColorStateList.valueOf(GREEN));root.addView(p,new LinearLayout.LayoutParams(-1,dp(8)));label("Karte "+(position+1)+" von "+session.size(),14,MUTED,false);}
     private void showCard(){stopVoice();header();Card c=session.get(position);
-        if(adaptive){int st=adaptiveStages[position];label("Stufe "+(st+1)+" · "+(mode==2?(st==0?"Wort / Ausdruck":st==1?"Beispielsatz":"Komplexer Satz"):(st==0?"Redemittel":st==1?"Vollständiger Satz":"Komplexer B2–C1-Satz")),15,GOLD,true);if(round==0|| (c.ro.isEmpty()&&memory.getString("auto_ro_"+key(c.de),"").isEmpty()))dictation(c);else adaptiveRecall(c);return;}
+        if(adaptive){int st=adaptiveStages[position];label("Stufe "+(st+1)+" · "+(c.key.startsWith("b26_")?(st==0?"Kernblock":st==1?"Erweiterter Block":"Situationsvariante"):mode==2?(st==0?"Wort / Ausdruck":st==1?"Beispielsatz":"Komplexer Satz"):(st==0?"Redemittel":st==1?"Vollständiger Satz":"Komplexer B2–C1-Satz")),15,GOLD,true);if(round==0|| (c.ro.isEmpty()&&memory.getString("auto_ro_"+key(c.de),"").isEmpty()))dictation(c);else adaptiveRecall(c);return;}
         if(round==0)dictation(c);
         else if(c.ro.isEmpty()&&memory.getString("auto_ro_"+key(c.de),"").isEmpty())dictation(c);
         else adaptiveRecall(c);
@@ -255,7 +279,7 @@ public class MainActivity extends Activity {
         button("🔊 Anhören / wiederholen",v->speak(c.de));
         if(!voiceReady){label("Falls keine Stimme hörbar ist, installiere eine deutsche Offline-Stimme in Android. Der Text bleibt verborgen.",15,MUTED,false);}
         else speak(c.de);
-        EditText field=new EditText(this);field.setTextColor(TEXT);field.setHintTextColor(MUTED);field.setHint("Was hörst du?");field.setTextSize(21);field.setInputType(android.text.InputType.TYPE_CLASS_TEXT|android.text.InputType.TYPE_TEXT_FLAG_NO_SUGGESTIONS|android.text.InputType.TYPE_TEXT_FLAG_MULTI_LINE);field.setMinLines(2);root.addView(field,new LinearLayout.LayoutParams(-1,-2));
+        EditText field=new EditText(this);field.setTextColor(TEXT);field.setHintTextColor(MUTED);field.setHint("Was hörst du?");field.setTextSize(21);field.setInputType(android.text.InputType.TYPE_CLASS_TEXT|android.text.InputType.TYPE_TEXT_FLAG_NO_SUGGESTIONS|android.text.InputType.TYPE_TEXT_FLAG_MULTI_LINE);field.setMinLines(c.key.startsWith("b26_")?4:2);root.addView(field,new LinearLayout.LayoutParams(-1,-2));
         button("Prüfen",v->{String value=field.getText().toString();if(value.trim().isEmpty()){Toast.makeText(this,"Bitte zuerst schreiben.",Toast.LENGTH_SHORT).show();return;}hideKeyboard(field);stopVoice();feedback(c,value);});
         button("Lösung anzeigen",v->{hideKeyboard(field);stopVoice();feedback(c,field.getText().toString());});
     }
@@ -368,7 +392,7 @@ public class MainActivity extends Activity {
             if(!d.actual.isEmpty()&&!d.expected.isEmpty()){String hint=errorHint(d.actual,d.expected);if(!hint.isEmpty())label(hint,14,MUTED,false);}
         }
     }
-    private void feedback(Card c,String entered){String actual=normal(entered),expected=normal(c.de);boolean ok=actual.equals(expected);header();label(ok?"Richtig!":"Noch einmal merken",24,ok?GREEN:RED,true);if(ok)label(c.de,26,TEXT,true);else showDifferences(actual,expected);if(!c.ro.isEmpty())label(c.ro,18,MUTED,false);else showAutoTranslation(c.de);if((adaptive||mode>=5)&&!c.cue.isEmpty())label(c.cue,16,GOLD,false);if(!c.example.isEmpty())label(c.example,18,TEXT,false);if(adaptive&&mode==2&&stageByKey.getOrDefault(c.key,0)==0)label("Weitere Stufe: Ergänze bei Bedarf einen Beispielsatz über + Neues Wort / Eigene Wörter & Sätze.",14,MUTED,false);button("🔊 Anhören",v->speak(c.de));button("Weiter",v->advance(ok));}
+    private void feedback(Card c,String entered){String actual=normal(entered),expected=normal(c.de);boolean ok=actual.equals(expected);header();label(ok?"Richtig!":"Noch einmal merken",24,ok?GREEN:RED,true);if(ok)label(c.de,26,TEXT,true);else showDifferences(actual,expected);if(!c.ro.isEmpty())label("RO · "+c.ro,18,MUTED,false);else showAutoTranslation(c.de);if((adaptive||mode>=5)&&!c.cue.isEmpty())label(c.cue,16,GOLD,false);if(!c.example.isEmpty())label(c.example,18,TEXT,false);if(adaptive&&mode==2&&stageByKey.getOrDefault(c.key,0)==0)label("Weitere Stufe: Ergänze bei Bedarf einen Beispielsatz über + Neues Wort / Eigene Wörter & Sätze.",14,MUTED,false);button("🔊 Anhören",v->speak(c.de));button("Weiter",v->advance(ok));}
     private void advance(boolean ok){if(!ok)missed[position]=true;Card c=session.get(position);if(adaptive&&round==totalRounds-1){saveAdaptive(c,!missed[position]);}else if(!adaptive&&round==totalRounds-1){int old=memory.getInt("level_"+c.key,0);boolean good=!missed[position];int next=good?Math.min(INTERVAL.length-1,old+1):0;long due=good?System.currentTimeMillis()+DAY*INTERVAL[next]:0;SharedPreferences.Editor ed=memory.edit().putInt("level_"+c.key,next).putLong("due_"+c.key,due).putBoolean("retry_"+c.key,!good);if(good){remembered++;ed.putInt("count_"+dayKey(),memory.getInt("count_"+dayKey(),0)+1);}ed.apply();}position++;if(position>=session.size()){position=0;round++;}if(round>=totalRounds){finishSession();return;}showCard();}
     private void saveAdaptive(Card c,boolean good){int stage=adaptiveStages[position],max=stageByKey.getOrDefault(c.key,stage);int wins=memory.getInt("wins_"+c.key,0),fail=memory.getInt("fail_"+c.key,0);AdaptivePolicy.Result r=AdaptivePolicy.next(stage,max,wins,fail,good);long now=System.currentTimeMillis();SharedPreferences.Editor ed=memory.edit().putInt("stage_"+c.key,r.stage).putInt("wins_"+c.key,r.wins).putInt("fail_"+c.key,r.fail).putLong("last_"+c.key,now).putLong("due_"+c.key,r.days==0?0:now+DAY*r.days).putBoolean("retry_"+c.key,!good);if(good){remembered++;ed.putInt("count_"+dayKey(),memory.getInt("count_"+dayKey(),0)+1);}ed.apply();}
     private void finishSession(){inSession=false;stopVoice();screen();label("Einheit geschafft",28,GOLD,true);label(remembered+" von "+session.size()+" sicher in dieser Einheit",23,GREEN,true);label((session.size()-remembered)+" zur erneuten Wiederholung. "+(adaptive?"Zwei richtige schriftliche Antworten schalten die nächste Stufe frei. Auf der höchsten Stufe folgen zeitversetzte Wiederholungen.":"Richtige Karten kommen an späteren Tagen zurück."),16,MUTED,false);button("Weiterlernen",v->start(mode));if(!adaptive&&(mode==0||mode==1))button("Formeln in ganzen Sätzen üben",v->start(mode+5));button("Fertig für jetzt",v->showHome());}
@@ -376,7 +400,14 @@ public class MainActivity extends Activity {
     private void addWord(Card c){LinearLayout fields=new LinearLayout(this);fields.setOrientation(LinearLayout.VERTICAL);fields.setPadding(dp(20),dp(8),dp(20),dp(8));EditText de=new EditText(this),ro=new EditText(this),ex=new EditText(this);de.setHint("Wort / Ausdruck (DE)");ro.setHint("Bedeutung (RO), optional");ex.setHint("Beispielsatz (DE), optional");for(EditText f:new EditText[]{de,ro,ex})fields.addView(f,new LinearLayout.LayoutParams(-1,-2));if(c!=null){de.setText(c.de);de.setEnabled(false);ro.setText(c.ro);ex.setText(c.example);}
         AlertDialog dialog=new AlertDialog.Builder(this).setTitle("Mein Lernwort").setView(fields).setNegativeButton("Abbrechen",null).setPositiveButton("Speichern",null).create();dialog.setOnShowListener(d->dialog.getButton(AlertDialog.BUTTON_POSITIVE).setOnClickListener(v->{String word=de.getText().toString().trim();if(word.isEmpty()){de.setError("Bitte ein Wort eingeben");return;}try{if(database.findDuplicate(word)==null&&database.addMaterial(word)<0){de.setError("Speichern fehlgeschlagen");return;}String k="v_"+key(word);String meaning=ro.getText().toString().trim(),example=ex.getText().toString().trim();memory.edit().putString("ro_"+k,meaning).putString("ex_"+k,example).putLong("due_"+k,0).putBoolean("retry_"+k,true).apply();if(c!=null&&inSession){session.set(position,new Card(word,meaning,c.cue,example,k));dialog.dismiss();showCard();}else{dialog.dismiss();showHome();}Toast.makeText(this,"Gespeichert",Toast.LENGTH_SHORT).show();}catch(Exception e){de.setError("Speichern fehlgeschlagen");}}));dialog.show();
     }
-    private void showLibrary(){inSession=false;screen();label("Bibliothek",28,GOLD,true);button("B2-Beruf · Redemittel",v->showRedemittel());button("Meine Lernmaterialien",v->materials("all"));button("Grammatik & Wissen",v->startActivity(new Intent(this,KnowledgeLibraryActivity.class)));button("Grammatik · Satztraining",v->start(7));button("Forum · Satztraining",v->start(5));button("Beschwerde · Satztraining",v->start(6));button("DE → RO · Offline-Sprachpaket",v->translationSettings());button("Eigene Wörter & Sätze",v->startActivity(new Intent(this,PersonalLibraryActivity.class)));button("🔄 Bibliothek aktualisieren",v->startActivity(new Intent(this,KnowledgeSyncActivity.class)));button("Offline-Lexikon · Bestand",v->startActivity(new Intent(this,LibraryInventoryActivity.class)));button("Datensicherung",v->startActivity(new Intent(this,FullBackupActivity.class)));button("← Start",v->showHome());}
+    private void showLibrary(){inSession=false;screen();label("Bibliothek",28,GOLD,true);button("Prüfungsblöcke · DE / RO",v->showBlocksIndex());button("B2-Beruf · Redemittel",v->showRedemittel());button("Meine Lernmaterialien",v->materials("all"));button("Grammatik & Wissen",v->startActivity(new Intent(this,KnowledgeLibraryActivity.class)));button("Grammatik · Satztraining",v->start(7));button("Forum · Satztraining",v->start(5));button("Beschwerde · Satztraining",v->start(6));button("DE → RO · Offline-Sprachpaket",v->translationSettings());button("Eigene Wörter & Sätze",v->startActivity(new Intent(this,PersonalLibraryActivity.class)));button("🔄 Bibliothek aktualisieren",v->startActivity(new Intent(this,KnowledgeSyncActivity.class)));button("Offline-Lexikon · Bestand",v->startActivity(new Intent(this,LibraryInventoryActivity.class)));button("Datensicherung",v->startActivity(new Intent(this,FullBackupActivity.class)));button("← Start",v->showHome());}
+    private void showBlocksIndex(){inSession=false;stopVoice();screen();label("Prüfungsblöcke · DE / RO",25,GOLD,true);button("Forum · 15 Kernblöcke",v->showBlocksLibrary(0));button("Beschwerde · 15 Kernblöcke",v->showBlocksLibrary(1));button("← Bibliothek",v->showLibrary());}
+    private void showBlocksLibrary(int m){showBlocksLibrary(m,false);}
+    private void showBlocksLibrary(int m,boolean expanded){stopVoice();screen();button("← Prüfungsblöcke",v->showBlocksIndex());label(MODES[m]+" · Prüfungsblöcke",25,GOLD,true);label("Kernblöcke zuerst lernen. Beispiele nur passend zur Aufgabenstellung verwenden.",15,MUTED,false);button(expanded?"Nur Kernblöcke anzeigen":"Erweiterungen & Varianten anzeigen",v->showBlocksLibrary(m,!expanded));
+        JSONArray families=blockFamilies(m);if(families==null){label("Datei fehlt",18,RED,true);return;}
+        for(int i=0;i<families.length();i++){JSONObject row=families.optJSONObject(i);if(row==null)continue;JSONArray stages=row.optJSONArray("stages");if(stages==null)continue;label((i+1)+". "+row.optString("title"),20,GOLD,true);for(int j=0;j<(expanded?stages.length():Math.min(1,stages.length()));j++){JSONObject item=stages.optJSONObject(j);if(item==null)continue;String de=item.optString("de");if(expanded)label(j==0?"Kernblock":j==1?"Erweiterter Block":"Situationsvariante",14,GOLD,true);label(de,19,TEXT,true);label("RO · "+item.optString("ro"),17,MUTED,false);button("🔊 Anhören",v->speak(de));}label("Utilizare: "+row.optString("usage_ro"),15,MUTED,false);}
+        button("← Prüfungsblöcke",v->showBlocksIndex());
+    }
     private void showRedemittel(){screen();button("← Bibliothek",v->showLibrary());label("B2-Beruf · Redemittel",25,GOLD,true);try{JSONArray a=asset("library_b2.json").getJSONArray("units");for(int i=0;i<a.length();i++){JSONObject j=a.getJSONObject(i);label(j.optString("title"),20,GOLD,true);label(j.optString("structure"),19,TEXT,true);label(j.optString("example"),17,MUTED,false);}}catch(Exception e){label("Bibliothek konnte nicht gelesen werden.",17,RED,false);}}
     @Override public void onBackPressed(){if(quizActive)exitQuiz();else if(inSession)exitSession();else if(atHome)super.onBackPressed();else showHome();}
     @Override protected void onPause(){stopVoice();super.onPause();}
