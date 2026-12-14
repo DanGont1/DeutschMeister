@@ -34,7 +34,11 @@ public class DiktatActivity extends Activity {
     private TextView status,transcript,progress,warning,importStatus;
     private ProgressBar bar;
     private ScrollView transcriptScroll;
-    private TextView trackNumber;
+    private TextView trackNumber, homeStatus, sessionStatus, sessionTitle, timer;
+    private LinearLayout homePanel, sessionPanel;
+    private boolean sessionOpen=false, followText=true;
+    private int repeatCursor=0, paintedRepeat=0, audioPosition=0;
+    private static final int[] REP_COLORS={FG,0xff69df91,0xffff7979,0xff7ac9ff,0xffffc76b};
     private boolean fullTextShown=false;
     private boolean syncing=false; private Thread syncThread; private Button syncBtn;
     private Button startBtn,pauseBtn,nextBtn,prevBtn,repeatBtn,showBtn,importBtn;
@@ -71,13 +75,17 @@ public class DiktatActivity extends Activity {
         boolean hasTiming(){return words.length>0&&times[words.length-1][1]>0;}
         public String toString(){return title;}
     }
-    @Override public void onCreate(Bundle b){super.onCreate(b);prefs=getSharedPreferences("diktat_v1",MODE_PRIVATE);if(!prefs.getBoolean("v3_live_default",false))prefs.edit().putInt("reveal",0).putBoolean("v3_live_default",true).apply();library=new File(getFilesDir(),"diktat_library");library.mkdirs();build();loadLibrary();
+    @Override public void onCreate(Bundle b){super.onCreate(b);prefs=getSharedPreferences("diktat_v1",MODE_PRIVATE);if(!prefs.getBoolean("v3_live_default",false))prefs.edit().putInt("reveal",0).putBoolean("v3_live_default",true).apply();if(!prefs.getBoolean("v5_sentence_default",false)){
+            SharedPreferences.Editor e=prefs.edit();
+            if(prefs.getInt("mode",0)==0)e.putInt("mode",1).putInt("chunk",5);
+            e.putBoolean("v5_sentence_default",true).apply();
+        }library=new File(getFilesDir(),"diktat_library");library.mkdirs();build();loadLibrary();
         tts=new TextToSpeech(this,result->{if(destroyed)return;if(result==TextToSpeech.SUCCESS){int lang=tts.setLanguage(Locale.GERMANY);ttsReady=lang>=TextToSpeech.LANG_AVAILABLE;chooseOfflineVoice();} });
         tts.setOnUtteranceProgressListener(new UtteranceProgressListener(){
             @Override public void onStart(String id){}
             @Override public void onDone(String id){h.post(()->{if(!destroyed&&id.equals(utterance)&&running&&!paused){ttsSpeaking=false;onPartEnd();}});}
             @Override public void onError(String id){h.post(()->{if(id.equals(utterance))fail("Sprachausgabe fehlgeschlagen. Deutsche Offline-Stimme prüfen.");});}
-            @Override public void onRangeStart(String id,int start,int end,int frame){h.post(()->{if(id.equals(utterance)&&running&&!paused&&reveal==0&&index<chunks.size()){int[] c=chunks.get(index);String part=join(c[0],c[1]);int upto=Math.min(end,part.length());int count=part.substring(0,upto).trim().split("\\s+").length;visible=Math.max(visible,Math.min(c[1],c[0]+count));renderText();}});}
+            @Override public void onRangeStart(String id,int start,int end,int frame){h.post(()->{if(id.equals(utterance)&&running&&!paused&&reveal==0&&index<chunks.size()){int[] c=chunks.get(index);String part=join(c[0],c[1]);int upto=Math.min(end,part.length());int count=part.substring(0,upto).trim().split("\\s+").length;repeatCursor=Math.max(repeatCursor,Math.min(c[1],c[0]+count));visible=Math.max(visible,repeatCursor);if(track.hasTiming()&&repeatCursor>0)updateTimer(track.times[repeatCursor-1][1]);renderText();}});}
         });
     }
     private void chooseOfflineVoice(){try{Set<android.speech.tts.Voice> voices=tts.getVoices();if(voices==null)return;android.speech.tts.Voice best=null;for(android.speech.tts.Voice v:voices){if(!v.isNetworkConnectionRequired()&&"de".equals(v.getLocale().getLanguage())&&(v.getFeatures()==null||!v.getFeatures().contains("notInstalled"))&&(best==null||v.getQuality()>best.getQuality()))best=v;}if(best!=null)tts.setVoice(best);else ttsReady=false;}catch(Exception e){ttsReady=false;}}
@@ -88,7 +96,11 @@ public class DiktatActivity extends Activity {
     private LinearLayout row(){LinearLayout r=new LinearLayout(this);r.setOrientation(LinearLayout.HORIZONTAL);root.addView(r,new LinearLayout.LayoutParams(-1,-2));return r;}
     private Button compact(LinearLayout r,String text,Runnable action){Button b=new Button(this);b.setText(text);b.setAllCaps(false);b.setTextSize(13);b.setTextColor(FG);b.setBackgroundTintList(android.content.res.ColorStateList.valueOf(0xff263649));LinearLayout.LayoutParams p=new LinearLayout.LayoutParams(0,-2,1);p.setMargins(dp(2),0,dp(2),0);r.addView(b,p);b.setOnClickListener(v->action.run());return b;}
     private void moveTrack(int delta){if(importing||syncing||tracks.isEmpty())return;int pos=tracks.indexOf(track);int dest=Math.max(0,Math.min(tracks.size()-1,pos+delta));if(dest!=pos)trackPick.setSelection(dest);}
-    private void build(){root=new LinearLayout(this);root.setOrientation(LinearLayout.VERTICAL);root.setBackgroundColor(BG);root.setPadding(dp(12),dp(8),dp(12),dp(8));setContentView(root);root.setOnApplyWindowInsetsListener((v,i)->{v.setPadding(dp(12)+i.getSystemWindowInsetLeft(),dp(8)+i.getSystemWindowInsetTop(),dp(12)+i.getSystemWindowInsetRight(),dp(8)+i.getSystemWindowInsetBottom());return i;});root.requestApplyInsets();
+    private void build(){
+        LinearLayout shell=new LinearLayout(this);shell.setOrientation(LinearLayout.VERTICAL);shell.setBackgroundColor(BG);shell.setPadding(dp(12),dp(8),dp(12),dp(8));setContentView(shell);
+        shell.setOnApplyWindowInsetsListener((v,i)->{v.setPadding(dp(12)+i.getSystemWindowInsetLeft(),dp(8)+i.getSystemWindowInsetTop(),dp(12)+i.getSystemWindowInsetRight(),dp(8)+i.getSystemWindowInsetBottom());return i;});shell.requestApplyInsets();
+        homePanel=new LinearLayout(this);homePanel.setOrientation(LinearLayout.VERTICAL);shell.addView(homePanel,new LinearLayout.LayoutParams(-1,0,1));
+        ScrollView homeScroll=new ScrollView(this);homeScroll.setFillViewport(true);homePanel.addView(homeScroll,new LinearLayout.LayoutParams(-1,-1));root=new LinearLayout(this);root.setOrientation(LinearLayout.VERTICAL);homeScroll.addView(root,new ScrollView.LayoutParams(-1,-2));
         LinearLayout top=row();compact(top,"← DeutschMeister",()->finish());importBtn=compact(top,"+ ZIP importieren",this::pickFile);label("Diktat B2-Beruf",23,GOLD).setTypeface(null,Typeface.BOLD);importStatus=label("Material-ZIP auswählen",12,SUB);
         trackNumber=label("Noch keine Tracks",16,GOLD);trackPick=new Spinner(this);root.addView(trackPick,new LinearLayout.LayoutParams(-1,-2));
         trackPick.setOnItemSelectedListener(new android.widget.AdapterView.OnItemSelectedListener(){public void onNothingSelected(android.widget.AdapterView<?> a){}public void onItemSelected(android.widget.AdapterView<?> a,View v,int pos,long id){if(pos<tracks.size()&&track!=tracks.get(pos)){stop();track=tracks.get(pos);prefs.edit().putString("lastTrack",track.key).apply();resetText();}}});
@@ -96,10 +108,10 @@ public class DiktatActivity extends Activity {
         warning=label("",12,GOLD);
         syncBtn=button("↻ Audio synchronisieren (offline)",()->requestSync(false));
         LinearLayout outer=root;LinearLayout settings=new LinearLayout(this);settings.setOrientation(LinearLayout.VERTICAL);settings.setPadding(dp(16),dp(4),dp(16),dp(10));root=settings;
-        modePick=spinner("Stimme / Modus",new String[]{"Original · kompletter Track","Original · Fragmente (Zeitmarken prüfen)","Lehrer · deutsche Offline-Stimme"},"mode",0);
+        modePick=spinner("Stimme / Modus",new String[]{"Original · ganzer Track (Wiederholung des gesamten Tracks)","Original · Diktat (Sätze / Fragmente)","Lehrer · deutsche Offline-Stimme"},"mode",1);
         speedPick=spinner("Geschwindigkeit",new String[]{"0,50×","0,60×","0,75×","0,85×","1,00×","1,15×","1,25×","1,50×"},"speed",2);
-        repeatPick=spinner("Wiederholungen",new String[]{"1×","2×","3×","4×","5×"},"repeat",1);
-        chunkPick=spinner("Fragmentlänge (Fragment / Lehrer)",new String[]{"2 Wörter","3 Wörter","4 Wörter","5 Wörter","8 Wörter","Ganze Sätze"},"chunk",2);
+        repeatPick=spinner("Anzahl der Redewiederholungen pro Satz / Fragment (im Track-Modus: ganzer Track)",new String[]{"1×","2×","3×","4×","5×"},"repeat",1);
+        chunkPick=spinner("Fragmentlänge (Fragment / Lehrer)",new String[]{"2 Wörter","3 Wörter","4 Wörter","5 Wörter","8 Wörter","Ganze Sätze"},"chunk",5);
         betweenPick=spinner("Pause zwischen Wiederholungen",new String[]{"0 s","1 s","2 s","3 s","5 s"},"between",2);
         pausePick=spinner("Schreibpause nach Fragment / Track",new String[]{"3 s","5 s","8 s","10 s","15 s","20 s","30 s"},"pause",1);
         textPick=spinner("Transkription",new String[]{"Live · Wort für Wort (Original: Zeitmarken)","Nach dem Fragment","Erst am Ende"},"reveal",0);
@@ -107,12 +119,30 @@ public class DiktatActivity extends Activity {
         continuePick=spinner("Fortsetzung",new String[]{"Automatisch","Manuell · Weiter drücken"},"auto",0);
         root=outer;
         config.setOnClickListener(v->{if(syncing)return;if(running&&!paused)togglePause();ScrollView ss=new ScrollView(this);ss.setBackgroundColor(BG);ss.addView(settings);AlertDialog dialog=new AlertDialog.Builder(this).setTitle("Diktat-Einstellungen").setView(ss).setPositiveButton("OK",null).create();dialog.setOnDismissListener(d->{ss.removeView(settings);if(running)status.setText("Einstellungen gelten beim nächsten Start · Weiter setzt aktuelle Sitzung fort");});dialog.show();});
-        LinearLayout play=row();startBtn=compact(play,"▶ Start",this::startSession);pauseBtn=compact(play,"Ⅱ Pause / Weiter",this::togglePause);compact(play,"■ Stop",()->{stop();status.setText("Gestoppt. Neu starten oder Track wechseln.");});
-        LinearLayout frag=row();prevBtn=compact(frag,"◀ Fragment",()->jump(-1));repeatBtn=compact(frag,"↻ Erneut",()->jump(0));nextBtn=compact(frag,"Fragment ▶",()->jump(1));
-        progress=label("",14,GOLD);bar=new ProgressBar(this,null,android.R.attr.progressBarStyleHorizontal);root.addView(bar,new LinearLayout.LayoutParams(-1,dp(6)));status=label("Bitte Lernpaket importieren.",13,SUB);
-        LinearLayout textHeader=row();showBtn=compact(textHeader,"Hörtext komplett anzeigen",()->{if(track!=null){fullTextShown=true;renderText();}});compact(textHeader,"Live-Text",()->{fullTextShown=false;renderText();});
-        label("Hörtext",18,GOLD).setTypeface(null,Typeface.BOLD);transcriptScroll=new ScrollView(this);transcriptScroll.setFillViewport(true);root.addView(transcriptScroll,new LinearLayout.LayoutParams(-1,0,1));transcript=new TextView(this);transcript.setTextSize(20);transcript.setTextColor(FG);transcript.setPadding(dp(3),dp(6),dp(3),dp(16));transcript.setTextIsSelectable(true);transcriptScroll.addView(transcript,new ScrollView.LayoutParams(-1,-2));
+        startBtn=button("▶ Diktat starten",this::startSession);
+        homeStatus=label("Bitte Lernpaket importieren.",14,SUB);status=homeStatus;
+        label("Im Diktatmodus wird jeder Satz / jedes Fragment vollständig wiederholt, bevor es weitergeht. Im ganzen Track-Modus wird die gesamte Aufnahme wiederholt.",13,SUB);
+        LinearLayout homeContent=root;
+        sessionPanel=new LinearLayout(this);sessionPanel.setOrientation(LinearLayout.VERTICAL);shell.addView(sessionPanel,new LinearLayout.LayoutParams(-1,0,1));root=sessionPanel;
+        sessionTitle=label("Diktat",18,GOLD);sessionTitle.setTypeface(null,Typeface.BOLD);sessionTitle.setMaxLines(2);
+        timer=label("Audio verbleibend 00:00 / 00:00",16,FG);
+        progress=label("",14,GOLD);progress.setMaxLines(2);
+        bar=new ProgressBar(this,null,android.R.attr.progressBarStyleHorizontal);root.addView(bar,new LinearLayout.LayoutParams(-1,dp(6)));
+        LinearLayout play=row();pauseBtn=compact(play,"Ⅱ Pause",this::pauseOrContinue);compact(play,"■ Stop / Zurück",this::exitSessionScreen);
+        sessionStatus=label("",13,SUB);sessionStatus.setMaxLines(3);
+        label("Hörtext",18,GOLD).setTypeface(null,Typeface.BOLD);
+        transcriptScroll=new ScrollView(this);transcriptScroll.setFillViewport(true);transcriptScroll.setVerticalScrollBarEnabled(true);root.addView(transcriptScroll,new LinearLayout.LayoutParams(-1,0,1));
+        transcript=new TextView(this);transcript.setTextSize(22);transcript.setTextColor(FG);transcript.setLineSpacing(dp(4),1.12f);transcript.setPadding(dp(3),dp(6),dp(3),dp(16));transcript.setTextIsSelectable(true);transcriptScroll.addView(transcript,new ScrollView.LayoutParams(-1,-2));
+        transcriptScroll.setOnTouchListener((v,event)->{if(event.getActionMasked()==android.view.MotionEvent.ACTION_DOWN)followText=false;return false;});
+        transcriptScroll.setOnScrollChangeListener((v,x,y,oldX,oldY)->{if(!transcriptScroll.canScrollVertically(1))followText=true;});
+        sessionPanel.setVisibility(View.GONE);root=homeContent;
     }
+    private void openSessionScreen(){sessionOpen=true;homePanel.setVisibility(View.GONE);sessionPanel.setVisibility(View.VISIBLE);status=sessionStatus;sessionTitle.setText("Track "+(tracks.indexOf(track)+1)+" / "+tracks.size()+" · Diktat");sessionStatus.setText("");pauseBtn.setText("Ⅱ Pause");followText=true;transcript.setTextIsSelectable(false);transcriptScroll.scrollTo(0,0);}
+    private void exitSessionScreen(){stop();sessionOpen=false;sessionPanel.setVisibility(View.GONE);homePanel.setVisibility(View.VISIBLE);status=homeStatus;status.setText("Track auswählen oder neu starten.");}
+    private void pauseOrContinue(){if(!running)return;if(waiting&&waitAction==null){paused=false;waiting=false;advance();return;}togglePause();pauseBtn.setText(paused?"▶ Weiter":"Ⅱ Pause");}
+    @Override public void onBackPressed(){if(sessionOpen){exitSessionScreen();return;}super.onBackPressed();}
+    private static String clock(int ms){int seconds=(int)Math.ceil(Math.max(0,ms)/1000.0);return String.format(Locale.ROOT,"%02d:%02d",seconds/60,seconds%60);}
+    private void updateTimer(int position){audioPosition=Math.max(0,Math.min(track.duration,position));String value=(mode==2?"Original-Audio (Referenz)":"Audio verbleibend")+"  "+clock(track.duration-audioPosition)+" / "+clock(track.duration);if(!value.contentEquals(timer.getText()))timer.setText(value);}
     private void pickFile(){
         if(importing||syncing)return;
         stop();
@@ -208,25 +238,47 @@ public class DiktatActivity extends Activity {
     private void runSync(boolean playAfter){if(syncing||track==null)return;final Track selected=track;syncing=true;setSyncControls(false);status.setText("Audio wird lokal analysiert …");syncBtn.setText("Synchronisierung läuft …");
         syncThread=new Thread(()->{DiktatAlignment.Result result=null;String error=null;try{DiktatAlignment.Progress reporter=message->runOnUiThread(()->{if(!destroyed&&syncing)status.setText(message);});DiktatAlignment.install(getFilesDir(),reporter);try(org.vosk.Model model=new org.vosk.Model(DiktatAlignment.modelDir(getFilesDir()).getAbsolutePath())){result=DiktatAlignment.process(model,selected.audio,selected.words,selected.duration,reporter);}DiktatAlignment.save(selected.audio,selected.text,result);}catch(Exception|LinkageError e){error=e.getMessage()==null?e.toString():e.getMessage();android.util.Log.e("DiktatASR","Alignment failed",e);}final DiktatAlignment.Result ready=result;final String msg=error;runOnUiThread(()->{if(destroyed||isFinishing())return;syncing=false;syncThread=null;setSyncControls(true);syncBtn.setText("↻ Audio synchronisieren (offline)");if(msg!=null){status.setText("Synchronisierung fehlgeschlagen: "+msg);new AlertDialog.Builder(this).setTitle("Synchronisierung nicht möglich").setMessage(msg+"\n\nLehrer-Modus oder Original ohne Live-Text bleibt verfügbar.").setPositiveButton("OK",null).show();return;}selected.applyAlignment(ready);if(track==selected){updateAlignmentLabel();status.setText("✓ Synchronisiert · "+ready.coverage+" % Worttreffer");if(playAfter)startSession();}});},"DiktatASR");syncThread.start();}
     private void setSyncControls(boolean enabled){trackPick.setEnabled(enabled);importBtn.setEnabled(enabled);startBtn.setEnabled(enabled);syncBtn.setEnabled(enabled);}
-    private void begin(){chunks.clear();int n=track.words.length;if(mode==0)chunks.add(new int[]{0,n});else{int st=0;for(int i=0;i<n;i++){String w=track.words[i];boolean end=w.matches(".*[.!?…][\\\"”’»)]*$")&&!w.matches("(?i)(Dr|Hr|Fr|z|B|bzw|usw|ca|Nr)\\.");if(i==n-1||(chunkSize>0&&i-st+1>=chunkSize)||(end&&(chunkSize==0||i-st+1>=2))){chunks.add(new int[]{st,i+1});st=i+1;}}}if(chunks.isEmpty())return;running=true;finished=false;fullTextShown=false;visible=0;index=0;repetitions=0;bar.setMax(chunks.size());bar.setProgress(0);renderText();playPart();}
+    private void begin(){chunks.clear();int n=track.words.length;if(mode==0)chunks.add(new int[]{0,n});else{int st=0;for(int i=0;i<n;i++){String w=track.words[i];boolean end=w.matches(".*[.!?…][\\\"”’»)]*$")&&!w.matches("(?i)(Dr|Hr|Fr|z|B|bzw|usw|ca|Nr)\\.");if(i==n-1||(chunkSize>0&&i-st+1>=chunkSize)||(end&&(chunkSize==0||i-st+1>=2))){chunks.add(new int[]{st,i+1});st=i+1;}}}if(chunks.isEmpty())return;running=true;finished=false;fullTextShown=false;visible=0;index=0;repetitions=0;repeatCursor=0;paintedRepeat=0;openSessionScreen();updateTimer(0);bar.setMax(chunks.size());bar.setProgress(0);renderText();playPart();}
     private String join(int a,int b){StringBuilder s=new StringBuilder();if(track==null)return "";for(int i=Math.max(0,a);i<Math.min(b,track.words.length);i++){if(s.length()>0)s.append(' ');s.append(track.words[i]);}return s.toString();}
-    private void renderText(){if(track==null)return;String text=finished||fullTextShown?track.text:visible>0?join(0,visible):"…";if(!text.contentEquals(transcript.getText())){transcript.setText(text);if(!finished&&!fullTextShown&&visible>0)transcriptScroll.post(()->transcriptScroll.fullScroll(View.FOCUS_DOWN));}}
-    private void progress(){progress.setText((mode==0?"Ganzer Track":"Fragment "+(index+1)+" / "+chunks.size())+" · Wiederholung "+(repetitions+1)+" / "+repeats);bar.setProgress(index);}
+    private void renderText(){
+        if(track==null)return;
+        if(finished||fullTextShown){transcript.setText(track.text);return;}
+        if(visible<=0){transcript.setText("…");return;}
+        android.text.SpannableStringBuilder out=new android.text.SpannableStringBuilder();
+        int a=0,b=0;if(index<chunks.size()){a=chunks.get(index)[0];b=Math.min(repeatCursor,chunks.get(index)[1]);}
+        int color=REP_COLORS[Math.min(paintedRepeat,REP_COLORS.length-1)];
+        for(int i=0;i<Math.min(visible,track.words.length);i++){
+            if(i>0)out.append(' ');int st=out.length();out.append(track.words[i]);
+            if(i>=a&&i<b&&paintedRepeat>0)out.setSpan(new android.text.style.ForegroundColorSpan(color),st,out.length(),android.text.Spanned.SPAN_EXCLUSIVE_EXCLUSIVE);
+        }
+        transcript.setText(out,TextView.BufferType.SPANNABLE);
+        if(followText)transcriptScroll.post(()->{if(followText&&sessionOpen)transcriptScroll.scrollTo(0,Math.max(0,transcript.getHeight()-transcriptScroll.getHeight()));});
+    }
+    private void progress(){progress.setText((mode==0?"Ganzer Track":(chunkSize==0?"Satz ":"Fragment ")+(index+1)+" / "+chunks.size())+" · Wiederholung "+(repetitions+1)+" / "+repeats);bar.setProgress(index);}
     private int from(){return mode==0?0:Math.max(0,track.times[chunks.get(index)[0]][0]);}
     private int to(){return mode==0?track.duration:Math.max(from()+1,track.times[chunks.get(index)[1]-1][1]);}
-    private void playPart(){if(!running||paused||index>=chunks.size())return;waiting=false;progress();status.setText("Wird diktiert …");int[] c=chunks.get(index);final int current=++token;final int seekAt=mode==2?0:(resumeAt>=0?Math.max(from(),Math.min(resumeAt,to()-1)):from());resumeAt=-1;
+    private void playPart(){if(!running||paused||index>=chunks.size())return;waiting=false;pauseBtn.setText("Ⅱ Pause");progress();status.setText("Wird diktiert …");int[] c=chunks.get(index);final int current=++token;boolean resuming=mode!=2&&resumeAt>=0;final int seekAt=mode==2?0:(resuming?Math.max(from(),Math.min(resumeAt,to()-1)):from());resumeAt=-1;
+        paintedRepeat=repetitions;if(!resuming)repeatCursor=c[0];renderText();
+        if(mode!=2)updateTimer(seekAt);else if(track.hasTiming()&&c[0]<track.words.length)updateTimer(track.times[c[0]][0]);
         if(mode==2){utterance="dm_diktat_"+current;tts.setSpeechRate(speed);tts.setPitch(pitch);ttsSpeaking=true;if(tts.speak(join(c[0],c[1]),TextToSpeech.QUEUE_FLUSH,null,utterance)==TextToSpeech.ERROR)fail("Sprachausgabe nicht verfügbar");return;}
-        try{releasePlayer();mp=new MediaPlayer();mp.setDataSource(track.audio.getAbsolutePath());mp.setOnErrorListener((p,a,b)->{if(current==token)fail("Audiofehler "+a+" / "+b);return true;});mp.setOnCompletionListener(p->{if(current==token&&running&&!paused)onPartEnd();});mp.setOnPreparedListener(p->{if(current!=token||!running||paused)return;try{p.setPlaybackParams(new PlaybackParams().setSpeed(speed).setPitch(1f));p.pause();if(seekAt>0){p.setOnSeekCompleteListener(q->{if(current==token&&running&&!paused){q.start();tick(current);}});p.seekTo(seekAt,MediaPlayer.SEEK_CLOSEST);}else{p.start();tick(current);}}catch(Exception e){fail("Audio konnte nicht gestartet werden");}});mp.prepareAsync();}catch(Exception e){fail("Audio konnte nicht geöffnet werden");}}
-    private void tick(int current){h.postDelayed(()->{if(current!=token||!running||paused||mp==null)return;try{int pos=mp.getCurrentPosition();int[] c=chunks.get(index);if(reveal==0&&track.aligned()&&track.hasTiming()){int j=c[0];while(j<c[1]&&track.times[j][1]<=pos)j++;if(j>visible){visible=j;renderText();}}if(mode==1&&pos>=to()){onPartEnd();return;}tick(current);}catch(Exception e){fail("Audio-Wiedergabe abgebrochen");}},50);}
-    private void onPartEnd(){if(!running||paused||waiting)return;++token;utterance="";releasePlayer();ttsSpeaking=false;int[] c=chunks.get(index);if(reveal==0){visible=Math.max(visible,c[1]);renderText();}repetitions++;if(repetitions<repeats){waitFor(betweenMs,"Wiederholung folgt",this::playPart);return;}if(reveal==1){visible=Math.max(visible,c[1]);renderText();}if(index==chunks.size()-1){waitFor(pauseMs,"Letzte Schreibpause",this::complete);return;}if(auto)waitFor(pauseMs,"Schreibpause",this::advance);else{waiting=true;waitAction=null;status.setText("Schreibpause · Nächstes Fragment drücken");}}
+        try{releasePlayer();mp=new MediaPlayer();mp.setDataSource(track.audio.getAbsolutePath());mp.setOnErrorListener((p,a,b)->{if(current==token)fail("Audiofehler "+a+" / "+b);return true;});mp.setOnCompletionListener(p->{if(current==token&&running&&!paused)onPartEnd();});mp.setOnPreparedListener(p->{if(current!=token||!running||paused)return;try{if(seekAt>0){p.setOnSeekCompleteListener(q->{if(current==token&&running&&!paused){startPrepared(q,current);}});p.seekTo(seekAt,MediaPlayer.SEEK_CLOSEST);}else startPrepared(p,current);}catch(Exception e){fail("Audio konnte nicht gestartet werden");}});mp.prepareAsync();}catch(Exception e){fail("Audio konnte nicht geöffnet werden");}}
+    private void startPrepared(MediaPlayer player,int current){try{player.setPlaybackParams(new PlaybackParams().setSpeed(speed).setPitch(1f));player.start();tick(current);}catch(Exception e){fail("Audio konnte nicht gestartet werden");}}
+    private void tick(int current){h.postDelayed(()->{if(current!=token||!running||paused||mp==null)return;try{int pos=mp.getCurrentPosition();updateTimer(pos);int[] c=chunks.get(index);if(reveal==0&&track.aligned()&&track.hasTiming()){int j=c[0];while(j<c[1]&&track.times[j][1]<=pos)j++;if(j>repeatCursor){repeatCursor=j;visible=Math.max(visible,j);renderText();}}if(mode==1&&pos>=to()){onPartEnd();return;}tick(current);}catch(Exception e){fail("Audio-Wiedergabe abgebrochen");}},35);}
+    private void onPartEnd(){if(!running||paused||waiting)return;++token;utterance="";releasePlayer();ttsSpeaking=false;int[] c=chunks.get(index);
+        if(mode!=2)updateTimer(to());else if(track.hasTiming()&&c[1]>0)updateTimer(track.times[c[1]-1][1]);
+        repeatCursor=c[1];if(reveal==0){visible=Math.max(visible,c[1]);renderText();}
+        repetitions++;if(repetitions<repeats){waitFor(betweenMs,"Wiederholung folgt",this::playPart);return;}
+        if(reveal==1){visible=Math.max(visible,c[1]);renderText();}
+        if(index==chunks.size()-1){waitFor(pauseMs,"Letzte Schreibpause",this::complete);return;}
+        if(auto)waitFor(pauseMs,"Schreibpause",this::advance);else{waiting=true;waitAction=null;pauseBtn.setText("▶ Weiter");status.setText("Schreibpause · Weiter drücken");}}
     private void waitFor(int ms,String s,Runnable r){waiting=true;waitAction=r;waitUntil=android.os.SystemClock.elapsedRealtime()+ms;status.setText(s+" · "+ms/1000+" s");final int current=token;h.postDelayed(()->{if(current==token&&running&&!paused&&waiting){waiting=false;waitAction=null;r.run();}},ms);}
     private void advance(){index++;repetitions=0;playPart();}
-    private void complete(){running=false;waiting=false;paused=false;finished=true;visible=track.words.length;renderText();bar.setProgress(chunks.size());progress.setText("✓ Diktat abgeschlossen");status.setText("Fertig · Hörtext zur Korrektur");prefs.edit().putBoolean("done_"+track.key,true).putInt("sessions_"+track.key,prefs.getInt("sessions_"+track.key,0)+1).apply();}
+    private void complete(){running=false;waiting=false;paused=false;finished=true;visible=track.words.length;updateTimer(track.duration);pauseBtn.setText("✓ Fertig");renderText();transcript.setTextIsSelectable(true);bar.setProgress(chunks.size());progress.setText("✓ Diktat abgeschlossen");status.setText("Fertig · Hörtext zur Korrektur");prefs.edit().putBoolean("done_"+track.key,true).putInt("sessions_"+track.key,prefs.getInt("sessions_"+track.key,0)+1).apply();}
     private void jump(int delta){if(track==null||chunks.isEmpty())return;if(!running&&index>=chunks.size())return;int dest=index+delta;if(dest<0)dest=0;if(dest>=chunks.size()){if(running)complete();return;}++token;resumeAt=-1;h.removeCallbacksAndMessages(null);releasePlayer();utterance="";if(tts!=null)tts.stop();ttsSpeaking=false;running=true;paused=false;waiting=false;waitAction=null;finished=false;fullTextShown=false;index=dest;repetitions=0;visible=reveal==2?0:chunks.get(index)[0];renderText();playPart();}
     private void togglePause(){if(!running)return;if(!paused){paused=true;if(!waiting&&mode!=2&&mp!=null)try{resumeAt=mp.getCurrentPosition();}catch(Exception ignored){resumeAt=-1;}++token;remainingWait=waiting?Math.max(0,waitUntil-android.os.SystemClock.elapsedRealtime()):0;h.removeCallbacksAndMessages(null);releasePlayer();utterance="";if(tts!=null)tts.stop();ttsSpeaking=false;status.setText(mode==2?"Pausiert · Lehrer wiederholt das aktuelle Fragment":"Pausiert · Weiter zum Fortsetzen");}else{paused=false;if(waiting){if(waitAction==null){status.setText("Nächstes Fragment drücken");return;}Runnable r=waitAction;waitFor((int)remainingWait,"Schreibpause",r);}else playPart();}}
     private void releasePlayer(){if(mp!=null){try{mp.release();}catch(Exception ignored){}mp=null;}}
     private void stop(){++token;resumeAt=-1;running=false;paused=false;waiting=false;waitAction=null;utterance="";ttsSpeaking=false;h.removeCallbacksAndMessages(null);releasePlayer();if(tts!=null)tts.stop();}
-    private void fail(String s){stop();status.setText(s);}
-    @Override protected void onPause(){super.onPause();if(running&&!paused)togglePause();}
+    private void fail(String s){stop();if(sessionOpen)pauseBtn.setText("—");status.setText(s);}
+    @Override protected void onPause(){super.onPause();if(running&&!paused){togglePause();if(sessionOpen)pauseBtn.setText("▶ Weiter");}}
     @Override protected void onDestroy(){destroyed=true;if(syncThread!=null)syncThread.interrupt();stop();if(tts!=null){tts.shutdown();tts=null;}super.onDestroy();}
 }
