@@ -100,6 +100,7 @@ public class MainActivity extends Activity {
     private void stopVoice(){if(tts!=null)tts.stop();}
     private void showHome(){inSession=false;quizActive=false;adaptive=false;b2Menu=false;stopVoice();screen();atHome=true;label("DeutschMeister",30,GOLD,true);label("B2 Beruf · Dein Lernsystem",16,MUTED,false);
         button("Forum · Prüfungsblöcke",v->start(0));button("Beschwerde · Prüfungsblöcke",v->start(1));button("Wortschatz · Wort zum Satz",v->start(2));
+        button("Diktat · B2-Beruf",v->{stopVoice();startActivity(new Intent(this,DiktatActivity.class));});                    
         button("B2 Beruf · Prüfung & Materialien",v->showB2());button("C1 · später",v->new AlertDialog.Builder(this).setMessage("Der C1-Prüfungsbereich wird später ausgebaut. Bestehende C1-Materialien bleiben in der Bibliothek verfügbar.").setPositiveButton("OK",null).show());
         label("Heute gelernt: "+memory.getInt("count_"+dayKey(),0),15,MUTED,false);
         LinearLayout row=new LinearLayout(this);row.setOrientation(LinearLayout.HORIZONTAL);root.addView(row,new LinearLayout.LayoutParams(-1,-2));
