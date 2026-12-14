@@ -29,6 +29,7 @@ public class DiktatActivity extends Activity {
     private final ArrayList<int[]> chunks=new ArrayList<>();
     private SharedPreferences prefs;
     private File library;
+    private UniversalImport universal;
     private LinearLayout root;
     private Spinner trackPick,modePick,speedPick,repeatPick,chunkPick,pausePick,betweenPick,textPick,pitchPick,continuePick;
     private TextView status,transcript,progress,warning,importStatus;
@@ -61,17 +62,19 @@ public class DiktatActivity extends Activity {
     private static final int[] SIZES={2,3,4,5,8,0}, PAUSES={3,5,8,10,15,20,30}, BETWEEN={0,1,2,3,5};
     private static final float[] PITCHES={.85f,1f,1.15f};
     private static class Track {
-        final String key, title; String text, alignment; final File audio; final int duration; String[] words; final boolean hasOfficialText; int[][] times; int coverage=0;
+        final String key, title; String text, alignment; final File audio; final int duration; String[] words; final boolean hasOfficialText, textOnly, textReviewed; int[][] times; int coverage=0;
         Track(String collection,File dir,JSONObject j)throws Exception{
             key=dir.getName()+"/"+j.getString("id");
-            title=collection+" · Track "+String.format(Locale.ROOT,"%03d",j.getInt("track"))+" · "+j.optString("title","").replace("Kein Hörtext im Original-PDF","Audio · ASR-Transkript");
+            title=collection.replaceFirst(" · [0-9a-f]{16}$","")+" · Track "+String.format(Locale.ROOT,"%03d",j.getInt("track"))+" · "+j.optString("title","").replace("Kein Hörtext im Original-PDF","Audio · ASR-Transkript");
             text=j.optString("text",""); alignment=j.optString("alignment","none");
-            String name=j.getString("audio"); if(!name.matches("[A-Za-z0-9_.-]+\\.mp3"))throw new IOException("Ungültiger Audio-Dateiname");
-            audio=new File(dir,name);duration=j.optInt("durationMs",0);
+            String name=j.getString("audio"); textOnly=j.optBoolean("textOnly",false);
+            if(textOnly?!name.isEmpty():!name.matches("[A-Za-z0-9_.-]+\\.mp3"))throw new IOException("Ungültiger Audio-Dateiname");
+            audio=textOnly?null:new File(dir,name);duration=j.optInt("durationMs",0);
             JSONArray w=j.optJSONArray("words"), t=j.optJSONArray("timings");
             int n=w==null?0:w.length();words=new String[n];times=new int[n][2];
             for(int i=0;i<n;i++){words[i]=w.getString(i);if(t!=null&&i<t.length()){JSONArray x=t.getJSONArray(i);times[i][0]=x.getInt(0);times[i][1]=x.getInt(1);}}
-            hasOfficialText=n>0;
+            hasOfficialText=n>0; textReviewed=hasOfficialText&&j.optBoolean("textReviewed",true);
+            if(textOnly){if(n==0||text.trim().isEmpty()||duration!=0)throw new IOException("Text-Track ungültig");return;}
             if(hasOfficialText){DiktatAlignment.Result cached=DiktatAlignment.load(audio,text,n,duration);if(cached!=null)applyAlignment(cached);}
             else {DiktatAlignment.Generated generated=DiktatAlignment.loadGenerated(audio,duration);if(generated!=null)applyGenerated(generated);}
         }
@@ -79,6 +82,7 @@ public class DiktatActivity extends Activity {
         void applyGenerated(DiktatAlignment.Generated g){text=g.text;words=g.words;times=g.times;coverage=0;alignment="generated-asr";}
         boolean aligned(){return "local-asr".equals(alignment)||"verified".equals(alignment)||"generated-asr".equals(alignment);}
         boolean hasTiming(){return words.length>0&&times[words.length-1][1]>0;}
+        boolean available(){return textOnly?words.length>0:audio.isFile()&&audio.length()>0;}
         public String toString(){return title;}
     }
     @Override public void onCreate(Bundle b){super.onCreate(b);prefs=getSharedPreferences("diktat_v1",MODE_PRIVATE);if(!prefs.getBoolean("v3_live_default",false))prefs.edit().putInt("reveal",0).putBoolean("v3_live_default",true).apply();if(!prefs.getBoolean("v5_sentence_default",false)){
@@ -107,10 +111,10 @@ public class DiktatActivity extends Activity {
         shell.setOnApplyWindowInsetsListener((v,i)->{v.setPadding(dp(12)+i.getSystemWindowInsetLeft(),dp(8)+i.getSystemWindowInsetTop(),dp(12)+i.getSystemWindowInsetRight(),dp(8)+i.getSystemWindowInsetBottom());return i;});shell.requestApplyInsets();
         homePanel=new LinearLayout(this);homePanel.setOrientation(LinearLayout.VERTICAL);shell.addView(homePanel,new LinearLayout.LayoutParams(-1,0,1));
         ScrollView homeScroll=new ScrollView(this);homeScroll.setFillViewport(true);homePanel.addView(homeScroll,new LinearLayout.LayoutParams(-1,-1));root=new LinearLayout(this);root.setOrientation(LinearLayout.VERTICAL);homeScroll.addView(root,new ScrollView.LayoutParams(-1,-2));
-        LinearLayout top=row();compact(top,"← DeutschMeister",()->finish());importBtn=compact(top,"+ ZIP importieren",this::pickFile);label("Diktat B2-Beruf",23,GOLD).setTypeface(null,Typeface.BOLD);button("📅 Lernplan · Kalender & tägliches Training",this::openLernplan);button("DeutschMeister AI · Chat & Satzbibliothek",()->SatzIntelligence.open(this,""));button("☎ Telefonnotizen · Namen und Nummern",this::openTelefonTraining);
+        LinearLayout top=row();compact(top,"← DeutschMeister",()->{if(!importing)finish();});importBtn=compact(top,"+ Material importieren",this::pickFile);label("Diktat B2-Beruf",23,GOLD).setTypeface(null,Typeface.BOLD);button("📅 Lernplan · Kalender & tägliches Training",this::openLernplan);button("DeutschMeister AI · Chat & Satzbibliothek",()->SatzIntelligence.open(this,""));button("☎ Telefonnotizen · Namen und Nummern",this::openTelefonTraining);
         button("Forumsbeitrag · 10 Texte",()->openSchreibenTraining(0));
         button("Beschwerde · 10 Texte",()->openSchreibenTraining(1));
-        button("Präsentation · 10 Texte",()->openSchreibenTraining(2));importStatus=label("Material-ZIP auswählen",12,SUB);
+        button("Präsentation · 10 Texte",()->openSchreibenTraining(2));importStatus=label("PDF / TXT / MP3 / Material-ZIP importieren",12,SUB);
         trackNumber=label("Noch keine Tracks",16,GOLD);trackPick=new Spinner(this);root.addView(trackPick,new LinearLayout.LayoutParams(-1,-2));
         trackPick.setOnItemSelectedListener(new android.widget.AdapterView.OnItemSelectedListener(){public void onNothingSelected(android.widget.AdapterView<?> a){}public void onItemSelected(android.widget.AdapterView<?> a,View v,int pos,long id){if(pos<tracks.size()&&track!=tracks.get(pos)){stop();track=tracks.get(pos);prefs.edit().putString("lastTrack",track.key).apply();resetText();}}});
         LinearLayout nav=row();compact(nav,"◀ Track",()->moveTrack(-1));compact(nav,"Track ▶",()->moveTrack(1));Button config=compact(nav,"⚙ Optionen",()->{});
@@ -146,12 +150,12 @@ public class DiktatActivity extends Activity {
         transcriptScroll.setOnScrollChangeListener((v,x,y,oldX,oldY)->{if(!transcriptScroll.canScrollVertically(1))followText=true;});
         sessionPanel.setVisibility(View.GONE);root=homeContent;
     }
-    private void openSessionScreen(){sessionOpen=true;homePanel.setVisibility(View.GONE);sessionPanel.setVisibility(View.VISIBLE);status=sessionStatus;sessionTitle.setText("Track "+(tracks.indexOf(track)+1)+" / "+tracks.size()+" · Diktat");sessionStatus.setText("");if(!track.hasOfficialText&&track.words.length>0)sessionTitle.setText("Track "+(tracks.indexOf(track)+1)+" / "+tracks.size()+" · ASR-Text (ungeprüft)");pauseBtn.setText("Ⅱ Pause");followText=true;transcript.setTextIsSelectable(false);transcriptScroll.scrollTo(0,0);}
+    private void openSessionScreen(){sessionOpen=true;homePanel.setVisibility(View.GONE);sessionPanel.setVisibility(View.VISIBLE);status=sessionStatus;sessionTitle.setText("Track "+(tracks.indexOf(track)+1)+" / "+tracks.size()+" · Diktat");sessionStatus.setText("");if(track.textOnly)sessionTitle.setText("Track "+(tracks.indexOf(track)+1)+" / "+tracks.size()+" · Lehrer-Stimme (TTS)"+(track.textReviewed?"":" · Text ungeprüft"));else if(!track.textReviewed&&track.words.length>0)sessionTitle.setText("Track "+(tracks.indexOf(track)+1)+" / "+tracks.size()+" · Text ungeprüft");pauseBtn.setText("Ⅱ Pause");followText=true;transcript.setTextIsSelectable(false);transcriptScroll.scrollTo(0,0);}
     private void exitSessionScreen(){stop();sessionOpen=false;sessionPanel.setVisibility(View.GONE);homePanel.setVisibility(View.VISIBLE);status=homeStatus;status.setText("Track auswählen oder neu starten.");}
     private void pauseOrContinue(){if(!running)return;if(waiting&&waitAction==null){paused=false;waiting=false;advance();return;}togglePause();pauseBtn.setText(paused?"▶ Weiter":"Ⅱ Pause");}
-    @Override public void onBackPressed(){if(sessionOpen){exitSessionScreen();return;}super.onBackPressed();}
+    @Override public void onBackPressed(){if(importing){Toast.makeText(this,"Import läuft.",Toast.LENGTH_SHORT).show();return;}if(sessionOpen){exitSessionScreen();return;}super.onBackPressed();}
     private static String clock(int ms){int seconds=(int)Math.ceil(Math.max(0,ms)/1000.0);return String.format(Locale.ROOT,"%02d:%02d",seconds/60,seconds%60);}
-    private void updateTimer(int position){audioPosition=Math.max(0,Math.min(track.duration,position));String value=(mode==2?"Original-Audio (Referenz)":"Audio verbleibend")+"  "+clock(track.duration-audioPosition)+" / "+clock(track.duration);if(!value.contentEquals(timer.getText()))timer.setText(value);}
+    private void updateTimer(int position){audioPosition=Math.max(0,Math.min(track.duration,position));String value=track.textOnly?"Lehrer-Stimme · kein Original-Audio":(mode==2?"Original-Audio (Referenz)":"Audio verbleibend")+"  "+clock(track.duration-audioPosition)+" / "+clock(track.duration);if(!value.contentEquals(timer.getText()))timer.setText(value);}
     private void openLernplan(){if(importing||syncing){homeStatus.setText("Bitte Import / Synchronisierung beenden.");return;}stop();if(telefonTraining!=null)telefonTraining.close();if(schreibenTraining!=null)schreibenTraining.close();if(lernplanTraining!=null)lernplanTraining.close();lernplanTraining=new LernplanTraining(this);}
     void launchLernplan(LernplanEngine.Kind kind){
         if(importing||syncing)return;
@@ -166,10 +170,10 @@ public class DiktatActivity extends Activity {
                 openSchreibenTraining(cat);return;
             case DIKTAT: case DTB:
                 boolean dtb=kind==LernplanEngine.Kind.DTB;int pos=-1,best=Integer.MAX_VALUE;
-                for(int i=0;i<tracks.size();i++){Track t=tracks.get(i);boolean isDtb=t.title.startsWith("Prüfungstraining");if(isDtb!=dtb||!t.hasOfficialText||t.words.length<15)continue;int n=prefs.getInt("sessions_"+t.key,0);if(n<best){best=n;pos=i;}}
+                for(int i=0;i<tracks.size();i++){Track t=tracks.get(i);boolean isDtb=t.title.startsWith("Prüfungstraining");if(isDtb!=dtb||(dtb&&t.textOnly)||!t.textReviewed||t.words.length<15)continue;int n=prefs.getInt("sessions_"+t.key,0);if(n<best){best=n;pos=i;}}
                 if(pos<0){homeStatus.setText(dtb?"DTB B2-Lernpaket importieren oder Track selbst auswählen.":"Original-Lernpaket importieren oder Track selbst auswählen.");return;}
                 stop();track=tracks.get(pos);trackPick.setSelection(pos);prefs.edit().putString("lastTrack",track.key).apply();resetText();
-                if(dtb){modePick.setSelection(0);repeatPick.setSelection(0);speedPick.setSelection(4);textPick.setSelection(2);}else{modePick.setSelection(1);chunkPick.setSelection(5);textPick.setSelection(2);}
+                if(track.textOnly){modePick.setSelection(2);chunkPick.setSelection(5);textPick.setSelection(2);}else if(dtb){modePick.setSelection(0);repeatPick.setSelection(0);speedPick.setSelection(4);textPick.setSelection(2);}else{modePick.setSelection(1);chunkPick.setSelection(5);textPick.setSelection(2);}
                 homeStatus.setText(dtb?"Lernplan: DTB-Track · einmal hören, Text erst am Ende. Start drücken.":"Lernplan: Satzdiktat · Text erst am Ende. Optionen prüfen und Start drücken.");return;
             default:return;
         }
@@ -177,14 +181,20 @@ public class DiktatActivity extends Activity {
     private void openTelefonTraining(){if(importing||syncing){homeStatus.setText("Bitte Import / Synchronisierung beenden.");return;}stop();if(telefonTraining!=null)telefonTraining.close();telefonTraining=new TelefonTraining(this);}
     private void openSchreibenTraining(int category){if(importing||syncing){homeStatus.setText("Bitte Import / Synchronisierung beenden.");return;}stop();if(telefonTraining!=null)telefonTraining.close();if(schreibenTraining!=null)schreibenTraining.close();schreibenTraining=new SchreibenTraining(this,category);}
     private void pickFile(){
-        if(importing||syncing)return;
-        stop();
-        new AlertDialog.Builder(this).setTitle("Lernpaket importieren")
-            .setMessage("DeutschMeister-Lernpaket (ZIP mit manifest.json und MP3) auswählen. Nicht die Update-ZIP.")
-            .setPositiveButton("Datei auswählen",(d,w)->openPicker(false))
-            .setNeutralButton("Alternativer Dateimanager",(d,w)->openPicker(true))
-            .setNegativeButton("Abbrechen",null).show();
+        if(importing||syncing)return;stop();universal=new UniversalImport(this);
+        new AlertDialog.Builder(this).setTitle("Material importieren")
+            .setItems(new String[]{"PDF / TXT · mit oder ohne MP3","MP3-Dateien ohne Hörtext","Text einfügen","DeutschMeister Material-ZIP"},(d,w)->{
+                if(w==0)universal.chooseDocument();else if(w==1)universal.chooseAudio();else if(w==2)universal.paste();else oldZipPicker();
+            }).setNegativeButton("Abbrechen",null).show();
     }
+    private void oldZipPicker(){new AlertDialog.Builder(this).setTitle("Lernpaket importieren")
+        .setMessage("DeutschMeister-Lernpaket (ZIP mit manifest.json) auswählen. Nicht die Update-ZIP.")
+        .setPositiveButton("Datei auswählen",(d,w)->openPicker(false))
+        .setNeutralButton("Alternativer Dateimanager",(d,w)->openPicker(true))
+        .setNegativeButton("Abbrechen",null).show();}
+    void universalBusy(boolean busy,String message){importing=busy;importBtn.setEnabled(!busy);startBtn.setEnabled(!busy);trackPick.setEnabled(!busy);syncBtn.setEnabled(!busy&&track!=null&&!track.textOnly);importStatus.setText(message);status.setText(message);}
+    void universalError(String message){importError(message);}
+    void universalDone(String message){universalBusy(false,message);loadLibrary();importStatus.setText(message);new AlertDialog.Builder(this).setTitle("Import erfolgreich").setMessage(message).setPositiveButton("OK",null).show();}
     private void openPicker(boolean alternative){
         Intent i=new Intent(alternative?Intent.ACTION_GET_CONTENT:Intent.ACTION_OPEN_DOCUMENT);
         i.setType("*/*");i.addCategory(Intent.CATEGORY_OPENABLE);i.addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION);
@@ -197,6 +207,7 @@ public class DiktatActivity extends Activity {
     @Override protected void onActivityResult(int request,int result,Intent data){
         super.onActivityResult(request,result,data);
         if(SatzIntelligence.onVoiceResult(this,request,result,data))return;
+        if(request==UniversalImport.DOC||request==UniversalImport.AUDIO){if(universal==null){importError("Import nach App-Neustart bitte erneut beginnen.");return;}universal.result(request,result,data);return;}
         if(request!=PICK)return;
         if(result!=RESULT_OK||data==null||data.getData()==null){importStatus.setText("Keine Datei ausgewählt. Bitte erneut versuchen.");return;}
         final Uri uri=data.getData();
@@ -251,7 +262,7 @@ public class DiktatActivity extends Activity {
             if(!archive.delete())throw new IOException("Temporäre ZIP konnte nicht gelöscht werden");
             JSONObject m=readJson(new File(tmp,"manifest.json"));if(m.getInt("format")!=1)throw new IOException("Unbekanntes Format");
             JSONArray rows=m.getJSONArray("tracks");if(rows.length()==0||rows.length()>500)throw new IOException("Keine Tracks");
-            Set<String> keys=new HashSet<>();for(int i=0;i<rows.length();i++){Track t=new Track(m.getString("collection"),tmp,rows.getJSONObject(i));if(!t.audio.isFile()||t.audio.length()==0||!keys.add(t.key))throw new IOException("Audio fehlt oder doppelte Track-ID: "+t.title);}
+            Set<String> keys=new HashSet<>();for(int i=0;i<rows.length();i++){Track t=new Track(m.getString("collection"),tmp,rows.getJSONObject(i));if(!t.available()||!keys.add(t.key))throw new IOException("Audio fehlt oder doppelte Track-ID: "+t.title);}
             String name="pack_"+UUID.nameUUIDFromBytes(m.getString("collection").getBytes(StandardCharsets.UTF_8));
             File dest=new File(library,name),backup=new File(library,"tmp_backup_"+UUID.randomUUID());
             if(dest.exists()&&!dest.renameTo(backup))throw new IOException("Altes Paket kann nicht gesichert werden");
@@ -261,20 +272,23 @@ public class DiktatActivity extends Activity {
     }
     private static void delete(File f){if(f==null||!f.exists())return;if(f.isDirectory()){File[] a=f.listFiles();if(a!=null)for(File x:a)delete(x);}f.delete();}
     private static JSONObject readJson(File f)throws Exception{if(!f.isFile()||f.length()>40L*1024*1024)throw new IOException("manifest.json fehlt / zu groß");try(InputStream in=new FileInputStream(f);ByteArrayOutputStream o=new ByteArrayOutputStream()){byte[] b=new byte[8192];int n;while((n=in.read(b))!=-1)o.write(b,0,n);return new JSONObject(o.toString("UTF-8"));}}
-    private void indexSentences(){ArrayList<SatzCorpus.Source> sources=new ArrayList<>();for(Track t:tracks)if(t.text!=null&&!t.text.trim().isEmpty())sources.add(new SatzCorpus.Source(t.text,t.title,t.hasOfficialText?SatzCorpus.ORIGINAL:SatzCorpus.ASR));for(int i=0;i<SchreibenMaterial.DATA.length;i++)for(SchreibenMaterial.Entry e:SchreibenMaterial.DATA[i])sources.add(new SatzCorpus.Source(e.text,SchreibenMaterial.TITLES[i]+" · "+e.title,SatzCorpus.MODEL));SatzCorpus.queue(this,sources);}
-    private void loadLibrary(){stop();track=null;tracks.clear();File[] dirs=library.listFiles(f->f.isDirectory()&&f.getName().startsWith("pack_"));if(dirs!=null){Arrays.sort(dirs);for(File dir:dirs)try{JSONObject m=readJson(new File(dir,"manifest.json"));JSONArray a=m.getJSONArray("tracks");for(int i=0;i<a.length();i++){Track t=new Track(m.getString("collection"),dir,a.getJSONObject(i));if(t.audio.isFile())tracks.add(t);}}catch(Exception e){android.util.Log.e("DiktatImport","Library load failed: "+dir.getName(),e);}}
+    private void indexSentences(){ArrayList<SatzCorpus.Source> sources=new ArrayList<>();for(Track t:tracks)if(t.text!=null&&!t.text.trim().isEmpty())sources.add(new SatzCorpus.Source(t.text,t.title,t.textReviewed?SatzCorpus.ORIGINAL:SatzCorpus.ASR));for(int i=0;i<SchreibenMaterial.DATA.length;i++)for(SchreibenMaterial.Entry e:SchreibenMaterial.DATA[i])sources.add(new SatzCorpus.Source(e.text,SchreibenMaterial.TITLES[i]+" · "+e.title,SatzCorpus.MODEL));SatzCorpus.queue(this,sources);}
+    private void loadLibrary(){stop();track=null;tracks.clear();File[] dirs=library.listFiles(f->f.isDirectory()&&f.getName().startsWith("pack_"));if(dirs!=null){Arrays.sort(dirs);for(File dir:dirs)try{JSONObject m=readJson(new File(dir,"manifest.json"));JSONArray a=m.getJSONArray("tracks");for(int i=0;i<a.length();i++){Track t=new Track(m.getString("collection"),dir,a.getJSONObject(i));if(t.available())tracks.add(t);}}catch(Exception e){android.util.Log.e("DiktatImport","Library load failed: "+dir.getName(),e);}}
         indexSentences();
-        ArrayList<String> names=new ArrayList<>();for(Track t:tracks){String shortTitle=t.title;int p=shortTitle.indexOf(" · Track ");if(p>=0)shortTitle=shortTitle.substring(p+3);names.add((prefs.getBoolean("done_"+t.key,false)?"✓ ":"")+shortTitle);}if(names.isEmpty())names.add("Noch keine Tracks");ArrayAdapter<String> adapter=new ArrayAdapter<String>(this,android.R.layout.simple_spinner_item,names){@Override public View getView(int p,View v,android.view.ViewGroup g){TextView t=(TextView)super.getView(p,v,g);t.setTextColor(FG);t.setMaxLines(2);return t;}};adapter.setDropDownViewResource(android.R.layout.simple_spinner_dropdown_item);trackPick.setAdapter(adapter);if(!tracks.isEmpty()){int pos=0;String last=prefs.getString("lastTrack","");for(int i=0;i<tracks.size();i++)if(tracks.get(i).key.equals(last))pos=i;track=tracks.get(pos);trackPick.setSelection(pos);resetText();}else{warning.setText("Importiere das private Material-ZIP.");status.setText("Keine Tracks vorhanden.");progress.setText("");transcript.setText("");}}
-    private void resetText(){visible=0;finished=false;fullTextShown=false;trackNumber.setText("Track "+(tracks.indexOf(track)+1)+" / "+tracks.size());chunks.clear();index=0;bar.setProgress(0);transcript.setText("Hörtext verborgen");progress.setText("Bereit");updateAlignmentLabel();status.setText("Bereit · "+track.words.length+" Wörter · "+(track.duration/1000)+" s · "+prefs.getInt("sessions_"+track.key,0)+" abgeschlossen");}
+        ArrayList<String> names=new ArrayList<>();for(Track t:tracks){String shortTitle=t.title;names.add((prefs.getBoolean("done_"+t.key,false)?"✓ ":"")+(t.textOnly?"[TTS] ":"")+shortTitle);}if(names.isEmpty())names.add("Noch keine Tracks");ArrayAdapter<String> adapter=new ArrayAdapter<String>(this,android.R.layout.simple_spinner_item,names){@Override public View getView(int p,View v,android.view.ViewGroup g){TextView t=(TextView)super.getView(p,v,g);t.setTextColor(FG);t.setMaxLines(3);return t;}@Override public View getDropDownView(int p,View v,android.view.ViewGroup g){TextView t=(TextView)super.getDropDownView(p,v,g);t.setSingleLine(false);t.setMaxLines(4);return t;}};adapter.setDropDownViewResource(android.R.layout.simple_spinner_dropdown_item);trackPick.setAdapter(adapter);if(!tracks.isEmpty()){int pos=0;String last=prefs.getString("lastTrack","");for(int i=0;i<tracks.size();i++)if(tracks.get(i).key.equals(last))pos=i;track=tracks.get(pos);trackPick.setSelection(pos);resetText();}else{warning.setText("PDF, TXT, MP3 oder Material-ZIP importieren.");status.setText("Keine Tracks vorhanden.");progress.setText("");transcript.setText("");}}
+    private void resetText(){visible=0;finished=false;fullTextShown=false;trackNumber.setText("Track "+(tracks.indexOf(track)+1)+" / "+tracks.size());chunks.clear();index=0;bar.setProgress(0);transcript.setText("Hörtext verborgen");progress.setText("Bereit");updateAlignmentLabel();status.setText("Bereit · "+track.words.length+" Wörter · "+(track.textOnly?"TTS":(track.duration/1000)+" s")+" · "+prefs.getInt("sessions_"+track.key,0)+" abgeschlossen");}
     private void readSettings(){mode=modePick.getSelectedItemPosition();speed=SPEEDS[speedPick.getSelectedItemPosition()];repeats=repeatPick.getSelectedItemPosition()+1;chunkSize=SIZES[chunkPick.getSelectedItemPosition()];pauseMs=PAUSES[pausePick.getSelectedItemPosition()]*1000;betweenMs=BETWEEN[betweenPick.getSelectedItemPosition()]*1000;reveal=textPick.getSelectedItemPosition();pitch=PITCHES[pitchPick.getSelectedItemPosition()];auto=continuePick.getSelectedItemPosition()==0;}
     private void startSession(){if(importing||syncing)return;if(track==null){status.setText("Zuerst ein Lernpaket importieren.");return;}stop();readSettings();
-        if(mode==2&&!ttsReady){status.setText("Deutsche Offline-Stimme fehlt. Android-Sprachausgabe installieren oder Original wählen.");return;}
+        if(track.textOnly)mode=2;
+        if(mode==2&&!ttsReady){status.setText("Deutsche Offline-Stimme fehlt. Deutsche Android-Sprachausgabe installieren."+(track.textOnly?"":" Oder Original wählen."));return;}
         if(track.words.length==0&&(mode!=0||reveal!=2)){requestSync(true);return;}
         if(mode!=2&&track.words.length>0&&(mode==1||reveal==0)&&!track.aligned()){requestSync(true);return;}begin();}
     private void updateAlignmentLabel(){if(track==null)return;
+        syncBtn.setEnabled(!importing&&!syncing&&!track.textOnly);
+        if(track.textOnly){warning.setText("Nur Text · deutsche Offline-Stimme (TTS)"+(track.textReviewed?" · Text geprüft":" · Importtext ungeprüft"));syncBtn.setText("Kein Original-Audio zum Synchronisieren");return;}
         if(!track.hasOfficialText){warning.setText(track.words.length==0?"Kein Original-Hörtext · Offline-Transkript beim Start möglich":"Automatisches ASR-Transkript · ungeprüft · Satzgrenzen geschätzt");syncBtn.setText(track.words.length==0?"↓ Hörtext offline erstellen":"↻ ASR-Hörtext neu erstellen");}
-        else{warning.setText(track.aligned()?"Zeitmarken: "+(track.coverage>0?"lokale ASR · "+track.coverage+" % Worttreffer (nicht geprüft)":"geprüft"):"Live-Text benötigt Audio-Synchronisierung");syncBtn.setText("↻ Audio synchronisieren (offline)");}}
-    private void requestSync(boolean playAfter){if(syncing||importing||track==null)return;stop();if(!DiktatAlignment.installed(getFilesDir())){new AlertDialog.Builder(this).setTitle("Deutsches Offline-Modell").setMessage("Einmalig ca. 45 MB herunterladen. Danach werden alle MP3 lokal auf dem Gerät analysiert. Internet nur für diesen Download. WLAN empfohlen.").setPositiveButton("Herunterladen",(d,w)->runSync(playAfter)).setNegativeButton("Abbrechen",null).show();}else runSync(playAfter);}
+        else{warning.setText(track.aligned()?"Zeitmarken: "+(track.coverage>0?"lokale ASR · "+track.coverage+" % Worttreffer (nicht geprüft)":"geprüft"):"Live-Text benötigt Audio-Synchronisierung");syncBtn.setText("↻ Audio synchronisieren (offline)");if(!track.textReviewed)warning.append(" · Importtext ungeprüft");}}
+    private void requestSync(boolean playAfter){if(syncing||importing||track==null||track.textOnly)return;stop();if(!DiktatAlignment.installed(getFilesDir())){new AlertDialog.Builder(this).setTitle("Deutsches Offline-Modell").setMessage("Einmalig ca. 45 MB herunterladen. Danach werden alle MP3 lokal auf dem Gerät analysiert. Internet nur für diesen Download. WLAN empfohlen.").setPositiveButton("Herunterladen",(d,w)->runSync(playAfter)).setNegativeButton("Abbrechen",null).show();}else runSync(playAfter);}
     private void runSync(boolean playAfter){if(syncing||track==null)return;final Track selected=track;syncing=true;setSyncControls(false);status.setText("Audio wird lokal analysiert …");syncBtn.setText(selected.hasOfficialText?"Synchronisierung läuft …":"Hörtext wird erkannt …");
         syncThread=new Thread(()->{
             DiktatAlignment.Result result=null;DiktatAlignment.Generated generated=null;String error=null;
@@ -290,12 +304,12 @@ public class DiktatActivity extends Activity {
                 if(textReady!=null){selected.applyGenerated(textReady);indexSentences();}else selected.applyAlignment(ready);
                 if(track==selected){updateAlignmentLabel();status.setText(textReady!=null?"✓ ASR-Hörtext gespeichert · ungeprüft":"✓ Synchronisiert · "+ready.coverage+" % Worttreffer");if(playAfter)startSession();}
             });},"DiktatASR");syncThread.start();}
-    private void setSyncControls(boolean enabled){trackPick.setEnabled(enabled);importBtn.setEnabled(enabled);startBtn.setEnabled(enabled);syncBtn.setEnabled(enabled);}
-    private void begin(){chunks.clear();int n=track.words.length;if(mode==0)chunks.add(new int[]{0,n});else{int st=0;for(int i=0;i<n;i++){String w=track.words[i];boolean end=w.matches(".*[.!?…][\\\"”’»)]*$")&&!w.matches("(?i)(Dr|Hr|Fr|z|B|bzw|usw|ca|Nr)\\.");if(i==n-1||(chunkSize>0&&i-st+1>=chunkSize)||(end&&(chunkSize==0||i-st+1>=2))){chunks.add(new int[]{st,i+1});st=i+1;}}}if(chunks.isEmpty())return;running=true;finished=false;fullTextShown=false;visible=0;index=0;repetitions=0;repeatCursor=0;paintedRepeat=0;openSessionScreen();updateTimer(0);bar.setMax(chunks.size());bar.setProgress(0);renderText();playPart();}
+    private void setSyncControls(boolean enabled){trackPick.setEnabled(enabled);importBtn.setEnabled(enabled);startBtn.setEnabled(enabled);syncBtn.setEnabled(enabled&&track!=null&&!track.textOnly);}
+    private void begin(){chunks.clear();int n=track.words.length;if(mode==0)chunks.add(new int[]{0,n});else{int st=0,chars=0;for(int i=0;i<n;i++){String w=track.words[i];chars+=w.length()+1;boolean end=w.matches(".*[.!?…][\\\"”’»)]*$")&&!w.matches("(?i)(Dr|Hr|Fr|z|B|bzw|usw|ca|Nr)\\.");if(i==n-1||(mode==2&&chars>=900)||(chunkSize>0&&i-st+1>=chunkSize)||(end&&(chunkSize==0||i-st+1>=2))){chunks.add(new int[]{st,i+1});st=i+1;chars=0;}}}if(chunks.isEmpty())return;running=true;finished=false;fullTextShown=false;visible=0;index=0;repetitions=0;repeatCursor=0;paintedRepeat=0;openSessionScreen();updateTimer(0);bar.setMax(chunks.size());bar.setProgress(0);renderText();playPart();}
     private String join(int a,int b){StringBuilder s=new StringBuilder();if(track==null)return "";for(int i=Math.max(0,a);i<Math.min(b,track.words.length);i++){if(s.length()>0)s.append(' ');s.append(track.words[i]);}return s.toString();}
     private void renderText(){
         if(track==null)return;
-        if(finished||fullTextShown){transcript.setText(track.words.length==0?"Kein Hörtext verfügbar.":(!track.hasOfficialText?"Automatisches Transkript (ungeprüft):\n\n":"")+track.text);return;}
+        if(finished||fullTextShown){transcript.setText(track.words.length==0?"Kein Hörtext verfügbar.":(!track.hasOfficialText?"Automatisches Transkript (ungeprüft):\n\n":!track.textReviewed?"Importierter Text (ungeprüft):\n\n":"")+track.text);return;}
         if(visible<=0){transcript.setText("…");return;}
         android.text.SpannableStringBuilder out=new android.text.SpannableStringBuilder();
         int a=0,b=0;if(index<chunks.size()){a=chunks.get(index)[0];b=Math.min(repeatCursor,chunks.get(index)[1]);}
