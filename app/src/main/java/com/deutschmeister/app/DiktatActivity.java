@@ -38,6 +38,7 @@ public class DiktatActivity extends Activity {
     private LinearLayout homePanel, sessionPanel;
     private boolean sessionOpen=false, followText=true;
     private TelefonTraining telefonTraining;
+    private SchreibenTraining schreibenTraining;
     private int repeatCursor=0, paintedRepeat=0, audioPosition=0;
     private static final int[] REP_COLORS={FG,0xff69df91,0xffff7979,0xff7ac9ff,0xffffc76b};
     private boolean fullTextShown=false;
@@ -105,7 +106,10 @@ public class DiktatActivity extends Activity {
         shell.setOnApplyWindowInsetsListener((v,i)->{v.setPadding(dp(12)+i.getSystemWindowInsetLeft(),dp(8)+i.getSystemWindowInsetTop(),dp(12)+i.getSystemWindowInsetRight(),dp(8)+i.getSystemWindowInsetBottom());return i;});shell.requestApplyInsets();
         homePanel=new LinearLayout(this);homePanel.setOrientation(LinearLayout.VERTICAL);shell.addView(homePanel,new LinearLayout.LayoutParams(-1,0,1));
         ScrollView homeScroll=new ScrollView(this);homeScroll.setFillViewport(true);homePanel.addView(homeScroll,new LinearLayout.LayoutParams(-1,-1));root=new LinearLayout(this);root.setOrientation(LinearLayout.VERTICAL);homeScroll.addView(root,new ScrollView.LayoutParams(-1,-2));
-        LinearLayout top=row();compact(top,"← DeutschMeister",()->finish());importBtn=compact(top,"+ ZIP importieren",this::pickFile);label("Diktat B2-Beruf",23,GOLD).setTypeface(null,Typeface.BOLD);button("☎ Telefonnotizen · Namen und Nummern",this::openTelefonTraining);importStatus=label("Material-ZIP auswählen",12,SUB);
+        LinearLayout top=row();compact(top,"← DeutschMeister",()->finish());importBtn=compact(top,"+ ZIP importieren",this::pickFile);label("Diktat B2-Beruf",23,GOLD).setTypeface(null,Typeface.BOLD);button("☎ Telefonnotizen · Namen und Nummern",this::openTelefonTraining);
+        button("Forumsbeitrag · 10 Texte",()->openSchreibenTraining(0));
+        button("Beschwerde · 10 Texte",()->openSchreibenTraining(1));
+        button("Präsentation · 10 Texte",()->openSchreibenTraining(2));importStatus=label("Material-ZIP auswählen",12,SUB);
         trackNumber=label("Noch keine Tracks",16,GOLD);trackPick=new Spinner(this);root.addView(trackPick,new LinearLayout.LayoutParams(-1,-2));
         trackPick.setOnItemSelectedListener(new android.widget.AdapterView.OnItemSelectedListener(){public void onNothingSelected(android.widget.AdapterView<?> a){}public void onItemSelected(android.widget.AdapterView<?> a,View v,int pos,long id){if(pos<tracks.size()&&track!=tracks.get(pos)){stop();track=tracks.get(pos);prefs.edit().putString("lastTrack",track.key).apply();resetText();}}});
         LinearLayout nav=row();compact(nav,"◀ Track",()->moveTrack(-1));compact(nav,"Track ▶",()->moveTrack(1));Button config=compact(nav,"⚙ Optionen",()->{});
@@ -148,6 +152,7 @@ public class DiktatActivity extends Activity {
     private static String clock(int ms){int seconds=(int)Math.ceil(Math.max(0,ms)/1000.0);return String.format(Locale.ROOT,"%02d:%02d",seconds/60,seconds%60);}
     private void updateTimer(int position){audioPosition=Math.max(0,Math.min(track.duration,position));String value=(mode==2?"Original-Audio (Referenz)":"Audio verbleibend")+"  "+clock(track.duration-audioPosition)+" / "+clock(track.duration);if(!value.contentEquals(timer.getText()))timer.setText(value);}
     private void openTelefonTraining(){if(importing||syncing){homeStatus.setText("Bitte Import / Synchronisierung beenden.");return;}stop();if(telefonTraining!=null)telefonTraining.close();telefonTraining=new TelefonTraining(this);}
+    private void openSchreibenTraining(int category){if(importing||syncing){homeStatus.setText("Bitte Import / Synchronisierung beenden.");return;}stop();if(telefonTraining!=null)telefonTraining.close();if(schreibenTraining!=null)schreibenTraining.close();schreibenTraining=new SchreibenTraining(this,category);}
     private void pickFile(){
         if(importing||syncing)return;
         stop();
@@ -301,6 +306,6 @@ public class DiktatActivity extends Activity {
     private void releasePlayer(){if(mp!=null){try{mp.release();}catch(Exception ignored){}mp=null;}}
     private void stop(){++token;resumeAt=-1;running=false;paused=false;waiting=false;waitAction=null;utterance="";ttsSpeaking=false;h.removeCallbacksAndMessages(null);releasePlayer();if(tts!=null)tts.stop();}
     private void fail(String s){stop();if(sessionOpen)pauseBtn.setText("—");status.setText(s);}
-    @Override protected void onPause(){super.onPause();if(telefonTraining!=null)telefonTraining.onHostPause();if(running&&!paused){togglePause();if(sessionOpen)pauseBtn.setText("▶ Weiter");}}
-    @Override protected void onDestroy(){destroyed=true;if(telefonTraining!=null)telefonTraining.close();if(syncThread!=null)syncThread.interrupt();stop();if(tts!=null){tts.shutdown();tts=null;}super.onDestroy();}
+    @Override protected void onPause(){super.onPause();if(telefonTraining!=null)telefonTraining.onHostPause();if(schreibenTraining!=null)schreibenTraining.onHostPause();if(running&&!paused){togglePause();if(sessionOpen)pauseBtn.setText("▶ Weiter");}}
+    @Override protected void onDestroy(){destroyed=true;if(telefonTraining!=null)telefonTraining.close();if(schreibenTraining!=null)schreibenTraining.close();if(syncThread!=null)syncThread.interrupt();stop();if(tts!=null){tts.shutdown();tts=null;}super.onDestroy();}
 }
