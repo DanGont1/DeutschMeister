@@ -31,7 +31,7 @@ public class DiktatActivity extends Activity {
     private File library;
     private LinearLayout root;
     private Spinner trackPick,modePick,speedPick,repeatPick,chunkPick,pausePick,betweenPick,textPick,pitchPick,continuePick;
-    private TextView status,transcript,progress,warning;
+    private TextView status,transcript,progress,warning,importStatus;
     private ProgressBar bar;
     private Button startBtn,pauseBtn,nextBtn,prevBtn,repeatBtn,showBtn,importBtn;
     private Track track;
@@ -80,7 +80,7 @@ public class DiktatActivity extends Activity {
     private Spinner spinner(String name,String[] opts,String key,int def){label(name,14,SUB);Spinner s=new Spinner(this);ArrayAdapter<String> a=new ArrayAdapter<String>(this,android.R.layout.simple_spinner_item,opts){@Override public View getView(int p,View v,android.view.ViewGroup g){TextView t=(TextView)super.getView(p,v,g);t.setTextColor(FG);t.setPadding(dp(6),dp(10),dp(6),dp(10));return t;}};a.setDropDownViewResource(android.R.layout.simple_spinner_dropdown_item);s.setAdapter(a);s.setSelection(Math.max(0,Math.min(opts.length-1,prefs.getInt(key,def))));root.addView(s,new LinearLayout.LayoutParams(-1,-2));s.setOnItemSelectedListener(new android.widget.AdapterView.OnItemSelectedListener(){public void onNothingSelected(android.widget.AdapterView<?> a){}public void onItemSelected(android.widget.AdapterView<?> a,View v,int pos,long id){prefs.edit().putInt(key,pos).apply();}});return s;}
     private void build(){ScrollView sv=new ScrollView(this);sv.setFillViewport(true);sv.setBackgroundColor(BG);root=new LinearLayout(this);root.setOrientation(LinearLayout.VERTICAL);root.setPadding(dp(18),dp(18),dp(18),dp(30));sv.addView(root);setContentView(sv);root.setOnApplyWindowInsetsListener((v,i)->{v.setPadding(dp(18)+i.getSystemWindowInsetLeft(),dp(18)+i.getSystemWindowInsetTop(),dp(18)+i.getSystemWindowInsetRight(),dp(30)+i.getSystemWindowInsetBottom());return i;});root.requestApplyInsets();
         button("← DeutschMeister",()->finish());label("Diktat B2-Beruf",28,GOLD).setTypeface(null,Typeface.BOLD);label("Audio · Schreiben · Transkription",15,SUB);
-        importBtn=button("+ Lernpaket (ZIP) importieren",this::pickFile);label("Bibliothek",16,GOLD);trackPick=new Spinner(this);root.addView(trackPick,new LinearLayout.LayoutParams(-1,-2));
+        importBtn=button("+ Lernpaket (ZIP) importieren",this::pickFile);importStatus=label("Material-ZIP auswählen (nicht entpacken).",14,SUB);label("Bibliothek",16,GOLD);trackPick=new Spinner(this);root.addView(trackPick,new LinearLayout.LayoutParams(-1,-2));
         trackPick.setOnItemSelectedListener(new android.widget.AdapterView.OnItemSelectedListener(){public void onNothingSelected(android.widget.AdapterView<?> a){}public void onItemSelected(android.widget.AdapterView<?> a,View v,int pos,long id){if(pos<tracks.size()&&track!=tracks.get(pos)){stop();track=tracks.get(pos);prefs.edit().putString("lastTrack",track.key).apply();resetText();}}});
         warning=label("",14,GOLD);
         LinearLayout outer=root;LinearLayout settings=new LinearLayout(this);settings.setOrientation(LinearLayout.VERTICAL);
@@ -100,23 +100,95 @@ public class DiktatActivity extends Activity {
         startBtn=button("▶ Diktat starten",this::startSession);pauseBtn=button("Ⅱ Pause / Weiter",this::togglePause);repeatBtn=button("↻ Fragment erneut",()->jump(0));prevBtn=button("← Vorheriges Fragment",()->jump(-1));nextBtn=button("Nächstes Fragment →",()->jump(1));button("■ Stoppen",()->{stop();status.setText("Gestoppt. Neu starten oder Track wechseln.");});
         progress=label("",16,GOLD);bar=new ProgressBar(this,null,android.R.attr.progressBarStyleHorizontal);root.addView(bar,new LinearLayout.LayoutParams(-1,dp(10)));status=label("Bitte Lernpaket importieren.",15,SUB);showBtn=button("Ganzen Hörtext anzeigen",()->{if(track!=null){visible=track.words.length;finished=true;renderText();}});label("Hörtext",20,GOLD).setTypeface(null,Typeface.BOLD);transcript=label("",19,FG);transcript.setTextIsSelectable(true);label("Hinweis: Original-Stimme kann langsamer werden; Betonung bleibt die der Aufnahme. Fragmentgrenzen mit geschätzten Zeitmarken können ungenau sein.",13,SUB);
     }
-    private void pickFile(){if(importing)return;stop();Intent i=new Intent(Intent.ACTION_OPEN_DOCUMENT);i.setType("*/*");i.addCategory(Intent.CATEGORY_OPENABLE);startActivityForResult(i,PICK);}
-    @Override protected void onActivityResult(int request,int result,Intent data){super.onActivityResult(request,result,data);if(request!=PICK||result!=RESULT_OK||data==null||data.getData()==null)return;Uri uri=data.getData();importing=true;importBtn.setEnabled(false);status.setText("Lernpaket wird importiert …");new Thread(()->{String error=null;try{importPack(uri);}catch(Exception e){error=e.getMessage();if(error==null)error=e.toString();}final String msg=error;h.post(()->{if(destroyed)return;importing=false;importBtn.setEnabled(true);if(msg==null){loadLibrary();status.setText("Import fertig. Track auswählen.");}else status.setText("Import fehlgeschlagen: "+msg);});}).start();}
+    private void pickFile(){
+        if(importing)return;
+        stop();
+        new AlertDialog.Builder(this).setTitle("Lernpaket importieren")
+            .setMessage("Bitte DeutschMeister_Diktat_Material_001-023.zip auswählen. Nicht die Update-ZIP und nicht einzelne MP3-Dateien.")
+            .setPositiveButton("Datei auswählen",(d,w)->openPicker(false))
+            .setNeutralButton("Alternativer Dateimanager",(d,w)->openPicker(true))
+            .setNegativeButton("Abbrechen",null).show();
+    }
+    private void openPicker(boolean alternative){
+        Intent i=new Intent(alternative?Intent.ACTION_GET_CONTENT:Intent.ACTION_OPEN_DOCUMENT);
+        i.setType("*/*");i.addCategory(Intent.CATEGORY_OPENABLE);i.addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION);
+        try{startActivityForResult(i,PICK);}catch(Exception e){importError("Dateiauswahl konnte nicht geöffnet werden: "+e.getMessage());}
+    }
+    private void importError(String message){
+        importStatus.setText("Import fehlgeschlagen: "+message);status.setText("Import fehlgeschlagen: "+message);
+        new AlertDialog.Builder(this).setTitle("Import fehlgeschlagen").setMessage(message).setPositiveButton("OK",null).show();
+    }
+    @Override protected void onActivityResult(int request,int result,Intent data){
+        super.onActivityResult(request,result,data);
+        if(request!=PICK)return;
+        if(result!=RESULT_OK||data==null||data.getData()==null){importStatus.setText("Keine Datei ausgewählt. Bitte erneut versuchen.");return;}
+        final Uri uri=data.getData();
+        importing=true;importBtn.setEnabled(false);startBtn.setEnabled(false);
+        importStatus.setText("ZIP wird gelesen und geprüft …");
+        new Thread(()->{
+            String error=null;
+            try{importPack(uri);}catch(Exception e){android.util.Log.e("DiktatImport","Import failed",e);error=e.getMessage();if(error==null)error=e.toString();}
+            final String msg=error;
+            // Separate from the playback handler: Stop/Pause must not cancel import completion.
+            runOnUiThread(()->{
+                if(destroyed||isFinishing())return;
+                importing=false;importBtn.setEnabled(true);startBtn.setEnabled(true);
+                if(msg!=null){importError(msg);return;}
+                loadLibrary();
+                if(tracks.isEmpty()){importError("Das Paket wurde gespeichert, aber keine Tracks konnten geladen werden.");return;}
+                importStatus.setText("✓ Import fertig · "+tracks.size()+" Tracks in der Bibliothek");
+                status.setText("Import fertig. Track auswählen.");
+                new AlertDialog.Builder(this).setTitle("Import erfolgreich").setMessage(tracks.size()+" Tracks in der Bibliothek. Track auswählen und Diktat starten.").setPositiveButton("OK",null).show();
+            });
+        },"DiktatImport").start();
+    }
     private void importPack(Uri uri)throws Exception{
-        File tmp=new File(library,"tmp_"+UUID.randomUUID());if(!tmp.mkdir())throw new IOException("Speicher nicht verfügbar");boolean done=false;
-        try{int count=0;long total=0;HashSet<String> seen=new HashSet<>();try(InputStream raw=getContentResolver().openInputStream(uri)){if(raw==null)throw new IOException("Datei nicht lesbar");try(ZipInputStream zip=new ZipInputStream(new BufferedInputStream(raw))){ZipEntry e;byte[] buf=new byte[32768];while((e=zip.getNextEntry())!=null){String name=e.getName();if(e.isDirectory()||(!name.equals("manifest.json")&&!name.matches("[A-Za-z0-9_.-]+\\.mp3"))||!seen.add(name)||++count>501)throw new IOException("Ungültiges Lernpaket");try(OutputStream out=new FileOutputStream(new File(tmp,name))){int n;while((n=zip.read(buf))!=-1){total+=n;if(total>600L*1024*1024)throw new IOException("Lernpaket zu groß");out.write(buf,0,n);}}zip.closeEntry();}}}
-            JSONObject m=readJson(new File(tmp,"manifest.json"));if(m.getInt("format")!=1)throw new IOException("Unbekanntes Format");JSONArray rows=m.getJSONArray("tracks");if(rows.length()==0||rows.length()>500)throw new IOException("Keine Tracks");Set<String> keys=new HashSet<>();for(int i=0;i<rows.length();i++){Track t=new Track(m.getString("collection"),tmp,rows.getJSONObject(i));if(!t.audio.isFile()||t.audio.length()==0||!keys.add(t.key))throw new IOException("Audio fehlt oder doppelte Track-ID");}
-            // Stable collection folder; replace same collection only after successful validation.
-            String name="pack_"+UUID.nameUUIDFromBytes(m.getString("collection").getBytes(StandardCharsets.UTF_8));File dest=new File(library,name),backup=new File(library,"tmp_backup_"+UUID.randomUUID());if(dest.exists()&&!dest.renameTo(backup))throw new IOException("Altes Paket kann nicht gesichert werden");if(!tmp.renameTo(dest)){if(backup.exists())backup.renameTo(dest);throw new IOException("Paket kann nicht gespeichert werden");}done=true;delete(backup);
+        File tmp=new File(library,"tmp_"+UUID.randomUUID());if(!tmp.mkdir())throw new IOException("Speicher nicht verfügbar");
+        File archive=new File(tmp,"download.zip");boolean done=false;
+        final long limit=600L*1024*1024;
+        try{
+            byte[] buf=new byte[32768];long total=0;
+            try(InputStream raw=getContentResolver().openInputStream(uri);OutputStream out=new FileOutputStream(archive)){
+                if(raw==null)throw new IOException("Datei nicht lesbar");int n;
+                while((n=raw.read(buf))!=-1){total+=n;if(total>limit)throw new IOException("ZIP zu groß");out.write(buf,0,n);}
+            }
+            if(total==0)throw new IOException("Datei ist leer. Material-ZIP erneut herunterladen.");
+            try(ZipFile zip=new ZipFile(archive)){
+                ZipEntry manifest=null;String prefix="";Enumeration<? extends ZipEntry> entries=zip.entries();
+                while(entries.hasMoreElements()){
+                    ZipEntry e=entries.nextElement();String name=e.getName();
+                    if(!e.isDirectory()&&(name.equals("manifest.json")||name.endsWith("/manifest.json"))){
+                        if(manifest!=null)throw new IOException("Mehrere manifest.json gefunden");manifest=e;prefix=name.substring(0,name.length()-"manifest.json".length());
+                    }
+                }
+                if(manifest==null)throw new IOException("manifest.json fehlt. Bitte das DeutschMeister-Material-ZIP auswählen, nicht TELC-Original oder Update-ZIP.");
+                entries=zip.entries();HashSet<String> seen=new HashSet<>();total=0;
+                while(entries.hasMoreElements()){
+                    ZipEntry e=entries.nextElement();String path=e.getName();if(e.isDirectory()||!path.startsWith(prefix))continue;
+                    String name=path.substring(prefix.length());
+                    if(!name.equals("manifest.json")&&!name.matches("[A-Za-z0-9_.-]+[.]mp3"))continue;
+                    if(!seen.add(name)||seen.size()>501)throw new IOException("Doppelte Datei oder zu viele Dateien: "+name);
+                    try(InputStream in=zip.getInputStream(e);OutputStream out=new FileOutputStream(new File(tmp,name))){int n;while((n=in.read(buf))!=-1){total+=n;if(total>limit)throw new IOException("Lernpaket zu groß");out.write(buf,0,n);}}
+                }
+            }catch(ZipException e){throw new IOException("ZIP beschädigt oder falscher Dateityp: "+e.getMessage(),e);}
+            if(!archive.delete())throw new IOException("Temporäre ZIP konnte nicht gelöscht werden");
+            JSONObject m=readJson(new File(tmp,"manifest.json"));if(m.getInt("format")!=1)throw new IOException("Unbekanntes Format");
+            JSONArray rows=m.getJSONArray("tracks");if(rows.length()==0||rows.length()>500)throw new IOException("Keine Tracks");
+            Set<String> keys=new HashSet<>();for(int i=0;i<rows.length();i++){Track t=new Track(m.getString("collection"),tmp,rows.getJSONObject(i));if(!t.audio.isFile()||t.audio.length()==0||!keys.add(t.key))throw new IOException("Audio fehlt oder doppelte Track-ID: "+t.title);}
+            String name="pack_"+UUID.nameUUIDFromBytes(m.getString("collection").getBytes(StandardCharsets.UTF_8));
+            File dest=new File(library,name),backup=new File(library,"tmp_backup_"+UUID.randomUUID());
+            if(dest.exists()&&!dest.renameTo(backup))throw new IOException("Altes Paket kann nicht gesichert werden");
+            if(!tmp.renameTo(dest)){if(backup.exists())backup.renameTo(dest);throw new IOException("Paket kann nicht gespeichert werden");}
+            done=true;delete(backup);
         }finally{if(!done)delete(tmp);}
     }
     private static void delete(File f){if(f==null||!f.exists())return;if(f.isDirectory()){File[] a=f.listFiles();if(a!=null)for(File x:a)delete(x);}f.delete();}
     private static JSONObject readJson(File f)throws Exception{if(!f.isFile()||f.length()>40L*1024*1024)throw new IOException("manifest.json fehlt / zu groß");try(InputStream in=new FileInputStream(f);ByteArrayOutputStream o=new ByteArrayOutputStream()){byte[] b=new byte[8192];int n;while((n=in.read(b))!=-1)o.write(b,0,n);return new JSONObject(o.toString("UTF-8"));}}
-    private void loadLibrary(){stop();track=null;tracks.clear();File[] dirs=library.listFiles(f->f.isDirectory()&&f.getName().startsWith("pack_"));if(dirs!=null){Arrays.sort(dirs);for(File dir:dirs)try{JSONObject m=readJson(new File(dir,"manifest.json"));JSONArray a=m.getJSONArray("tracks");for(int i=0;i<a.length();i++){Track t=new Track(m.getString("collection"),dir,a.getJSONObject(i));if(t.audio.isFile())tracks.add(t);}}catch(Exception ignored){}}
+    private void loadLibrary(){stop();track=null;tracks.clear();File[] dirs=library.listFiles(f->f.isDirectory()&&f.getName().startsWith("pack_"));if(dirs!=null){Arrays.sort(dirs);for(File dir:dirs)try{JSONObject m=readJson(new File(dir,"manifest.json"));JSONArray a=m.getJSONArray("tracks");for(int i=0;i<a.length();i++){Track t=new Track(m.getString("collection"),dir,a.getJSONObject(i));if(t.audio.isFile())tracks.add(t);}}catch(Exception e){android.util.Log.e("DiktatImport","Library load failed: "+dir.getName(),e);}}
         ArrayList<String> names=new ArrayList<>();for(Track t:tracks)names.add((prefs.getBoolean("done_"+t.key,false)?"✓ ":"")+t.title);if(names.isEmpty())names.add("Noch keine Tracks");ArrayAdapter<String> adapter=new ArrayAdapter<String>(this,android.R.layout.simple_spinner_item,names){@Override public View getView(int p,View v,android.view.ViewGroup g){TextView t=(TextView)super.getView(p,v,g);t.setTextColor(FG);t.setMaxLines(2);return t;}};adapter.setDropDownViewResource(android.R.layout.simple_spinner_dropdown_item);trackPick.setAdapter(adapter);if(!tracks.isEmpty()){int pos=0;String last=prefs.getString("lastTrack","");for(int i=0;i<tracks.size();i++)if(tracks.get(i).key.equals(last))pos=i;track=tracks.get(pos);trackPick.setSelection(pos);resetText();}else{warning.setText("Importiere das private Material-ZIP.");status.setText("Keine Tracks vorhanden.");progress.setText("");transcript.setText("");}}
     private void resetText(){visible=0;finished=false;chunks.clear();index=0;bar.setProgress(0);transcript.setText("Hörtext verborgen");progress.setText(track.title);warning.setText(track.words.length==0?"Keine Transkription im Original-PDF vorhanden.":("Zeitmarken: "+("estimated".equals(track.alignment)?"GESCHÄTZT – nicht wortgenau":track.alignment)));status.setText("Bereit · "+track.words.length+" Wörter · "+(track.duration/1000)+" s · "+prefs.getInt("sessions_"+track.key,0)+" abgeschlossen");}
     private void readSettings(){mode=modePick.getSelectedItemPosition();speed=SPEEDS[speedPick.getSelectedItemPosition()];repeats=repeatPick.getSelectedItemPosition()+1;chunkSize=SIZES[chunkPick.getSelectedItemPosition()];pauseMs=PAUSES[pausePick.getSelectedItemPosition()]*1000;betweenMs=BETWEEN[betweenPick.getSelectedItemPosition()]*1000;reveal=textPick.getSelectedItemPosition();pitch=PITCHES[pitchPick.getSelectedItemPosition()];auto=continuePick.getSelectedItemPosition()==0;}
-    private void startSession(){if(track==null){status.setText("Zuerst ein Lernpaket importieren.");return;}stop();readSettings();if(mode==2&&(!ttsReady||track.words.length==0)){status.setText("Deutsche Offline-Stimme / Hörtext fehlt. Android-Sprachausgabe installieren oder Original wählen.");return;}if(mode==1&&!track.hasTiming()){status.setText("Keine Zeitmarken vorhanden. Original komplett wählen.");return;}
+    private void startSession(){if(importing)return;if(track==null){status.setText("Zuerst ein Lernpaket importieren.");return;}stop();readSettings();if(mode==2&&(!ttsReady||track.words.length==0)){status.setText("Deutsche Offline-Stimme / Hörtext fehlt. Android-Sprachausgabe installieren oder Original wählen.");return;}if(mode==1&&!track.hasTiming()){status.setText("Keine Zeitmarken vorhanden. Original komplett wählen.");return;}
         if(mode==1&&!"verified".equals(track.alignment)){new AlertDialog.Builder(this).setTitle("Geschätzte Fragmentgrenzen").setMessage("Die Zeitmarken sind nicht manuell überprüft. Sie können Wörter abschneiden oder falsch zuordnen. Für exakte Textfragmente Lehrer-Stimme wählen.").setPositiveButton("Trotzdem starten",(d,w)->begin()).setNegativeButton("Abbrechen",null).show();}else begin();}
     private void begin(){chunks.clear();int n=track.words.length;if(mode==0)chunks.add(new int[]{0,n});else{int st=0;for(int i=0;i<n;i++){String w=track.words[i];boolean end=w.matches(".*[.!?…][\\\"”’»)]*$")&&!w.matches("(?i)(Dr|Hr|Fr|z|B|bzw|usw|ca|Nr)\\.");if(i==n-1||(chunkSize>0&&i-st+1>=chunkSize)||(end&&(chunkSize==0||i-st+1>=2))){chunks.add(new int[]{st,i+1});st=i+1;}}}if(chunks.isEmpty())return;running=true;finished=false;visible=0;index=0;repetitions=0;bar.setMax(chunks.size());bar.setProgress(0);renderText();playPart();}
     private String join(int a,int b){StringBuilder s=new StringBuilder();if(track==null)return "";for(int i=Math.max(0,a);i<Math.min(b,track.words.length);i++){if(s.length()>0)s.append(' ');s.append(track.words[i]);}return s.toString();}
