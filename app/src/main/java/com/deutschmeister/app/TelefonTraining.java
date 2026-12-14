@@ -7,6 +7,9 @@ import android.graphics.Typeface;
 import android.os.*;
 import android.speech.tts.*;
 import android.text.InputType;
+import android.text.SpannableString;
+import android.text.Spanned;
+import android.text.style.TtsSpan;
 import android.view.*;
 import android.view.inputmethod.InputMethodManager;
 import android.content.Context;
@@ -132,8 +135,11 @@ final class TelefonTraining {
         plays++;part=0;pass=1;token++;playing=true;tts.setSpeechRate(rate);
         // Mild variation per exercise in automatic mode, never alter the chosen speed.
         tts.setPitch(voice==0&&!effectiveExam()?(.94f+random.nextFloat()*.14f):1f);refresh();speakPart();}
-    private void speakPart(){if(closed||!playing)return;round.setText("Wiedergabe "+pass+" / "+passes);status.setText("Audio läuft · Angaben notieren …");currentId="telefon_"+token+"_"+pass+"_"+part;String spoken=task.parts.get(part).spoken;if(spoken.isEmpty()){final String id=currentId;h.post(()->partDone(id));return;}int result=tts.speak(spoken,TextToSpeech.QUEUE_FLUSH,null,currentId);if(result==TextToSpeech.ERROR){halt();plays=0;status.setText("Audio konnte nicht gestartet werden.");refresh();}}
-    private void partDone(String id){if(closed||!playing||!id.equals(currentId))return;int gap=task.parts.get(part).gap;if(gap<1000)gap=Math.round(gap/Math.max(.75f,rate));part++;if(part>=task.parts.size()){if(pass>=passes){playing=false;currentId="";round.setText("Audio beendet · "+(plays==1?"1 Start":plays+" Starts"));evaluate();return;}part=0;pass++;gap=1800;}final int current=token;h.postDelayed(()->{if(playing&&current==token)speakPart();},gap);}
+    private void speakPart(){if(closed||!playing)return;round.setText("Wiedergabe "+pass+" / "+passes);status.setText("Audio läuft · Angaben notieren …");currentId="telefon_"+token+"_"+pass+"_"+part;TelefonExercise.Part segment=task.parts.get(part);String spoken=segment.spoken;if(spoken.isEmpty()){final String id=currentId;h.post(()->partDone(id));return;}
+        CharSequence audioText=spoken;
+        if(segment.verbatim){SpannableString literal=new SpannableString(spoken);literal.setSpan(new TtsSpan.VerbatimBuilder(spoken).build(),0,literal.length(),Spanned.SPAN_EXCLUSIVE_EXCLUSIVE);audioText=literal;}
+        int result=tts.speak(audioText,TextToSpeech.QUEUE_FLUSH,null,currentId);if(result==TextToSpeech.ERROR){halt();plays=0;status.setText("Audio konnte nicht gestartet werden.");refresh();}}
+    private void partDone(String id){if(closed||!playing||!id.equals(currentId))return;currentId="";int gap=task.parts.get(part).gap;if(gap<1000)gap=Math.round(gap/Math.max(.75f,rate));part++;if(part>=task.parts.size()){if(pass>=passes){playing=false;currentId="";round.setText("Audio beendet · "+(plays==1?"1 Start":plays+" Starts"));evaluate();return;}part=0;pass++;gap=1800;}final int current=token;h.postDelayed(()->{if(playing&&current==token)speakPart();},gap);}
     private void halt(){token++;currentId="";playing=false;if(tts!=null)tts.stop();}
     private void userStop(){halt();plays=0;status.setText("Wiedergabe gestoppt · Aufgabe nicht gewertet.");refresh();}
     void onHostPause(){if(!closed&&playing)userStop();if(!closed&&timerDeadline!=0){resetTimer();}}

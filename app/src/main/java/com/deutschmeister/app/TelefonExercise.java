@@ -41,10 +41,13 @@ final class TelefonExercise {
     };
     private static final String[] PREFIX={"0176","0157","0151","0172","0162","0179","030","040","0211","0221","089","069","0511","0711","0231","0341"};
     private static final String[] DIGITS={"null","eins","zwei","drei","vier","fünf","sechs","sieben","acht","neun"};
-    private static final String[] LETTERS={"ah","beh","tseh","deh","eh","eff","geh","ha","ih","jott","kah","ell","emm","enn","oh","peh","kuh","err","ess","teh","uh","fau","weh","iks","Ypsilon","zett"};
     private static final String[] REASONS={"Angebot","Bestellung/Buchung","Beschwerde"};
     static final int BATCH=4;
-    static final class Part { final String spoken; final int gap; Part(String s,int g){spoken=s;gap=g;} }
+    static final class Part {
+        final String spoken; final int gap; final boolean letter; final boolean verbatim;
+        Part(String s,int g){this(s,g,false,false);}
+        Part(String s,int g,boolean letter,boolean verbatim){spoken=s;gap=g;this.letter=letter;this.verbatim=verbatim;}
+    }
     final String name,phone,formatted,info1,info2,message,reason; final int mode; final List<Part> parts;
     private TelefonExercise(int mode,String name,String phone,String formatted,String a,String b,String message,String reason,List<Part> p){this.mode=mode;this.name=name;this.phone=phone;this.formatted=formatted;info1=a;info2=b;this.message=message;this.reason=reason;parts=Collections.unmodifiableList(p);}
     boolean hasName(){return mode!=NUMBER&&mode!=BATCH;} boolean hasPhone(){return mode!=NAME;} boolean hasNotes(){return mode==COMPLETE;}
@@ -58,9 +61,10 @@ final class TelefonExercise {
         if(mode!=NUMBER){
             String intro="Mein Name ist "+name+". Ich buchstabiere:";
             if(mode==NAME){String[] intros={"Hier spricht "+name+". Ich buchstabiere:","Mein Nachname ist "+name+". Und zwar:","Der Name lautet "+name+". Ich buchstabiere:","Sie können sich den Namen "+name+" notieren. Ich buchstabiere:",name+" ist mein Name. Ich buchstabiere:"};intro=intros[r.nextInt(intros.length)];}
-            String spoken=String.join(", ",spell(name))+".";
-            // Single utterance avoids the artificial restart before every letter.
-            p.add(new Part(intro+" "+spoken,exam?120:150));
+            // The introduction and every letter are separate utterances. No invented
+            // phonetic words or merged letter sequences for the speech engine to guess.
+            p.add(new Part(intro,180));
+            p.addAll(spellingParts(name));
             text.append(intro).append("\n\n").append(String.join(" – ",name.replace("ß","ẞ").toUpperCase(Locale.ROOT).split("(?!^)"))).append(".\n\n");
         }
         if(mode!=NAME){if(mode!=NUMBER)add(p,text,"Sie erreichen mich unter der Nummer:",120);appendPhone(p,text,formatted,r,exam);}
@@ -104,7 +108,31 @@ final class TelefonExercise {
     }
     private static String digitWords(String s){StringJoiner j=new StringJoiner(" ");for(char c:s.toCharArray())j.add(DIGITS[c-'0']);return j.toString();}
     private static String numberWord(int n){String[] small={"null","eins","zwei","drei","vier","fünf","sechs","sieben","acht","neun","zehn","elf","zwölf","dreizehn","vierzehn","fünfzehn","sechzehn","siebzehn","achtzehn","neunzehn"};String[] tens={"","","zwanzig","dreißig","vierzig","fünfzig","sechzig","siebzig","achtzig","neunzig"};if(n<20)return small[n];if(n<100)return (n%10==0?"":(n%10==1?"ein":small[n%10])+"und")+tens[n/10];return (n/100==1?"ein":small[n/100])+"hundert"+(n%100==0?"":numberWord(n%100));}
-    static List<String> spell(String name){List<String> result=new ArrayList<>();for(int cp:name.codePoints().toArray()){String s=new String(Character.toChars(cp));String upper=s.toUpperCase(Locale.ROOT);switch(s.toLowerCase(Locale.ROOT)){case "ß":result.add("Eszett");continue;case "ä":result.add("ä wie Ärger");continue;case "ö":result.add("ö wie Öl");continue;case "ü":result.add("ü wie Übung");continue;case "é":result.add("E mit Akut");continue;case "í":result.add("I mit Akut");continue;case "ç":result.add("C mit Cedille");continue;case "ş":result.add("S mit Cedille");continue;case "ı":result.add("I ohne Punkt");continue;default:}if(upper.length()==1&&upper.charAt(0)>='A'&&upper.charAt(0)<='Z')result.add(LETTERS[upper.charAt(0)-'A']);else result.add(s);}return result;}
+    static List<Part> spellingParts(String name){
+        List<Part> result=new ArrayList<>();
+        int[] cps=Normalizer.normalize(name,Normalizer.Form.NFC).codePoints().toArray();
+        for(int i=0;i<cps.length;i++){
+            String raw=new String(Character.toChars(cps[i]));
+            String lower=raw.toLowerCase(Locale.ROOT), upper=raw.toUpperCase(Locale.ROOT);
+            String spoken; boolean literal=false;
+            switch(lower){
+                case "ß": spoken="Eszett";break;
+                case "ä": spoken="Ä wie Ärger";break;
+                case "ö": spoken="Ö wie Öl";break;
+                case "ü": spoken="Ü wie Übung";break;
+                case "é": spoken="E mit Akut";break;
+                case "í": spoken="I mit Akut";break;
+                case "ç": spoken="C mit Cedille";break;
+                case "ş": spoken="S mit Cedille";break;
+                case "ı": spoken="I ohne Punkt";break;
+                default: spoken=upper;literal=true;break;
+            }
+            // One callback per letter, including consecutive identical letters.
+            result.add(new Part(spoken,i==cps.length-1?180:110,true,literal));
+        }
+        return result;
+    }
+    static List<String> spell(String name){List<String> result=new ArrayList<>();for(Part p:spellingParts(name))result.add(p.spoken);return result;}
     static String normName(String s){return Normalizer.normalize(s.trim(),Normalizer.Form.NFC).toLowerCase(Locale.GERMAN).replaceAll("\\s+"," ");}
     static String normPhone(String s){String d=s.replaceAll("[^0-9+]","");if(d.startsWith("+49"))d="0"+d.substring(3);else if(d.startsWith("0049"))d="0"+d.substring(4);return d;}
 }
