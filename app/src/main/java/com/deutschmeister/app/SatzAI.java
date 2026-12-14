@@ -50,9 +50,75 @@ final class SatzAI {
         if(a.length()!=items.size()||b.length()!=items.size())throw new IOException("AI-Antwort: ungültige Anzahl.");
         int[] states=new int[items.size()];for(int i=0;i<states.length;i++){String x=a.getString(i),y=b.getString(i);if(!Arrays.asList("approve","reject","uncertain").contains(x)||!Arrays.asList("approve","reject","uncertain").contains(y))throw new IOException("AI-Antwort: ungültige Prüfung.");states[i]=x.equals(y)?x.equals("approve")?1:x.equals("reject")?-1:0:0;}return states;
     }
+    private static JSONObject enumSchema(String... choices)throws JSONException {
+        return new JSONObject().put("type","string").put("enum",new JSONArray(Arrays.asList(choices)));
+    }
+    private static JSONObject responseFormat(JSONObject data)throws JSONException {
+        JSONObject properties=new JSONObject(); String name;
+        if(data.has("draft")) {
+            name="grammar_review";
+            properties.put("decision",enumSchema("approve","reject","uncertain"));
+            properties.put("reason_ro",new JSONObject().put("type","string"));
+        } else if(data.has("sentences")) {
+            name="archive_review";
+            properties.put("decisions",new JSONObject().put("type","array").put("items",enumSchema("approve","reject","uncertain")));
+        } else {
+            name="teacher_reply";
+            properties.put("verdict",enumSchema("correct","needs_correction","uncertain","not_applicable"));
+            properties.put("corrected_de",new JSONObject().put("type","string"));
+            properties.put("reply_ro",new JSONObject().put("type","string"));
+            properties.put("examples_de",new JSONObject().put("type","array").put("items",new JSONObject().put("type","string")));
+        }
+        JSONArray required=new JSONArray(); for(Iterator<String> it=properties.keys();it.hasNext();)required.put(it.next());
+        JSONObject schema=new JSONObject().put("type","object").put("properties",properties).put("required",required).put("additionalProperties",false);
+        return new JSONObject().put("type","json_schema").put("json_schema",new JSONObject().put("name",name).put("strict",true).put("schema",schema));
+    }
+    private static String readResponse(InputStream in,int max)throws IOException {
+        if(in==null)return "";
+        try(InputStream stream=in;ByteArrayOutputStream o=new ByteArrayOutputStream()) {
+            byte[] buf=new byte[4096];int n;
+            while((n=stream.read(buf))!=-1){if(o.size()+n>max)throw new IOException("AI-Antwort zu groß.");o.write(buf,0,n);}
+            return o.toString("UTF-8");
+        }
+    }
+    // Do not display or log provider messages verbatim: they can echo learner text.
+    private static final class ApiFailure extends IOException {
+        final int status; final boolean retry;
+        ApiFailure(int s,boolean r,String m){super(m);status=s;retry=r;}
+    }
+    private static ApiFailure apiFailure(int status,String raw,String stage){
+        String code="",message="",param="";
+        try{JSONObject e=new JSONObject(raw).getJSONObject("error");code=e.optString("code","").toLowerCase(Locale.ROOT);message=e.optString("message","").toLowerCase(Locale.ROOT);param=e.optString("param","").toLowerCase(Locale.ROOT);}catch(Exception ignored){}
+        String desc; boolean retry=false;
+        if(status==401||status==403)desc="API-Schlüssel / Modellzugriff prüfen.";
+        else if(status==429)desc="API-Limit erreicht. Später erneut versuchen.";
+        else if(status==400&&(code.equals("json_validate_failed")||message.contains("failed to generate json")||message.contains("generated json")||message.contains("failed to validate json"))){desc="JSON-Generierung fehlgeschlagen.";retry=true;}
+        else if(status==400&&(param.equals("response_format")||message.contains("json_schema")||message.contains("response_format"))){desc="Antwortformat / JSON-Schema abgelehnt.";retry=true;}
+        else if(status==400&&(code.equals("model_not_found")||message.contains("model")&&(message.contains("not found")||message.contains("blocked")||message.contains("decommissioned"))))desc="Modell nicht verfügbar oder gesperrt.";
+        else if(status==400&&(param.equals("max_completion_tokens")||message.contains("max_completion_tokens")||message.contains("context length")))desc="Token- oder Kontextlimit prüfen.";
+        else if(status==400&&(param.equals("reasoning_effort")||param.equals("include_reasoning")||message.contains("reasoning_effort")||message.contains("include_reasoning")))desc="Reasoning-Parameter abgelehnt.";
+        else desc="Anfrage abgelehnt; genaue Ursache nicht klassifiziert.";
+        String safeCode=Arrays.asList("json_validate_failed","invalid_request_error","model_not_found","model_decommissioned","model_permission_blocked","rate_limit_exceeded","invalid_api_key","context_length_exceeded").contains(code)?" · "+code:"";
+        return new ApiFailure(status,retry,"API-Fehler "+stage+" · HTTP "+status+safeCode+" · "+desc);
+    }
     private static String request(String key,String model,String effort,String system,JSONObject data,int tokens)throws Exception{
-        JSONObject request=new JSONObject().put("model",model).put("temperature",0.1).put("max_completion_tokens",tokens).put("reasoning_effort",effort).put("response_format",new JSONObject().put("type","json_object"));
+        String stage=(model.equals(MODEL)?"120B Lehrer":"20B Prüfer")+(data.has("sentences")?" / Archiv":"");
+        // Strict structured outputs first. One bounded retry only for JSON-format errors.
+        try{return requestOnce(key,model,effort,system,data,tokens,stage,true);}
+        catch(ApiFailure e){if(!e.retry)throw e;return requestOnce(key,model,effort,system,data,tokens,stage,false);}
+    }
+    private static String requestOnce(String key,String model,String effort,String system,JSONObject data,int tokens,String stage,boolean strict)throws Exception {
+        JSONObject request=new JSONObject().put("model",model).put("max_completion_tokens",Math.max(tokens,6000)).put("reasoning_effort",effort).put("include_reasoning",false).put("response_format",strict?responseFormat(data):new JSONObject().put("type","json_object"));
         JSONArray m=new JSONArray();m.put(new JSONObject().put("role","system").put("content",system));m.put(new JSONObject().put("role","user").put("content",data.toString()));request.put("messages",m);
-        HttpURLConnection conn=(HttpURLConnection)new URL("https://api.groq.com/openai/v1/chat/completions").openConnection();conn.setConnectTimeout(15000);conn.setReadTimeout(60000);conn.setInstanceFollowRedirects(false);conn.setRequestMethod("POST");conn.setDoOutput(true);conn.setRequestProperty("Authorization","Bearer "+key);conn.setRequestProperty("Content-Type","application/json; charset=utf-8");try{try(OutputStream o=conn.getOutputStream()){o.write(request.toString().getBytes(StandardCharsets.UTF_8));}int status=conn.getResponseCode();if(status!=200)throw new IOException(status==401||status==403?"API-Schlüssel / Zugriff prüfen.":status==429?"API-Limit erreicht. Später erneut versuchen.":"API-Fehler HTTP "+status);try(InputStream in=conn.getInputStream();ByteArrayOutputStream o=new ByteArrayOutputStream()){byte[] buf=new byte[4096];int n;while((n=in.read(buf))!=-1){if(o.size()+n>1000000)throw new IOException("Antwort zu groß");o.write(buf,0,n);}JSONObject root=new JSONObject(o.toString("UTF-8"));String result=root.getJSONArray("choices").getJSONObject(0).getJSONObject("message").optString("content","").trim();if(result.isEmpty())throw new IOException("Leere AI-Antwort.");return result;}}finally{conn.disconnect();}
+        HttpURLConnection conn=(HttpURLConnection)new URL("https://api.groq.com/openai/v1/chat/completions").openConnection();
+        conn.setConnectTimeout(15000);conn.setReadTimeout(90000);conn.setInstanceFollowRedirects(false);conn.setRequestMethod("POST");conn.setDoOutput(true);conn.setRequestProperty("Authorization","Bearer "+key);conn.setRequestProperty("Content-Type","application/json; charset=utf-8");
+        try {
+            try(OutputStream o=conn.getOutputStream()){o.write(request.toString().getBytes(StandardCharsets.UTF_8));}
+            int status=conn.getResponseCode();if(status!=200){String raw="";try{raw=readResponse(conn.getErrorStream(),1000000);}catch(IOException ignored){}throw apiFailure(status,raw,stage);}
+            JSONObject root=new JSONObject(readResponse(conn.getInputStream(),1000000));JSONObject choice=root.getJSONArray("choices").getJSONObject(0);
+            if(!"stop".equals(choice.optString("finish_reason")))throw new IOException("AI-Antwort "+stage+" unvollständig (Tokenlimit oder Abbruch).");
+            String result=choice.getJSONObject("message").optString("content","").trim();if(result.isEmpty())throw new IOException("Leere AI-Antwort "+stage+".");
+            return result;
+        }finally{conn.disconnect();}
     }
 }
