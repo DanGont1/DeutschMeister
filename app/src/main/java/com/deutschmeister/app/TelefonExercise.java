@@ -51,18 +51,50 @@ final class TelefonExercise {
     static int caseCount(){return CASES.length;}
     static TelefonExercise create(Random r,int mode,boolean exam,int caseIndex){
         String name=NAMES[r.nextInt(NAMES.length)];List<Part> p=new ArrayList<>();StringBuilder text=new StringBuilder();
-        if(mode==BATCH){StringBuilder answer=new StringBuilder();HashSet<String> seen=new HashSet<>();for(int i=1;i<=5;i++){String phone;do{phone=phone(r);}while(!seen.add(phone));if(i>1)answer.append('\n');answer.append(i).append(". ").append(phone);add(p,text,"Nummer "+i+".",350);appendPhone(p,text,phone,r,exam);if(i<5)p.add(new Part("",exam?1800:3000));}return new TelefonExercise(mode,"","",answer.toString(),"","",text.toString(),"",p);}
+        if(mode==BATCH){StringBuilder answer=new StringBuilder();HashSet<String> seen=new HashSet<>();for(int i=1;i<=5;i++){String phone;do{phone=phone(r);}while(!seen.add(phone));if(i>1)answer.append('\n');answer.append(i).append(". ").append(phone);add(p,text,"Nummer "+i+".",350);appendPhone(p,text,phone,r,exam);if(i<5)p.add(new Part("",exam?1500:2000));}return new TelefonExercise(mode,"","",answer.toString(),"","",text.toString(),"",p);}
         String formatted=phone(r),digits=formatted.replace(" ","");String[] c=CASES[Math.floorMod(caseIndex,CASES.length)];
-        if(mode==NUMBER)add(p,text,"Guten Tag. Bitte notieren Sie meine Telefonnummer.",250);else add(p,text,"Guten Tag, hier spricht "+name+".",220);
+        if(mode==NUMBER){add(p,text,"Meine Telefonnummer lautet:",100);}else if(mode==COMPLETE||mode==BOTH){add(p,text,"Guten Tag, hier spricht "+name+".",150);}
         if(mode==COMPLETE)add(p,text,c[1],280);
-        if(mode!=NUMBER){add(p,text,"Mein Name ist "+name+". Ich buchstabiere:",220);for(String letter:spell(name))p.add(new Part(letter,exam?90:220));text.append(String.join(" – ",name.replace("ß","ẞ").toUpperCase(Locale.ROOT).split("(?!^)"))).append(".\n\n");}
-        if(mode!=NAME){add(p,text,"Sie erreichen mich unter der Nummer:",200);appendPhone(p,text,formatted,r,exam);}
-        add(p,text,"Vielen Dank. Auf Wiederhören.",0);
+        if(mode!=NUMBER){add(p,text,"Mein Name ist "+name+". Ich buchstabiere:",220);p.add(new Part(String.join(", ",spell(name))+".",exam?120:180));text.append(String.join(" – ",name.replace("ß","ẞ").toUpperCase(Locale.ROOT).split("(?!^)"))).append(".\n\n");}
+        if(mode!=NAME){if(mode!=NUMBER)add(p,text,"Sie erreichen mich unter der Nummer:",120);appendPhone(p,text,formatted,r,exam);}
+        if(mode==COMPLETE||mode==BOTH)add(p,text,"Vielen Dank. Auf Wiederhören.",0);
         return new TelefonExercise(mode,name,digits,formatted,c[2],c[3],text.toString(),REASONS[Integer.parseInt(c[0])],p);
     }
     private static void add(List<Part> p,StringBuilder t,String s,int gap){p.add(new Part(s,gap));t.append(s).append("\n\n");}
-    private static String phone(Random r){String prefix=PREFIX[r.nextInt(PREFIX.length)];int len=prefix.startsWith("01")?7+r.nextInt(2):6+r.nextInt(3);StringBuilder tail=new StringBuilder();tail.append(1+r.nextInt(9));for(int i=1;i<len;i++)tail.append(r.nextInt(10));StringBuilder formatted=new StringBuilder(prefix);int i=0;while(i<len){int n=Math.min(len-i,2+r.nextInt(2));formatted.append(' ').append(tail.substring(i,i+n));i+=n;}return formatted.toString();}
-    private static void appendPhone(List<Part> p,StringBuilder t,String formatted,Random r,boolean exam){String[] groups=formatted.split(" ");int style=r.nextInt(3);for(int i=0;i<groups.length;i++){String g=groups[i];if(i==0||style==0){for(int j=0;j<g.length();j++)p.add(new Part(DIGITS[g.charAt(j)-'0'],j==g.length()-1?(exam?180:350):(exam?60:150)));}else{String spoken="";int j=0;while(j<g.length()&&g.charAt(j)=='0'){spoken+="null ";j++;}if(j<g.length())spoken+=style==1?numberWord(Integer.parseInt(g.substring(j))):digitWords(g.substring(j));p.add(new Part(spoken.trim(),exam?200:370));}}t.append(formatted).append(".\n\n");}
+    // Every subscriber number contains unpredictable 1-, 2- and 3-digit groups.
+    private static String phone(Random r){
+        String prefix=PREFIX[r.nextInt(PREFIX.length)];
+        int len=prefix.startsWith("01")?7+r.nextInt(2):6+r.nextInt(3);
+        List<Integer> sizes=new ArrayList<>(Arrays.asList(1,2,3));
+        int extra=len-6;
+        if(extra==2&&r.nextBoolean()){sizes.add(1);sizes.add(1);}else if(extra>0)sizes.add(extra);
+        Collections.shuffle(sizes,r);
+        StringBuilder formatted=new StringBuilder(prefix);
+        for(int size:sizes){formatted.append(' ');for(int j=0;j<size;j++){
+            // Multi-digit groups start nonzero so they really are spoken as tens/hundreds.
+            int d=j==0&&size>1?1+r.nextInt(9):r.nextInt(10);
+            formatted.append(d);
+        }}
+        return formatted.toString();
+    }
+    static String spokenPhone(String formatted){
+        String[] groups=formatted.split(" ");
+        StringJoiner spoken=new StringJoiner(", ");
+        spoken.add(digitWords(groups[0]));
+        for(int i=1;i<groups.length;i++){
+            String g=groups[i];StringBuilder phrase=new StringBuilder();int j=0;
+            while(j<g.length()&&g.charAt(j)=='0'){phrase.append("null ");j++;}
+            if(j<g.length())phrase.append(numberWord(Integer.parseInt(g.substring(j))));
+            spoken.add(phrase.toString().trim());
+        }
+        return spoken.toString();
+    }
+    private static void appendPhone(List<Part> p,StringBuilder t,String formatted,Random r,boolean exam){
+        // One utterance avoids a TTS restart (and artificial silence) for each digit.
+        String spoken=spokenPhone(formatted);
+        p.add(new Part(spoken+".",exam?120:180));
+        t.append(spoken).append(".\n\n");
+    }
     private static String digitWords(String s){StringJoiner j=new StringJoiner(" ");for(char c:s.toCharArray())j.add(DIGITS[c-'0']);return j.toString();}
     private static String numberWord(int n){String[] small={"null","eins","zwei","drei","vier","fünf","sechs","sieben","acht","neun","zehn","elf","zwölf","dreizehn","vierzehn","fünfzehn","sechzehn","siebzehn","achtzehn","neunzehn"};String[] tens={"","","zwanzig","dreißig","vierzig","fünfzig","sechzig","siebzig","achtzig","neunzig"};if(n<20)return small[n];if(n<100)return (n%10==0?"":(n%10==1?"ein":small[n%10])+"und")+tens[n/10];return (n/100==1?"ein":small[n/100])+"hundert"+(n%100==0?"":numberWord(n%100));}
     static List<String> spell(String name){List<String> result=new ArrayList<>();for(int cp:name.codePoints().toArray()){String s=new String(Character.toChars(cp));String upper=s.toUpperCase(Locale.ROOT);switch(s.toLowerCase(Locale.ROOT)){case "ß":result.add("Eszett");continue;case "ä":result.add("Ä Umlaut");continue;case "ö":result.add("Ö Umlaut");continue;case "ü":result.add("Ü Umlaut");continue;case "é":result.add("E mit Akut");continue;case "í":result.add("I mit Akut");continue;case "ç":result.add("C mit Cedille");continue;case "ş":result.add("S mit Cedille");continue;case "ı":result.add("I ohne Punkt");continue;default:}if(upper.length()==1&&upper.charAt(0)>='A'&&upper.charAt(0)<='Z')result.add(LETTERS[upper.charAt(0)-'A']);else result.add(s);}return result;}
