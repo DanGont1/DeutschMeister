@@ -51,7 +51,7 @@ final class DiktatAlignment {
         void flush()throws JSONException{if(used>0){if(r.acceptWaveForm(data,used))append(r.getResult(),heard);used=0;}}
         void pcm(ByteBuffer b,int rate,int channels,int encoding)throws Exception{if(rate<8000||rate>192000||channels<1||channels>16)throw new IOException("Nicht unterstütztes PCM-Format");int bytes=encoding==AudioFormat.ENCODING_PCM_FLOAT?4:2;if(encoding!=AudioFormat.ENCODING_PCM_FLOAT&&encoding!=AudioFormat.ENCODING_PCM_16BIT)throw new IOException("PCM-Kodierung nicht unterstützt");b.order(ByteOrder.nativeOrder());while(b.remaining()>=channels*bytes){int mono=0;for(int c=0;c<channels;c++)mono+=bytes==4?(int)(Math.max(-1f,Math.min(1f,b.getFloat()))*32767):b.getShort();mono/=channels;sum+=mono;count++;phase+=16000;while(phase>=rate){emit((short)(count>0?sum/count:mono));phase-=rate;sum=0;count=0;}}}
     }
-    static Result process(Model model,File audio,String[] words,int duration,Progress progress)throws Exception{
+    private static List<Heard> recognize(Model model,File audio,int duration,Progress progress)throws Exception{
         List<Heard> heard=new ArrayList<>();MediaExtractor ex=new MediaExtractor();MediaCodec codec=null;boolean started=false;
         try(Recognizer rec=new Recognizer(model,16000f)){
             rec.setWords(true);Feed feed=new Feed(rec,heard);ex.setDataSource(audio.getAbsolutePath());MediaFormat format=null;
@@ -64,8 +64,44 @@ final class DiktatAlignment {
                 if(work)last=System.nanoTime();else if(System.nanoTime()-last>30_000_000_000L)throw new IOException("Audio-Decoder antwortet nicht");}
             feed.flush();append(rec.getFinalResult(),heard);
         }finally{if(codec!=null){if(started)try{codec.stop();}catch(Exception ignored){}codec.release();}ex.release();}
-        return align(words,heard,duration);
+        return heard;
     }
+    static Result process(Model model,File audio,String[] words,int duration,Progress progress)throws Exception{
+        return align(words,recognize(model,audio,duration,progress),duration);
+    }
+    static final class Generated {
+        final String text; final String[] words; final int[][] times;
+        Generated(String text,String[] words,int[][] times){this.text=text;this.words=words;this.times=times;}
+    }
+    static Generated transcribe(Model model,File audio,int duration,Progress progress)throws Exception{
+        List<Heard> recognized=recognize(model,audio,duration,progress);
+        if(recognized.isEmpty()||duration<=0)throw new IOException("Keine verständliche Sprache erkannt. Original-Audio bleibt verfügbar.");
+        int n=recognized.size();String[] words=new String[n];int[][] times=new int[n][2];int count=0;
+        for(int i=0;i<n;i++){
+            Heard w=recognized.get(i);String s=w.text;
+            if(count==0&&!s.isEmpty())s=s.substring(0,1).toUpperCase(Locale.GERMAN)+s.substring(1);
+            count++;
+            // Vosk provides no sentence punctuation; use pauses or a maximum fragment length.
+            if(i==n-1||count>=12||(count>=2&&recognized.get(i+1).a-w.b>=650)){s+=".";count=0;}
+            words[i]=s;int start=Math.max(0,Math.min(duration-1,w.a));int end=Math.max(start+1,Math.min(duration,w.b));
+            if(i>0){start=Math.max(start,times[i-1][0]);end=Math.max(end,times[i-1][1]);}
+            times[i][0]=start;times[i][1]=Math.max(start+1,end);
+        }
+        return new Generated(String.join(" ",words),words,times);
+    }
+    private static File generatedCache(File audio){return new File(audio.getParentFile(),audio.getName()+".asr-transcript-v1.json");}
+    static void saveGenerated(File audio,Generated g)throws Exception{
+        JSONObject j=new JSONObject();j.put("audioBytes",audio.length());j.put("text",g.text);JSONArray words=new JSONArray(),t=new JSONArray();
+        for(int i=0;i<g.words.length;i++){words.put(g.words[i]);t.put(new JSONArray().put(g.times[i][0]).put(g.times[i][1]));}
+        j.put("words",words);j.put("timings",t);AtomicFile af=new AtomicFile(generatedCache(audio));FileOutputStream o=af.startWrite();
+        try{o.write(j.toString().getBytes(StandardCharsets.UTF_8));af.finishWrite(o);}catch(Exception e){af.failWrite(o);throw e;}
+    }
+    static Generated loadGenerated(File audio,int duration){try{
+        byte[] raw=new AtomicFile(generatedCache(audio)).readFully();JSONObject j=new JSONObject(new String(raw,StandardCharsets.UTF_8));if(j.getLong("audioBytes")!=audio.length())return null;
+        JSONArray w=j.getJSONArray("words"),a=j.getJSONArray("timings");int n=w.length();if(n==0||a.length()!=n)return null;
+        String[] words=new String[n];int[][] t=new int[n][2];for(int i=0;i<n;i++){words[i]=w.getString(i);JSONArray x=a.getJSONArray(i);t[i][0]=x.getInt(0);t[i][1]=x.getInt(1);if(t[i][0]<0||t[i][1]<=t[i][0]||t[i][1]>duration||(i>0&&(t[i][0]<t[i-1][0]||t[i][1]<t[i-1][1])))return null;}
+        return new Generated(j.getString("text"),words,t);
+    }catch(Exception e){return null;}}
     static String norm(String x){return Normalizer.normalize(x,Normalizer.Form.NFKC).toLowerCase(Locale.GERMAN).replace("ß","ss").replaceAll("[^\\p{L}\\p{N}]","");}
     // LCS with the recognized audio as reference; skips spoken exercise headings.
     static Result align(String[] words,List<Heard> heard,int duration)throws IOException{
