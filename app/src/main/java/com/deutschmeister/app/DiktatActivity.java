@@ -107,7 +107,7 @@ public class DiktatActivity extends Activity {
         shell.setOnApplyWindowInsetsListener((v,i)->{v.setPadding(dp(12)+i.getSystemWindowInsetLeft(),dp(8)+i.getSystemWindowInsetTop(),dp(12)+i.getSystemWindowInsetRight(),dp(8)+i.getSystemWindowInsetBottom());return i;});shell.requestApplyInsets();
         homePanel=new LinearLayout(this);homePanel.setOrientation(LinearLayout.VERTICAL);shell.addView(homePanel,new LinearLayout.LayoutParams(-1,0,1));
         ScrollView homeScroll=new ScrollView(this);homeScroll.setFillViewport(true);homePanel.addView(homeScroll,new LinearLayout.LayoutParams(-1,-1));root=new LinearLayout(this);root.setOrientation(LinearLayout.VERTICAL);homeScroll.addView(root,new ScrollView.LayoutParams(-1,-2));
-        LinearLayout top=row();compact(top,"← DeutschMeister",()->finish());importBtn=compact(top,"+ ZIP importieren",this::pickFile);label("Diktat B2-Beruf",23,GOLD).setTypeface(null,Typeface.BOLD);button("📅 Lernplan · Kalender & tägliches Training",this::openLernplan);button("Satzbibliothek & AI · freie Korrektur",()->SatzIntelligence.open(this,""));button("☎ Telefonnotizen · Namen und Nummern",this::openTelefonTraining);
+        LinearLayout top=row();compact(top,"← DeutschMeister",()->finish());importBtn=compact(top,"+ ZIP importieren",this::pickFile);label("Diktat B2-Beruf",23,GOLD).setTypeface(null,Typeface.BOLD);button("📅 Lernplan · Kalender & tägliches Training",this::openLernplan);button("DeutschMeister AI · Chat & Satzbibliothek",()->SatzIntelligence.open(this,""));button("☎ Telefonnotizen · Namen und Nummern",this::openTelefonTraining);
         button("Forumsbeitrag · 10 Texte",()->openSchreibenTraining(0));
         button("Beschwerde · 10 Texte",()->openSchreibenTraining(1));
         button("Präsentation · 10 Texte",()->openSchreibenTraining(2));importStatus=label("Material-ZIP auswählen",12,SUB);
@@ -196,6 +196,7 @@ public class DiktatActivity extends Activity {
     }
     @Override protected void onActivityResult(int request,int result,Intent data){
         super.onActivityResult(request,result,data);
+        if(SatzIntelligence.onVoiceResult(this,request,result,data))return;
         if(request!=PICK)return;
         if(result!=RESULT_OK||data==null||data.getData()==null){importStatus.setText("Keine Datei ausgewählt. Bitte erneut versuchen.");return;}
         final Uri uri=data.getData();
@@ -331,6 +332,6 @@ public class DiktatActivity extends Activity {
     private void releasePlayer(){if(mp!=null){try{mp.release();}catch(Exception ignored){}mp=null;}}
     private void stop(){++token;resumeAt=-1;running=false;paused=false;waiting=false;waitAction=null;utterance="";ttsSpeaking=false;h.removeCallbacksAndMessages(null);releasePlayer();if(tts!=null)tts.stop();}
     private void fail(String s){stop();if(sessionOpen)pauseBtn.setText("—");status.setText(s);}
-    @Override protected void onPause(){super.onPause();if(telefonTraining!=null)telefonTraining.onHostPause();if(schreibenTraining!=null)schreibenTraining.onHostPause();if(running&&!paused){togglePause();if(sessionOpen)pauseBtn.setText("▶ Weiter");}}
-    @Override protected void onDestroy(){destroyed=true;if(lernplanTraining!=null)lernplanTraining.close();if(telefonTraining!=null)telefonTraining.close();if(schreibenTraining!=null)schreibenTraining.close();if(syncThread!=null)syncThread.interrupt();stop();if(tts!=null){tts.shutdown();tts=null;}super.onDestroy();}
+    @Override protected void onPause(){super.onPause();SatzIntelligence.onHostPause(this);if(telefonTraining!=null)telefonTraining.onHostPause();if(schreibenTraining!=null)schreibenTraining.onHostPause();if(running&&!paused){togglePause();if(sessionOpen)pauseBtn.setText("▶ Weiter");}}
+    @Override protected void onDestroy(){destroyed=true;SatzIntelligence.onHostDestroy(this);if(lernplanTraining!=null)lernplanTraining.close();if(telefonTraining!=null)telefonTraining.close();if(schreibenTraining!=null)schreibenTraining.close();if(syncThread!=null)syncThread.interrupt();stop();if(tts!=null){tts.shutdown();tts=null;}super.onDestroy();}
 }
