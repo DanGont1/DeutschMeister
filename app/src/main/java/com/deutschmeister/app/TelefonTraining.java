@@ -25,6 +25,8 @@ final class TelefonTraining {
     private LinearLayout root,form;
     private Spinner speeds,repeats,voicePick;
     private final ArrayList<Voice> offlineVoices=new ArrayList<>();
+    private final ArrayList<Voice> onlineVoices=new ArrayList<>();
+    private final ArrayList<Voice> voiceOptions=new ArrayList<>();
     private Voice sessionVoice;
     private final Button[] modeButtons=new Button[5];
     private int selectedMode;
@@ -48,7 +50,7 @@ final class TelefonTraining {
     private TelefonExercise task;
     private String lastName="",lastPhone="";
     private String currentId="";
-    TelefonTraining(DiktatActivity a){activity=a;prefs=a.getSharedPreferences("telefon_training_v1",Context.MODE_PRIVATE);selectedMode=Math.max(0,Math.min(4,prefs.getInt("mode",0)));dialog=new Dialog(a,android.R.style.Theme_Material_NoActionBar);build();dialog.setOnDismissListener(d->closeEngine());dialog.show();Window w=dialog.getWindow();if(w!=null){w.setLayout(-1,-1);w.setStatusBarColor(BG);w.setNavigationBarColor(BG);w.setSoftInputMode(WindowManager.LayoutParams.SOFT_INPUT_ADJUST_RESIZE);}newTask();tts=new TextToSpeech(a,result->h.post(()->initVoice(result)));tts.setOnUtteranceProgressListener(new UtteranceProgressListener(){public void onStart(String id){}public void onDone(String id){h.post(()->partDone(id));}public void onError(String id){h.post(()->{if(id.equals(currentId)&&!closed){halt();plays=0;status.setText("Sprachausgabe fehlgeschlagen. Bitte deutsche Offline-Stimme prüfen.");refresh();}});}});}
+    TelefonTraining(DiktatActivity a){activity=a;prefs=a.getSharedPreferences("telefon_training_v1",Context.MODE_PRIVATE);selectedMode=Math.max(0,Math.min(4,prefs.getInt("mode",0)));dialog=new Dialog(a,android.R.style.Theme_Material_NoActionBar);build();dialog.setOnDismissListener(d->closeEngine());dialog.show();Window w=dialog.getWindow();if(w!=null){w.setLayout(-1,-1);w.setStatusBarColor(BG);w.setNavigationBarColor(BG);w.setSoftInputMode(WindowManager.LayoutParams.SOFT_INPUT_ADJUST_RESIZE);}newTask();tts=new TextToSpeech(a,result->h.post(()->initVoice(result)));tts.setOnUtteranceProgressListener(new UtteranceProgressListener(){public void onStart(String id){}public void onDone(String id){h.post(()->partDone(id));}public void onError(String id){h.post(()->{if(id.equals(currentId)&&!closed){halt();plays=0;status.setText("Sprachausgabe fehlgeschlagen. Bitte ausgewählte deutsche Stimme prüfen.");refresh();}});}});}
     private int dp(int x){return Math.round(x*activity.getResources().getDisplayMetrics().density);}
     private TextView label(String s,int size,int color){TextView t=new TextView(activity);t.setText(s);t.setTextSize(size);t.setTextColor(color);t.setPadding(0,dp(5),0,dp(5));root.addView(t,new LinearLayout.LayoutParams(-1,-2));return t;}
     private LinearLayout row(){LinearLayout r=new LinearLayout(activity);r.setOrientation(LinearLayout.HORIZONTAL);root.addView(r,new LinearLayout.LayoutParams(-1,-2));return r;}
@@ -69,7 +71,8 @@ final class TelefonTraining {
         timerButton=btn(timerRow,"10 Min starten",this::toggleTimer,true);updateModeButtons();updateTimer();
         exam=box("Prüfungsmodus · nur einmal hören, normales Tempo");exam.setChecked(prefs.getBoolean("exam",true));
         label("Geschwindigkeit (Training)",14,SUB);speeds=spinner(new String[]{"0,75× · langsam","0,90×","1,00× · normal","1,10×","1,25× · schnell","1,40×","1,60× · sehr schnell","1,80×"},prefs.getInt("speed",2));
-        label("Deutsche Offline-Stimme",14,SUB);voicePick=spinner(new String[]{"Wird geladen …"},0);
+        label("Deutsche Stimme · Offline / optional Online",14,SUB);voicePick=spinner(new String[]{"Wird geladen …"},0);
+        label("Online-Stimmen benötigen Internet und können Übungstext an den Sprachdienst senden. Automatisch bleibt offline.",12,SUB);
         label("Wiederholungen (Training)",14,SUB);repeats=spinner(new String[]{"1×","2×","3×"},prefs.getInt("repeat",0));
         round=label("",16,GOLD);LinearLayout controls=row();play=btn(controls,"▶ Anhören",this::start,true);stop=btn(controls,"■ Stop",this::userStop,true);status=label("Deutsche Stimme wird geladen …",13,SUB);
         form=new LinearLayout(activity);form.setOrientation(LinearLayout.VERTICAL);root.addView(form,new LinearLayout.LayoutParams(-1,-2));root=form;
@@ -93,23 +96,42 @@ final class TelefonTraining {
         if(closed||tts==null)return;
         try{if(result==TextToSpeech.SUCCESS&&tts.setLanguage(Locale.GERMANY)>=TextToSpeech.LANG_AVAILABLE){
             Set<Voice> voices=tts.getVoices();
-            if(voices!=null)for(Voice v:voices)if(!v.isNetworkConnectionRequired()&&"de".equals(v.getLocale().getLanguage())&&(v.getFeatures()==null||!v.getFeatures().contains("notInstalled")))offlineVoices.add(v);
+            if(voices!=null)for(Voice v:voices)if("de".equals(v.getLocale().getLanguage())&&(v.getFeatures()==null||!v.getFeatures().contains("notInstalled"))){if(v.isNetworkConnectionRequired())onlineVoices.add(v);else offlineVoices.add(v);}
             offlineVoices.sort(Comparator.comparingInt(Voice::getQuality).reversed().thenComparing(Voice::getName));
+            onlineVoices.sort(Comparator.comparingInt(Voice::getQuality).reversed().thenComparing(Voice::getName));
             if(!offlineVoices.isEmpty())ready=tts.setVoice(offlineVoices.get(0))==TextToSpeech.SUCCESS;
+            else ready=!onlineVoices.isEmpty();
         }}catch(Exception ignored){ready=false;}
-        ArrayList<String> choices=new ArrayList<>();choices.add(offlineVoices.size()>1?"Automatisch · wechselnde Stimmen":offlineVoices.size()==1?"Automatisch · 1 Stimme installiert":"Keine Offline-Stimme");
-        for(int i=0;i<offlineVoices.size();i++)choices.add("Stimme "+(i+1)+" · "+offlineVoices.get(i).getName());
+        ArrayList<String> choices=new ArrayList<>();
+        choices.add(offlineVoices.size()>1?"Automatisch · Offline · wechselnd":offlineVoices.size()==1?"Automatisch · 1 Offline-Stimme":"Automatisch · keine Offline-Stimme");
+        voiceOptions.clear();voiceOptions.add(null);
+        for(int i=0;i<offlineVoices.size();i++){Voice v=offlineVoices.get(i);voiceOptions.add(v);choices.add("Offline "+(i+1)+" · "+v.getName());}
+        for(int i=0;i<onlineVoices.size();i++){Voice v=onlineVoices.get(i);voiceOptions.add(v);choices.add("Online "+(i+1)+" · "+v.getName());}
         ArrayAdapter<String> adapter=new ArrayAdapter<String>(activity,android.R.layout.simple_spinner_item,choices){@Override public View getView(int p,View v,android.view.ViewGroup g){TextView t=(TextView)super.getView(p,v,g);t.setTextColor(FG);return t;}};adapter.setDropDownViewResource(android.R.layout.simple_spinner_dropdown_item);voicePick.setAdapter(adapter);
-        voicePick.setSelection(Math.max(0,Math.min(choices.size()-1,prefs.getInt("voice",0))));
-        status.setText(ready?"Bereit. Audio starten und Notizen machen.":"Keine deutsche Offline-Stimme verfügbar. In Android unter Text-in-Sprache installieren.");refresh();
+        // Online voices must be explicitly selected each time the module opens.
+        String saved=prefs.getString("voice_v5_offline", "");int selection=0;
+        for(int i=1;i<voiceOptions.size();i++){Voice v=voiceOptions.get(i);if(!v.isNetworkConnectionRequired()&&v.getName().equals(saved))selection=i;}
+        voicePick.setSelection(selection);
+        status.setText(!offlineVoices.isEmpty()?"Bereit. Audio starten und Notizen machen.":ready?"Keine Offline-Stimme. Online-Stimme bewusst auswählen oder Deutsch offline installieren.":"Keine deutsche Stimme verfügbar. In Android unter Text-in-Sprache installieren.");refresh();
     }
     private int drawCase(){if(deck.isEmpty()){for(int i=0;i<TelefonExercise.caseCount();i++)deck.add(i);Collections.shuffle(deck,random);caseRound=0;}caseRound++;return deck.remove(deck.size()-1);}
     private void newTask(){if(closed)return;halt();checked=false;notesSaved=false;plays=0;int mode=selectedMode;boolean isExam=effectiveExam();if(mode==TelefonExercise.COMPLETE)caseIndex=drawCase();task=TelefonExercise.create(random,mode,isExam,caseIndex);
         String instruction=mode==TelefonExercise.COMPLETE?"41 Grund für den Anruf:\n a) Angebot   b) Bestellung/Buchung   c) Beschwerde\n\n42 Name\n43 Telefonnummer\n44 Weitere Informationen\n45 Zu erledigen":mode==TelefonExercise.BATCH?"Notiere 5 Telefonnummern auf Papier. Nummeriere von 1 bis 5.":mode==TelefonExercise.NAME?"Notiere den Nachnamen auf Papier.":mode==TelefonExercise.NUMBER?"Notiere die Telefonnummer auf Papier.":"Notiere Nachname und Telefonnummer auf Papier.";
-        paper.setText("✎ Auf Papier schreiben\n\n"+instruction);solution.setText("");solution.setVisibility(View.GONE);for(CheckBox m:marks){m.setChecked(false);m.setEnabled(true);m.setVisibility(View.GONE);}saveNotes.setEnabled(true);saveNotes.setVisibility(View.GONE);round.setText(mode==TelefonExercise.COMPLETE?"Situation "+caseRound+" / "+TelefonExercise.caseCount()+" · Lösung verborgen":"Neue Aufgabe · Lösung verborgen");status.setText(ready?"Höre zu und schreibe auf Papier.":"Deutsche Offline-Stimme wird vorbereitet …");refreshStats();refresh();scroll.post(()->scroll.smoothScrollTo(0,0));}
+        paper.setText("✎ Auf Papier schreiben\n\n"+instruction);solution.setText("");solution.setVisibility(View.GONE);for(CheckBox m:marks){m.setChecked(false);m.setEnabled(true);m.setVisibility(View.GONE);}saveNotes.setEnabled(true);saveNotes.setVisibility(View.GONE);round.setText(mode==TelefonExercise.COMPLETE?"Situation "+caseRound+" / "+TelefonExercise.caseCount()+" · Lösung verborgen":"Neue Aufgabe · Lösung verborgen");status.setText(ready?"Höre zu und schreibe auf Papier.":"Deutsche Stimme wird vorbereitet …");refreshStats();refresh();scroll.post(()->scroll.smoothScrollTo(0,0));}
     private void refresh(){if(closed||task==null)return;play.setEnabled(ready&&!playing&&!checked&&(!effectiveExam()||plays==0));stop.setEnabled(playing);for(Button b:modeButtons)if(b!=null)b.setEnabled(!playing);exam.setVisibility(selectedMode==TelefonExercise.COMPLETE?View.VISIBLE:View.GONE);exam.setEnabled(!playing);speeds.setEnabled(!playing&&!effectiveExam());repeats.setEnabled(!playing&&!effectiveExam());voicePick.setEnabled(ready&&!playing);next.setEnabled(!playing);}
     private void start(){if(!ready||playing||checked||task==null||(effectiveExam()&&plays>0))return;float[] rates={.75f,.90f,1f,1.10f,1.25f,1.40f,1.60f,1.80f};rate=effectiveExam()?1f:rates[speeds.getSelectedItemPosition()];passes=effectiveExam()?1:repeats.getSelectedItemPosition()+1;
-        int voice=voicePick.getSelectedItemPosition();if(!offlineVoices.isEmpty()){int i=voice>0?Math.min(voice-1,offlineVoices.size()-1):random.nextInt(offlineVoices.size());if(voice==0&&offlineVoices.size()>1&&offlineVoices.get(i).equals(sessionVoice))i=(i+1)%offlineVoices.size();sessionVoice=offlineVoices.get(i);if(tts.setVoice(sessionVoice)!=TextToSpeech.SUCCESS){status.setText("Stimme nicht verfügbar. Andere Stimme wählen.");return;}}prefs.edit().putInt("voice",voice).apply();prefs.edit().putInt("speed",speeds.getSelectedItemPosition()).putInt("repeat",repeats.getSelectedItemPosition()).apply();plays++;part=0;pass=1;token++;playing=true;tts.setSpeechRate(rate);tts.setPitch(1f);refresh();speakPart();}
+        int voice=voicePick.getSelectedItemPosition();
+        Voice chosen=voice>0&&voice<voiceOptions.size()?voiceOptions.get(voice):null;
+        if(chosen==null){
+            if(offlineVoices.isEmpty()){status.setText("Bitte eine Online-Stimme auswählen oder eine deutsche Offline-Stimme installieren.");return;}
+            int i=random.nextInt(offlineVoices.size());if(offlineVoices.size()>1&&offlineVoices.get(i).equals(sessionVoice))i=(i+1)%offlineVoices.size();chosen=offlineVoices.get(i);
+        }
+        if(tts.setVoice(chosen)!=TextToSpeech.SUCCESS){status.setText("Stimme nicht verfügbar. Andere Stimme wählen.");return;}
+        sessionVoice=chosen;
+        prefs.edit().putString("voice_v5_offline",voice>0&&!chosen.isNetworkConnectionRequired()?chosen.getName():"").putInt("speed",speeds.getSelectedItemPosition()).putInt("repeat",repeats.getSelectedItemPosition()).apply();
+        plays++;part=0;pass=1;token++;playing=true;tts.setSpeechRate(rate);
+        // Mild variation per exercise in automatic mode, never alter the chosen speed.
+        tts.setPitch(voice==0&&!effectiveExam()?(.94f+random.nextFloat()*.14f):1f);refresh();speakPart();}
     private void speakPart(){if(closed||!playing)return;round.setText("Wiedergabe "+pass+" / "+passes);status.setText("Audio läuft · Angaben notieren …");currentId="telefon_"+token+"_"+pass+"_"+part;String spoken=task.parts.get(part).spoken;if(spoken.isEmpty()){final String id=currentId;h.post(()->partDone(id));return;}int result=tts.speak(spoken,TextToSpeech.QUEUE_FLUSH,null,currentId);if(result==TextToSpeech.ERROR){halt();plays=0;status.setText("Audio konnte nicht gestartet werden.");refresh();}}
     private void partDone(String id){if(closed||!playing||!id.equals(currentId))return;int gap=task.parts.get(part).gap;if(gap<1000)gap=Math.round(gap/Math.max(.75f,rate));part++;if(part>=task.parts.size()){if(pass>=passes){playing=false;currentId="";round.setText("Audio beendet · "+(plays==1?"1 Start":plays+" Starts"));evaluate();return;}part=0;pass++;gap=1800;}final int current=token;h.postDelayed(()->{if(playing&&current==token)speakPart();},gap);}
     private void halt(){token++;currentId="";playing=false;if(tts!=null)tts.stop();}

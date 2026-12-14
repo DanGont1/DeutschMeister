@@ -41,7 +41,7 @@ final class TelefonExercise {
     };
     private static final String[] PREFIX={"0176","0157","0151","0172","0162","0179","030","040","0211","0221","089","069","0511","0711","0231","0341"};
     private static final String[] DIGITS={"null","eins","zwei","drei","vier","fünf","sechs","sieben","acht","neun"};
-    private static final String[] LETTERS={"Aah","Beh","Tseh","Deh","Eh","Eff","Geh","Ha","Ih","Jott","Kah","Ell","Emm","Enn","Oh","Peh","Kuh","Err","Ess","Teh","Uh","Fau","Weh","Iks","Ypsilon","Zett"};
+    private static final String[] LETTERS={"ah","beh","tseh","deh","eh","eff","geh","ha","ih","jott","kah","ell","emm","enn","oh","peh","kuh","err","ess","teh","uh","fau","weh","iks","Ypsilon","zett"};
     private static final String[] REASONS={"Angebot","Bestellung/Buchung","Beschwerde"};
     static final int BATCH=4;
     static final class Part { final String spoken; final int gap; Part(String s,int g){spoken=s;gap=g;} }
@@ -55,7 +55,14 @@ final class TelefonExercise {
         String formatted=phone(r),digits=formatted.replace(" ","");String[] c=CASES[Math.floorMod(caseIndex,CASES.length)];
         if(mode==NUMBER){add(p,text,"Meine Telefonnummer lautet:",100);}else if(mode==COMPLETE||mode==BOTH){add(p,text,"Guten Tag, hier spricht "+name+".",150);}
         if(mode==COMPLETE)add(p,text,c[1],280);
-        if(mode!=NUMBER){add(p,text,"Mein Name ist "+name+". Ich buchstabiere:",220);p.add(new Part(String.join(", ",spell(name))+".",exam?120:180));text.append(String.join(" – ",name.replace("ß","ẞ").toUpperCase(Locale.ROOT).split("(?!^)"))).append(".\n\n");}
+        if(mode!=NUMBER){
+            String intro="Mein Name ist "+name+". Ich buchstabiere:";
+            if(mode==NAME){String[] intros={"Hier spricht "+name+". Ich buchstabiere:","Mein Nachname ist "+name+". Und zwar:","Der Name lautet "+name+". Ich buchstabiere:","Sie können sich den Namen "+name+" notieren. Ich buchstabiere:",name+" ist mein Name. Ich buchstabiere:"};intro=intros[r.nextInt(intros.length)];}
+            String spoken=String.join(", ",spell(name))+".";
+            // Single utterance avoids the artificial restart before every letter.
+            p.add(new Part(intro+" "+spoken,exam?120:150));
+            text.append(intro).append("\n\n").append(String.join(" – ",name.replace("ß","ẞ").toUpperCase(Locale.ROOT).split("(?!^)"))).append(".\n\n");
+        }
         if(mode!=NAME){if(mode!=NUMBER)add(p,text,"Sie erreichen mich unter der Nummer:",120);appendPhone(p,text,formatted,r,exam);}
         if(mode==COMPLETE||mode==BOTH)add(p,text,"Vielen Dank. Auf Wiederhören.",0);
         return new TelefonExercise(mode,name,digits,formatted,c[2],c[3],text.toString(),REASONS[Integer.parseInt(c[0])],p);
@@ -97,7 +104,7 @@ final class TelefonExercise {
     }
     private static String digitWords(String s){StringJoiner j=new StringJoiner(" ");for(char c:s.toCharArray())j.add(DIGITS[c-'0']);return j.toString();}
     private static String numberWord(int n){String[] small={"null","eins","zwei","drei","vier","fünf","sechs","sieben","acht","neun","zehn","elf","zwölf","dreizehn","vierzehn","fünfzehn","sechzehn","siebzehn","achtzehn","neunzehn"};String[] tens={"","","zwanzig","dreißig","vierzig","fünfzig","sechzig","siebzig","achtzig","neunzig"};if(n<20)return small[n];if(n<100)return (n%10==0?"":(n%10==1?"ein":small[n%10])+"und")+tens[n/10];return (n/100==1?"ein":small[n/100])+"hundert"+(n%100==0?"":numberWord(n%100));}
-    static List<String> spell(String name){List<String> result=new ArrayList<>();for(int cp:name.codePoints().toArray()){String s=new String(Character.toChars(cp));String upper=s.toUpperCase(Locale.ROOT);switch(s.toLowerCase(Locale.ROOT)){case "ß":result.add("Eszett");continue;case "ä":result.add("Ä Umlaut");continue;case "ö":result.add("Ö Umlaut");continue;case "ü":result.add("Ü Umlaut");continue;case "é":result.add("E mit Akut");continue;case "í":result.add("I mit Akut");continue;case "ç":result.add("C mit Cedille");continue;case "ş":result.add("S mit Cedille");continue;case "ı":result.add("I ohne Punkt");continue;default:}if(upper.length()==1&&upper.charAt(0)>='A'&&upper.charAt(0)<='Z')result.add(LETTERS[upper.charAt(0)-'A']);else result.add(s);}return result;}
+    static List<String> spell(String name){List<String> result=new ArrayList<>();for(int cp:name.codePoints().toArray()){String s=new String(Character.toChars(cp));String upper=s.toUpperCase(Locale.ROOT);switch(s.toLowerCase(Locale.ROOT)){case "ß":result.add("Eszett");continue;case "ä":result.add("ä wie Ärger");continue;case "ö":result.add("ö wie Öl");continue;case "ü":result.add("ü wie Übung");continue;case "é":result.add("E mit Akut");continue;case "í":result.add("I mit Akut");continue;case "ç":result.add("C mit Cedille");continue;case "ş":result.add("S mit Cedille");continue;case "ı":result.add("I ohne Punkt");continue;default:}if(upper.length()==1&&upper.charAt(0)>='A'&&upper.charAt(0)<='Z')result.add(LETTERS[upper.charAt(0)-'A']);else result.add(s);}return result;}
     static String normName(String s){return Normalizer.normalize(s.trim(),Normalizer.Form.NFC).toLowerCase(Locale.GERMAN).replaceAll("\\s+"," ");}
     static String normPhone(String s){String d=s.replaceAll("[^0-9+]","");if(d.startsWith("+49"))d="0"+d.substring(3);else if(d.startsWith("0049"))d="0"+d.substring(4);return d;}
 }
