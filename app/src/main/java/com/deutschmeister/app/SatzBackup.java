@@ -38,14 +38,18 @@ final class SatzBackup {
             final String message=msg;final boolean success=ok;a.runOnUiThread(()->{Toast.makeText(app,message,Toast.LENGTH_LONG).show();if(refresh!=null)refresh.done(success&&restore);});
         });return true;
     }
-    static void write(SatzCorpus db,OutputStream out)throws Exception{
+    static void write(SatzCorpus db,OutputStream out)throws Exception{write(db,out,true);}
+    static void write(SatzCorpus db,OutputStream out,boolean personal)throws Exception{
         SQLiteDatabase d=db.getReadableDatabase();d.beginTransaction();try{
             JsonWriter w=new JsonWriter(new BufferedWriter(new OutputStreamWriter(out,StandardCharsets.UTF_8)));w.beginObject();w.name("format").value(FORMAT);
-            for(int t=0;t<TABLES.length;t++){w.name(TABLES[t]).beginArray();try(Cursor c=d.query(TABLES[t],COLS[t],null,null,null,null,t==2||t==3?"id ASC":null)){while(c.moveToNext()){w.beginArray();for(int j=0;j<COLS[t].length;j++){if(NUM[t][j])w.value(c.getLong(j));else w.value(c.getString(j));}w.endArray();}}w.endArray();}w.endObject();w.flush();d.setTransactionSuccessful();
+            for(int t=0;t<TABLES.length;t++){w.name(TABLES[t]).beginArray();try(Cursor c=d.query(TABLES[t],COLS[t],null,null,null,null,t==2||t==3?"id ASC":null)){while(c.moveToNext()){if(!personal&&(t==2||t==3))continue;w.beginArray();for(int j=0;j<COLS[t].length;j++){if(NUM[t][j])w.value(c.getLong(j));else w.value(c.getString(j));}w.endArray();}}w.endArray();}w.endObject();w.flush();d.setTransactionSuccessful();
         }finally{d.endTransaction();}
     }
     static void read(SatzCorpus db,InputStream in)throws Exception{
-        SQLiteDatabase d=db.getWritableDatabase();d.beginTransaction();try(JsonReader r=new JsonReader(new BufferedReader(new InputStreamReader(new LimitedInput(in),StandardCharsets.UTF_8)))){
+        readInto(db.getWritableDatabase(),in);
+    }
+    static void readInto(SQLiteDatabase d,InputStream in)throws Exception{
+        d.beginTransaction();try(JsonReader r=new JsonReader(new BufferedReader(new InputStreamReader(new LimitedInput(in),StandardCharsets.UTF_8)))){
             r.beginObject();if(!"format".equals(r.nextName())||!FORMAT.equals(r.nextString()))throw new IOException("format");
             // Explicit restore replaces this corpus only. All changes roll back if any row is invalid.
             for(int t=TABLES.length-1;t>=0;t--)d.delete(TABLES[t],null,null);
