@@ -1,0 +1,84 @@
+package com.deutschmeister.app;
+
+import android.app.AlertDialog;
+import android.app.Dialog;
+import android.content.Context;
+import android.content.SharedPreferences;
+import android.content.res.ColorStateList;
+import android.graphics.Typeface;
+import android.os.SystemClock;
+import android.view.View;
+import android.view.Window;
+import android.widget.*;
+import java.time.*;
+import java.time.format.DateTimeFormatter;
+import java.time.temporal.ChronoUnit;
+import java.util.*;
+
+/** Calendar, manual study log and spaced recall. Does not count idle time as study. */
+final class LernplanTraining {
+    static final String STORE="lernplan_v1";
+    private static final int BG=0xff121923, FG=0xfff0f3f8, SUB=0xffaebdcc, GOLD=0xffffc76b, BLUE=0xff263649, GREEN=0xff69df91, RED=0xffff7979;
+    private final DiktatActivity host;
+    private final Dialog dialog;
+    private final SharedPreferences p;
+    private final LocalDate anchor;
+    private LocalDate day;
+    private YearMonth month;
+    private LinearLayout shell,body;
+    private ScrollView scroll;
+    private boolean closed;
+    private static final DateTimeFormatter DATE=DateTimeFormatter.ofPattern("EEEE, dd.MM.yyyy",Locale.GERMANY);
+    LernplanTraining(DiktatActivity h){host=h;p=h.getSharedPreferences(STORE,Context.MODE_PRIVATE);anchor=readDate(p.getString("anchor",null),LocalDate.now());p.edit().putString("anchor",anchor.toString()).apply();day=LocalDate.now();month=YearMonth.from(day);dialog=new Dialog(h,android.R.style.Theme_Material_NoActionBar);dialog.setOnDismissListener(d->closed=true);build();dialog.show();Window w=dialog.getWindow();if(w!=null){w.setLayout(-1,-1);w.setStatusBarColor(BG);w.setNavigationBarColor(BG);}render();}
+    private static LocalDate readDate(String s,LocalDate fallback){try{return LocalDate.parse(s);}catch(Exception e){return fallback;}}
+    private int dp(int n){return Math.round(n*host.getResources().getDisplayMetrics().density);}
+    private LinearLayout column(LinearLayout parent){LinearLayout c=new LinearLayout(host);c.setOrientation(LinearLayout.VERTICAL);parent.addView(c,new LinearLayout.LayoutParams(-1,-2));return c;}
+    private LinearLayout row(LinearLayout parent){LinearLayout r=new LinearLayout(host);r.setOrientation(LinearLayout.HORIZONTAL);parent.addView(r,new LinearLayout.LayoutParams(-1,-2));return r;}
+    private TextView text(LinearLayout parent,String s,int size,int color){TextView t=new TextView(host);t.setText(s);t.setTextSize(size);t.setTextColor(color);t.setPadding(0,dp(5),0,dp(5));parent.addView(t,new LinearLayout.LayoutParams(-1,-2));return t;}
+    private Button btn(LinearLayout parent,String s,Runnable run,boolean weight,int bg){Button b=new Button(host);b.setText(s);b.setTextSize(13);b.setAllCaps(false);b.setTextColor(bg==GOLD||bg==GREEN?BG:FG);b.setBackgroundTintList(ColorStateList.valueOf(bg));LinearLayout.LayoutParams lp=weight?new LinearLayout.LayoutParams(0,-2,1):new LinearLayout.LayoutParams(-1,-2);lp.setMargins(dp(2),dp(2),dp(2),dp(2));parent.addView(b,lp);b.setOnClickListener(v->run.run());return b;}
+    private void build(){shell=new LinearLayout(host);shell.setOrientation(LinearLayout.VERTICAL);shell.setBackgroundColor(BG);shell.setPadding(dp(12),dp(8),dp(12),dp(8));shell.setOnApplyWindowInsetsListener((v,i)->{v.setPadding(dp(12)+i.getSystemWindowInsetLeft(),dp(8)+i.getSystemWindowInsetTop(),dp(12)+i.getSystemWindowInsetRight(),dp(8)+i.getSystemWindowInsetBottom());return i;});dialog.setContentView(shell);LinearLayout top=row(shell);btn(top,"← Diktat",this::close,true,BLUE);btn(top,"Heute",()->{day=LocalDate.now();month=YearMonth.from(day);render();},true,BLUE);text(shell,"Lernplan B2-Beruf",24,GOLD).setTypeface(null,Typeface.BOLD);scroll=new ScrollView(host);scroll.setFillViewport(true);shell.addView(scroll,new LinearLayout.LayoutParams(-1,0,1));body=new LinearLayout(host);body.setOrientation(LinearLayout.VERTICAL);scroll.addView(body,new ScrollView.LayoutParams(-1,-2));}
+    private int hours(LocalDate d){int v=p.getInt("hours_"+d,p.getInt("default_hours",4));return v==5||v==6||v==8?v:4;}
+    private List<LernplanEngine.Block> blocks(LocalDate d){return LernplanEngine.plan(d,anchor,hours(d));}
+    private String prefix(LocalDate d,LernplanEngine.Kind k){return "log_"+d+"_"+k.name();}
+    private int minutes(LocalDate d,LernplanEngine.Kind k){return p.getInt(prefix(d,k)+"_min",0);}
+    private boolean anyLog(LocalDate d){return p.getBoolean("logged_"+d,false);}
+    private int sum(LocalDate d){int n=0;for(LernplanEngine.Kind k:LernplanEngine.Kind.values())n+=minutes(d,k);return n;}
+    private int done(LocalDate d){int n=0;for(LernplanEngine.Block b:blocks(d))if(minutes(d,b.kind)>=b.minutes)n++;return n;}
+    private boolean future(){return day.isAfter(LocalDate.now());}
+    private String gradeLabel(int g){return g==0?"Schwer":g==1?"Mittel":g==2?"Einfach":"Nicht bewertet";}
+    private void render(){if(closed)return;body.removeAllViews();
+        calendar();text(body,day.format(DATE),19,GOLD).setTypeface(null,Typeface.BOLD);
+        int target=hours(day)*60, actual=sum(day), n=done(day), total=blocks(day).size();text(body,actual+" / "+target+" min · "+n+" / "+total+" Lernblöcke",16,actual>=target&&n==total?GREEN:FG);
+        ProgressBar progress=new ProgressBar(host,null,android.R.attr.progressBarStyleHorizontal);progress.setMax(target);progress.setProgress(Math.min(target,actual));body.addView(progress,new LinearLayout.LayoutParams(-1,dp(8)));
+        LinearLayout profiles=row(body);for(int h:LernplanEngine.HOURS){Button b=btn(profiles,h+" Std.",()->{p.edit().putInt("hours_"+day,h).putInt("default_hours",h).apply();render();},true,h==hours(day)?GOLD:BLUE);b.setEnabled(!future()&&(!day.isBefore(LocalDate.now())||!anyLog(day)));}
+        text(body,"Lernzeit ohne Pausen · 5–10 min Pause nach ca. 45–60 min. Zeiten werden von dir bestätigt.",13,SUB);
+        if(future())text(body,"Vorschau · Einträge erst am jeweiligen Tag möglich.",14,GOLD);
+        if(day.isBefore(anchor))text(body,"Vor dem Start des Lernplans.",13,SUB);
+        text(body,"Tagesprogramm",19,GOLD).setTypeface(null,Typeface.BOLD);
+        for(LernplanEngine.Block b:blocks(day))addBlock(b);
+        if(!future()&&!day.isBefore(anchor))reviewSection();
+        LocalDate today=LocalDate.now();int weekly=0;for(int i=0;i<7;i++)weekly+=sum(today.minusDays(i));text(body,"Letzte 7 Tage: "+weekly+" min bestätigte Lernzeit · Heute "+p.getInt("cards_"+today,0)+" bewertete Karten",15,GOLD);
+        text(body,"Schwer → morgen; Mittel → 3 Tage (Karten: bis 7); Einfach → 7 Tage (Karten: bis 60). Freie Sätze können mehrere richtige Lösungen haben. Keine automatische Bewertung der Handschrift.",12,SUB);
+    }
+    private void calendar(){LinearLayout nav=row(body);btn(nav,"◀",()->{month=month.minusMonths(1);render();},true,BLUE);TextView title=new TextView(host);title.setGravity(android.view.Gravity.CENTER);title.setTextColor(FG);title.setTextSize(16);title.setText(month.format(DateTimeFormatter.ofPattern("MMMM yyyy",Locale.GERMANY)));nav.addView(title,new LinearLayout.LayoutParams(0,dp(46),3));btn(nav,"▶",()->{month=month.plusMonths(1);render();},true,BLUE);
+        LinearLayout header=row(body);for(String s:new String[]{"Mo","Di","Mi","Do","Fr","Sa","So"}){TextView t=new TextView(host);t.setText(s);t.setGravity(android.view.Gravity.CENTER);t.setTextColor(SUB);header.addView(t,new LinearLayout.LayoutParams(0,-2,1));}
+        LocalDate start=month.atDay(1).minusDays(month.atDay(1).getDayOfWeek().getValue()-1);int rows=(month.atDay(1).getDayOfWeek().getValue()-1+month.lengthOfMonth()+6)/7;
+        for(int w=0;w<rows;w++){LinearLayout line=row(body);for(int c=0;c<7;c++){LocalDate d=start.plusDays(w*7+c);if(!YearMonth.from(d).equals(month)){View v=new View(host);line.addView(v,new LinearLayout.LayoutParams(0,dp(40),1));continue;}boolean complete=done(d)==blocks(d).size();Button b=new Button(host);b.setText(""+d.getDayOfMonth());b.setTextSize(12);b.setPadding(0,0,0,0);b.setMinHeight(0);b.setMinimumHeight(0);b.setMinWidth(0);b.setMinimumWidth(0);int bg=d.equals(day)?GOLD:complete?GREEN:sum(d)>0?0xff365b71:BLUE;b.setBackgroundTintList(ColorStateList.valueOf(bg));b.setTextColor(bg==GOLD||bg==GREEN?BG:FG);LinearLayout.LayoutParams lp=new LinearLayout.LayoutParams(0,dp(39),1);lp.setMargins(dp(1),0,dp(1),0);line.addView(b,lp);b.setOnClickListener(v->{day=d;render();});}}
+    }
+    private void addBlock(LernplanEngine.Block b){LinearLayout card=column(body);card.setPadding(dp(6),dp(6),dp(6),dp(5));int m=minutes(day,b.kind);int grade=p.getInt(prefix(day,b.kind)+"_grade",-1);text(card,(m>=b.minutes?"✓ ":"")+b.kind.title+"  ·  "+m+" / "+b.minutes+" min",16,m>=b.minutes?GREEN:FG).setTypeface(null,Typeface.BOLD);text(card,b.kind.method,13,SUB);
+        if(grade>=0)text(card,"Selbstbewertung: "+gradeLabel(grade),12,grade==0?RED:grade==2?GREEN:GOLD);
+        String note=p.getString(prefix(day,b.kind)+"_note","");if(!note.isEmpty())text(card,"Fehler / Notiz: "+note,12,SUB);
+        int due=countDue(b.kind,LocalDate.now());if(LernplanEngine.internal(b.kind))text(card,due+" Karten heute fällig oder neu",12,GOLD);
+        LinearLayout actions=row(card);Button start=btn(actions,"▶ Üben",()->launch(b.kind),true,BLUE);Button log=btn(actions,"Zeit / Ergebnis",()->log(b.kind,b.minutes),true,BLUE);start.setEnabled(day.equals(LocalDate.now()));log.setEnabled(!future()&&!day.isBefore(anchor));
+        View divider=new View(host);divider.setBackgroundColor(0xff263649);body.addView(divider,new LinearLayout.LayoutParams(-1,dp(1)));
+    }
+    private void reviewSection(){LocalDate now=LocalDate.now();text(body,"Fällige Wiederholungen",18,GOLD);boolean found=false;for(LernplanEngine.Kind k:LernplanEngine.Kind.values()){if(LernplanEngine.internal(k))continue;String date=p.getString("due_"+k.name(),null);if(date==null||readDate(date,now.plusDays(1)).isAfter(now))continue;found=true;LinearLayout r=row(body);text(r,k.title+" · "+date,13,SUB).setLayoutParams(new LinearLayout.LayoutParams(0,-2,2));Button b=btn(r,"Üben",()->launch(k),true,BLUE);b.setEnabled(day.equals(now));Button l=btn(r,"Zeit",()->log(k,10),true,BLUE);l.setEnabled(day.equals(now));}if(!found)text(body,"Keine zusätzlichen Wiederholungen fällig.",13,SUB);else text(body,"Fällige Bereiche möglichst in einem passenden Lernblock wiederholen; bei Bedarf zusätzlich üben. Zeit separat bestätigen.",12,SUB);}
+    private void launch(LernplanEngine.Kind k){if(!day.equals(LocalDate.now()))return;if(LernplanEngine.internal(k)){practice(k);return;}close();host.launchLernplan(k);}
+    private void log(LernplanEngine.Kind k,int target){LocalDate d=day;String pre=prefix(d,k);LinearLayout view=new LinearLayout(host);view.setOrientation(LinearLayout.VERTICAL);view.setPadding(dp(20),dp(6),dp(20),dp(6));TextView msg=new TextView(host);msg.setText("Gesamte tatsächlich gelernte Minuten heute (nicht zusätzlich). Ziel: "+target+" min.");view.addView(msg);EditText min=new EditText(host);min.setInputType(android.text.InputType.TYPE_CLASS_NUMBER);min.setText(String.valueOf(minutes(d,k)));view.addView(min);RadioGroup quality=new RadioGroup(host);String[] grades={"Schwer","Mittel","Einfach"};int saved=p.getInt(pre+"_grade",-1);for(int i=0;i<3;i++){RadioButton b=new RadioButton(host);b.setId(100+i);b.setText(grades[i]);quality.addView(b);if(saved==i)b.setChecked(true);}view.addView(quality);EditText note=new EditText(host);note.setHint("Fehler / Wörter / kurze Notiz (optional)");note.setText(p.getString(pre+"_note",""));view.addView(note);AlertDialog a=new AlertDialog.Builder(host).setTitle(k.title).setView(view).setNegativeButton("Abbrechen",null).setPositiveButton("Speichern",null).create();a.setOnShowListener(x->a.getButton(AlertDialog.BUTTON_POSITIVE).setOnClickListener(v->{int m;try{m=Integer.parseInt(min.getText().toString());}catch(Exception e){min.setError("Minuten eingeben");return;}if(m<0||m>1440){min.setError("0–1440");return;}int g=quality.getCheckedRadioButtonId()-100;if(g<0||g>2)g=-1;SharedPreferences.Editor ed=p.edit().putInt(pre+"_min",m).putInt(pre+"_grade",g).putString(pre+"_note",note.getText().toString().trim()).putBoolean("logged_"+d,true).putInt("hours_"+d,hours(d));if(g>=0&&m>0&&!d.isBefore(readDate(p.getString("rated_"+k.name(),null),LocalDate.MIN))){ed.putString("rated_"+k.name(),d.toString()).putString("due_"+k.name(),d.plusDays(g==0?1:g==1?3:7).toString());}ed.apply();a.dismiss();render();}));a.show();}
+    private String cardKey(LernplanEngine.Kind k,int i){return "card_"+k.name()+"_"+i;}
+    private int countDue(LernplanEngine.Kind k,LocalDate now){if(!LernplanEngine.internal(k))return 0;int count=0;for(int i=0;i<LernplanMaterial.forKind(k).length;i++){String key=cardKey(k,i);if(!readDate(p.getString(key+"_due",null),now).isAfter(now))count++;}return count;}
+    private int selectCard(LernplanEngine.Kind k,LocalDate today){String[][] a=LernplanMaterial.forKind(k);int best=-1;LocalDate bestDate=LocalDate.MAX;for(int i=0;i<a.length;i++){String raw=p.getString(cardKey(k,i)+"_due",null);if(raw==null)continue;LocalDate date=readDate(raw,today);if(!date.isAfter(today)&&date.isBefore(bestDate)){best=i;bestDate=date;}}if(best>=0)return best;for(int i=0;i<a.length;i++)if(!p.contains(cardKey(k,i)+"_due"))return i;return -1;}
+    private void practice(LernplanEngine.Kind k){LocalDate today=LocalDate.now();String[][] cards=LernplanMaterial.forKind(k);int index=selectCard(k,today);boolean extra=index<0;if(extra){new AlertDialog.Builder(host).setTitle(k.title).setMessage("Alle fälligen Karten sind bearbeitet. Freies Wiederholen ist möglich, ohne den Wiederholungsplan zu ändern.").setPositiveButton("Freies Wiederholen",(d,w)->{int i=new Random().nextInt(cards.length);showCard(k,i,true);}).setNegativeButton("Zurück",null).show();return;}showCard(k,index,false);}
+    private void showCard(LernplanEngine.Kind k,int index,boolean extra){String[] card=LernplanMaterial.forKind(k)[index];LinearLayout view=new LinearLayout(host);view.setOrientation(LinearLayout.VERTICAL);view.setPadding(dp(18),dp(8),dp(18),dp(10));view.setBackgroundColor(BG);text(view,extra?"Freies Wiederholen":"Karte "+(index+1)+" / "+LernplanMaterial.forKind(k).length,13,SUB);text(view,k==LernplanEngine.Kind.SENTENCE?"Bilde einen Satz auf Papier. Du darfst Wörter ergänzen.":k==LernplanEngine.Kind.WORDS?"Übersetze und bilde eigene Sätze.":"Löse die Aufgabe auf Papier.",15,FG);text(view,card[0],21,GOLD).setTypeface(null,Typeface.BOLD);TextView solution=text(view,"",17,FG);solution.setVisibility(View.GONE);LinearLayout marks=row(view);marks.setVisibility(View.GONE);ScrollView sc=new ScrollView(host);sc.addView(view);AlertDialog a=new AlertDialog.Builder(host).setTitle(k.title).setView(sc).setNegativeButton("Zurück",null).create();Button reveal=btn(view,"Musterlösung anzeigen",()->{solution.setText("MUSTERLÖSUNG\n\n"+card[1]+"\n\nERKLÄRUNG / TRANSFER\n"+card[2]);solution.setVisibility(View.VISIBLE);marks.setVisibility(View.VISIBLE);},false,BLUE);for(int g=0;g<3;g++){final int grade=g;btn(marks,gradeLabel(g),()->{if(!extra){String key=cardKey(k,index);int level=LernplanEngine.nextLevel(p.getInt(key+"_level",0),grade);LocalDate date=LocalDate.now();p.edit().putInt(key+"_level",level).putString(key+"_due",date.plusDays(LernplanEngine.delay(level)).toString()).putInt(key+"_attempts",p.getInt(key+"_attempts",0)+1).putInt("cards_"+date,p.getInt("cards_"+date,0)+1).apply();}a.dismiss();render();if(!extra)practice(k);},true,g==2?GREEN:g==1?GOLD:0xff803f48);}a.show();}
+    void close(){if(!closed)dialog.dismiss();}
+}

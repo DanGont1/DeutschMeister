@@ -39,6 +39,7 @@ public class DiktatActivity extends Activity {
     private boolean sessionOpen=false, followText=true;
     private TelefonTraining telefonTraining;
     private SchreibenTraining schreibenTraining;
+    private LernplanTraining lernplanTraining;
     private int repeatCursor=0, paintedRepeat=0, audioPosition=0;
     private static final int[] REP_COLORS={FG,0xff69df91,0xffff7979,0xff7ac9ff,0xffffc76b};
     private boolean fullTextShown=false;
@@ -106,7 +107,7 @@ public class DiktatActivity extends Activity {
         shell.setOnApplyWindowInsetsListener((v,i)->{v.setPadding(dp(12)+i.getSystemWindowInsetLeft(),dp(8)+i.getSystemWindowInsetTop(),dp(12)+i.getSystemWindowInsetRight(),dp(8)+i.getSystemWindowInsetBottom());return i;});shell.requestApplyInsets();
         homePanel=new LinearLayout(this);homePanel.setOrientation(LinearLayout.VERTICAL);shell.addView(homePanel,new LinearLayout.LayoutParams(-1,0,1));
         ScrollView homeScroll=new ScrollView(this);homeScroll.setFillViewport(true);homePanel.addView(homeScroll,new LinearLayout.LayoutParams(-1,-1));root=new LinearLayout(this);root.setOrientation(LinearLayout.VERTICAL);homeScroll.addView(root,new ScrollView.LayoutParams(-1,-2));
-        LinearLayout top=row();compact(top,"← DeutschMeister",()->finish());importBtn=compact(top,"+ ZIP importieren",this::pickFile);label("Diktat B2-Beruf",23,GOLD).setTypeface(null,Typeface.BOLD);button("☎ Telefonnotizen · Namen und Nummern",this::openTelefonTraining);
+        LinearLayout top=row();compact(top,"← DeutschMeister",()->finish());importBtn=compact(top,"+ ZIP importieren",this::pickFile);label("Diktat B2-Beruf",23,GOLD).setTypeface(null,Typeface.BOLD);button("📅 Lernplan · Kalender & tägliches Training",this::openLernplan);button("☎ Telefonnotizen · Namen und Nummern",this::openTelefonTraining);
         button("Forumsbeitrag · 10 Texte",()->openSchreibenTraining(0));
         button("Beschwerde · 10 Texte",()->openSchreibenTraining(1));
         button("Präsentation · 10 Texte",()->openSchreibenTraining(2));importStatus=label("Material-ZIP auswählen",12,SUB);
@@ -151,6 +152,28 @@ public class DiktatActivity extends Activity {
     @Override public void onBackPressed(){if(sessionOpen){exitSessionScreen();return;}super.onBackPressed();}
     private static String clock(int ms){int seconds=(int)Math.ceil(Math.max(0,ms)/1000.0);return String.format(Locale.ROOT,"%02d:%02d",seconds/60,seconds%60);}
     private void updateTimer(int position){audioPosition=Math.max(0,Math.min(track.duration,position));String value=(mode==2?"Original-Audio (Referenz)":"Audio verbleibend")+"  "+clock(track.duration-audioPosition)+" / "+clock(track.duration);if(!value.contentEquals(timer.getText()))timer.setText(value);}
+    private void openLernplan(){if(importing||syncing){homeStatus.setText("Bitte Import / Synchronisierung beenden.");return;}stop();if(telefonTraining!=null)telefonTraining.close();if(schreibenTraining!=null)schreibenTraining.close();if(lernplanTraining!=null)lernplanTraining.close();lernplanTraining=new LernplanTraining(this);}
+    void launchLernplan(LernplanEngine.Kind kind){
+        if(importing||syncing)return;
+        switch(kind){
+            case NAME: case PHONE: case NOTES:
+                getSharedPreferences("telefon_training_v1",MODE_PRIVATE).edit().putInt("mode",kind==LernplanEngine.Kind.NAME?1:kind==LernplanEngine.Kind.PHONE?2:0).apply();openTelefonTraining();return;
+            case FORUM: case COMPLAINT: case PRESENT:
+                int cat=kind==LernplanEngine.Kind.FORUM?0:kind==LernplanEngine.Kind.COMPLAINT?1:2;
+                SharedPreferences wp=getSharedPreferences("schreiben_training_v1",MODE_PRIVATE);SharedPreferences lp=getSharedPreferences(LernplanTraining.STORE,MODE_PRIVATE);
+                String key=SchreibenMaterial.KEYS[cat], today=java.time.LocalDate.now().toString();
+                if(!today.equals(lp.getString("choice_"+key,""))){int best=0;for(int i=1;i<SchreibenMaterial.DATA[cat].length;i++)if(wp.getInt(key+"_attempts_"+i,0)<wp.getInt(key+"_attempts_"+best,0))best=i;wp.edit().putInt(key+"_index",best).apply();lp.edit().putString("choice_"+key,today).apply();}
+                openSchreibenTraining(cat);return;
+            case DIKTAT: case DTB:
+                boolean dtb=kind==LernplanEngine.Kind.DTB;int pos=-1,best=Integer.MAX_VALUE;
+                for(int i=0;i<tracks.size();i++){Track t=tracks.get(i);boolean isDtb=t.title.startsWith("Prüfungstraining");if(isDtb!=dtb||!t.hasOfficialText||t.words.length<15)continue;int n=prefs.getInt("sessions_"+t.key,0);if(n<best){best=n;pos=i;}}
+                if(pos<0){homeStatus.setText(dtb?"DTB B2-Lernpaket importieren oder Track selbst auswählen.":"Original-Lernpaket importieren oder Track selbst auswählen.");return;}
+                stop();track=tracks.get(pos);trackPick.setSelection(pos);prefs.edit().putString("lastTrack",track.key).apply();resetText();
+                if(dtb){modePick.setSelection(0);repeatPick.setSelection(0);speedPick.setSelection(4);textPick.setSelection(2);}else{modePick.setSelection(1);chunkPick.setSelection(5);textPick.setSelection(2);}
+                homeStatus.setText(dtb?"Lernplan: DTB-Track · einmal hören, Text erst am Ende. Start drücken.":"Lernplan: Satzdiktat · Text erst am Ende. Optionen prüfen und Start drücken.");return;
+            default:return;
+        }
+    }
     private void openTelefonTraining(){if(importing||syncing){homeStatus.setText("Bitte Import / Synchronisierung beenden.");return;}stop();if(telefonTraining!=null)telefonTraining.close();telefonTraining=new TelefonTraining(this);}
     private void openSchreibenTraining(int category){if(importing||syncing){homeStatus.setText("Bitte Import / Synchronisierung beenden.");return;}stop();if(telefonTraining!=null)telefonTraining.close();if(schreibenTraining!=null)schreibenTraining.close();schreibenTraining=new SchreibenTraining(this,category);}
     private void pickFile(){
@@ -307,5 +330,5 @@ public class DiktatActivity extends Activity {
     private void stop(){++token;resumeAt=-1;running=false;paused=false;waiting=false;waitAction=null;utterance="";ttsSpeaking=false;h.removeCallbacksAndMessages(null);releasePlayer();if(tts!=null)tts.stop();}
     private void fail(String s){stop();if(sessionOpen)pauseBtn.setText("—");status.setText(s);}
     @Override protected void onPause(){super.onPause();if(telefonTraining!=null)telefonTraining.onHostPause();if(schreibenTraining!=null)schreibenTraining.onHostPause();if(running&&!paused){togglePause();if(sessionOpen)pauseBtn.setText("▶ Weiter");}}
-    @Override protected void onDestroy(){destroyed=true;if(telefonTraining!=null)telefonTraining.close();if(schreibenTraining!=null)schreibenTraining.close();if(syncThread!=null)syncThread.interrupt();stop();if(tts!=null){tts.shutdown();tts=null;}super.onDestroy();}
+    @Override protected void onDestroy(){destroyed=true;if(lernplanTraining!=null)lernplanTraining.close();if(telefonTraining!=null)telefonTraining.close();if(schreibenTraining!=null)schreibenTraining.close();if(syncThread!=null)syncThread.interrupt();stop();if(tts!=null){tts.shutdown();tts=null;}super.onDestroy();}
 }
