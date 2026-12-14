@@ -1,24 +1,47 @@
-pluginManagement {
-    repositories {
-        google()
-        maven {
-            url = uri("https://maven-central.storage-download.googleapis.com/maven2/")
+plugins {
+    id 'com.android.application'
+}
+
+android {
+    namespace 'com.deutschmeister.app'
+    compileSdk 35
+
+    defaultConfig {
+        applicationId "com.deutschmeister.app"
+        minSdk 26
+        targetSdk 35
+        versionCode 12
+        versionName "2.6"
+    }
+
+    signingConfigs {
+        release {
+            storeFile file(
+                System.getenv("SIGNING_KEY_FILE")
+                    ?: "DeutschMeister-release.jks"
+            )
+            storePassword System.getenv("SIGNING_PASSWORD")
+            keyAlias "deutschmeister"
+            keyPassword System.getenv("SIGNING_PASSWORD")
         }
-        mavenCentral()
-        gradlePluginPortal()
+    }
+
+    buildTypes {
+        release {
+            minifyEnabled false
+            shrinkResources false
+            signingConfig signingConfigs.release
+        }
+    }
+
+    compileOptions {
+        sourceCompatibility JavaVersion.VERSION_17
+        targetCompatibility JavaVersion.VERSION_17
     }
 }
 
-dependencyResolutionManagement {
-    repositoriesMode.set(RepositoriesMode.FAIL_ON_PROJECT_REPOS)
-    repositories {
-        google()
-        maven {
-            url = uri("https://maven-central.storage-download.googleapis.com/maven2/")
-        }
-        mavenCentral()
-    }
+dependencies {
+    implementation 'com.google.mlkit:translate:17.0.3'
+    implementation 'net.java.dev.jna:jna:5.18.1@aar'
+    implementation 'com.alphacephei:vosk-android:0.3.75@aar'
 }
-
-rootProject.name = "DeutschMeister"
-include ':app'
