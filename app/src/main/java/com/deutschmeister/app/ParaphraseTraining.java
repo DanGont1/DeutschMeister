@@ -18,17 +18,29 @@ import java.util.*;
 /** Offline paper dictation and staged meaning reveal; checkpoints are local. */
 final class ParaphraseTraining {
     private static final int BG=0xff121923, FG=0xfff0f3f8, GOLD=0xffffc76b, BLUE=0xff263649, RED=0xffff7979, GREEN=0xff69df91;
-    private static final String FREE="paraphrase_free_v1", NEXT="paraphrase_next_v1";
+    private static final String FREE="paraphrase_free_v1";
     private static final float[] RATES={.65f,.75f,.85f,1f,1.15f,1.3f};
     private final DiktatActivity host;
     private final GuidedLernplan coordinator;
-    private final boolean guided;
+    private final boolean guided,professional;
+    private final ParaphraseLibrary library;
+    private List<String[]> rows;
+    private String freeKey(){return FREE+(professional?"_beruf":"");}
+    private String lastKey(){return "para_last_"+(professional?"beruf":"b1b2");}
+    private String categoryTitle(){return professional?"B2–B2 Beruf · Synonyme & Umformulierungen":"B1–B2 · Umformulierungen";}
+    private String firstLabel(){return professional?"B2 · Gleichbedeutend":"B1 · Gleichbedeutend";}
+    private String targetLabel(){return professional?"B2-Beruf":"B2";}
     private final SharedPreferences p;
     private final Handler h=new Handler(Looper.getMainLooper());
     private final Dialog dialog;
     private TextToSpeech tts;
     private TextView title, status, german, romanian;
-    private Button play, stop, reveal, meaning, finish, easyAudio, clockButton;
+    private Button play, stop, reveal, meaning, easyAudio, clockButton;
+    private Button[] grades=new Button[3];
+    private Button progressButton,importButton,exportButton;
+    private RadioGroup spelling;
+    private int spellingGrade=-1;
+    private boolean submitted;
     private Spinner speed, repetitions, voicePick;
     private final ArrayList<Voice> voiceOptions=new ArrayList<>();
     private String savedVoice="";
@@ -36,13 +48,16 @@ final class ParaphraseTraining {
     private boolean heard, ready, closed, speaking, b1Audio, programmaticClose, autoStartPending;
     private String currentId="";
 
-    ParaphraseTraining(DiktatActivity a, GuidedLernplan c, boolean inPlan, boolean autoStart){
-        host=a;coordinator=c;guided=inPlan;autoStartPending=autoStart;p=a.getSharedPreferences(LernplanTraining.STORE,Context.MODE_PRIVATE);
-        JSONObject state=guided?c.snapshot():read(p.getString(FREE,"{}"));
-        index=state.optInt("paraphrase_index",p.getInt(NEXT,0));
-        index=Math.floorMod(index,ParaphraseMaterial.DATA.length);
+    ParaphraseTraining(DiktatActivity a, GuidedLernplan c, boolean inPlan, boolean autoStart, boolean pro){
+        host=a;coordinator=c;guided=inPlan;professional=pro;autoStartPending=autoStart;p=a.getSharedPreferences(LernplanTraining.STORE,Context.MODE_PRIVATE);library=new ParaphraseLibrary(a);rows=library.rows(pro);
+        JSONObject state=guided?c.snapshot():read(p.getString(freeKey(),"{}"));
+        if(state.has("paraphrase_professional")&&state.optBoolean("paraphrase_professional")!=professional)state=new JSONObject();
+        if(professional&&!state.has("paraphrase_professional"))state=new JSONObject();
+        index=state.optInt("paraphrase_index",library.choose(pro,p.getInt(lastKey(),-1)));
+        if(index<0||index>=rows.size()){index=library.choose(pro,-1);state=new JSONObject();}
         phase=Math.max(0,Math.min(2,state.optInt("paraphrase_phase",0)));
         heard=state.optBoolean("paraphrase_heard",false)||phase>0;
+        spellingGrade=state.optInt("paraphrase_spelling",-1);
         remaining=Math.max(0,Math.min(3,state.optInt("paraphrase_remaining",0)));b1Audio=state.optBoolean("paraphrase_b1",false);
         speedIndex=Math.max(0,Math.min(RATES.length-1,p.getInt("paraphrase_speed",2)));
         repeatIndex=Math.max(0,Math.min(2,p.getInt("paraphrase_repeat",1)));
@@ -71,23 +86,31 @@ final class ParaphraseTraining {
         if(guided)coordinator.attachLabel(text(shell,"",15,GOLD));
         ScrollView scroll=new ScrollView(host);scroll.setFillViewport(true);shell.addView(scroll,new LinearLayout.LayoutParams(-1,0,1));LinearLayout body=col();scroll.addView(body);
         title=text(body,"",22,GOLD);
-        text(body,"Höre den B2-Satz. Schreibe ihn auf Papier. Prüfe danach deine Schreibweise und überlege selbst, was der Satz bedeutet.",15,FG);
+        text(body,"Höre den "+targetLabel()+"-Satz. Schreibe ihn auf Papier. Prüfe deine Schreibweise, überlege die Bedeutung und bewerte dein Verständnis.",15,FG);
         text(body,"Geschwindigkeit",14,FG);speed=select(body,new String[]{"0,65×","0,75×","0,85×","1,00×","1,15×","1,30×"},speedIndex);
         text(body,"Deutsche Stimme · Stimme auswählen",14,FG);
         voicePick=select(body,new String[]{"Stimmen werden geladen …"},0);
         voicePick.setEnabled(false);
         text(body,"Offline ist Standard. Bei Auswahl einer Online-Stimme kann Übungstext an den Sprachdienst übertragen werden.",12,FG);
         text(body,"Wiederholungen",14,FG);repetitions=select(body,new String[]{"1×","2×","3×"},repeatIndex);
-        play=button(body,"▶ B2 anhören",()->startAudio(false));stop=button(body,"Ⅱ Stop / Pause",this::pauseAudio);
+        play=button(body,"▶ "+targetLabel()+" anhören",()->startAudio(false));stop=button(body,"Ⅱ Stop / Pause",this::pauseAudio);
         if(guided)clockButton=button(body,"▶ Lernzeit fortsetzen",()->{if(coordinator.isRunning())pauseAudio();else if(heard) {coordinator.startClock();render();}});
         status=text(body,"Deutsche Offline-Stimme wird vorbereitet …",14,GOLD);
-        reveal=button(body,"Lösung anzeigen · B2 und B1",()->{if(!heard||speaking)return;phase=Math.max(1,phase);capture();render();});
+        reveal=button(body,professional?"Lösung anzeigen · B2 und B2-Beruf":"Lösung anzeigen · B2 und B1",()->{if(!heard||speaking)return;phase=Math.max(1,phase);capture();render();});
         german=text(body,"",20,FG);german.setTextIsSelectable(true);
-        easyAudio=button(body,"▶ B1 anhören",()->startAudio(true));
+        spelling=new RadioGroup(host);spelling.setOrientation(RadioGroup.VERTICAL);body.addView(spelling);
+        for(int i=0;i<2;i++){RadioButton rb=new RadioButton(host);rb.setId(310+i);rb.setText(i==0?"Schreibweise · mit Fehlern":"Schreibweise · richtig");rb.setTextColor(FG);spelling.addView(rb);}
+        if(spellingGrade==0||spellingGrade==1)spelling.check(310+spellingGrade);
+        spelling.setOnCheckedChangeListener((group,id)->{spellingGrade=id>=310&&id<=311?id-310:-1;capture();});
+        easyAudio=button(body,professional?"▶ B2-Alternative anhören":"▶ B1 anhören",()->startAudio(true));
         meaning=button(body,"Rumänische Bedeutung anzeigen",()->{if(phase<1||speaking)return;phase=2;if(guided)coordinator.review();capture();render();});
         romanian=text(body,"",19,FG);romanian.setTextIsSelectable(true);
-        finish=button(body,"✓ Fertig – Weiter",this::finishItem);
-        button(body,"Themenstatus · 50 Sätze",this::showProgress);
+        text(body,"Selbstbewertung nach der Übersetzung:",14,GOLD);
+        String[] labels={"🔴 Nicht verstanden · morgen","🟠 Teilweise verstanden · in 3 Tagen","🟢 Vollständig verstanden · in 7 Tagen"};
+        for(int i=0;i<3;i++){final int grade=i;grades[i]=button(body,labels[i],()->finishItem(grade));}
+        progressButton=button(body,"Themenstatus",this::showProgress);
+        importButton=button(body,"Neue Sätze importieren",()->{pauseAudio();ParaphraseLibrary.chooseImport(host);});
+        exportButton=button(body,"Lernfortschritt exportieren",()->{pauseAudio();ParaphraseLibrary.chooseExport(host);});
         shell.requestApplyInsets();
     }
     private Voice selectedVoice(){
@@ -129,12 +152,13 @@ final class ParaphraseTraining {
         });
         render();if(autoStartPending&&ready&&selectedVoice()!=null&&phase==0){autoStartPending=false;startAudio(false);}
     }
-    private void render(){if(closed)return;String[] row=ParaphraseMaterial.DATA[index];
-        title.setText("B1–B2 · Umformulierungen\nSatz "+(index+1)+" / "+ParaphraseMaterial.DATA.length);
-        german.setText("B2 · Diktat\n"+row[1]+"\n\nB1 · Gleichbedeutend\n"+row[0]);german.setVisibility(phase>=1?View.VISIBLE:View.GONE);
-        romanian.setText("ROMÂNĂ · B2\n"+row[4]+"\n\nROMÂNĂ · B1\n"+row[2]+"\n\nSPRACHLICHE STRUKTUR\n"+row[3]);romanian.setVisibility(phase>=2?View.VISIBLE:View.GONE);
+    private void render(){if(closed)return;String[] row=rows.get(index);
+        title.setText(categoryTitle()+"\nSatz "+(index+1)+" / "+rows.size()+ (library.early(professional,index)?" · Freie Wiederholung":""));
+        progressButton.setText("Themenstatus · "+rows.size()+" Paare");
+        german.setText(targetLabel()+" · Diktat\n"+row[1]+"\n\n"+firstLabel()+"\n"+row[0]);german.setVisibility(phase>=1?View.VISIBLE:View.GONE);spelling.setVisibility(phase>=1?View.VISIBLE:View.GONE);
+        romanian.setText("ROMÂNĂ · "+targetLabel()+"\n"+row[4]+"\n\nROMÂNĂ · "+(professional?"B2":"B1")+"\n"+row[2]+"\n\nSPRACHLICHE STRUKTUR\n"+row[3]);romanian.setVisibility(phase>=2?View.VISIBLE:View.GONE);
         play.setEnabled(ready&&!speaking&&selectedVoice()!=null);voicePick.setEnabled(ready&&!speaking);stop.setEnabled(speaking||(guided&&coordinator.isRunning()));speed.setEnabled(!speaking);repetitions.setEnabled(!speaking);
-        reveal.setEnabled(heard&&!speaking&&phase==0);meaning.setVisibility(phase>=1?View.VISIBLE:View.GONE);meaning.setEnabled(phase==1&&!speaking);easyAudio.setVisibility(phase>=1?View.VISIBLE:View.GONE);easyAudio.setEnabled(ready&&!speaking&&selectedVoice()!=null);finish.setVisibility(phase>=2?View.VISIBLE:View.GONE);finish.setEnabled(phase==2&&!speaking);
+        reveal.setEnabled(heard&&!speaking&&phase==0);meaning.setVisibility(phase>=1?View.VISIBLE:View.GONE);meaning.setEnabled(phase==1&&!speaking);easyAudio.setVisibility(phase>=1?View.VISIBLE:View.GONE);easyAudio.setEnabled(ready&&!speaking&&selectedVoice()!=null);for(Button b:grades){b.setVisibility(phase>=2?View.VISIBLE:View.GONE);b.setEnabled(phase==2&&!speaking&&!submitted);}importButton.setEnabled(!speaking);exportButton.setEnabled(!speaking);
         if(clockButton!=null){clockButton.setVisibility(heard?View.VISIBLE:View.GONE);clockButton.setText(coordinator.isRunning()?"Ⅱ Lernzeit pausieren":"▶ Lernzeit fortsetzen");}
     }
     private void startAudio(boolean simple){
@@ -148,24 +172,28 @@ final class ParaphraseTraining {
         if(tts.setSpeechRate(RATES[speedIndex])!=TextToSpeech.SUCCESS){status.setText("Geschwindigkeit nicht verfügbar.");return;}
         speaking=true;generation++;render();speak();
     }
-    private void speak(){if(closed||!speaking)return;currentId="paraphrase_"+(++generation);String sentence=ParaphraseMaterial.DATA[index][b1Audio?0:1];
+    private void speak(){if(closed||!speaking)return;currentId="paraphrase_"+(++generation);String sentence=rows.get(index)[b1Audio?0:1];
         if(tts.speak(sentence,TextToSpeech.QUEUE_FLUSH,null,currentId)==TextToSpeech.ERROR){audioError();return;}
         if(guided)coordinator.startClock();status.setText("Audio läuft · auf Papier schreiben …");capture();render();
     }
-    private void audioDone(String id){if(closed||!speaking||!id.equals(currentId))return;currentId="";if(--remaining>0){final int gen=generation;status.setText("Wiederholung folgt …");h.postDelayed(()->{if(!closed&&speaking&&generation==gen)speak();},1500);return;}
+    private void audioDone(String id){if(closed||!speaking||!id.equals(currentId))return;currentId="";if(--remaining>0){capture();final int gen=generation;status.setText("Wiederholung folgt …");h.postDelayed(()->{if(!closed&&speaking&&generation==gen)speak();},1500);return;}
         speaking=false;if(!b1Audio)heard=true;status.setText(phase==0?"Audio beendet · schreibe den Satz fertig und prüfe dann die Lösung.":"Audio beendet · vergleiche die Bedeutungen.");capture();render();
     }
     private void halt(){generation++;currentId="";speaking=false;h.removeCallbacksAndMessages(null);if(tts!=null)tts.stop();}
     private void audioError(){halt();if(guided)coordinator.pauseClock();status.setText("Audio konnte nicht abgespielt werden. Bitte erneut versuchen.");capture();render();}
     private void pauseAudio(){if(closed)return;autoStartPending=false;halt();if(guided)coordinator.pauseClock();status.setText("Pausiert · der aktuelle Satz bleibt erhalten.");capture();render();}
     void beforeBackground(){if(!closed)pauseAudio();}
-    void capture(){if(closed)return;try{JSONObject j=new JSONObject();j.put("paraphrase_index",index);j.put("paraphrase_phase",phase);j.put("paraphrase_heard",heard);j.put("paraphrase_remaining",remaining);j.put("paraphrase_b1",b1Audio);if(guided)coordinator.saveSnapshot(j);else p.edit().putString(FREE,j.toString()).commit();}catch(Exception ignored){}}
-    private void finishItem(){if(closed||phase!=2||speaking)return;int n=ParaphraseMaterial.DATA.length;int nextIndex=(index+1)%n;
-        p.edit().putInt(NEXT,nextIndex).putInt("paraphrase_attempts_"+index,p.getInt("paraphrase_attempts_"+index,0)+1).putInt("paraphrase_cycle",p.getInt("paraphrase_cycle",0)+(nextIndex==0?1:0)).remove(FREE).commit();
+    void capture(){if(closed)return;try{JSONObject j=new JSONObject();j.put("paraphrase_index",index);j.put("paraphrase_professional",professional);j.put("paraphrase_spelling",spellingGrade);j.put("paraphrase_phase",phase);j.put("paraphrase_heard",heard);j.put("paraphrase_remaining",remaining);j.put("paraphrase_b1",b1Audio);if(guided)coordinator.saveSnapshot(j);else p.edit().putString(freeKey(),j.toString()).commit();}catch(Exception ignored){}}
+    void refreshLibrary(){if(closed)return;rows=library.rows(professional);render();}
+    private void finishItem(int grade){if(closed||submitted||phase!=2||speaking)return;submitted=true;
+        library.rate(professional,index,grade,spellingGrade);
+        StudyDayStats.record(host,professional?LernplanEngine.Kind.PROFESSIONAL:LernplanEngine.Kind.PARAPHRASE,1,grade);
+        StudyDayStats.spelling(host,professional?LernplanEngine.Kind.PROFESSIONAL:LernplanEngine.Kind.PARAPHRASE,spellingGrade);
+        p.edit().putInt(lastKey(),index).remove(freeKey()).commit();
         if(guided){coordinator.confirmParaphrase();return;}
-        index=nextIndex;phase=0;heard=false;remaining=0;status.setText("Nächster Satz · Audio starten.");capture();render();if(ready)startAudio(false);
+        int nextIndex=library.choose(professional,index);index=nextIndex;phase=0;heard=false;remaining=0;b1Audio=false;spellingGrade=-1;spelling.clearCheck();submitted=false;status.setText("Nächster Satz · Audio starten.");capture();render();if(ready)startAudio(false);
     }
-    private void showProgress(){int n=ParaphraseMaterial.DATA.length;String[] rows=new String[n];int min=Integer.MAX_VALUE;for(int i=0;i<n;i++)min=Math.min(min,p.getInt("paraphrase_attempts_"+i,0));for(int i=0;i<n;i++){int attempts=p.getInt("paraphrase_attempts_"+i,0);rows[i]=(i==index?"🟢 ":attempts>min?"🔴 ":"⚪ ")+"Satz "+(i+1);}new android.app.AlertDialog.Builder(host).setTitle("Fortschritt · aktueller Durchlauf").setItems(rows,null).setPositiveButton("OK",null).show();}
+    private void showProgress(){int n=rows.size();String[] items=new String[n];for(int i=0;i<n;i++){int g=library.grade(professional,i);long due=library.due(professional,i);String label=g==0?"🔴 Nicht verstanden":g==1?"🟠 Teilweise":g==2?"🟢 Verstanden":library.attempts(professional,i)>0?"✓ Früher bearbeitet":"⚪ Neu";items[i]=(i==index?"▶ ":"")+"Satz "+(i+1)+" · "+label+(due!=Long.MIN_VALUE?" · "+java.time.LocalDate.ofEpochDay(due):"");}new android.app.AlertDialog.Builder(host).setTitle(library.progress(professional)).setItems(items,null).setPositiveButton("OK",null).show();}
     void close(){programmaticClose=true;dispose();dialog.dismiss();}
-    private void dispose(){if(closed)return;capture();halt();closed=true;if(tts!=null){tts.shutdown();tts=null;}}
+    private void dispose(){if(closed)return;if(!submitted)capture();halt();closed=true;if(tts!=null){tts.shutdown();tts=null;}}
 }

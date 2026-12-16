@@ -18,7 +18,8 @@ final class LernplanEngine {
         NOTES("Telefonnotizen", "Einmal hören, Stichpunkte auf Papier notieren, dann mit Musterlösung vergleichen."),
         PRESENT("Präsentation", "Text diktieren lassen. Anschließend ohne Ablesen frei sprechen, etwa zwei Minuten."),
         DTB("TELC / DTB B2 · Hörtraining", "Originalmaterial einmal ohne Text hören. Stichpunkte schreiben, danach mit Hörtext vergleichen. Kein vollständiger Modelltest."),
-        PARAPHRASE("B1–B2 · Umformulierungen", "B2-Satz hören, auf Papier schreiben, B1 vergleichen und die rumänische Bedeutung erst nach eigener Überlegung anzeigen.");
+        PARAPHRASE("B1–B2 · Umformulierungen", "B2-Satz hören, auf Papier schreiben, B1 vergleichen und die rumänische Bedeutung erst nach eigener Überlegung anzeigen."),
+        PROFESSIONAL("B2–B2 Beruf · Synonyme & Umformulierungen", "Berufliche Reformulierungen diktieren, vergleichen, Bedeutung prüfen und Verständnis bewerten.");
         final String title, method; Kind(String t,String m){title=t;method=m;}
     }
     static final class Block {final Kind kind;final int minutes;Block(Kind k,int m){kind=k;minutes=m;}}
@@ -42,7 +43,7 @@ final class LernplanEngine {
         int extra=(hours*60-240)/5, allocated=0;double[] rem=new double[base.size()];int[] inc=new int[base.size()];
         for(int i=2;i<base.size();i++){double share=extra*base.get(i).minutes/220.0;inc[i]=(int)Math.floor(share);rem[i]=share-inc[i];allocated+=inc[i];}
         while(allocated<extra){int best=2;for(int i=3;i<base.size();i++)if(rem[i]>rem[best])best=i;inc[best]++;rem[best]=-1;allocated++;}
-        ArrayList<Block> out=new ArrayList<>();for(int i=0;i<base.size();i++)out.add(new Block(base.get(i).kind,base.get(i).minutes+5*inc[i]));if(!date.isBefore(LocalDate.of(2026,12,16)))out.add(new Block(Kind.PARAPHRASE,30));return out;
+        ArrayList<Block> out=new ArrayList<>();for(int i=0;i<base.size();i++)out.add(new Block(base.get(i).kind,base.get(i).minutes+5*inc[i]));if(!date.isBefore(LocalDate.of(2026,12,16)))out.add(new Block(Kind.PARAPHRASE,30));if(!date.isBefore(LocalDate.of(2026,12,17)))out.add(new Block(Kind.PROFESSIONAL,30));return out;
     }
     static int totalMinutes(LocalDate date,LocalDate anchor,int hours){int total=0;for(Block b:plan(date,anchor,hours))total+=b.minutes;return total;}
     private static void add(List<Block> a,Object... pairs){for(int i=0;i<pairs.length;i+=2)a.add(new Block((Kind)pairs[i],(Integer)pairs[i+1]));}
