@@ -29,7 +29,9 @@ final class ParaphraseTraining {
     private TextToSpeech tts;
     private TextView title, status, german, romanian;
     private Button play, stop, reveal, meaning, finish, easyAudio, clockButton;
-    private Spinner speed, repetitions;
+    private Spinner speed, repetitions, voicePick;
+    private final ArrayList<Voice> voiceOptions=new ArrayList<>();
+    private String savedVoice="";
     private int index, phase, speedIndex, repeatIndex, remaining, generation;
     private boolean heard, ready, closed, speaking, b1Audio, programmaticClose, autoStartPending;
     private String currentId="";
@@ -44,6 +46,7 @@ final class ParaphraseTraining {
         remaining=Math.max(0,Math.min(3,state.optInt("paraphrase_remaining",0)));b1Audio=state.optBoolean("paraphrase_b1",false);
         speedIndex=Math.max(0,Math.min(RATES.length-1,p.getInt("paraphrase_speed",2)));
         repeatIndex=Math.max(0,Math.min(2,p.getInt("paraphrase_repeat",1)));
+        savedVoice=p.getString("paraphrase_voice_v2","");
         dialog=new Dialog(a,android.R.style.Theme_Material_NoActionBar);build();
         dialog.setOnDismissListener(d->{dispose();if(!programmaticClose)coordinator.paraphraseDismissed(this,guided);});
         dialog.show();if(dialog.getWindow()!=null){dialog.getWindow().setLayout(-1,-1);dialog.getWindow().addFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON);}
@@ -70,6 +73,10 @@ final class ParaphraseTraining {
         title=text(body,"",22,GOLD);
         text(body,"Höre den B2-Satz. Schreibe ihn auf Papier. Prüfe danach deine Schreibweise und überlege selbst, was der Satz bedeutet.",15,FG);
         text(body,"Geschwindigkeit",14,FG);speed=select(body,new String[]{"0,65×","0,75×","0,85×","1,00×","1,15×","1,30×"},speedIndex);
+        text(body,"Deutsche Stimme · Stimme auswählen",14,FG);
+        voicePick=select(body,new String[]{"Stimmen werden geladen …"},0);
+        voicePick.setEnabled(false);
+        text(body,"Offline ist Standard. Bei Auswahl einer Online-Stimme kann Übungstext an den Sprachdienst übertragen werden.",12,FG);
         text(body,"Wiederholungen",14,FG);repetitions=select(body,new String[]{"1×","2×","3×"},repeatIndex);
         play=button(body,"▶ B2 anhören",()->startAudio(false));stop=button(body,"Ⅱ Stop / Pause",this::pauseAudio);
         if(guided)clockButton=button(body,"▶ Lernzeit fortsetzen",()->{if(coordinator.isRunning())pauseAudio();else if(heard) {coordinator.startClock();render();}});
@@ -83,21 +90,58 @@ final class ParaphraseTraining {
         button(body,"Themenstatus · 50 Sätze",this::showProgress);
         shell.requestApplyInsets();
     }
+    private Voice selectedVoice(){
+        if(voicePick==null||voiceOptions.isEmpty())return null;
+        int i=voicePick.getSelectedItemPosition();
+        if(i>0&&i<voiceOptions.size())return voiceOptions.get(i);
+        for(int n=1;n<voiceOptions.size();n++)if(!voiceOptions.get(n).isNetworkConnectionRequired())return voiceOptions.get(n);
+        return null;
+    }
     private void initVoice(int result){
         if(closed||tts==null)return;
-        try{if(result==TextToSpeech.SUCCESS&&tts.setLanguage(Locale.GERMANY)>=TextToSpeech.LANG_AVAILABLE){Set<Voice> voices=tts.getVoices();Voice best=null;if(voices!=null)for(Voice v:voices){if(!v.isNetworkConnectionRequired()&&"de".equals(v.getLocale().getLanguage())&&(v.getFeatures()==null||!v.getFeatures().contains("notInstalled"))&&(best==null||v.getQuality()>best.getQuality()))best=v;}ready=best!=null&&tts.setVoice(best)==TextToSpeech.SUCCESS;}}catch(Exception ignored){ready=false;}
-        status.setText(ready?"Bereit · Audio starten.":"Keine deutsche Offline-Stimme. Bitte Android-Text-in-Sprache prüfen.");render();if(autoStartPending&&ready&&phase==0){autoStartPending=false;startAudio(false);}
+        ArrayList<Voice> available=new ArrayList<>();
+        try{if(result==TextToSpeech.SUCCESS&&tts.setLanguage(Locale.GERMANY)>=TextToSpeech.LANG_AVAILABLE){
+            Set<Voice> voices=tts.getVoices();
+            if(voices!=null)for(Voice v:voices)if("de".equals(v.getLocale().getLanguage())&&(v.getFeatures()==null||!v.getFeatures().contains("notInstalled")))available.add(v);
+        }}catch(Exception ignored){}
+        available.sort(Comparator.comparing(Voice::isNetworkConnectionRequired).thenComparing(Comparator.comparingInt(Voice::getQuality).reversed()).thenComparing(Voice::getName));
+        voiceOptions.clear();voiceOptions.add(null);voiceOptions.addAll(available);
+        ArrayList<String> names=new ArrayList<>();names.add("Automatisch · beste Offline-Stimme");int chosen=0,offline=0,online=0;
+        for(int i=1;i<voiceOptions.size();i++){
+            Voice v=voiceOptions.get(i);names.add((v.isNetworkConnectionRequired()?"Online "+(++online):"Offline "+(++offline))+" · "+v.getName());
+            if(v.getName().equals(savedVoice))chosen=i;
+        }
+        ArrayAdapter<String> adapter=new ArrayAdapter<>(host,android.R.layout.simple_spinner_item,names);
+        adapter.setDropDownViewResource(android.R.layout.simple_spinner_dropdown_item);
+        voicePick.setAdapter(adapter);voicePick.setSelection(chosen);
+        ready=!available.isEmpty();
+        status.setText(!ready?"Keine deutsche Stimme. Android-Text-in-Sprache prüfen.":selectedVoice()==null?"Keine Offline-Stimme. Bitte eine Online-Stimme auswählen oder Deutsch offline installieren.":"Bereit · Audio starten.");
+        voicePick.setOnItemSelectedListener(new AdapterView.OnItemSelectedListener(){
+            public void onNothingSelected(AdapterView<?> parent){}
+            public void onItemSelected(AdapterView<?> parent,View view,int pos,long id){
+                if(closed||!ready||speaking)return;
+                savedVoice=pos>0&&pos<voiceOptions.size()?voiceOptions.get(pos).getName():"";
+                p.edit().putString("paraphrase_voice_v2",savedVoice).apply();
+                if(selectedVoice()==null)status.setText("Bitte eine verfügbare deutsche Stimme auswählen.");
+                else if(!heard)status.setText("Stimme ausgewählt · Audio starten.");
+                render();
+            }
+        });
+        render();if(autoStartPending&&ready&&selectedVoice()!=null&&phase==0){autoStartPending=false;startAudio(false);}
     }
     private void render(){if(closed)return;String[] row=ParaphraseMaterial.DATA[index];
         title.setText("B1–B2 · Umformulierungen\nSatz "+(index+1)+" / "+ParaphraseMaterial.DATA.length);
         german.setText("B2 · Diktat\n"+row[1]+"\n\nB1 · Gleichbedeutend\n"+row[0]);german.setVisibility(phase>=1?View.VISIBLE:View.GONE);
-        romanian.setText("ROMÂNĂ\n"+row[2]+"\n\nSPRACHLICHE STRUKTUR\n"+row[3]);romanian.setVisibility(phase>=2?View.VISIBLE:View.GONE);
-        play.setEnabled(ready&&!speaking);stop.setEnabled(speaking||(guided&&coordinator.isRunning()));speed.setEnabled(!speaking);repetitions.setEnabled(!speaking);
-        reveal.setEnabled(heard&&!speaking&&phase==0);meaning.setVisibility(phase>=1?View.VISIBLE:View.GONE);meaning.setEnabled(phase==1&&!speaking);easyAudio.setVisibility(phase>=1?View.VISIBLE:View.GONE);easyAudio.setEnabled(ready&&!speaking);finish.setVisibility(phase>=2?View.VISIBLE:View.GONE);finish.setEnabled(phase==2&&!speaking);
+        romanian.setText("ROMÂNĂ · B2\n"+row[4]+"\n\nROMÂNĂ · B1\n"+row[2]+"\n\nSPRACHLICHE STRUKTUR\n"+row[3]);romanian.setVisibility(phase>=2?View.VISIBLE:View.GONE);
+        play.setEnabled(ready&&!speaking&&selectedVoice()!=null);voicePick.setEnabled(ready&&!speaking);stop.setEnabled(speaking||(guided&&coordinator.isRunning()));speed.setEnabled(!speaking);repetitions.setEnabled(!speaking);
+        reveal.setEnabled(heard&&!speaking&&phase==0);meaning.setVisibility(phase>=1?View.VISIBLE:View.GONE);meaning.setEnabled(phase==1&&!speaking);easyAudio.setVisibility(phase>=1?View.VISIBLE:View.GONE);easyAudio.setEnabled(ready&&!speaking&&selectedVoice()!=null);finish.setVisibility(phase>=2?View.VISIBLE:View.GONE);finish.setEnabled(phase==2&&!speaking);
         if(clockButton!=null){clockButton.setVisibility(heard?View.VISIBLE:View.GONE);clockButton.setText(coordinator.isRunning()?"Ⅱ Lernzeit pausieren":"▶ Lernzeit fortsetzen");}
     }
     private void startAudio(boolean simple){
         if(closed||!ready||speaking||(simple&&phase<1))return;
+        Voice chosen=selectedVoice();if(chosen==null){status.setText("Bitte eine deutsche Stimme auswählen.");return;}
+        if(tts.setVoice(chosen)!=TextToSpeech.SUCCESS){status.setText("Stimme nicht verfügbar. Bitte andere Stimme auswählen.");return;}
+        autoStartPending=false;
         speedIndex=speed.getSelectedItemPosition();repeatIndex=repetitions.getSelectedItemPosition();
         p.edit().putInt("paraphrase_speed",speedIndex).putInt("paraphrase_repeat",repeatIndex).apply();
         if(remaining<=0||b1Audio!=simple)remaining=simple?1:repeatIndex+1;b1Audio=simple;
