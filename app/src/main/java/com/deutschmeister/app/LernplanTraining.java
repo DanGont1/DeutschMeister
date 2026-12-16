@@ -48,10 +48,10 @@ final class LernplanTraining {
     private String gradeLabel(int g){return g==0?"Schwer":g==1?"Mittel":g==2?"Einfach":"Nicht bewertet";}
     private void render(){if(closed)return;body.removeAllViews();
         calendar();text(body,day.format(DATE),19,GOLD).setTypeface(null,Typeface.BOLD);
-        int target=hours(day)*60, actual=sum(day), n=done(day), total=blocks(day).size();text(body,actual+" / "+target+" min · "+n+" / "+total+" Lernblöcke",16,actual>=target&&n==total?GREEN:FG);
+        int target=LernplanEngine.totalMinutes(day,anchor,hours(day)), actual=sum(day), n=done(day), total=blocks(day).size();text(body,actual+" / "+target+" min · "+n+" / "+total+" Lernblöcke",16,actual>=target&&n==total?GREEN:FG);
         ProgressBar progress=new ProgressBar(host,null,android.R.attr.progressBarStyleHorizontal);progress.setMax(target);progress.setProgress(Math.min(target,actual));body.addView(progress,new LinearLayout.LayoutParams(-1,dp(8)));
         LinearLayout profiles=row(body);for(int h:LernplanEngine.HOURS){Button b=btn(profiles,h+" Std.",()->{p.edit().putInt("hours_"+day,h).putInt("default_hours",h).apply();render();},true,h==hours(day)?GOLD:BLUE);b.setEnabled(!future()&&(!day.isBefore(LocalDate.now())||!anyLog(day))&&!(day.equals(LocalDate.now())&&host.guided().hasPlan()));}
-        text(body,"Geführter Lernplan · automatische Lernzeit · 10 min Pause nach 45 min (aktuelle Aufgabe zuerst beenden).",13,SUB);
+        if(!day.isBefore(LocalDate.of(2026,12,16)))text(body,"Zusätzlich täglich 30 Min. B1–B2 · Umformulierungen.",14,GOLD);text(body,"Geführter Lernplan · automatische Lernzeit · 10 min Pause nach 45 min (aktuelle Aufgabe zuerst beenden).",13,SUB);
         if(day.equals(LocalDate.now())){btn(body,host.guided().hasPlan()?"▶ Weiterlernen":"▶ Lernen starten",()->host.guided().startOrContinue(hours(day)),false,GREEN);}
         if(future())text(body,"Vorschau · Einträge erst am jeweiligen Tag möglich.",14,GOLD);
         if(day.isBefore(anchor))text(body,"Vor dem Start des Lernplans.",13,SUB);

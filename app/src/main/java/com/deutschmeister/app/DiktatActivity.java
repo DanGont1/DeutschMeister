@@ -116,7 +116,7 @@ public class DiktatActivity extends Activity {
         shell.setOnApplyWindowInsetsListener((v,i)->{v.setPadding(dp(12)+i.getSystemWindowInsetLeft(),dp(8)+i.getSystemWindowInsetTop(),dp(12)+i.getSystemWindowInsetRight(),dp(8)+i.getSystemWindowInsetBottom());return i;});shell.requestApplyInsets();
         homePanel=new LinearLayout(this);homePanel.setOrientation(LinearLayout.VERTICAL);shell.addView(homePanel,new LinearLayout.LayoutParams(-1,0,1));
         ScrollView homeScroll=new ScrollView(this);homeScroll.setFillViewport(true);homePanel.addView(homeScroll,new LinearLayout.LayoutParams(-1,-1));root=new LinearLayout(this);root.setOrientation(LinearLayout.VERTICAL);homeScroll.addView(root,new ScrollView.LayoutParams(-1,-2));
-        LinearLayout top=row();compact(top,"← DeutschMeister",()->{if(!importing)finish();});importBtn=compact(top,"+ Material importieren",this::pickFile);label("Diktat B2-Beruf",23,GOLD).setTypeface(null,Typeface.BOLD);button("📅 Lernplan · Kalender & tägliches Training",this::openLernplan);button("DeutschMeister AI · Chat & Satzbibliothek",()->SatzIntelligence.open(this,""));button("☎ Telefonnotizen · Namen und Nummern",this::openTelefonTraining);
+        LinearLayout top=row();compact(top,"← DeutschMeister",()->{if(!importing)finish();});importBtn=compact(top,"+ Material importieren",this::pickFile);label("Diktat B2-Beruf",23,GOLD).setTypeface(null,Typeface.BOLD);button("📅 Lernplan · Kalender & tägliches Training",this::openLernplan);button("B1–B2 · Umformulierungen · 50 Sätze",()->{if(!importing&&!syncing&&guided!=null)guided.openFreeParaphrase();});button("DeutschMeister AI · Chat & Satzbibliothek",()->SatzIntelligence.open(this,""));button("☎ Telefonnotizen · Namen und Nummern",this::openTelefonTraining);
         button("Forumsbeitrag · 10 Texte",()->openSchreibenTraining(0));
         button("Beschwerde · 10 Texte",()->openSchreibenTraining(1));
         button("Präsentation · 10 Texte",()->openSchreibenTraining(2));importStatus=label("PDF / TXT / MP3 / Material-ZIP importieren",12,SUB);
@@ -167,6 +167,7 @@ public class DiktatActivity extends Activity {
     private void updateTimer(int position){audioPosition=Math.max(0,Math.min(track.duration,position));String value=track.textOnly?"Lehrer-Stimme · kein Original-Audio":(mode==2?"Original-Audio (Referenz)":"Audio verbleibend")+"  "+clock(track.duration-audioPosition)+" / "+clock(track.duration);if(!value.contentEquals(timer.getText()))timer.setText(value);}
     private void openLernplan(){if(importing||syncing){homeStatus.setText("Bitte Import / Synchronisierung beenden.");return;}if(guided!=null)guided.leave();guidedShowPlan();}
     void launchLernplan(LernplanEngine.Kind kind){
+        if(kind==LernplanEngine.Kind.PARAPHRASE){guided.openFreeParaphrase();return;}
         if(importing||syncing)return;
         switch(kind){
             case NAME: case PHONE: case NOTES:
@@ -371,7 +372,7 @@ public class DiktatActivity extends Activity {
         stop();sessionOpen=false;sessionPanel.setVisibility(View.GONE);homePanel.setVisibility(View.VISIBLE);status=homeStatus;trackPick.setEnabled(true);startBtn.setText("▶ Diktat starten");
     }
     void guidedShowPlan(){if(destroyed||isFinishing())return;guidedCloseViews();lernplanTraining=new LernplanTraining(this);}
-    void guidedLaunch(LernplanEngine.Kind k){if(LernplanEngine.internal(k)){guided.openInternal();return;}launchLernplan(k);}
+    void guidedLaunch(LernplanEngine.Kind k){if(k==LernplanEngine.Kind.PARAPHRASE){guided.openParaphrase();return;}if(LernplanEngine.internal(k)){guided.openInternal();return;}launchLernplan(k);}
     void captureGuided(){if(guided==null)return;if(guided.ownsDiktat()){guided.saveSnapshot(diktatCheckpoint());}else if(guided.ownsPhone()&&telefonTraining!=null){telefonTraining.captureGuided();}else if(schreibenTraining!=null&&guided.ownsWriting(schreibenTraining.categoryForPlan())){schreibenTraining.captureGuided();}else guided.captureInternal();}
     private void showGuidedTrackStatus(){boolean dtb=guided!=null&&guided.owns(LernplanEngine.Kind.DTB);if(guided==null||!guided.ownsDiktat())dtb=track!=null&&track.title.startsWith("Prüfungstraining");ArrayList<Track> list=new ArrayList<>();int min=Integer.MAX_VALUE;for(Track t:tracks){if(t.title.startsWith("Prüfungstraining")!=dtb||(dtb&&t.textOnly)||!t.textReviewed||t.words.length<15)continue;list.add(t);min=Math.min(min,prefs.getInt("sessions_"+t.key,0));}String[] names=new String[list.size()];for(int i=0;i<names.length;i++){Track t=list.get(i);names[i]=(prefs.getInt("sessions_"+t.key,0)>min?"🔴 ":t==track?"🟢 ":"⚪ ")+t.title;}new AlertDialog.Builder(this).setTitle("Audio · Themenstatus im aktuellen Durchlauf").setItems(names,null).setPositiveButton("OK",null).show();}
     private JSONObject diktatCheckpoint(){JSONObject j=new JSONObject();if(track==null)return j;try{
