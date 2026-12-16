@@ -36,6 +36,7 @@
         <activity android:name=".VerifiedSentenceTrainingActivity" android:exported="false" android:windowSoftInputMode="adjustResize" />
         <activity
     android:name=".DiktatActivity"
+            android:configChanges="orientation|screenSize|keyboardHidden|screenLayout|smallestScreenSize"
     android:exported="false"
     android:windowSoftInputMode="adjustResize" />
         <activity android:name=".FullBackupActivity" android:exported="false" />
