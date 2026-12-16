@@ -2,6 +2,9 @@
 name: DeutschMeister Android Build
 
 on:
+  push:
+    branches:
+      - main
   workflow_dispatch:
     inputs:
       cleanup_only:
