@@ -45,6 +45,19 @@ final class LernplanEngine {
         while(allocated<extra){int best=2;for(int i=3;i<base.size();i++)if(rem[i]>rem[best])best=i;inc[best]++;rem[best]=-1;allocated++;}
         ArrayList<Block> out=new ArrayList<>();for(int i=0;i<base.size();i++)out.add(new Block(base.get(i).kind,base.get(i).minutes+5*inc[i]));if(!date.isBefore(LocalDate.of(2026,12,16)))out.add(new Block(Kind.PARAPHRASE,30));if(!date.isBefore(LocalDate.of(2026,12,17)))out.add(new Block(Kind.PROFESSIONAL,30));return out;
     }
+    static List<Block> plan(LocalDate date,LocalDate anchor,int hours,com.deutschmeister.core.StudyLevel route){
+        if(route==com.deutschmeister.core.StudyLevel.BERUF)return plan(date,anchor,hours);
+        if(hours!=4&&hours!=5&&hours!=6&&hours!=8)hours=4;
+        int minutes=hours*60; ArrayList<Block> blocks=new ArrayList<>();
+        if(route==com.deutschmeister.core.StudyLevel.A1_A2){
+            // Provisional plan until verified beginner content is available. Do not prescribe hours of repetitive numbers.
+            add(blocks,Kind.NAME,10,Kind.PHONE,10,Kind.DIKTAT,30,Kind.WORDS,15,Kind.GRAMMAR,15,Kind.SENTENCE,10);
+        }else{
+            add(blocks,Kind.NAME,10,Kind.PHONE,10,Kind.DIKTAT,minutes-140,Kind.WORDS,30,Kind.GRAMMAR,30,Kind.SENTENCE,30,Kind.PARAPHRASE,30);
+        }
+        return blocks;
+    }
+    static int totalMinutes(LocalDate date,LocalDate anchor,int hours,com.deutschmeister.core.StudyLevel route){int total=0;for(Block b:plan(date,anchor,hours,route))total+=b.minutes;return total;}
     static int totalMinutes(LocalDate date,LocalDate anchor,int hours){int total=0;for(Block b:plan(date,anchor,hours))total+=b.minutes;return total;}
     private static void add(List<Block> a,Object... pairs){for(int i=0;i<pairs.length;i+=2)a.add(new Block((Kind)pairs[i],(Integer)pairs[i+1]));}
     // Recall intervals: failure resets, medium consolidates, successful retrieval extends.

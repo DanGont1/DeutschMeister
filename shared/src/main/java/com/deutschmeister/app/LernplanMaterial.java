@@ -81,5 +81,71 @@ final class LernplanMaterial {
         {"auf / Ihre Nachricht / beziehen / Anfrage", "Ich beziehe mich auf Ihre Nachricht bezüglich unserer Anfrage.", "sich beziehen auf + Akkusativ; bezüglich + Genitiv."},
         {"zunächst / Möglichkeiten / prüfen / anschließend entscheiden", "Zunächst sollten wir alle Möglichkeiten prüfen und anschließend eine Entscheidung treffen.", "Colocație: eine Entscheidung treffen; sollte + infinitiv."}
     };
+    // Small original starter sets. Levels are intended teaching targets, not CEFR certification.
+    private static final String[][] BASIC_WORDS={
+        {"wohnen / leben", "Ich wohne in Düsseldorf. Meine Schwester lebt in Berlin.", "Bilde einen Satz über deinen Wohnort."},
+        {"kaufen / bezahlen", "Ich kaufe Brot. Ich bezahle an der Kasse.", "Was kaufst du heute?"},
+        {"brauchen / möchten", "Ich brauche einen Termin. Ich möchte einen Kaffee.", "Bilde je einen eigenen Satz."},
+        {"beginnen / aufhören", "Der Kurs beginnt um neun. Ich höre um zwölf auf.", "Achte auf das trennbare Verb."},
+        {"der Weg / die Haltestelle", "Wie komme ich zur Haltestelle? Der Weg ist nicht weit.", "Beschreibe deinen Weg zur Schule."},
+        {"der Termin / die Uhrzeit", "Mein Termin ist am Montag um zehn Uhr.", "Nenne einen eigenen Termin."},
+        {"einladen / besuchen", "Ich lade meine Freundin ein. Sie besucht mich morgen.", "Schreibe eine kurze Einladung."},
+        {"verstehen / erklären", "Ich verstehe die Frage nicht. Können Sie das bitte erklären?", "Bitte höflich um eine Erklärung."}
+    };
+    private static final String[][] BASIC_GRAMMAR={
+        {"Ich / kommen / aus Rumänien", "Ich komme aus Rumänien.", "Das konjugierte Verb steht auf Position zwei."},
+        {"Heute / ich / lernen / Deutsch", "Heute lerne ich Deutsch.", "Wenn heute zuerst steht, folgt das Verb vor dem Subjekt."},
+        {"Ich brauche (ein / der) Schlüssel.", "Ich brauche einen Schlüssel.", "Der maskuline Akkusativ lautet einen."},
+        {"Ich fahre mit (der) Bus.", "Ich fahre mit dem Bus.", "Mit verlangt den Dativ."},
+        {"Gestern / einkaufen / ich", "Gestern habe ich eingekauft.", "Perfekt: haben + Partizip II."},
+        {"Ich gehe nach Hause. Ich bin müde. (weil)", "Ich gehe nach Hause, weil ich müde bin.", "Nach weil steht das konjugierte Verb am Ende."},
+        {"Morgen / müssen / wir / arbeiten", "Morgen müssen wir arbeiten.", "Das Modalverb steht auf Position zwei, der Infinitiv am Ende."},
+        {"Das ist die Frau. Sie wohnt nebenan. (Relativsatz)", "Das ist die Frau, die nebenan wohnt.", "Die ist hier das Relativpronomen im Nominativ."}
+    };
+    private static final String[][] BASIC_SENTENCE={
+        {"ich / morgens / Kaffee / trinken", "Ich trinke morgens Kaffee.", "Bilde den Satz auch mit er."},
+        {"wir / am Wochenende / einkaufen", "Am Wochenende kaufen wir ein.", "Trennbares Verb: kaufen … ein."},
+        {"du / morgen / Zeit / haben?", "Hast du morgen Zeit?", "In einer Ja-Nein-Frage steht das Verb zuerst."},
+        {"meine Schwester / gestern / anrufen", "Meine Schwester hat gestern angerufen.", "Verwende das Perfekt."},
+        {"ich / zu Hause / bleiben / weil / krank", "Ich bleibe zu Hause, weil ich krank bin.", "Verb am Ende des Nebensatzes."},
+        {"der Schlüssel / auf / Tisch / liegen", "Der Schlüssel liegt auf dem Tisch.", "Wo? Auf dem Tisch: Dativ."},
+        {"wir / mit / Freunde / treffen", "Wir treffen uns mit Freunden.", "Mit + Dativ; reflexives Pronomen uns."},
+        {"ich / gern / besser / Deutsch / sprechen", "Ich würde gern besser Deutsch sprechen.", "Wunsch mit würde + Infinitiv."}
+    };
+    private static final String[][] MID_WORDS={
+        {"besorgen / sich sorgen", "Ich besorge die Zutaten. Ich sorge mich um meine Freundin.", "Erkläre den Bedeutungsunterschied."},
+        {"sich erkundigen / nachfragen", "Ich erkundige mich nach den Kurszeiten. Falls etwas unklar ist, frage ich nach.", "Formuliere eine höfliche Frage."},
+        {"vermeiden / verhindern", "Ich versuche, Fehler zu vermeiden. Die Regel soll Unfälle verhindern.", "Bilde zwei neue Beispiele."},
+        {"sich entscheiden / berücksichtigen", "Ich muss mich entscheiden und dabei die Kosten berücksichtigen.", "Beschreibe eine Entscheidung."},
+        {"die Voraussetzung / die Möglichkeit", "Zeit ist eine wichtige Voraussetzung. Es gibt mehrere Möglichkeiten, den Kurs zu besuchen.", "Nenne zwei Voraussetzungen für dein Lernziel."},
+        {"nachvollziehen / begründen", "Ich kann deine Entscheidung nachvollziehen. Kannst du sie näher begründen?", "Formuliere eine eigene Begründung."},
+        {"zuverlässig / rechtzeitig", "Sie ist zuverlässig und erledigt ihre Aufgaben rechtzeitig.", "Beschreibe eine Person."},
+        {"sich gewöhnen an / sich bemühen um", "Ich gewöhne mich an den Alltag. Ich bemühe mich um eine Verbesserung.", "Achte auf die Präpositionen."}
+    };
+    private static final String[][] MID_GRAMMAR={
+        {"Obwohl: Es regnet. Wir gehen spazieren.", "Obwohl es regnet, gehen wir spazieren.", "Konzessiver Nebensatz, Verb am Ende."},
+        {"Nachdem: Ich habe gefrühstückt. Ich fahre zur Arbeit.", "Nachdem ich gefrühstückt habe, fahre ich zur Arbeit.", "Die frühere Handlung steht im Perfekt."},
+        {"Um … zu: Ich übe täglich. Ich möchte flüssiger sprechen.", "Ich übe täglich, um flüssiger zu sprechen.", "Gleiches Subjekt, Infinitiv mit zu."},
+        {"Relativsatz: Das ist die Nachbarin. Ich helfe ihr oft.", "Das ist die Nachbarin, der ich oft helfe.", "Helfen verlangt Dativ."},
+        {"Passiv: Man repariert das Fahrrad.", "Das Fahrrad wird repariert.", "Werden + Partizip II."},
+        {"Konjunktiv II: Ich habe mehr Zeit. Ich lese mehr.", "Wenn ich mehr Zeit hätte, würde ich mehr lesen.", "Irreale Bedingung."},
+        {"Je … desto: Ich übe mehr. Ich werde sicherer.", "Je mehr ich übe, desto sicherer werde ich.", "Vergleich zweier Entwicklungen."},
+        {"Wegen: der starke Regen / das Spiel absagen", "Wegen des starken Regens wurde das Spiel abgesagt.", "Genitiv und Passiv Präteritum."}
+    };
+    private static final String[][] MID_SENTENCE={
+        {"obwohl / wenig Zeit / regelmäßig / üben", "Obwohl ich wenig Zeit habe, übe ich regelmäßig.", "Formuliere eine zweite Variante mit trotzdem."},
+        {"sich erkundigen / ob / Kurs / stattfinden", "Ich möchte mich erkundigen, ob der Kurs morgen stattfindet.", "Indirekte Frage mit ob."},
+        {"aufgrund / Verspätung / Termin / verpassen", "Aufgrund der Verspätung habe ich den Termin verpasst.", "Aufgrund + Genitiv."},
+        {"damit / Kinder / selbstständig / lernen", "Ich erkläre die Aufgabe, damit die Kinder selbstständig lernen können.", "Damit drückt einen Zweck aus."},
+        {"Vorteil / darin bestehen / flexibel / bleiben", "Ein Vorteil besteht darin, dass man flexibel bleiben kann.", "Darin, dass + Nebensatz."},
+        {"bevor / entscheiden / Möglichkeiten / vergleichen", "Bevor ich mich entscheide, möchte ich die Möglichkeiten vergleichen.", "Reflexives Verb und Modalverb."},
+        {"nicht nur / günstiger / sondern auch / praktischer", "Die Lösung ist nicht nur günstiger, sondern auch praktischer.", "Zweiteiliger Konnektor."},
+        {"je / aufmerksam / zuhören / desto / verstehen", "Je aufmerksamer ich zuhöre, desto besser verstehe ich den Text.", "Vergleichskonstruktion mit zwei Komparativen."}
+    };
+    static String[][] forKind(LernplanEngine.Kind k,com.deutschmeister.core.StudyLevel route){
+        if(route==com.deutschmeister.core.StudyLevel.A1_A2){switch(k){case WORDS:return BASIC_WORDS;case GRAMMAR:return BASIC_GRAMMAR;case SENTENCE:return BASIC_SENTENCE;default:throw new IllegalArgumentException();}}
+        if(route==com.deutschmeister.core.StudyLevel.B1_B2){switch(k){case WORDS:return MID_WORDS;case GRAMMAR:return MID_GRAMMAR;case SENTENCE:return MID_SENTENCE;default:throw new IllegalArgumentException();}}
+        return forKind(k);
+    }
     static String[][] forKind(LernplanEngine.Kind k){switch(k){case WORDS:return WORDS;case GRAMMAR:return GRAMMAR;case SENTENCE:return SENTENCE;default:throw new IllegalArgumentException();}}
 }

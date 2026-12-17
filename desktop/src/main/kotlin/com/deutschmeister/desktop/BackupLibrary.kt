@@ -97,7 +97,11 @@ internal object DesktopState {
     fun setTrash(t:Track,v:Boolean){p.putBoolean(key(t,"t"),v);p.flush()}
     fun done(t:Track){val k=key(t,"d");p.putInt(k,p.getInt(k,0)+1);p.flush()}
     fun sessions(t:Track)=p.getInt(key(t,"d"),0)
-    fun level(t:Track)=com.deutschmeister.core.StudyLevel.parse(p.get(key(t,"l"),t.level))
+    fun level(t:Track):com.deutschmeister.core.StudyLevel {
+        val raw=p.get(key(t,"l"),null)
+        val l=com.deutschmeister.core.StudyLevel.parse(raw?:t.level)
+        return if(raw==null&&l==com.deutschmeister.core.StudyLevel.UNKNOWN)com.deutschmeister.core.StudyLevel.sourceLevel(t.title) else l
+    }
     fun setLevel(t:Track,l:com.deutschmeister.core.StudyLevel){p.put(key(t,"l"),l.name);p.flush()}
     fun lastArchive()=p.get("archive","")
     fun saveArchive(path:Path){p.put("archive",path.toAbsolutePath().toString());p.flush()}
