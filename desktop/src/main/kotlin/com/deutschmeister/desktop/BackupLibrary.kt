@@ -12,7 +12,7 @@ import java.util.prefs.Preferences
 /** Reads Android backup/material ZIP without changing it or copying its private data. */
 internal data class Track(val key: String, val title: String, val audioEntry: String?, val words: Array<String>,
                           val duration: Int, val timing: Array<IntArray>?, val reviewed: Boolean,
-                          val excluded: Boolean = false, val trashed: Boolean = false)
+                          val excluded: Boolean = false, val trashed: Boolean = false, val level: String = "UNKNOWN")
 internal class BackupLibrary(val archive: Path, val tracks: List<Track>) {
     companion object {
         private val pack = Regex("diktat_library/pack_[0-9a-fA-F-]{36}/manifest\\.json")
@@ -68,7 +68,7 @@ internal class BackupLibrary(val archive: Path, val tracks: List<Track>) {
                             if(ct != null){w=cw;t=ct}
                         }
                     }
-                    result += Track(key,"${m.getString("collection").replace(Regex(" · [0-9a-f]{16}$"),"")} · Track ${r.getInt("track")} · ${r.optString("title")}",a,w,duration,t,r.optJSONArray("words")?.length()?.let { it>0 } == true && r.optBoolean("textReviewed",true),flag("easy_$key"),flag("trash_$key"))
+                    result += Track(key,"${m.getString("collection").replace(Regex(" · [0-9a-f]{16}$"),"")} · Track ${r.getInt("track")} · ${r.optString("title")}",a,w,duration,t,r.optJSONArray("words")?.length()?.let { it>0 } == true && r.optBoolean("textReviewed",true),flag("easy_$key"),flag("trash_$key"),flags?.optJSONObject("level_$key")?.optString("value","UNKNOWN") ?: "UNKNOWN")
                 }
             }
             require(result.isNotEmpty()) { "Keine Tracks im Material-ZIP." }
@@ -97,6 +97,8 @@ internal object DesktopState {
     fun setTrash(t:Track,v:Boolean){p.putBoolean(key(t,"t"),v);p.flush()}
     fun done(t:Track){val k=key(t,"d");p.putInt(k,p.getInt(k,0)+1);p.flush()}
     fun sessions(t:Track)=p.getInt(key(t,"d"),0)
+    fun level(t:Track)=com.deutschmeister.core.StudyLevel.parse(p.get(key(t,"l"),t.level))
+    fun setLevel(t:Track,l:com.deutschmeister.core.StudyLevel){p.put(key(t,"l"),l.name);p.flush()}
     fun lastArchive()=p.get("archive","")
     fun saveArchive(path:Path){p.put("archive",path.toAbsolutePath().toString());p.flush()}
 }

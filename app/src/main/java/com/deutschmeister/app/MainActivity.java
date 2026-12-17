@@ -101,17 +101,26 @@ public class MainActivity extends Activity {
     private Button button(String t,View.OnClickListener action){Button b=makeButton(t,PANEL);LinearLayout.LayoutParams p=new LinearLayout.LayoutParams(-1,-2);p.setMargins(0,dp(6),0,dp(6));root.addView(b,p);b.setOnClickListener(action);return b;}
     private void speak(String t){if(voiceReady){tts.speak(t,TextToSpeech.QUEUE_FLUSH,null,"dm2");}else{Toast.makeText(this,"Deutsche Offline-Stimme fehlt. Bitte in Android die Sprachausgabe installieren.",Toast.LENGTH_LONG).show();}}
     private void stopVoice(){if(tts!=null)tts.stop();}
-    private void showHome(){inSession=false;quizActive=false;adaptive=false;b2Menu=false;stopVoice();screen();atHome=true;label("DeutschMeister",30,GOLD,true);label("B2 Beruf · Dein Lernsystem",16,MUTED,false);
-        button("Forum · Prüfungsblöcke",v->start(0));button("Beschwerde · Prüfungsblöcke",v->start(1));button("Wortschatz · Wort zum Satz",v->start(2));
-        button("Diktat · B2-Beruf",v->{stopVoice();startActivity(new Intent(this,DiktatActivity.class));});
+    private void openDiktat(String module,String level){stopVoice();Intent i=new Intent(this,DiktatActivity.class);i.putExtra("dm_module",module);i.putExtra("dm_level",level);startActivity(i);}
+    private void showHome(){inSession=false;quizActive=false;adaptive=false;b2Menu=false;stopVoice();screen();atHome=true;label("DeutschMeister",30,GOLD,true);label("Dein Lernsystem · A1 bis C2",16,MUTED,false);
         android.content.SharedPreferences lp=getSharedPreferences("lernplan_v1",MODE_PRIVATE);
         String planStage=lp.getString("guided2_stage","idle");
-        if(java.time.LocalDate.now().toString().equals(lp.getString("guided2_date",""))&&!planStage.equals("idle")&&!planStage.equals("done"))button("▶ Lernplan fortsetzen",v->{stopVoice();startActivity(new Intent(this,DiktatActivity.class));});
-        button("B2 Beruf · Prüfung & Materialien",v->showB2());button("C1 · später",v->new AlertDialog.Builder(this).setMessage("Der C1-Prüfungsbereich wird später ausgebaut. Bestehende C1-Materialien bleiben in der Bibliothek verfügbar.").setPositiveButton("OK",null).show());
-        label("Heute gelernt: "+memory.getInt("count_"+dayKey(),0),15,MUTED,false);
+        boolean resume=java.time.LocalDate.now().toString().equals(lp.getString("guided2_date",""))&&!planStage.equals("idle")&&!planStage.equals("done");
+        button(resume?"▶ Lernplan fortsetzen":"▶ Lernplan starten",v->openDiktat("plan","ALL"));
+        label("Lernen",20,GOLD,true);
+        for(com.deutschmeister.core.StudyLevel level:com.deutschmeister.core.StudyLevel.categories())button(level.title,v->showLevel(level));
+        button("Diktat · alle Materialien",v->openDiktat("audio","ALL"));
+        label("Bibliothek & Verwaltung",20,GOLD,true);
+        button("Bibliothek",v->showLibrary());button("+ Neues Wort",v->addWord(null));
         button("App-Update prüfen",v->{if(appUpdate!=null)appUpdate.check(true);});
-        LinearLayout row=new LinearLayout(this);row.setOrientation(LinearLayout.HORIZONTAL);root.addView(row,new LinearLayout.LayoutParams(-1,-2));
-        Button lib=makeButton("Bibliothek",PANEL),add=makeButton("+ Neues Wort",PANEL);for(Button b:new Button[]{lib,add}){LinearLayout.LayoutParams p=new LinearLayout.LayoutParams(0,-2,1);p.setMargins(dp(3),dp(10),dp(3),0);row.addView(b,p);}lib.setOnClickListener(v->showLibrary());add.setOnClickListener(v->addWord(null));
+        label("Heute gelernt: "+memory.getInt("count_"+dayKey(),0),15,MUTED,false);
+    }
+    private void showLevel(com.deutschmeister.core.StudyLevel level){inSession=false;quizActive=false;adaptive=false;stopVoice();screen();button("← Start",v->showHome());label(level.title,26,GOLD,true);
+        button("Diktat & Hören · eingestufte Materialien",v->openDiktat("audio",level.name()));
+        if(level==com.deutschmeister.core.StudyLevel.B1_B2){button("Umformulierungen B1–B2",v->openDiktat("para","ALL"));button("Wortschatz · Wort zum Satz",v->start(2));button("Grammatik · Satztraining",v->start(7));label("Vorhandene Übungen · Niveau je nach Aufgabe",14,MUTED,false);}
+        else if(level==com.deutschmeister.core.StudyLevel.BERUF){button("Forum · Prüfungsblöcke",v->start(0));button("Beschwerde · Prüfungsblöcke",v->start(1));button("Forumsbeitrag · Modelltexte",v->openDiktat("forum","ALL"));button("Beschwerde · Modelltexte",v->openDiktat("complaint","ALL"));button("Präsentation",v->openDiktat("present","ALL"));button("Telefonnotizen · Namen und Nummern",v->openDiktat("phone","ALL"));button("Synonyme & Umformulierungen",v->openDiktat("pro","ALL"));button("Prüfung & Materialien",v->showB2());}
+        else label("Eigene Audio-Materialien können diesem Niveau zugeordnet werden. Weitere niveauspezifische Übungen folgen.",15,MUTED,false);
+        button("Alle Audio-Materialien · Niveau zuordnen",v->openDiktat("audio","ALL"));
     }
     private void materials(String category){Intent i=new Intent(this,StudyMaterialsActivity.class);i.putExtra("dm_category",category);startActivity(i);}
     private void showB2(){inSession=false;quizActive=false;adaptive=false;stopVoice();screen();b2Menu=true;button("← Start",v->showHome());label("B2 Beruf",28,GOLD,true);label("Deine Prüfungsmaterialien · getrennt nach Bereich",16,MUTED,false);
