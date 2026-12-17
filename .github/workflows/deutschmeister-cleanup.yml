@@ -1,0 +1,65 @@
+name: DeutschMeister – GitHub Aufräumen
+
+on:
+  workflow_dispatch:
+
+permissions:
+  actions: write
+
+concurrency:
+  group: deutschmeister-common-release
+  cancel-in-progress: false
+
+jobs:
+  cleanup:
+    if: github.repository == 'DanGont1/DeutschMeister' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    env:
+      GH_TOKEN: ${{ github.token }}
+    steps:
+      - name: Check that no other workflow is running
+        shell: bash
+        run: |
+          set -euo pipefail
+          for status in queued in_progress waiting pending requested; do
+            other=$(gh api --paginate "repos/$GITHUB_REPOSITORY/actions/runs?status=$status&per_page=100" --jq ".workflow_runs[] | select(.id != $GITHUB_RUN_ID) | .id")
+            if [[ -n "$other" ]]; then
+              echo "::error::Another workflow is active or waiting. Finish it first, then rerun cleanup."
+              exit 1
+            fi
+          done
+
+      - name: Delete all regenerable Actions caches
+        shell: bash
+        run: |
+          set -euo pipefail
+          endpoint="repos/$GITHUB_REPOSITORY/actions/caches"
+          gh api --paginate "$endpoint?per_page=100" --jq '.actions_caches[].id' > "$RUNNER_TEMP/dm-cache-ids"
+          echo "Caches to delete: $(wc -l < "$RUNNER_TEMP/dm-cache-ids")"
+          while IFS= read -r id; do
+            [[ "$id" =~ ^[0-9]+$ ]]
+            gh api --method DELETE "$endpoint/$id" --silent
+            sleep 1
+          done < "$RUNNER_TEMP/dm-cache-ids"
+          remaining=$(gh api "$endpoint?per_page=1" --jq '.total_count')
+          echo "Caches remaining: $remaining"
+          echo "### Actions caches remaining: $remaining" >> "$GITHUB_STEP_SUMMARY"
+          test "$remaining" -eq 0
+
+      - name: Delete only obsolete artifacts identified in the audit
+        shell: bash
+        run: |
+          set -euo pipefail
+          endpoint="repos/$GITHUB_REPOSITORY/actions/artifacts"
+          gh api --paginate "$endpoint?per_page=100" --jq '.artifacts[].id' > "$RUNNER_TEMP/dm-artifact-ids"
+          count=0
+          for id in 17122707209 17121486418 17121371536 17119679815 17118227712 17117692292 17116972950; do
+            if grep -Fxq "$id" "$RUNNER_TEMP/dm-artifact-ids"; then
+              gh api --method DELETE "$endpoint/$id" --silent
+              count=$((count + 1))
+              sleep 1
+            fi
+          done
+          echo "### Obsolete artifacts deleted: $count" >> "$GITHUB_STEP_SUMMARY"
+          echo "Latest Android and Windows artifacts, releases, Git source and secrets were not changed." >> "$GITHUB_STEP_SUMMARY"
