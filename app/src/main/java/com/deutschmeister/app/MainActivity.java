@@ -107,7 +107,7 @@ public class MainActivity extends Activity {
     private void showHome(){inSession=false;quizActive=false;adaptive=false;b2Menu=false;stopVoice();screen();atHome=true;activeLearningLevel=null;label("DeutschMeister",30,GOLD,true);label("Willkommen! Wähle deinen Lernbereich.",17,MUTED,false);
         for(com.deutschmeister.core.StudyLevel level:com.deutschmeister.core.StudyLevel.categories())colorButton(level.title,level.accent(),v->showLevel(level)).setMinHeight(dp(78));
         colorButton("Mein Lerntagebuch · KI-Sprachtrainer",0xff9a5c32,v->startActivity(new Intent(this,JournalActivity.class))).setMinHeight(dp(78));
-        colorButton("Satzbibliothek · Updates & Statistik",0xff385d68,v->startActivity(new Intent(this,JournalActivity.class).putExtra("library",true)));
+        colorButton("Meine Datenbank · Bestand / KI / Backup",0xff385d68,v->startActivity(new Intent(this,JournalActivity.class).putExtra("library",true)));
         label("Verwaltung",17,MUTED,true);colorButton("Bibliothek & Einstellungen",0xff36465d,v->showLibrary());colorButton("App-Update prüfen",0xff3d5965,v->{if(appUpdate!=null)appUpdate.check(true);});
     }
     private void levelButton(com.deutschmeister.core.StudyLevel level,String id,String title,View.OnClickListener action){colorButton(title,com.deutschmeister.core.StudyLevel.moduleAccent(id),v->{if(level.supports(id))action.onClick(v);else new AlertDialog.Builder(this).setTitle(title).setMessage("Für diesen Lernbereich sind noch keine geprüften Materialien vorhanden. Sie werden bei der Bibliotheksanalyse ergänzt. Andere Niveaus werden nicht beigemischt.").setPositiveButton("OK",null).show();});}

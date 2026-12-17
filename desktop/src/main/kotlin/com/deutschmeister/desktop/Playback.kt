@@ -104,8 +104,8 @@ internal object WindowsSpeech {
         ${'$'}s.GetInstalledVoices() | Where-Object { ${'$'}_.Enabled -and ${'$'}_.VoiceInfo.Culture.TwoLetterISOLanguageName -eq 'de' } | ForEach-Object { Write-DmRecord 'DM_VOICE:' ${'$'}_.VoiceInfo.Name }
     """.trimIndent()))
     fun voices():List<String> = (NativeAudio.voices()+runCatching{sapiVoices()}.getOrDefault(emptyList())).distinct()
-    fun synthesize(text: String, voice: String, wav: Path) {
-        if(voice.startsWith("Piper · ")){NativeAudio.synthesize(text,voice,wav);return}
+    fun synthesize(text: String, voice: String, wav: Path, speed:Double=1.0) {
+        if(voice.startsWith("Piper · ")){NativeAudio.synthesize(text,voice,wav,speed);return}
         require(voice.isNotBlank()) { "Bitte zuerst eine deutsche Windows-Stimme auswählen." }
         val input = Files.createTempFile("dm-speech-", ".txt")
         try {

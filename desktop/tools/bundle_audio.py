@@ -101,10 +101,14 @@ def smoke(root, tmp):
         model = root / "voices" / f"de_DE-{name}-{quality}.onnx"
         for speaker in MLS_SPEAKERS if name == "mls" else [None]:
             out = tmp / f"{name}-{speaker}.wav"
-            args = [piper, "--model", model, "--output_file", out]
+            args = [piper, "--model", model, "--output_file", out, "--length_scale", "0.95", "--sentence_silence", "0.12"]
             if speaker is not None: args += ["--speaker", str(speaker)]
-            run(args, cwd=piper.parent, env=env, input="Guten Morgen. Ich möchte Deutsch lernen.\n".encode("utf-8"))
+            run(args, cwd=piper.parent, env=env, input="Guten Morgen. Beh, Eh, Zeh. Null eins sieben sechs, zweiundvierzig, siebenundachtzig.\n".encode("utf-8"))
             require(wav_seconds(out) > .5, f"No speech from {name} speaker {speaker}")
+            with wave.open(str(out), "rb") as f:
+                require(f.getsampwidth() == 2, "Expected PCM16 speech")
+                raw=f.readframes(f.getnframes()); vals=struct.unpack("<"+"h"*(len(raw)//2), raw)
+                require(max(map(abs,vals))>120, "Silent voice output")
             print(f"PASS: {name} {speaker} offline speech")
     print("PASS: FFmpeg tempo/duration/pitch")
 

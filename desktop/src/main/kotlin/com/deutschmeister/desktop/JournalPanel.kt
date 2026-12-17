@@ -43,30 +43,38 @@ private object JournalFiles {
     val scope=rememberCoroutineScope();val store=JournalFiles.store;val lex=JournalFiles.lex
     var date by remember{mutableStateOf(LocalDate.now())};var dateInput by remember{mutableStateOf(date.toString())}
     var text by remember{mutableStateOf("")};var revision by remember{mutableStateOf(0)};var busy by remember{mutableStateOf(false)};var status by remember{mutableStateOf("Lokal gespeichert · Online nur auf Wunsch")}
-    var secret by remember{mutableStateOf(JournalFiles.apiKey)};var keyOpen by remember{mutableStateOf(false)};var action by remember{mutableStateOf("")};var consent by remember{mutableStateOf(false)};var browse by remember{mutableStateOf<List<String>?>(null)}
+    var secret by remember{mutableStateOf(JournalFiles.apiKey)};var keyOpen by remember{mutableStateOf(false)};var action by remember{mutableStateOf("")};var consent by remember{mutableStateOf(false)};var browse by remember{mutableStateOf<List<String>?>(null)};var progress by remember{mutableStateOf("")};var snapshot by remember{mutableStateOf<Map<String,Int>?>(null)}
     fun save(){runCatching{store.text(date,text)}.onFailure{status="Speichern: ${it.message}"}}
     fun day(d:LocalDate){date=d;dateInput=d.toString();text=runCatching{store.text(d)}.getOrElse{status="Lesen: ${it.message}";""};revision++}
     LaunchedEffect(Unit){day(date)}
     // Source list is built only when requested. Existing original archives are never altered.
     fun sources():List<String>{val rows=LinkedHashMap<String,String>();for(s in JournalFiles.oldCorpus(archive))rows.putIfAbsent(JournalStore.key(s),s);for(t in tracks)for(s in JournalStore.sentences(t.words.joinToString(" ")))rows.putIfAbsent(JournalStore.key(s),s);return rows.values.toList()}
-    fun perform(which:String){if(busy)return;busy=true;scope.launch{try{
+    fun perform(which:String){if(busy)return;busy=true;progress="KI wird vorbereitet …";scope.launch{try{
+        val d=date;val original=text;val secretKey=JournalFiles.apiKey
         status=withContext(Dispatchers.IO){when(which){
             "lex"->lex.update()
-            "classify"->{val seen=store.classifiedKeys();val candidates=sources().filter{it.length<=3000&&JournalStore.key(it).isNotBlank()&&seen.add(JournalStore.key(it))}.take(5);var n=0;try{for(s in candidates){ensureActive();val r=JournalAI.check(JournalFiles.apiKey,s);val ok=r.approved&&r.original==r.corrected;store.classify(s,if(ok)r.level else "Offen",if(ok)"KI geprüft · Altbibliothek" else "Nicht freigegeben · Altbibliothek");n++};"$n Sätze klassifiziert"}catch(e:Exception){"$n gespeichert · ${e.message}"}}
-            else->{val d=date;val rows=if(which=="retry")store.reviews(d).filter{!it.approved}.map{it.original} else store.pending(d);var n=0;try{for(s in rows.distinct().take(5)){ensureActive();store.putReview(d,JournalAI.check(JournalFiles.apiKey,s));n++};"$n Sätze verarbeitet · weitere separat prüfen"}catch(e:Exception){"$n gespeichert · ${e.message}"}}
+            "classify"->{val seen=store.classifiedKeys();val candidates=sources().filter{it.length<=3000&&JournalStore.key(it).isNotBlank()&&seen.add(JournalStore.key(it))}.take(60);var n=0;try{for(batch in candidates.chunked(12)){ensureActive();withContext(Dispatchers.Main){progress="Satzbestand · $n / ${candidates.size} geprüft …"};val levels=JournalAI.classifyBatch(secretKey,batch,false);batch.forEachIndexed{i,v->val l=levels[i];store.classify(v,l,if(l=="Offen")"Nicht freigegeben · Altbibliothek" else "KI geprüft · Altbibliothek");n++}};"$n Sätze verarbeitet · nächstes Paket bei Bedarf"}catch(e:CancellationException){throw e}catch(e:Exception){"$n gespeichert · ${e.message}"}}
+            "material"->{val previous=store.materialLevels();val candidates=tracks.filter{DesktopState.level(it)==StudyLevel.UNKNOWN&&it.reviewed&&it.words.joinToString(" ").length>=40&&!previous.containsKey(JournalStore.hash(it.key))}.take(12);var n=0;var processed=0;try{for(batch in candidates.chunked(3)){ensureActive();withContext(Dispatchers.Main){progress="Audio-Niveau · $processed / ${candidates.size} Texte geprüft …"};val levels=JournalAI.classifyBatch(secretKey,batch.map{JournalStore.excerpt(it.words.joinToString(" "))},true);batch.forEachIndexed{i,t->val l=StudyLevel.parse(JournalStore.route(levels[i]));if(DesktopState.level(t)==StudyLevel.UNKNOWN){if(l!=StudyLevel.UNKNOWN){DesktopState.setLevel(t,l);n++};store.putMaterialLevel(t.key,levels[i])};processed++}};"$n Tracks zugeordnet · $processed geprüft · unsichere bleiben offen"}catch(e:CancellationException){throw e}catch(e:Exception){"$n Tracks zugeordnet · ${e.message}"}}
+            else->{val v=JournalAI.checkText(secretKey,original){msg->scope.launch{progress=msg}};store.putFull(d,v);if(v.approved)"Gesamter Text geprüft und gespeichert" else "Text gespeichert · KI-Prüfung nicht freigegeben"}
         }};revision++
-    }catch(e:CancellationException){throw e}catch(e:Exception){status="Fehler: ${e.message}"}finally{busy=false}}}
+    }catch(e:CancellationException){throw e}catch(e:Exception){status="Fehler: ${e.message}";revision++}finally{busy=false}}}
     fun request(which:String){action=which;if(which!="lex"&&JournalFiles.apiKey.isBlank()){secret="";keyOpen=true}else consent=true}
-    Row(horizontalArrangement=Arrangement.spacedBy(8.dp)){OutlinedButton(onBack,enabled=!busy){Text("← Start")};Text(if(library)"Satzbibliothek · Updates & Statistik" else "Mein Lerntagebuch · KI-Sprachtrainer",fontSize=24.sp);OutlinedButton({secret=JournalFiles.apiKey;action="";keyOpen=true},enabled=!busy){Text("Groq-Schlüssel")}}
-    Text(if(busy)"Online-Prüfung läuft · Zwischenergebnisse werden gespeichert" else status,color=MaterialTheme.colors.secondary)
+    Row(horizontalArrangement=Arrangement.spacedBy(8.dp)){OutlinedButton(onBack,enabled=!busy){Text("← Start")};Text(if(library)"Meine Datenbank · Bestand / KI / Backup" else "Mein Lerntagebuch · KI-Sprachtrainer",fontSize=24.sp);OutlinedButton({secret=JournalFiles.apiKey;action="";keyOpen=true},enabled=!busy){Text("Groq-Schlüssel")}}
+    Text(if(busy)progress else status,color=MaterialTheme.colors.secondary)
     if(library){
-        val counts=remember(revision){runCatching{store.counts()}.getOrDefault(emptyMap())};val total=counts.values.sum();var sourceCount by remember{mutableStateOf<String>("Noch nicht gezählt")}
-        Text("Aktive Audiotracks: ${tracks.size} · KI-Niveauindex: $total Sätze · Altbestand: $sourceCount",fontSize=18.sp)
-        OutlinedButton({busy=true;scope.launch{try{sourceCount=withContext(Dispatchers.IO){"${sources().size} unterschiedliche Transkript-/Archiv-Sätze"}}catch(e:Exception){status="Zählung: ${e.message}"}finally{busy=false}}},enabled=!busy){Text("Gesamten vorhandenen Satzbestand zählen")}
+        LaunchedEffect(revision,tracks,archive){try{snapshot=withContext(Dispatchers.IO){store.inventory(sources())}}catch(e:CancellationException){throw e}catch(e:Exception){status="Bestand: ${e.message}"}}
+        val counts=snapshot.orEmpty()
+        Text("GESAMTBESTAND · ${counts["Gesamt"]?:"…"} unterschiedliche Sätze",fontSize=24.sp,color=MaterialTheme.colors.primary)
+        Text("Noch nicht nach Niveau geprüft: ${counts["Nicht geprüft"]?:"…"} · geprüft ohne sicheres Niveau: ${counts["Offen"]?:"…"}")
+        Text("Audio & Textmaterial: ${tracks.size} Tracks (${tracks.count{it.audioEntry!=null}} Originalaudio)",fontSize=18.sp)
+        StudyLevel.assignments().forEach{l->Text("${l.shortTitle()}: ${tracks.count{DesktopState.level(it)==l}} Tracks")}
+        val materialLevels=remember(revision,tracks){runCatching{store.materialLevels()}.getOrDefault(emptyMap())};JournalStore.LEVELS.forEach{l->val n=tracks.count{t->materialLevels[JournalStore.hash(t.key)]==l&&DesktopState.level(t).name==JournalStore.route(l)};if(n>0)Text("KI-Schätzung $l: $n Tracks")}
+        Button({request("material")},enabled=!busy){Text("Audio/Texte automatisch Niveaus zuordnen · KI")}
+        OutlinedButton({revision++},enabled=!busy){Text("Bestand neu zählen")}
         Row(horizontalArrangement=Arrangement.spacedBy(8.dp)){JournalStore.LEVELS.take(4).forEach{l->OutlinedButton({browse=runCatching{store.library(l,200)}.getOrElse{listOf(it.message.orEmpty())}},enabled=!busy){Text("$l · ${counts[l]?:0}")}}}
         Row(horizontalArrangement=Arrangement.spacedBy(8.dp)){JournalStore.LEVELS.drop(4).forEach{l->OutlinedButton({browse=runCatching{store.library(l,200)}.getOrElse{listOf(it.message.orEmpty())}},enabled=!busy){Text("$l · ${counts[l]?:0}")}}}
         Text("Fehlerprofil: "+remember(revision){runCatching{store.errors().toString()}.getOrDefault("—")})
-        Button({request("classify")},enabled=!busy){Text("Bibliothek nach Niveau prüfen · nächste 5 Sätze")}
+        Button({request("classify")},enabled=!busy){Text("Satzbestand nach Niveau prüfen · bis zu 60")}
         Divider();Text("Online-Wortschatz · B2 / C1",fontSize=21.sp);Text(remember(revision){runCatching{lex.summary()}.getOrElse{it.message.orEmpty()}})
         Row(horizontalArrangement=Arrangement.spacedBy(8.dp)){Button({request("lex")},enabled=!busy){Text("Bibliothek aktualisieren")};listOf("B2","C1").forEach{l->OutlinedButton({browse=runCatching{lex.entries(l,200)}.getOrElse{listOf(it.message.orEmpty())}},enabled=!busy){Text("$l Wörter & Quellen")}}}
         Text("Niveau bezieht sich bei Lexik-Einträgen auf das kuratierte Beispiel. Wiktionary-Quellen und Abrufdatum werden erhalten.")
@@ -80,12 +88,26 @@ private object JournalFiles {
         Text(date.format(DateTimeFormatter.ofPattern("EEEE, dd.MM.yyyy",Locale.GERMANY)),fontSize=20.sp)
         OutlinedTextField(text,{if(it.length<=100000){text=it;save()}},label={Text("Was hast du heute gemacht? Freie Notizen auf Deutsch")},modifier=Modifier.fillMaxWidth(),minLines=6,enabled=!busy)
         Row(horizontalArrangement=Arrangement.spacedBy(8.dp)){Button({save();status="Tag gespeichert"},enabled=!busy){Text("Speichern")};Button({save();request("check")},enabled=!busy){Text("Text überprüfen · KI")}}
-        val reviews=remember(date,revision,text){runCatching{store.reviews(date)}.getOrDefault(emptyList())};Text("${reviews.size} geprüft · ${reviews.count{it.complete()}} nachgeschrieben · ${runCatching{store.pending(date).size}.getOrDefault(0)} offen",fontSize=18.sp)
-        reviews.forEach{r->key(r.original,date,revision){Text("Original: ${r.original}");if(!r.approved){Text("Offen · ${r.explanation}",color=MaterialTheme.colors.secondary)}else{var typed by remember{mutableStateOf(r.typed)};val n=JournalStore.prefix(r.corrected,typed);Text("Korrektur · ${r.level} (geschätzt)",color=MaterialTheme.colors.secondary);Text(buildAnnotatedString{withStyle(SpanStyle(color=Color(0xFF76DC93))){append(r.corrected.take(n))};if(n<r.corrected.length&&typed.length>n){withStyle(SpanStyle(color=Color(0xFFFF7979))){append(r.corrected[n])};append(r.corrected.drop(n+1))}else append(r.corrected.drop(n))},fontSize=21.sp);OutlinedTextField(typed,{if(it.length<=6000){typed=it;runCatching{store.practice(date,r.original,it)}.onFailure{status=it.message.orEmpty()}}},label={Text("Genau nachschreiben")},modifier=Modifier.fillMaxWidth(),enabled=!busy);Text(if(typed==r.corrected)"✓ Genau nachgeschrieben · gespeichert" else "$n / ${r.corrected.length} Zeichen richtig",color=Color(0xFF76DC93));Text(r.explanation)};Divider()}}
-        if(reviews.any{!it.approved})OutlinedButton({request("retry")},enabled=!busy){Text("Offene Entscheidungen erneut prüfen")}
+        val versions=remember(date,revision){runCatching{store.fullReviews(date)}.getOrDefault(emptyList())}
+        Text("${JournalStore.sentences(text).size} Sätze im Original · ${versions.size} gespeicherte Textprüfungen",fontSize=18.sp)
+        versions.firstOrNull()?.let{v->key(date,v.original,revision){
+            if(v.original!=text)Text("Gespeicherte frühere Fassung · neue Änderungen noch nicht geprüft",color=MaterialTheme.colors.secondary)
+            Text("Originaltext · unverändert",fontSize=19.sp);Text(v.original)
+            Text("Grammatik & Fehleranalyse",fontSize=19.sp);Text(v.explanation)
+            if(v.approved){var typed by remember{mutableStateOf(v.typed)};val n=JournalStore.prefix(v.corrected,typed)
+                Text("Gesamter korrigierter Text · Nachschreiben",fontSize=19.sp)
+                Text(buildAnnotatedString{withStyle(SpanStyle(color=Color(0xFF76DC93))){append(v.corrected.take(n))};if(n<v.corrected.length&&typed.length>n){withStyle(SpanStyle(color=Color(0xFFFF7979))){append(v.corrected[n])};append(v.corrected.drop(n+1))}else append(v.corrected.drop(n))},fontSize=21.sp)
+                OutlinedTextField(typed,{if(it.length<=32000){typed=it;runCatching{store.practiceFull(date,v.original,it)}.onFailure{status=it.message.orEmpty()}}},label={Text("Gesamten Text nachschreiben")},modifier=Modifier.fillMaxWidth(),minLines=6,enabled=!busy)
+                Text(if(typed.trimEnd()==v.corrected)"✓ Genau nachgeschrieben · gespeichert" else "$n / ${v.corrected.length} Zeichen richtig",color=Color(0xFF76DC93))
+            }
+        }}
+        if(versions.size>1)OutlinedButton({browse=versions.drop(1).map{v->"Original:\n${v.original}\n\nKorrektur:\n${v.corrected}\n\nAnalyse:\n${v.explanation}\n\nNachgeschrieben:\n${v.typed}"}},enabled=!busy){Text("Frühere Textfassungen (${versions.size-1})")}
+        val legacy=remember(date,revision){runCatching{store.reviews(date)}.getOrDefault(emptyList())};if(legacy.isNotEmpty())OutlinedButton({browse=legacy.map{v->"${v.original}\n${v.corrected}\n${v.explanation}\n${v.typed}"}},enabled=!busy){Text("Frühere Einzelkorrekturen (${legacy.size})")}
+        Button({save();status="Tag und alle Korrekturen lokal gespeichert"},enabled=!busy){Text("Alles speichern · Original + Korrektur + Grammatik")}
+
     }
     if(keyOpen)AlertDialog(onDismissRequest={keyOpen=false},title={Text("Groq API-Schlüssel")},text={Column{Text("Nur für diese Windows-Sitzung, nicht im Backup. Keine automatische Übertragung.");OutlinedTextField(secret,{secret=it},visualTransformation=PasswordVisualTransformation(),singleLine=true,label={Text("gsk_…")})}},confirmButton={TextButton({JournalFiles.apiKey=secret.trim();keyOpen=false;if(action.isNotEmpty()&&JournalFiles.apiKey.isNotEmpty())consent=true}){Text("Übernehmen")}},dismissButton={TextButton({keyOpen=false;secret=""}){Text("Abbrechen")}})
-    if(consent)AlertDialog(onDismissRequest={consent=false},title={Text("Online-Aktualisierung?")},text={Text(if(action=="lex")"Nur Wörter aus der kuratierten Liste werden bei Wiktionary abgefragt. Keine privaten Notizen." else "Bis zu 5 Sätze werden an Groq gesendet. Nur Inhalte senden, die du weitergeben darfst. Zwei Modelle prüfen; CEFR ist eine Schätzung. Je nach Tarif können Kosten entstehen.")},confirmButton={TextButton({consent=false;perform(action)}){Text("Jetzt prüfen")}},dismissButton={TextButton({consent=false}){Text("Abbrechen")}})
+    if(consent)AlertDialog(onDismissRequest={consent=false},title={Text("Online-Aktualisierung?")},text={Text(if(action=="lex")"Nur Wörter aus der kuratierten Liste werden bei Wiktionary abgefragt. Keine privaten Notizen." else (when(action){"classify"->"Bis zu 60 Sätze aus der Bibliothek in Paketen zu 12";"material"->"Bis zu 12 unzugeordnete Transkriptausschnitte (kein Audio)";else->"Der gesamte aktuelle Tagesentwurf (max. 8000 Zeichen)"})+" werden an Groq gesendet. Nur Inhalte senden, die du weitergeben darfst. Zwei Modelle prüfen; CEFR ist eine Schätzung. Je nach Tarif können Kosten entstehen.")},confirmButton={TextButton({consent=false;perform(action)}){Text("Jetzt prüfen")}},dismissButton={TextButton({consent=false}){Text("Abbrechen")}})
     browse?.let{rows->AlertDialog(onDismissRequest={browse=null},title={Text("Bibliothek · bis zu 200 Einträge")},text={Column(Modifier.heightIn(max=450.dp).verticalScroll(rememberScrollState())){if(rows.isEmpty())Text("Noch keine Einträge.");rows.forEach{Text(it);Spacer(Modifier.height(10.dp))}}},confirmButton={TextButton({browse=null}){Text("Schließen")}})}
 }
 

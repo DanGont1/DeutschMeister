@@ -8,6 +8,7 @@ import java.util.prefs.Preferences
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.runInterruptible
 import kotlinx.coroutines.withContext
+import org.json.JSONObject
 
 /** Bundled offline engines; explicit user overrides remain optional. */
 internal object NativeAudio {
@@ -72,9 +73,11 @@ internal object NativeAudio {
         require(Files.isRegularFile(model)&&model.fileName.toString().endsWith(".onnx")&&Files.isRegularFile(Path.of(model.toString()+".json"))){"ONNX-Modell und gleichnamige .onnx.json erforderlich"}
         prefs.put("piper",exe.toAbsolutePath().toString());prefs.put("models",(models().filter{label(it)!=label(model)}+listOf(model.toAbsolutePath())).joinToString("\n"))
     }
-    fun synthesize(text:String,voice:String,wav:Path){
+    fun synthesize(text:String,voice:String,wav:Path,speed:Double=1.0){
+        require(speed in 0.5..2.0)
         val exe=piper()?:error("Piper fehlt im Anwendungspaket.");val model=models().firstOrNull{voice in labels(it)}?:error("Piper-Modell fehlt.")
         val input=Files.createTempFile("dm-piper-",".txt")
-        try{Files.writeString(input,text+"\n",Charsets.UTF_8);val args=mutableListOf(exe.toString(),"--model",model.toString(),"--output_file",wav.toAbsolutePath().toString());if(model.fileName.toString()=="de_DE-mls-medium.onnx"){args.addAll(listOf("--speaker",voice.substringAfterLast(" ")))};run(args,input,180);check(Files.size(wav)>44){"Piper hat keine Audiodaten erzeugt."}}finally{Files.deleteIfExists(input)}
+        val config=JSONObject(Files.readString(Path.of(model.toString()+".json")));val base=config.optJSONObject("inference")?.optDouble("length_scale",1.0)?:1.0
+        try{Files.writeString(input,text+"\n",Charsets.UTF_8);val args=mutableListOf(exe.toString(),"--model",model.toString(),"--output_file",wav.toAbsolutePath().toString(),"--length_scale",String.format(Locale.ROOT,"%.4f",base/speed),"--sentence_silence","0.12");if(model.fileName.toString()=="de_DE-mls-medium.onnx"){args.addAll(listOf("--speaker",voice.substringAfterLast(" ")))};run(args,input,180);check(Files.size(wav)>44){"Piper hat keine Audiodaten erzeugt."}}finally{Files.deleteIfExists(input)}
     }
 }
