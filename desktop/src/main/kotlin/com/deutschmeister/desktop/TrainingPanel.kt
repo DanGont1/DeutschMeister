@@ -77,11 +77,13 @@ private val lessons=listOf(Lesson("PARAPHRASE","B1–B2 · Umformulierungen"),Le
     val canListen=writing||para||phone
     val sessionVoice=remember(module,index,phoneRows,voice,voices){VoiceRotation.choose(voice,voices)}
     val examOnly=module=="NAME"||module=="PHONE"
-    var examPacks by remember{mutableStateOf(if(examOnly)runCatching{ExamVoicePack.list()}.getOrDefault(emptyList())else emptyList())}
-    var examChoice by remember{mutableStateOf(if(examOnly)ExamVoicePack.saved()else ExamVoicePack.AUTO)}
-    var examMenu by remember{mutableStateOf(false)}
-    val chosenPack=remember(examOnly,phoneRows,examPacks,examChoice){if(examOnly)ExamVoicePack.choose(examPacks,examChoice)else null}
-    val audioReady=chosenPack!=null||sessionVoice.isNotBlank()
+    var examVoices by remember{mutableStateOf(emptyList<ExamVoiceCatalog.Voice>())}
+    var examChoice by remember{mutableStateOf(if(examOnly)ExamVoiceCatalog.saved()else ExamVoiceCatalog.AUTO)}
+    var examMenu by remember{mutableStateOf(false)};var termsOpen by remember{mutableStateOf(false)};var termsOk by remember{mutableStateOf(ExamVoiceCatalog.termsAccepted())};var removeVoice by remember{mutableStateOf<ExamVoiceCatalog.Voice?>(null)}
+    LaunchedEffect(examOnly){if(examOnly){val warning=withContext(Dispatchers.IO){ExamVoiceCatalog.cleanup()};examVoices=withContext(Dispatchers.IO){ExamVoiceCatalog.list()};if(warning.isNotBlank())status=warning}}
+    val chosenExam=remember(examOnly,phoneRows,examVoices,examChoice,termsOk){if(examOnly)ExamVoiceCatalog.choose(examVoices,examChoice)else null}
+    val audioReady=chosenExam!=null||sessionVoice.isNotBlank()
+    fun testVoice(v:ExamVoiceCatalog.Voice){if(busy)return;if(!ExamVoiceCatalog.usable(v)){examMenu=false;termsOpen=true;return};busy=true;val token=++generation;job=scope.launch{try{status="Stimmprobe · ${v.label}";Playback.play(ExamVoiceCatalog.demo(v),0,null,1.0);status="Stimmprobe beendet · ${v.label}"}catch(e:CancellationException){throw e}catch(e:Exception){status="Stimmprobe: ${e.message}"}finally{if(generation==token)busy=false}}}
 
     val spoken=when{phone->phoneRows.drop(1).map{it[0]};writing->listOf(row[2]);para->listOf(row[1]);else->listOf(row[1])}
     fun stop(){generation++;job?.cancel();job=null;busy=false;if(guide.kind==module)guide.pause()}
@@ -89,7 +91,7 @@ private val lessons=listOf(Lesson("PARAPHRASE","B1–B2 · Umformulierungen"),Le
     fun next(delta:Int){stop();if(phone){phoneRows=SharedStudy.phone(if(module=="NAME")1 else if(module=="PHONE")2 else 0,ThreadLocalRandom.current().nextLong(),ThreadLocalRandom.current().nextInt(30))}else{index=(index+delta).coerceIn(0,rows.lastIndex);studyPrefs.putInt(indexKey,index)};reveal=false;translation=false;typed=if(phone)"" else Drafts.read(draftKey+"_"+index);step=0;status=""}
     val parts=remember(row,phoneRows){if(writing){VoiceRotation.dialogueParts(row[2])?:run{val words=row[2].trim().split(Regex("\\s+")).toTypedArray();DictationText.chunks(words,0,900).map{words.copyOfRange(it[0],it[1]).joinToString(" ")}}}else spoken}
     fun play(all:Boolean){if(!canListen||busy||!audioReady||guide.breakLeft>0)return;if(guide.kind==module)guide.resume();busy=true;val token=++generation;job=scope.launch{try{
-        if(phone){val wav=withContext(Dispatchers.IO){Files.createTempFile("dm-phone-exercise-",".wav")};try{status="Übung wird vorbereitet · danach ohne Unterbrechungen";runInterruptible(Dispatchers.IO){val report:(Int,Int)->Unit={i,n->scope.launch{if(generation==token&&busy)status="Audio vorbereiten · $i/$n"}};if(chosenPack!=null)ExamVoicePack.render(chosenPack,phoneRows[0][1],phoneRows[0][2],module=="NAME",wav,report)else SpeechSequence.render(phoneRows,sessionVoice,speed,wav,report)};repeat(repeats){i->status="Wiedergabe ${i+1}/$repeats · ${chosenPack?.voice?:sessionVoice}";withTimeout(180000){Playback.play(wav,0,null,if(chosenPack==null&&sessionVoice.startsWith("Piper · "))1.0 else speed)};if(i+1<repeats)delay(1200)}}finally{runCatching{Files.deleteIfExists(wav)}}
+        if(phone){val wav=withContext(Dispatchers.IO){Files.createTempFile("dm-phone-exercise-",".wav")};try{status="Übung wird vorbereitet · danach ohne Unterbrechungen";runInterruptible(Dispatchers.IO){val report:(Int,Int)->Unit={i,n->scope.launch{if(generation==token&&busy)status="Audio vorbereiten · $i/$n"}};if(chosenExam!=null)ExamVoiceCatalog.render(chosenExam,phoneRows,wav)else SpeechSequence.render(phoneRows,sessionVoice,speed,wav,report)};repeat(repeats){i->status="Wiedergabe ${i+1}/$repeats · ${chosenExam?.label?:sessionVoice}";withTimeout(180000){Playback.play(wav,0,null,if(chosenExam==null&&sessionVoice.startsWith("Piper · "))1.0 else speed)};if(i+1<repeats)delay(1200)}}finally{runCatching{Files.deleteIfExists(wav)}}
         }else{val chosen=if(all)parts else listOf(parts[step.coerceIn(0,parts.lastIndex)]);val roleVoices=VoiceRotation.roleVoices(parts,sessionVoice,voices);val prepared=mutableListOf<Pair<Path,String>>();try{for((i,text) in chosen.withIndex()){if(text.isNotBlank()){val wav=withContext(Dispatchers.IO){Files.createTempFile("dm-training-",".wav")};val v=roleVoices[if(all)i else step.coerceIn(0,roleVoices.lastIndex)];prepared.add(wav to v);status="Audio vorbereiten · ${i+1}/${chosen.size}";runInterruptible(Dispatchers.IO){WindowsSpeech.synthesize(VoiceRotation.spoken(text),v,wav,speed)}}};for((i,pair) in prepared.withIndex()){repeat(repeats){rr->status="Wiedergabe ${i+1}/${prepared.size} · ${rr+1}";withTimeout(180000){Playback.play(pair.first,0,null,if(pair.second.startsWith("Piper · "))1.0 else speed)};if(rr+1<repeats)delay(1500)};if(all&&i+1<prepared.size)delay(3000)}}finally{prepared.forEach{runCatching{Files.deleteIfExists(it.first)}}}}
         status="Fertig · Lösung anzeigen, wenn du bereit bist."
     }catch(e:CancellationException){throw e}catch(e:Exception){status="Audio: ${e.message}"}finally{if(generation==token)busy=false}}}
@@ -98,17 +100,33 @@ private val lessons=listOf(Lesson("PARAPHRASE","B1–B2 · Umformulierungen"),Le
     Text(if(phone)"Hören und auf Papier notieren." else "${index+1} / ${rows.size}",color=MaterialTheme.colors.secondary)
     when{writing->{Text(row[0],fontSize=20.sp);Text(row[1]);Text("Satz ${step+1} / ${parts.size}")};para->Text("Höre den B2-Satz, schreibe ihn und formuliere ihn um.");phone->Text("Notiere Name, Nummer bzw. Gesprächsinformationen.");else->Text(row[0],fontSize=20.sp)}
     if(examOnly){
-        Text("Prüfungsstimmen · private Android-Audioclips",fontSize=18.sp,color=MaterialTheme.colors.secondary)
+        Text("Prüfungsstimmen · Windows offline",fontSize=18.sp,color=MaterialTheme.colors.secondary)
         Row(horizontalArrangement=Arrangement.spacedBy(8.dp)){
-            OutlinedButton({ExamVoicePack.chooseFile()?.let{source->busy=true;scope.launch{try{val imported=withContext(Dispatchers.IO){ExamVoicePack.importFile(source)};examPacks=withContext(Dispatchers.IO){ExamVoicePack.list()};examChoice=imported.id;ExamVoicePack.save(examChoice);status="Stimmenpaket importiert · ${imported.label}"}catch(e:CancellationException){throw e}catch(e:Exception){status="Import: ${e.message}"}finally{busy=false}}}},enabled=!busy){Text("Android-Stimmenpaket importieren")}
-            if(examPacks.isNotEmpty())Box{OutlinedButton({examMenu=true},enabled=!busy){Text(if(examChoice==ExamVoicePack.AUTO)"Automatisch · wechselnde Stimmen" else chosenPack?.label?:"Android-Stimme")};DropdownMenu(examMenu,{examMenu=false}){DropdownMenuItem({examChoice=ExamVoicePack.AUTO;ExamVoicePack.save(examChoice);examMenu=false}){Text("Automatisch · wechselnde Stimmen")};examPacks.forEach{p->DropdownMenuItem({examChoice=p.id;ExamVoicePack.save(examChoice);examMenu=false}){Text(p.label)}}}}
+            OutlinedButton({examMenu=true},enabled=!busy){Text("Stimme · "+if(examChoice==ExamVoiceCatalog.AUTO)"Automatisch" else chosenExam?.label.orEmpty())}
+            OutlinedButton({chosenExam?.let{testVoice(it)}},enabled=!busy&&chosenExam!=null){Text("▶ Stimmprobe")}
+            Text("${examVoices.size} Stimmen im Katalog")
         }
-        if(chosenPack==null)Text("Noch kein Android-Paket. Bisherige Stimme nur als Übergang. Am Handy unter Verwaltung → Windows · Prüfungsstimmen exportieren ein privates ZIP erzeugen.",color=MaterialTheme.colors.secondary)
-        else Text("Aktiv: ${chosenPack.label} · keine KI-Synthese bei der Wiedergabe",color=MaterialTheme.colors.secondary)
+        if(!termsOk&&examVoices.any{it.family=="supertonic"})TextButton({termsOpen=true},enabled=!busy){Text("Supertonic-Lizenz einmalig akzeptieren") }
+        if(chosenExam==null)Text("Keine neue freigegebene Prüfungsstimme verfügbar. Bisherige Stimme als Reserve.",color=MaterialTheme.colors.secondary)
+        else Text("Aktiv: ${chosenExam.label}",color=MaterialTheme.colors.secondary)
+        if(examMenu)AlertDialog(onDismissRequest={examMenu=false},title={Text("Stimmen auswählen / löschen")},text={Column(Modifier.heightIn(max=450.dp).verticalScroll(rememberScrollState())){
+            Text("Stimmprobe: derselbe Name und dieselbe Nummer. X entfernt die Stimme dauerhaft. Gemeinsame Modelldateien werden erst nach der letzten Stimme des Motors gelöscht.")
+            TextButton({examChoice=ExamVoiceCatalog.AUTO;ExamVoiceCatalog.save(examChoice);examMenu=false},enabled=!busy){Text("Automatisch · wechselnde Stimmen")}
+            examVoices.forEach{v->Row(Modifier.fillMaxWidth(),horizontalArrangement=Arrangement.spacedBy(4.dp)){
+                TextButton({if(!ExamVoiceCatalog.usable(v)){examMenu=false;termsOpen=true}else{examChoice=v.id;ExamVoiceCatalog.save(examChoice);examMenu=false}},modifier=Modifier.weight(1f),enabled=!busy){Text((if(examChoice==v.id)"✓ " else "")+v.label)}
+                TextButton({testVoice(v)},enabled=!busy){Text("▶")}
+                TextButton({examMenu=false;removeVoice=v},enabled=!busy){Text("X",color=Color(0xFFFF7979))}
+            }}
+            if(busy){Text(status);TextButton({stop()}){Text("Stop")}}
+            if(!termsOk&&examVoices.any{it.family=="supertonic"})TextButton({examMenu=false;termsOpen=true}){Text("Supertonic-Lizenz lesen / akzeptieren")}
+            val details=ExamVoiceCatalog.report();if(details.isNotBlank())Text(details.take(3500),fontSize=12.sp)
+        }},confirmButton={TextButton({examMenu=false}){Text("Schließen")}})
+        if(termsOpen)AlertDialog(onDismissRequest={termsOpen=false},title={Text("Supertonic · OpenRAIL-M-Lizenz")},text={Column(Modifier.heightIn(max=450.dp).verticalScroll(rememberScrollState())){Text("Für Supertonic gelten die beigefügten Nutzungsbeschränkungen, insbesondere Abschnitt 5 und Attachment A. Die anderen Motoren bleiben ohne diese Zustimmung verfügbar.");Text(ExamVoiceCatalog.terms().ifBlank{"Lizenzdatei fehlt."},fontSize=12.sp)}},confirmButton={TextButton({ExamVoiceCatalog.acceptTerms();termsOk=true;termsOpen=false;examMenu=true},enabled=ExamVoiceCatalog.terms().isNotBlank()){Text("Akzeptieren")}},dismissButton={TextButton({termsOpen=false;examMenu=true}){Text("Abbrechen")}})
+        removeVoice?.let{v->AlertDialog(onDismissRequest={removeVoice=null},title={Text("Stimme entfernen?")},text={Text("${v.label} dauerhaft aus der Auswahl entfernen? Gemeinsam genutzte Gewichte bleiben bis zur letzten Stimme erhalten.")},confirmButton={TextButton({removeVoice=null;busy=true;scope.launch{try{val warning=withContext(Dispatchers.IO){ExamVoiceCatalog.remove(v)};examVoices=withContext(Dispatchers.IO){ExamVoiceCatalog.list()};examChoice=ExamVoiceCatalog.saved();status=warning.ifBlank{"Stimme entfernt"}}catch(e:CancellationException){throw e}catch(e:Exception){status="Löschen: ${e.message}"}finally{busy=false;examMenu=true}}}){Text("Entfernen")}},dismissButton={TextButton({removeVoice=null;examMenu=true}){Text("Abbrechen")}})}
     }
     if(canListen)Row(horizontalArrangement=Arrangement.spacedBy(8.dp)){OutlinedButton({repeats=if(repeats>=5)1 else repeats+1},enabled=!busy){Text("$repeats×")};Column(Modifier.width(180.dp)){Text(String.format(java.util.Locale.ROOT,"Tempo %.2f×",speed));Slider(value=speed.toFloat(),onValueChange={speed=(kotlin.math.round(it*20)/20).toDouble()},valueRange=0.5f..2f,steps=29,enabled=!busy)};Button({play(false)},enabled=!busy&&audioReady&&guide.breakLeft==0L){Text(if(writing)"Satz hören" else "Hören")};if(writing)OutlinedButton({play(true)},enabled=!busy&&audioReady&&guide.breakLeft==0L){Text("Alle Sätze")};OutlinedButton({stop()},enabled=busy){Text("Stop")}}
     if(writing)Row(horizontalArrangement=Arrangement.spacedBy(8.dp)){OutlinedButton({stop();step=(step-1).coerceAtLeast(0)},enabled=step>0){Text("← Satz")};OutlinedButton({stop();step=(step+1).coerceAtMost(parts.lastIndex)},enabled=step<parts.lastIndex){Text("Satz →")}}
-    if(canListen&&chosenPack==null&&sessionVoice.isNotBlank())Text("Stimme: ${VoiceRotation.display(sessionVoice)}",color=MaterialTheme.colors.secondary)
+    if(canListen&&chosenExam==null&&sessionVoice.isNotBlank())Text("Stimme: ${VoiceRotation.display(sessionVoice)}",color=MaterialTheme.colors.secondary)
     if(canListen&&!audioReady)Text("Deutsche Windows-Stimme fehlt. Schriftliches Training bleibt verfügbar.")
     Text(status,color=MaterialTheme.colors.secondary)
     OutlinedTextField(typed,{typed=it;if(!phone)Drafts.write(draftKey+"_"+index,it)},label={Text("Eigene Antwort / Notizen")},modifier=Modifier.fillMaxWidth(),minLines=5)

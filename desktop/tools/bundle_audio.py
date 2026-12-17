@@ -152,12 +152,12 @@ POCKET_MODEL_REV = "1e08e6a23401048648a9fdcfde2f89348215c2a7"
 POCKET_TOKEN_REV = "4e1e0a3e611c51c0b4ed8174fc10f32a54644303"
 POCKET_VOICE_REV = "a3055dcb533cf2ec90458008a01e7cef550bae2a"
 POCKET_VOICES = ["juergen", "alba", "anna", "vera", "charles", "paul"]
-def bundle_pocket(root, tmp, crt):
+def bundle_pocket(root, tmp, crt, exam_dest=None, validate=True):
     archive=tmp/POCKET_BINARY
     download(f"https://github.com/kyutai-labs/pocket-tts/releases/download/{POCKET_TAG}/{POCKET_BINARY}",archive,POCKET_SHA)
     unpack=tmp/"pocket-unpack";unpack.mkdir();unzip(archive,unpack)
     exes=list(unpack.rglob("pocket-tts.exe"));require(len(exes)==1,"Pocket executable missing")
-    dest=root/"pocket";shutil.copytree(exes[0].parent,dest)
+    dest=exam_dest or root/"pocket";shutil.copytree(exes[0].parent,dest)
     for dll in crt.glob("*.dll"):shutil.copy2(dll,dest/dll.name)
     base="https://huggingface.co/kyutai/pocket-tts-without-voice-cloning/resolve/"
     download(base+POCKET_MODEL_REV+"/languages/german/model.safetensors",dest/"model.safetensors")
@@ -179,7 +179,7 @@ def bundle_pocket(root, tmp, crt):
     (root/"licenses/Pocket-TTS-ATTRIBUTION.txt").write_text("Pocket TTS by Kyutai (MIT software), German model and pretrained voice embeddings: https://huggingface.co/kyutai/pocket-tts-without-voice-cloning (CC BY 4.0). Voice sources: official German preset juergen; alba: Alba MacKenna CC BY 4.0; anna, vera, charles, paul: VCTK CC BY 4.0. See https://huggingface.co/kyutai/tts-voices and https://github.com/kyutai-labs/pocket-tts. Model weights unmodified, local YAML paths substituted. https://creativecommons.org/licenses/by/4.0/\n",encoding="utf-8")
     download("https://creativecommons.org/licenses/by/4.0/legalcode.txt",root/"licenses/Pocket-CC-BY-4.0.txt")
     env=dict(os.environ,HF_HUB_OFFLINE="1",HF_HOME=str(tmp/"empty-hf"));env.pop("HF_TOKEN",None)
-    for voice in POCKET_VOICES:
+    for voice in POCKET_VOICES if validate else []:
         out=tmp/f"pocket-{voice}.wav"
         run([dest/"pocket-tts.exe","generate","--config",config,"--voice",dest/f"{voice}.safetensors","--text","Guten Tag. Mein Name ist Becker. Beh, Eh, Zeh, Ka, Eh, Err. Null eins sieben sechs, vierundzwanzig, siebenundachtzig.","--output-path",out],cwd=dest,env=env,timeout=240)
         pcm=tmp/f"pocket-{voice}-pcm.wav"
@@ -190,15 +190,132 @@ def bundle_pocket(root, tmp, crt):
         require(max(abs(x) for x in vals)>500 and sum(x*x for x in vals)/len(vals)>1000,"Pocket speech silent: "+voice)
         print("PASS Pocket German voice:",voice,flush=True)
 
+# Windows exam catalog: isolated runtimes and 30 candidates. A broken optional engine does not block the rest.
+SUPER_TAG="v2.0.4"
+SUPER_ARCHIVE="sherpa-onnx-supertonic-3-tts-int8-2026-05-11.tar.bz2"
+SUPER_SHA="82fa96f91c4ef8abaae3a14a3f4153facf88bed821d1f7331cec2700f432c427"
+SCYLLA_REV="0541ca64424cf8e30d6b539d440ef3675a262a28"
+SCYLLA_NAMES="ariadne felix gwen ink kincade max orpheus poppy priya rex scylla stone thistle tuesday".split()
+EXAM_DEMO="Guten Tag. Mein Name ist Becker. Beh, Eh, Zeh, Ka, Eh, Err. Meine Telefonnummer lautet: Null eins sieben sechs, vierundzwanzig, dreihundertfünfzehn, siebenundachtzig."
+
+def portable_python(exam,tmp,crt):
+    py=exam/'py';py.mkdir()
+    archive=tmp/'python-3.12.10-embed-amd64.zip'
+    download('https://www.python.org/ftp/python/3.12.10/python-3.12.10-embed-amd64.zip',archive)
+    unzip(archive,py)
+    for dll in crt.glob('*.dll'):shutil.copy2(dll,py/dll.name)
+    require((py/'python.exe').is_file(), 'Portable Python missing')
+    shutil.copy2(TOOLS/'exam_runner.py',exam/'runner.py')
+    # The private Python distribution has an isolated sys.path; no global installation.
+    return py/'python.exe'
+
+def install_wheels(site,requirements):
+    site.mkdir(parents=True,exist_ok=True)
+    run([sys.executable,'-m','pip','install','--disable-pip-version-check','--no-compile','--only-binary=:all:',
+         '--platform','win_amd64','--python-version','3.12','--implementation','cp','--abi','cp312','--target',site,*requirements],timeout=900)
+
+def bundle_supertonic(exam,tmp,root):
+    import tarfile
+    d=exam/'supertonic';d.mkdir()
+    install_wheels(d/'site',['sherpa-onnx==2.0.4','sherpa-onnx-core==2.0.4','numpy==2.2.6'])
+    archive=tmp/SUPER_ARCHIVE
+    download('https://github.com/k2-fsa/sherpa-onnx/releases/download/tts-models/'+SUPER_ARCHIVE,archive,SUPER_SHA)
+    unpack=tmp/'supertonic-unpack';unpack.mkdir()
+    with tarfile.open(archive,'r:bz2') as z:
+        for member in z.getmembers():
+            require(member.isfile() or member.isdir(),'Unexpected model archive member')
+            require((unpack/member.name).resolve().is_relative_to(unpack.resolve()),'Unsafe model archive')
+        z.extractall(unpack,filter='data')
+    files=list(unpack.rglob('voice.bin'));require(len(files)==1,'Supertonic voice style missing')
+    shutil.copytree(files[0].parent,d/'model')
+    download('https://huggingface.co/Supertone/supertonic-3/resolve/main/LICENSE',root/'licenses'/'Supertonic-OpenRAIL-M.txt')
+    download('https://huggingface.co/Supertone/supertonic-3/resolve/main/README.md',root/'licenses'/'Supertonic-MODEL-CARD.md')
+    download('https://raw.githubusercontent.com/k2-fsa/sherpa-onnx/v2.0.4/LICENSE',root/'licenses'/'Sherpa-ONNX-LICENSE.txt')
+    (root/'licenses'/'Supertonic-DISTRIBUTION.txt').write_text('Supertone Supertonic 3 model, INT8 sherpa-onnx conversion (upstream release). Use and redistribution subject to the included OpenRAIL-M license, especially paragraph 5 and Attachment A. The user must accept these terms before using the model. https://huggingface.co/Supertone/supertonic-3 and https://github.com/k2-fsa/sherpa-onnx\n',encoding='utf-8')
+
+def bundle_scylla(exam,tmp,root,py):
+    d=exam/'scylla';d.mkdir()
+    install_wheels(d/'site',['numpy==2.2.6','ai-edge-litert==2.2.0','huggingface_hub>=0.23,<2'])
+    archive=tmp/'scylla-source.zip';download(f'https://github.com/lowkeytea/scyllasband/archive/{SCYLLA_REV}.zip',archive)
+    src=tmp/'scylla-unpack';src.mkdir();unzip(archive,src)
+    dirs=list(src.glob('*/scyllasband'));require(len(dirs)==1,'Scylla source missing')
+    shutil.copytree(dirs[0],d/'site'/'scyllasband')
+    extract_source_licenses(archive,root/'licenses','ScyllasBand-runtime')
+    download('https://huggingface.co/spybyscript/scyllasband/resolve/v4-20261106-apple/LICENSE',root/'licenses'/'ScyllasBand-MODEL-LICENSE.txt')
+    download('https://huggingface.co/spybyscript/scyllasband/resolve/v4-20261106-apple/README.md',root/'licenses'/'ScyllasBand-MODEL-CARD.md')
+    env=dict(os.environ,HF_HOME=str(tmp/'scylla-download-cache'),HF_HUB_DISABLE_TELEMETRY='1');env.pop('HF_HUB_OFFLINE',None);env.pop('HF_TOKEN',None)
+    run([py,exam/'runner.py','scylla','download'],cwd=d,env=env,timeout=1800)
+    require((d/'models/litert/manifest.json').is_file(),'Scylla model missing')
+    # Remove example scores, not any model component.
+    shutil.rmtree(d/'models/melodies',ignore_errors=True)
+    (root/'licenses'/'ScyllasBand-ATTRIBUTION.txt').write_text('Scylla\'s Band by Spybyscript and lowkeytea; Apache 2.0 runtime and model. Unmodified v4-20261106-apple model bundle; source revision '+SCYLLA_REV+'\nhttps://huggingface.co/spybyscript/scyllasband\nhttps://github.com/lowkeytea/scyllasband\n',encoding='utf-8')
+
+def bundle_exam_catalog(root,tmp,crt):
+    exam=root/'exam';exam.mkdir();report=[];catalog=[]
+    py=None
+    try:py=portable_python(exam,tmp,crt)
+    except Exception as exc:report.append('Portable Python: '+str(exc)[:280]);print('::warning::Portable Python unavailable:',exc)
+    env=dict(os.environ,HF_HUB_OFFLINE='1',HF_HUB_DISABLE_TELEMETRY='1',HF_HOME=str(tmp/'empty-exam-hf'),PYTHONUTF8='1');env.pop('HF_TOKEN',None)
+    textfile=tmp/'exam-demo.txt';textfile.write_text(EXAM_DEMO,encoding='utf-8')
+    groups=[('supertonic',[(str(i),f'Supertonic 3 · Stimme {i+1:02d}') for i in range(10)]),
+            ('scylla',[(v,'Scylla v4 · '+v.capitalize()) for v in SCYLLA_NAMES]),
+            ('pocket',[(v,'Pocket DE · '+v.capitalize()) for v in POCKET_VOICES])]
+    for family,voices in groups:
+        d=exam/family
+        try:
+            if family=='supertonic':
+                require(py is not None,'Portable Python fehlt');bundle_supertonic(exam,tmp,root)
+            elif family=='scylla':
+                require(py is not None,'Portable Python fehlt');bundle_scylla(exam,tmp,root,py)
+            else:
+                bundle_pocket(root,tmp,crt,exam_dest=d,validate=False)
+        except Exception as exc:
+            report.append(f'{family}: 0/{len(voices)} · {str(exc)[:260]}');print(f'::warning::{family} bundle failed: {exc}',flush=True);shutil.rmtree(d,ignore_errors=True);continue
+        demo=d/'demo';demo.mkdir();n=0
+        for speaker,label in voices:
+            raw=tmp/f'{family}-{speaker}-raw.wav';out=demo/f'{speaker}.wav'
+            try:
+                if family=='pocket':args=[d/'pocket-tts.exe','generate','--config',d/'german-local.yaml','--voice',d/f'{speaker}.safetensors','--text',EXAM_DEMO,'--output-path',raw]
+                else:args=[py,exam/'runner.py',family,speaker,textfile,raw]
+                run(args,cwd=d,env=env,timeout=240)
+                run([root/'ffmpeg/ffmpeg.exe','-nostdin','-y','-loglevel','error','-i',raw,'-ac','1','-ar','24000','-c:a','pcm_s16le',out],timeout=90,env=env)
+                with wave.open(str(out),'rb') as w:
+                    require(w.getsampwidth()==2 and w.getnchannels()==1 and 2<w.getnframes()/w.getframerate()<90,'Invalid demo duration / format')
+                    vals=struct.unpack('<'+'h'*w.getnframes(),w.readframes(w.getnframes()));require(max(map(abs,vals))>500 and sum(x*x for x in vals)/len(vals)>1000,'Silent demo')
+                catalog.append('\t'.join([family,speaker,label]));n+=1;print('PASS exam voice:',label,flush=True)
+            except Exception as exc:
+                out.unlink(missing_ok=True);report.append(f'{label}: fehlgeschlagen · {str(exc)[:160]}');print(f'::warning::Exam voice failed {label}: {exc}',flush=True)
+                if family=='pocket':(d/f'{speaker}.safetensors').unlink(missing_ok=True)
+            finally:raw.unlink(missing_ok=True)
+        report.append(f'{family}: {n}/{len(voices)} technisch geprüft');
+        if not n:shutil.rmtree(d,ignore_errors=True)
+    require(len(catalog)>0,'No new exam voice passed; refusing an empty voice catalog')
+    if not any(row.startswith(('supertonic\t','scylla\t')) for row in catalog):
+        require(False,'Neither Supertonic nor Scylla passed; refusing to publish only previously tested Pocket voices')
+    (exam/'catalog.tsv').write_text('\n'.join(catalog)+'\n',encoding='utf-8')
+    (exam/'validation.txt').write_text(f'{len(catalog)}/30 Stimmen · technisch geprüfte Audiodateien, Aussprache nicht garantiert.\n'+'\n'.join(report)+'\n',encoding='utf-8')
+    print((exam/'validation.txt').read_text(encoding='utf-8'),flush=True)
+    summary=os.environ.get("GITHUB_STEP_SUMMARY")
+    if summary:
+        with open(summary,"a",encoding="utf-8") as f:f.write("\n### Windows Prüfungsstimmen\n\n"+(exam/"validation.txt").read_text(encoding="utf-8")+"\n")
+    # Runtime package notices are retained even after deleting the shared model directories.
+    for f in ('supertonic','scylla'):
+        for p in (exam/f/'site').glob('*.dist-info'):
+            for name in ('LICENSE','LICENSE.txt','NOTICE','NOTICE.txt','COPYING'):
+                if (p/name).is_file():shutil.copy2(p/name,root/'licenses'/f'{p.name}-{name}')
+    return len(catalog)
+
 def verify_application(image,tmp):
     marker=b"GESAMTTEXT"
-    hits=False;credential=False
+    hits=False;credential=False;exam_catalog=False;exam_ui=False
     for jar in (image/"app").rglob("*.jar"):
         with zipfile.ZipFile(jar) as z:
             for name in z.namelist():
                 if name.startswith("com/deutschmeister/desktop/JournalPanel") and name.endswith(".class") and marker in z.read(name):hits=True
                 if name=="com/deutschmeister/desktop/GroqCredential.class":credential=True
-    require(hits and credential,"Stale Windows application: full-text journal / encrypted key classes missing")
+                if name=="com/deutschmeister/desktop/ExamVoiceCatalog.class":exam_catalog=True
+                if name.startswith("com/deutschmeister/desktop/TrainingPanel") and name.endswith(".class") and b"Windows offline" in z.read(name):exam_ui=True
+    require(hits and credential and exam_catalog and exam_ui,"Stale Windows application: journal, credential or new exam catalog UI missing")
     test=TOOLS.parent.parent/"tests/WindowsCredentialSmoke.java"
     require(test.is_file(),"Missing DPAPI test")
     java=Path(os.environ["JAVA_HOME"])/"bin/java.exe"
@@ -289,6 +406,7 @@ def main(image):
             shutil.copy2(ffsource/filename, licenses/f"FFmpeg-{filename}")
         verify_application(image,tmp)
         smoke(root,tmp)
+        bundle_exam_catalog(root,tmp,crt)
         manifest={p.relative_to(root).as_posix():digest(p) for p in sorted(root.rglob("*")) if p.is_file()}
         (root/"sha256-manifest.json").write_text(json.dumps(manifest,indent=2),encoding="utf-8")
         if target.exists(): shutil.rmtree(target)
