@@ -9,11 +9,11 @@ internal object VoiceRotation {
     private val prefs=Preferences.userRoot().node("DeutschMeister/Desktop/AudioEngines")
     private var last=""
     private val role=Regex("^(Sprecher(?:in)?\\s*[A-Z0-9]+|Person\\s*[A-Z0-9]+|[AB]|Kunde|Kundin|Mitarbeiter|Mitarbeiterin|Verkäufer|Verkäuferin|Interviewer|Interviewerin|Herr\\s+[\\p{L}-]+|Frau\\s+[\\p{L}-]+):\\s*",RegexOption.IGNORE_CASE)
-    fun saved()=prefs.get("voice_choice",AUTO).let{if(it.contains("de_DE-mls-medium"))AUTO else it}
-    fun save(v:String){prefs.put("voice_choice",v)}
+    fun saved()=prefs.get("voice_choice_v2",AUTO).let{if(it.contains("de_DE-mls-medium"))AUTO else it}
+    fun save(v:String){prefs.put("voice_choice_v2",v)}
     fun display(v:String)=if(v.contains("de_DE-mls-medium"))v+" · Test (nicht automatisch)" else v
     fun options(voices:List<String>)=if(voices.isEmpty())emptyList() else listOf(AUTO)+voices.distinct()
-    private fun pool(voices:List<String>):List<String>{val actual=voices.filter{it.isNotBlank()&&it!=AUTO};return actual.filterNot{it.contains("de_DE-mls-medium")}.ifEmpty{actual}}
+    private fun pool(voices:List<String>):List<String>{val actual=voices.filter{it.isNotBlank()&&it!=AUTO};return actual.filter{it.startsWith("Pocket DE · ")}.ifEmpty{actual.filterNot{it.contains("de_DE-mls-medium")}.ifEmpty{actual}}}
     @Synchronized fun choose(selected:String,voices:List<String>):String{
         if(selected!=AUTO&&selected in voices)return selected
         val p=pool(voices);if(p.isEmpty())return ""

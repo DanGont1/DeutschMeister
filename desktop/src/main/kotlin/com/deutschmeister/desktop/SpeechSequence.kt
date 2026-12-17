@@ -29,7 +29,17 @@ internal object SpeechSequence {
         val wav=Files.createTempFile("dm-phone-part-",".wav")
         try{WindowsSpeech.synthesize(text,voice,wav,speed);val clip=AudioSystem.getAudioInputStream(wav.toFile()).use{raw->val f=raw.format;require(f.sampleRate>0);val target=AudioFormat(f.sampleRate,16,1,true,false);val data=if(f.matches(target))raw.readBytes()else AudioSystem.getAudioInputStream(target,raw).use{it.readBytes()};require(data.size in 2..12_000_000&&data.size%2==0);Clip(f.sampleRate,trim(data,f.sampleRate))};if(letter)synchronized(cache){cache[key]=clip};return clip}finally{Files.deleteIfExists(wav)}
     }
+    internal fun pocketText(rows:Array<Array<String>>):String{
+        val out=StringBuilder();var letters=false
+        for(row in rows.drop(1)){
+            val text=row[0].trim();if(text.isBlank())continue
+            if(row[2]=="true") {if(letters)out.append(", ") else if(out.isNotEmpty())out.append(" ");out.append(VoiceRotation.spelling(text).trimEnd('.'));letters=true}
+            else {if(letters){out.append(".");letters=false};if(out.isNotEmpty())out.append(" ");out.append(VoiceRotation.spoken(text))}
+        }
+        if(letters)out.append(".");return out.toString()
+    }
     fun render(rows:Array<Array<String>>,voice:String,speed:Double,wav:Path,progress:(Int,Int)->Unit){
+        if(voice.startsWith("Pocket DE · ")){progress(1,1);WindowsSpeech.synthesize(pocketText(rows),voice,wav);return}
         require(rows.size>1&&voice.isNotBlank());val actual=if(voice.startsWith("Piper · "))speed else 1.0;val out=ByteArrayOutputStream();var rate=0f;var pendingGap=0
         for(i in 1 until rows.size){if(Thread.currentThread().isInterrupted)throw InterruptedException();val row=rows[i];val text=row[0];val letter=row[2]=="true";progress(i,rows.size-1)
             if(text.isBlank()){pendingGap+=row[1].toInt();continue}

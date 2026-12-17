@@ -105,6 +105,7 @@ internal object WindowsSpeech {
     """.trimIndent()))
     fun voices():List<String> = (NativeAudio.voices()+runCatching{sapiVoices()}.getOrDefault(emptyList())).distinct()
     fun synthesize(text: String, voice: String, wav: Path, speed:Double=1.0) {
+        if(voice.startsWith("Pocket DE · ")){NativeAudio.pocketSynthesize(text,voice,wav);return}
         if(voice.startsWith("Piper · ")){NativeAudio.synthesize(text,voice,wav,speed);return}
         require(voice.isNotBlank()) { "Bitte zuerst eine deutsche Windows-Stimme auswählen." }
         val input = Files.createTempFile("dm-speech-", ".txt")

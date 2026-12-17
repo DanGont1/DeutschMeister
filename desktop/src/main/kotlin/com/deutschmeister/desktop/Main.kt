@@ -180,12 +180,12 @@ private fun chooseArchive():Path? {
                 }
             }
         }
-        Divider();Text("Lernmaterialien und Tagesplan gemeinsam · KI, vollständige Prüfung und Fortschritts-Synchronisation folgen.",color=Color.LightGray,fontSize=12.sp)
+        Divider();Text("Gesamttext-Journal v3 · Groq DPAPI · Pocket DE · lokale Bibliothek",color=Color.LightGray,fontSize=12.sp)
     }
     if(enginesOpen)AlertDialog(onDismissRequest={if(!previewBusy)enginesOpen=false},title={Text("Audio & Stimmen")},text={Column(verticalArrangement=Arrangement.spacedBy(8.dp)){
         Text(if(NativeAudio.ffmpeg()!=null)"FFmpeg integriert · Tonhöhe bleibt beim Tempo erhalten." else "FFmpeg im Paket fehlt. Bitte DeutschMeister aktualisieren. Ohne FFmpeg ist Tempo 1,00× verfügbar.")
         if(NativeAudio.ffmpeg()==null)OutlinedButton({chooseEngineFile("FFmpeg auswählen","ffmpeg.exe")?.let{p->runCatching{NativeAudio.setFfmpeg(p)}.onSuccess{enginesOpen=false;status="FFmpeg ausgewählt."}.onFailure{enginesOpen=false;updateMessage=it.message}}}){Text("ffmpeg.exe auswählen")}
-        Text("Piper: integrierte Offline-Stimmen. Automatik wechselt je Aufgabe; Dialogrollen behalten ihre Stimme.")
+        Text("Pocket DE: neue integrierte Offline-Stimmen. Automatik bevorzugt Pocket; Piper bleibt als Reserve. Dialogrollen behalten ihre Stimme.")
         Choice("Stimme",voiceList,voice,{it},{voice=it;VoiceRotation.save(it)},!previewBusy&&voiceList.isNotEmpty(),Modifier.fillMaxWidth())
         OutlinedButton({previewBusy=true;scope.launch{var wav:Path?=null;try{val chosen=VoiceRotation.choose(voice,voiceList);previewStatus=VoiceRotation.display(chosen);val target=withContext(Dispatchers.IO){Files.createTempFile("dm-voice-test-",".wav")};wav=target;runInterruptible(Dispatchers.IO){WindowsSpeech.synthesize("Guten Tag. Mein Name ist Becker. Ich buchstabiere: Beh, Eh, Zeh, Ka, Eh, Err. Meine Telefonnummer lautet null eins sieben sechs, zweiundvierzig, siebenundachtzig. Ich freue mich auf Ihren Rückruf.",chosen,target)};Playback.play(target,0,null,1.0)}catch(e:CancellationException){throw e}catch(e:Exception){previewStatus="Audio: ${e.message}"}finally{wav?.let{runCatching{Files.deleteIfExists(it)}};previewBusy=false}}},enabled=!previewBusy&&voiceList.isNotEmpty()){Text(if(previewBusy)"Stimme läuft …" else "Stimme testen")};Text(previewStatus)
         OutlinedButton({val model=chooseEngineFile("Deutsches Piper-Modell auswählen","*.onnx");if(model!=null)runCatching{NativeAudio.registerModel(model)}.onSuccess{enginesOpen=false;getVoices()}.onFailure{enginesOpen=false;updateMessage=it.message}}){Text("Eigene Piper-Stimme hinzufügen")}

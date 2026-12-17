@@ -32,8 +32,12 @@ private object JournalFiles {
     val root:Path=Path.of(System.getenv("LOCALAPPDATA")?:System.getProperty("user.home"),"DeutschMeister")
     val store=JournalStore.open(root.resolve("dm_journal_v1.properties"))
     val lex=DesktopLexicon(root.resolve("daily_knowledge_v36.json"))
-    // Session only. Never in Java Preferences, export or logs.
-    var apiKey=""
+    // Encrypted outside Application; never included in exports.
+    var keyError=""
+        private set
+    var apiKey=runCatching{GroqCredential.load(root)}.getOrElse{keyError="Groq-Schlüssel konnte nicht entschlüsselt werden. Bitte erneut eingeben.";""}
+        private set
+    fun saveKey(value:String){GroqCredential.save(root,value);apiKey=value;keyError=""}
     fun choose(save:Boolean,name:String):Path?{val dialog=FileDialog(null as Frame?,if(save)"Private Sicherung speichern" else "Datei auswählen",if(save)FileDialog.SAVE else FileDialog.LOAD);dialog.file=name;dialog.isVisible=true;return dialog.file?.let{Path.of(dialog.directory,it)}.also{dialog.dispose()}}
     fun oldCorpus(archive:Path?):List<String>{if(archive==null||!Files.isRegularFile(archive))return emptyList();return ZipFile(archive.toFile()).use{z->val e=z.getEntry("corpus.json")?:return@use emptyList();require(e.size in 1L..40_000_000L){"Satzarchiv >40 MB: separat prüfen"};val bytes=z.getInputStream(e).use{it.readNBytes(40_000_001)};require(bytes.size<=40_000_000);val rows=JSONObject(bytes.toString(Charsets.UTF_8)).getJSONArray("sentences");List(rows.length()){i->rows.getJSONArray(i).getString(1)}}}
     fun importLex(archive:Path):Int=ZipFile(archive.toFile()).use{z->val e=z.getEntry("lexicon.json")?:error("Keine lexicon.json im Materialbackup. Lexikon separat exportieren.");require(e.size in 1L..30_000_000L);z.getInputStream(e).use{lex.importFrom(it)}}
@@ -42,7 +46,7 @@ private object JournalFiles {
 @Composable internal fun JournalPanel(library:Boolean,tracks:List<Track>,archive:Path?,onBack:()->Unit){
     val scope=rememberCoroutineScope();val store=JournalFiles.store;val lex=JournalFiles.lex
     var date by remember{mutableStateOf(LocalDate.now())};var dateInput by remember{mutableStateOf(date.toString())}
-    var text by remember{mutableStateOf("")};var revision by remember{mutableStateOf(0)};var busy by remember{mutableStateOf(false)};var status by remember{mutableStateOf("Lokal gespeichert · Online nur auf Wunsch")}
+    var text by remember{mutableStateOf("")};var revision by remember{mutableStateOf(0)};var busy by remember{mutableStateOf(false)};var status by remember{mutableStateOf(JournalFiles.keyError.ifBlank{"Lokal gespeichert · Online nur auf Wunsch"})}
     var secret by remember{mutableStateOf(JournalFiles.apiKey)};var keyOpen by remember{mutableStateOf(false)};var action by remember{mutableStateOf("")};var consent by remember{mutableStateOf(false)};var browse by remember{mutableStateOf<List<String>?>(null)};var progress by remember{mutableStateOf("")};var snapshot by remember{mutableStateOf<Map<String,Int>?>(null)}
     fun save(){runCatching{store.text(date,text)}.onFailure{status="Speichern: ${it.message}"}}
     fun day(d:LocalDate){date=d;dateInput=d.toString();text=runCatching{store.text(d)}.getOrElse{status="Lesen: ${it.message}";""};revision++}
@@ -59,7 +63,7 @@ private object JournalFiles {
         }};revision++
     }catch(e:CancellationException){throw e}catch(e:Exception){status="Fehler: ${e.message}";revision++}finally{busy=false}}}
     fun request(which:String){action=which;if(which!="lex"&&JournalFiles.apiKey.isBlank()){secret="";keyOpen=true}else consent=true}
-    Row(horizontalArrangement=Arrangement.spacedBy(8.dp)){OutlinedButton(onBack,enabled=!busy){Text("← Start")};Text(if(library)"Meine Datenbank · Bestand / KI / Backup" else "Mein Lerntagebuch · KI-Sprachtrainer",fontSize=24.sp);OutlinedButton({secret=JournalFiles.apiKey;action="";keyOpen=true},enabled=!busy){Text("Groq-Schlüssel")}}
+    Row(horizontalArrangement=Arrangement.spacedBy(8.dp)){OutlinedButton(onBack,enabled=!busy){Text("← Start")};Text(if(library)"Meine Datenbank · Bestand / KI / Backup" else "Mein Lerntagebuch · KI-Sprachtrainer",fontSize=24.sp);OutlinedButton({secret=JournalFiles.apiKey;action="";keyOpen=true},enabled=!busy){Text(if(JournalFiles.apiKey.isNotBlank())"Groq ✓ gespeichert" else "Groq-Schlüssel")}}
     Text(if(busy)progress else status,color=MaterialTheme.colors.secondary)
     if(library){
         LaunchedEffect(revision,tracks,archive){try{snapshot=withContext(Dispatchers.IO){store.inventory(sources())}}catch(e:CancellationException){throw e}catch(e:Exception){status="Bestand: ${e.message}"}}
@@ -87,14 +91,16 @@ private object JournalFiles {
         Row(horizontalArrangement=Arrangement.spacedBy(8.dp)){OutlinedButton({day(date.minusDays(1))},enabled=!busy){Text("◀")};OutlinedButton({day(LocalDate.now())},enabled=!busy){Text("Heute")};OutlinedButton({day(date.plusDays(1))},enabled=!busy){Text("▶")};OutlinedTextField(dateInput,{dateInput=it},label={Text("Datum (JJJJ-MM-TT)")},enabled=!busy,singleLine=true,modifier=Modifier.width(180.dp));OutlinedButton({runCatching{LocalDate.parse(dateInput)}.onSuccess{day(it)}.onFailure{status="Datum ungültig"}},enabled=!busy){Text("Öffnen")}}
         Text(date.format(DateTimeFormatter.ofPattern("EEEE, dd.MM.yyyy",Locale.GERMANY)),fontSize=20.sp)
         OutlinedTextField(text,{if(it.length<=100000){text=it;save()}},label={Text("Was hast du heute gemacht? Freie Notizen auf Deutsch")},modifier=Modifier.fillMaxWidth(),minLines=6,enabled=!busy)
-        Row(horizontalArrangement=Arrangement.spacedBy(8.dp)){Button({save();status="Tag gespeichert"},enabled=!busy){Text("Speichern")};Button({save();request("check")},enabled=!busy){Text("Text überprüfen · KI")}}
+        Row(horizontalArrangement=Arrangement.spacedBy(8.dp)){Button({save();status="Tag gespeichert"},enabled=!busy){Text("Speichern")};Button({save();request("check")},enabled=!busy){Text("Gesamten Text prüfen · KI")}}
+        Text("GESAMTTEXT · Original, Korrektur und Grammatik",fontSize=16.sp,color=MaterialTheme.colors.primary)
+        Text(if(busy)progress else status,color=MaterialTheme.colors.secondary)
         val versions=remember(date,revision){runCatching{store.fullReviews(date)}.getOrDefault(emptyList())}
         Text("${JournalStore.sentences(text).size} Sätze im Original · ${versions.size} gespeicherte Textprüfungen",fontSize=18.sp)
         versions.firstOrNull()?.let{v->key(date,v.original,revision){
             if(v.original!=text)Text("Gespeicherte frühere Fassung · neue Änderungen noch nicht geprüft",color=MaterialTheme.colors.secondary)
             Text("Originaltext · unverändert",fontSize=19.sp);Text(v.original)
-            Text("Grammatik & Fehleranalyse",fontSize=19.sp);Text(v.explanation)
-            if(v.approved){var typed by remember{mutableStateOf(v.typed)};val n=JournalStore.prefix(v.corrected,typed)
+            Text("Grammatik & Fehleranalyse",fontSize=19.sp);Text(v.explanation);if(!v.approved&&v.corrected.isNotBlank()){Text("KI-Entwurf · noch nicht freigegeben",color=MaterialTheme.colors.secondary);Text(v.corrected)}
+            if(v.approved){Text("✓ Vollständiger Text · doppelt geprüft",color=Color(0xFF76DC93));var typed by remember{mutableStateOf(v.typed)};val n=JournalStore.prefix(v.corrected,typed)
                 Text("Gesamter korrigierter Text · Nachschreiben",fontSize=19.sp)
                 Text(buildAnnotatedString{withStyle(SpanStyle(color=Color(0xFF76DC93))){append(v.corrected.take(n))};if(n<v.corrected.length&&typed.length>n){withStyle(SpanStyle(color=Color(0xFFFF7979))){append(v.corrected[n])};append(v.corrected.drop(n+1))}else append(v.corrected.drop(n))},fontSize=21.sp)
                 OutlinedTextField(typed,{if(it.length<=32000){typed=it;runCatching{store.practiceFull(date,v.original,it)}.onFailure{status=it.message.orEmpty()}}},label={Text("Gesamten Text nachschreiben")},modifier=Modifier.fillMaxWidth(),minLines=6,enabled=!busy)
@@ -106,7 +112,7 @@ private object JournalFiles {
         Button({save();status="Tag und alle Korrekturen lokal gespeichert"},enabled=!busy){Text("Alles speichern · Original + Korrektur + Grammatik")}
 
     }
-    if(keyOpen)AlertDialog(onDismissRequest={keyOpen=false},title={Text("Groq API-Schlüssel")},text={Column{Text("Nur für diese Windows-Sitzung, nicht im Backup. Keine automatische Übertragung.");OutlinedTextField(secret,{secret=it},visualTransformation=PasswordVisualTransformation(),singleLine=true,label={Text("gsk_…")})}},confirmButton={TextButton({JournalFiles.apiKey=secret.trim();keyOpen=false;if(action.isNotEmpty()&&JournalFiles.apiKey.isNotEmpty())consent=true}){Text("Übernehmen")}},dismissButton={TextButton({keyOpen=false;secret=""}){Text("Abbrechen")}})
+    if(keyOpen)AlertDialog(onDismissRequest={keyOpen=false},title={Text("Groq API-Schlüssel")},text={Column{Text("Windows DPAPI · verschlüsselt für dieses Benutzerkonto gespeichert. Bleibt nach Neustart und Update erhalten. Nicht im Backup. Leer speichern zum Entfernen.");OutlinedTextField(secret,{secret=it},visualTransformation=PasswordVisualTransformation(),singleLine=true,label={Text("gsk_…")})}},confirmButton={TextButton({runCatching{JournalFiles.saveKey(secret.trim())}.onSuccess{secret="";keyOpen=false;status=if(JournalFiles.apiKey.isNotEmpty())"Groq-Schlüssel verschlüsselt gespeichert" else "Groq-Schlüssel entfernt";if(action.isNotEmpty()&&JournalFiles.apiKey.isNotEmpty())consent=true}.onFailure{status="Schlüsselspeicher: ${it.message}";keyOpen=false;secret=""}}){Text("Dauerhaft speichern")}},dismissButton={TextButton({keyOpen=false;secret=""}){Text("Abbrechen")}})
     if(consent)AlertDialog(onDismissRequest={consent=false},title={Text("Online-Aktualisierung?")},text={Text(if(action=="lex")"Nur Wörter aus der kuratierten Liste werden bei Wiktionary abgefragt. Keine privaten Notizen." else (when(action){"classify"->"Bis zu 60 Sätze aus der Bibliothek in Paketen zu 12";"material"->"Bis zu 12 unzugeordnete Transkriptausschnitte (kein Audio)";else->"Der gesamte aktuelle Tagesentwurf (max. 8000 Zeichen)"})+" werden an Groq gesendet. Nur Inhalte senden, die du weitergeben darfst. Zwei Modelle prüfen; CEFR ist eine Schätzung. Je nach Tarif können Kosten entstehen.")},confirmButton={TextButton({consent=false;perform(action)}){Text("Jetzt prüfen")}},dismissButton={TextButton({consent=false}){Text("Abbrechen")}})
     browse?.let{rows->AlertDialog(onDismissRequest={browse=null},title={Text("Bibliothek · bis zu 200 Einträge")},text={Column(Modifier.heightIn(max=450.dp).verticalScroll(rememberScrollState())){if(rows.isEmpty())Text("Noch keine Einträge.");rows.forEach{Text(it);Spacer(Modifier.height(10.dp))}}},confirmButton={TextButton({browse=null}){Text("Schließen")}})}
 }

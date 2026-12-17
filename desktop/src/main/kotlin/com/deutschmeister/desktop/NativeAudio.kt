@@ -56,14 +56,29 @@ internal object NativeAudio {
         }finally{runCatching{Files.deleteIfExists(wav)}}
     }
     private fun models():List<Path> {
-        val shipped=listOf("de_DE-thorsten-high.onnx","de_DE-kerstin-low.onnx","de_DE-mls-medium.onnx").mapNotNull{bundled("voices/"+it)}
+        val shipped=listOf("de_DE-thorsten-high.onnx","de_DE-kerstin-low.onnx").mapNotNull{bundled("voices/"+it)}
         val extras=prefs.get("models","").lineSequence().mapNotNull{valid(it)}.toList()
         return (shipped+extras).filter{Files.isRegularFile(Path.of(it.toString()+".json"))}.distinctBy{label(it)}
     }
     private fun label(model:Path)="Piper · "+model.fileName.toString().removeSuffix(".onnx")
     private val mlsSpeakers=listOf(0,25,50,75,100,125)
     private fun labels(model:Path):List<String> = if(model.fileName.toString()=="de_DE-mls-medium.onnx")mlsSpeakers.map{label(model)+" · Sprecher "+it} else listOf(label(model))
-    fun voices():List<String> = if(piper()==null)emptyList() else models().flatMap{labels(it)}
+    private val pocketNames=listOf("juergen","alba","anna","vera","charles","paul")
+    private fun pocketExe()=bundled("pocket/pocket-tts.exe")
+    private fun pocketVoices():List<String>{val exe=pocketExe()?:return emptyList();val dir=exe.parent;return if(!Files.isRegularFile(dir.resolve("german-local.yaml"))||!Files.isRegularFile(dir.resolve("model.safetensors"))||!Files.isRegularFile(dir.resolve("tokenizer.json")))emptyList() else pocketNames.filter{Files.isRegularFile(dir.resolve("$it.safetensors"))}.map{"Pocket DE · $it"}}
+    fun voices():List<String> = pocketVoices()+(if(piper()==null)emptyList() else models().flatMap{labels(it)})
+    fun pocketSynthesize(text:String,voice:String,wav:Path){
+        val exe=pocketExe()?:error("Pocket TTS fehlt im Anwendungspaket")
+        require(voice in pocketVoices()){"Pocket-Stimme fehlt"}
+        val dir=exe.parent;val name=voice.substringAfter("Pocket DE · ")
+        val raw=Files.createTempFile("dm-pocket-raw-",".wav")
+        try{
+            run(listOf(exe.toString(),"generate","--config",dir.resolve("german-local.yaml").toString(),"--voice",dir.resolve("$name.safetensors").toString(),"--text",text,"--output-path",raw.toAbsolutePath().toString()),timeout=240)
+            val ff=ffmpeg()?:error("FFmpeg fehlt")
+            run(listOf(ff.toString(),"-nostdin","-y","-loglevel","error","-i",raw.toString(),"-ac","1","-ar","24000","-c:a","pcm_s16le",wav.toAbsolutePath().toString()),timeout=60)
+            check(Files.size(wav)>44){"Pocket TTS hat keine Audiodaten erzeugt"}
+        }finally{Files.deleteIfExists(raw)}
+    }
     fun registerModel(model:Path){
         val exe=piper()?:error("Piper fehlt im Anwendungspaket.")
         registerPiper(exe,model)

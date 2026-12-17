@@ -10,7 +10,6 @@ PIPER_SHA = "f3c58906402b24f3a96d92145f58acba6d86c9b5db896d207f78dc80811efcea"
 VOICES = [
     ("thorsten", "high", "9df1c43c61149ef9b39e618e2b861fbe41e1fcea9390b2dac62e8761573ea4f1"),
     ("kerstin", "low", "d352a7641892cebf2903859af94e9ba81a141110215fe3943bcda7f7da401b7a"),
-    ("mls", "medium", "69cd1d2aa5a35839a518966fcc4924b5f93e5f8c948ed0752b1a616ad53f65bf"),
 ]
 TOOLS = Path(__file__).resolve().parent
 
@@ -146,6 +145,67 @@ def find_msvc_crt():
     print("Using Microsoft x64 app-local redistributable:", chosen, flush=True)
     return chosen
 
+POCKET_TAG = "v4.0.1"
+POCKET_BINARY = "pocket-tts-3.3.0-x86_64-pc-windows-msvc.zip"
+POCKET_SHA = "98753041f2e65744b989776f87bccb93f1f574a08afe1890c5427ec94cd6309c"
+POCKET_MODEL_REV = "1e08e6a23401048648a9fdcfde2f89348215c2a7"
+POCKET_TOKEN_REV = "4e1e0a3e611c51c0b4ed8174fc10f32a54644303"
+POCKET_VOICE_REV = "a3055dcb533cf2ec90458008a01e7cef550bae2a"
+POCKET_VOICES = ["juergen", "alba", "anna", "vera", "charles", "paul"]
+def bundle_pocket(root, tmp, crt):
+    archive=tmp/POCKET_BINARY
+    download(f"https://github.com/kyutai-labs/pocket-tts/releases/download/{POCKET_TAG}/{POCKET_BINARY}",archive,POCKET_SHA)
+    unpack=tmp/"pocket-unpack";unpack.mkdir();unzip(archive,unpack)
+    exes=list(unpack.rglob("pocket-tts.exe"));require(len(exes)==1,"Pocket executable missing")
+    dest=root/"pocket";shutil.copytree(exes[0].parent,dest)
+    for dll in crt.glob("*.dll"):shutil.copy2(dll,dest/dll.name)
+    base="https://huggingface.co/kyutai/pocket-tts-without-voice-cloning/resolve/"
+    download(base+POCKET_MODEL_REV+"/languages/german/model.safetensors",dest/"model.safetensors")
+    download(base+POCKET_TOKEN_REV+"/languages/german/tokenizer.json",dest/"tokenizer.json")
+    for voice in POCKET_VOICES:download(base+POCKET_VOICE_REV+f"/languages/german/embeddings/{voice}.safetensors",dest/f"{voice}.safetensors")
+    config=dest/"german-local.yaml"
+    download(f"https://raw.githubusercontent.com/kyutai-labs/pocket-tts/{POCKET_TAG}/pocket_tts/config/german.yaml",config)
+    rows=config.read_text(encoding="utf-8").splitlines()
+    replacements={"weights_path:":"model.safetensors","weights_path_without_voice_cloning:":"model.safetensors","tokenizer_path:":"tokenizer.json"}
+    for i,line in enumerate(rows):
+        for key,val in replacements.items():
+            if line.lstrip().startswith(key):rows[i]=line[:len(line)-len(line.lstrip())]+key+" "+val
+    config.write_text("\n".join(rows)+"\n",encoding="utf-8")
+    require("hf://" not in config.read_text(encoding="utf-8"),"Pocket config must use local files only")
+    download(f"https://raw.githubusercontent.com/kyutai-labs/pocket-tts/{POCKET_TAG}/LICENSE",root/"licenses/Pocket-TTS-LICENSE.txt")
+    download(base+POCKET_MODEL_REV+"/README.md",root/"licenses/Pocket-TTS-MODEL-CARD.md")
+    require("license: cc-by-4.0" in (root/"licenses/Pocket-TTS-MODEL-CARD.md").read_text(encoding="utf-8").lower(),"Unexpected Pocket model license")
+    download("https://huggingface.co/kyutai/tts-voices/raw/main/README.md",root/"licenses/Pocket-TTS-VOICES.md")
+    (root/"licenses/Pocket-TTS-ATTRIBUTION.txt").write_text("Pocket TTS by Kyutai (MIT software), German model and pretrained voice embeddings: https://huggingface.co/kyutai/pocket-tts-without-voice-cloning (CC BY 4.0). Voice sources: official German preset juergen; alba: Alba MacKenna CC BY 4.0; anna, vera, charles, paul: VCTK CC BY 4.0. See https://huggingface.co/kyutai/tts-voices and https://github.com/kyutai-labs/pocket-tts. Model weights unmodified, local YAML paths substituted. https://creativecommons.org/licenses/by/4.0/\n",encoding="utf-8")
+    download("https://creativecommons.org/licenses/by/4.0/legalcode.txt",root/"licenses/Pocket-CC-BY-4.0.txt")
+    env=dict(os.environ,HF_HUB_OFFLINE="1",HF_HOME=str(tmp/"empty-hf"));env.pop("HF_TOKEN",None)
+    for voice in POCKET_VOICES:
+        out=tmp/f"pocket-{voice}.wav"
+        run([dest/"pocket-tts.exe","generate","--config",config,"--voice",dest/f"{voice}.safetensors","--text","Guten Tag. Mein Name ist Becker. Beh, Eh, Zeh, Ka, Eh, Err. Null eins sieben sechs, vierundzwanzig, siebenundachtzig.","--output-path",out],cwd=dest,env=env,timeout=240)
+        pcm=tmp/f"pocket-{voice}-pcm.wav"
+        run([root/"ffmpeg/ffmpeg.exe","-nostdin","-y","-loglevel","error","-i",out,"-ac","1","-ar","24000","-c:a","pcm_s16le",pcm],env=env)
+        require(1 < wav_seconds(pcm)<60,"Invalid Pocket speech: "+voice)
+        with wave.open(str(pcm),"rb") as f:
+            vals=struct.unpack("<"+"h"*f.getnframes(),f.readframes(f.getnframes()))
+        require(max(abs(x) for x in vals)>500 and sum(x*x for x in vals)/len(vals)>1000,"Pocket speech silent: "+voice)
+        print("PASS Pocket German voice:",voice,flush=True)
+
+def verify_application(image,tmp):
+    marker=b"GESAMTTEXT"
+    hits=False;credential=False
+    for jar in (image/"app").rglob("*.jar"):
+        with zipfile.ZipFile(jar) as z:
+            for name in z.namelist():
+                if name.startswith("com/deutschmeister/desktop/JournalPanel") and name.endswith(".class") and marker in z.read(name):hits=True
+                if name=="com/deutschmeister/desktop/GroqCredential.class":credential=True
+    require(hits and credential,"Stale Windows application: full-text journal / encrypted key classes missing")
+    test=TOOLS.parent.parent/"tests/WindowsCredentialSmoke.java"
+    require(test.is_file(),"Missing DPAPI test")
+    java=Path(os.environ["JAVA_HOME"])/"bin/java.exe"
+    args=[java,"-cp",str(image/"app"/"*"),test]
+    for mode in ["save","load","remove"]:run(args+[mode,tmp/"dpapi-test"],timeout=60)
+    print("PASS Windows package marker and DPAPI across independent processes",flush=True)
+
 def main(image):
     require(os.name == "nt", "Windows runner required")
     require((image/"DeutschMeister.exe").is_file(), "App image not generated")
@@ -190,7 +250,7 @@ def main(image):
             "ONNX Runtime 1.14.1, MIT: https://github.com/microsoft/onnxruntime/tree/v1.14.1\n"
             "fmt 10.0.0 and spdlog 1.12.0 (MIT), licenses and source included.\n"
             "Microsoft Visual C++ app-local runtime: Microsoft redistributable files from Visual Studio build tools; Microsoft terms apply. https://learn.microsoft.com/cpp/windows/redistributing-visual-cpp-files\n"
-            "Piper voices: MIT repository; Thorsten and Kerstin training datasets CC0; MLS German dataset CC BY 4.0, model cards bundled. MLS: Vineel Pratap et al., Multilingual LibriSpeech, 2020, https://www.openslr.org/94/ ; https://creativecommons.org/licenses/by/4.0/ . Unmodified upstream model. https://huggingface.co/rhasspy/piper-voices\n",
+            "Piper voices: MIT repository; Thorsten and Kerstin training datasets CC0; model cards bundled. Unmodified upstream models. https://huggingface.co/rhasspy/piper-voices\n",
             encoding="utf-8")
         base = f"https://huggingface.co/rhasspy/piper-voices/resolve/{VOICE_REV}/"
         download(base+"README.md", licenses/"piper-voices-README.md")
@@ -224,7 +284,9 @@ def main(image):
         shutil.copy2(TOOLS/"build-ffmpeg.sh", sources/"build-ffmpeg.sh")
         for filename in ["COPYING.LGPLv2.1","COPYING.LGPLv3","LICENSE.md"]:
             shutil.copy2(ffsource/filename, licenses/f"FFmpeg-{filename}")
+        verify_application(image,tmp)
         smoke(root,tmp)
+        bundle_pocket(root,tmp,crt)
         manifest={p.relative_to(root).as_posix():digest(p) for p in sorted(root.rglob("*")) if p.is_file()}
         (root/"sha256-manifest.json").write_text(json.dumps(manifest,indent=2),encoding="utf-8")
         if target.exists(): shutil.rmtree(target)

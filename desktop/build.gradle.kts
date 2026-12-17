@@ -24,6 +24,7 @@ dependencies {
     implementation(compose.material)
     implementation("org.jetbrains.kotlinx:kotlinx-coroutines-swing:1.10.2")
     implementation("org.json:json:20250107")
+    implementation("net.java.dev.jna:jna-platform:5.18.1")
     // JavaFX Media provides MP3 and WAV playback independent of Android.
     val os = System.getProperty("os.name").lowercase()
     val fx = if (os.startsWith("win")) "win" else if (os.startsWith("mac")) {
