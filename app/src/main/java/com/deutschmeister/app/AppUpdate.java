@@ -31,8 +31,8 @@ final class AppUpdate {
         busy=true;if(manual)toast("Suche nach App-Updates …");
         new Thread(()->{try{
             long current=installed();UpdateFeed.Release r=UpdateFeed.latest(repo());
-            a.runOnUiThread(()->{busy=false;if(!alive())return;if(r.code<=current){if(manual)toast("DeutschMeister ist aktuell.");return;}
-                new AlertDialog.Builder(a).setTitle("Neue Version: "+r.version).setMessage("Bibliothek, Lernfortschritt und Einstellungen bleiben erhalten. Jetzt herunterladen und installieren?")
+            a.runOnUiThread(()->{busy=false;if(!alive())return;if(r.code<=current){if(manual)new AlertDialog.Builder(a).setTitle("App-Update").setMessage("Installierte Version: "+current+"\nOnline: "+r.version+" ("+r.code+")\nKein neueres Update gefunden.").setPositiveButton("OK",null).show();return;}
+                new AlertDialog.Builder(a).setTitle("Neue Version: "+r.version).setMessage("Installiert: "+current+"\nOnline: "+r.version+" ("+r.code+")\nBibliothek, Lernfortschritt und Einstellungen bleiben erhalten. Jetzt herunterladen und installieren?")
                     .setPositiveButton("Jetzt aktualisieren",(d,w)->download(r)).setNegativeButton("Später",null).show();});
         }catch(Exception e){a.runOnUiThread(()->{busy=false;if(manual)toast("Update: "+e.getMessage());});}},"dm-update-check").start();
     }

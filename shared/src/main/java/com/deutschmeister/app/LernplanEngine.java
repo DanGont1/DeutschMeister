@@ -46,6 +46,19 @@ final class LernplanEngine {
         ArrayList<Block> out=new ArrayList<>();for(int i=0;i<base.size();i++)out.add(new Block(base.get(i).kind,base.get(i).minutes+5*inc[i]));if(!date.isBefore(LocalDate.of(2026,12,16)))out.add(new Block(Kind.PARAPHRASE,30));if(!date.isBefore(LocalDate.of(2026,12,17)))out.add(new Block(Kind.PROFESSIONAL,30));return out;
     }
     static List<Block> plan(LocalDate date,LocalDate anchor,int hours,com.deutschmeister.core.StudyLevel route){
+        // Legacy hour profiles remain readable. 30..720 denotes an exact total minute budget.
+        if(hours>=30&&hours<=720){
+            List<Block> template=plan(date,anchor,4,route);
+            int budget=hours, count=template.size(), weight=0;
+            for(Block b:template)weight+=b.minutes;
+            int[] minutes=new int[count];double[] remainder=new double[count];int allocated=0;
+            for(int i=0;i<count;i++){
+                double exact=(budget-count)*(double)template.get(i).minutes/weight;
+                minutes[i]=1+(int)Math.floor(exact);remainder[i]=exact-Math.floor(exact);allocated+=minutes[i];
+            }
+            while(allocated<budget){int best=0;for(int i=1;i<count;i++)if(remainder[i]>remainder[best])best=i;minutes[best]++;remainder[best]=-1;allocated++;}
+            ArrayList<Block> result=new ArrayList<>();for(int i=0;i<count;i++)result.add(new Block(template.get(i).kind,minutes[i]));return result;
+        }
         if(route==com.deutschmeister.core.StudyLevel.BERUF)return plan(date,anchor,hours);
         if(hours!=4&&hours!=5&&hours!=6&&hours!=8)hours=4;
         int minutes=hours*60; ArrayList<Block> blocks=new ArrayList<>();

@@ -16,7 +16,10 @@ import kotlin.coroutines.resumeWithException
 
 internal object Playback {
     fun init(){Platform.startup { Platform.setImplicitExit(false) }}
-    suspend fun play(file:Path, start:Int, stop:Int?, speed:Double)=suspendCancellableCoroutine<Unit>{ c ->
+    suspend fun play(file:Path, start:Int, stop:Int?, speed:Double){
+        if(kotlin.math.abs(speed-1.0)<0.0001)playNormal(file,start,stop) else NativeAudio.tempo(file,start,stop,speed){wav->playNormal(wav,0,null)}
+    }
+    private suspend fun playNormal(file:Path, start:Int, stop:Int?)=suspendCancellableCoroutine<Unit>{ c ->
         val ref=AtomicReference<MediaPlayer?>();val done=AtomicBoolean(false)
         fun complete(e:Throwable?=null){if(!done.compareAndSet(false,true))return;ref.getAndSet(null)?.dispose();if(c.isActive){if(e==null)c.resume(Unit)else c.resumeWithException(e)}}
         c.invokeOnCancellation { Platform.runLater { complete() } }
@@ -32,7 +35,7 @@ internal object Playback {
                         val len=media.duration.toMillis();val lo=start.toDouble().coerceIn(0.0,(len-1).coerceAtLeast(0.0));val hi=stop?.toDouble()?.coerceIn(lo+1,len) ?: len
                         if(lo>0)player.startTime=Duration.millis(lo)
                         if(hi.isFinite()&&hi>lo)player.stopTime=Duration.millis(hi)
-                        player.rate=speed;player.play()
+                        player.rate=1.0;player.play()
                     }catch(e:Throwable){complete(e)}
                 }
                 player.setOnEndOfMedia { complete() }
@@ -85,10 +88,12 @@ internal object WindowsSpeech {
           exit 1
       } finally { if (${'$'}null -ne ${'$'}s) { ${'$'}s.Dispose() } }
     """.trimIndent(), env)
-    fun voices(): List<String> = parseVoiceRecords(runSpeech("""
+    private fun sapiVoices(): List<String> = parseVoiceRecords(runSpeech("""
         ${'$'}s.GetInstalledVoices() | Where-Object { ${'$'}_.Enabled -and ${'$'}_.VoiceInfo.Culture.TwoLetterISOLanguageName -eq 'de' } | ForEach-Object { Write-DmRecord 'DM_VOICE:' ${'$'}_.VoiceInfo.Name }
     """.trimIndent()))
+    fun voices():List<String> = (NativeAudio.voices()+runCatching{sapiVoices()}.getOrDefault(emptyList())).distinct()
     fun synthesize(text: String, voice: String, wav: Path) {
+        if(voice.startsWith("Piper · ")){NativeAudio.synthesize(text,voice,wav);return}
         require(voice.isNotBlank()) { "Bitte zuerst eine deutsche Windows-Stimme auswählen." }
         val input = Files.createTempFile("dm-speech-", ".txt")
         try {

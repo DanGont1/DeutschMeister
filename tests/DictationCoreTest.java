@@ -30,6 +30,12 @@ public class DictationCoreTest {
     int[] a=AudioBounds.segment(t,1,3,2000,500);yes(a[0]<500);yes(a[1]>1300);yes(a[0]>=0);yes(a[1]<=2000);
     eq(AudioBounds.segment(t,0,1,2000,500)[0],0);
     eq(AudioBounds.segment(t,3,4,2000,500)[1],2000);
+    for(com.deutschmeister.core.StudyLevel route:com.deutschmeister.core.StudyLevel.categories())for(int budget:new int[]{30,90,240,330,720}){
+      String[][] plan=com.deutschmeister.app.SharedStudy.plan("2026-12-17","2026-12-17",budget,route.name());
+      eq(Arrays.stream(plan).mapToInt(b->Integer.parseInt(b[2])).sum(),budget);
+      yes(Arrays.stream(plan).allMatch(b->Integer.parseInt(b[2])>0));
+      yes(Arrays.stream(plan).anyMatch(b->b[0].equals("DIKTAT")));
+    }
     System.out.println("PASS: "+checks+" checks");
   }
 }

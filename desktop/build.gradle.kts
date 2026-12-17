@@ -43,3 +43,18 @@ compose.desktop {
         }
     }
 }
+
+// The release workflow packages this entire application image. Keep the offline
+// audio engines in the image rather than the Gradle cache or the user's PATH.
+if (System.getProperty("os.name").startsWith("Windows", ignoreCase = true)) {
+    tasks.matching { it.name == "createDistributable" }.configureEach {
+        inputs.files("tools/bundle_audio.py", "tools/build-ffmpeg.sh")
+        outputs.upToDateWhen { false }
+        doLast {
+            project.exec {
+                workingDir(project.projectDir)
+                commandLine("python", "tools/bundle_audio.py", "build/compose/binaries/main/app/DeutschMeister")
+            }
+        }
+    }
+}

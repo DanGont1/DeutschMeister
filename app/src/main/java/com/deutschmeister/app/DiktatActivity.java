@@ -72,7 +72,7 @@ public class DiktatActivity extends Activity {
     private int mode=0, reveal=2, chunkSize=4, repeats=2, pauseMs=5000, betweenMs=2000;
     private float speed=.75f, pitch=1f;
     private boolean auto=true;
-    private static final float[] SPEEDS={.5f,.6f,.75f,.85f,1f,1.15f,1.25f,1.5f};
+    private static final float[] SPEEDS={.5f,.6f,.75f,.85f,1f,1.15f,1.25f,1.5f,1.7f,1.85f,2f};
     private static final int[] SIZES={2,3,4,5,8,0}, PAUSES={3,5,8,10,15,20,30}, BETWEEN={0,1,2,3,5};
     private static final float[] PITCHES={.85f,1f,1.15f};
     private static class Track {
@@ -141,7 +141,7 @@ public class DiktatActivity extends Activity {
         syncBtn=button("↻ Audio synchronisieren (offline)",()->requestSync(false));
         LinearLayout outer=root;LinearLayout settings=new LinearLayout(this);settings.setOrientation(LinearLayout.VERTICAL);settings.setPadding(dp(16),dp(4),dp(16),dp(10));root=settings;
         modePick=spinner("Stimme / Modus",new String[]{"Original · ganzer Track (Wiederholung des gesamten Tracks)","Original · Diktat (Sätze / Fragmente)","Lehrer · deutsche Offline-Stimme"},"mode",1);
-        speedPick=spinner("Geschwindigkeit",new String[]{"0,50×","0,60×","0,75×","0,85×","1,00×","1,15×","1,25×","1,50×"},"speed",2);
+        speedPick=spinner("Geschwindigkeit",new String[]{"0,50×","0,60×","0,75×","0,85×","1,00×","1,15×","1,25×","1,50×","1,70×","1,85×","2,00×"},"speed",2);
         repeatPick=spinner("Anzahl der Redewiederholungen pro Satz / Fragment (im Track-Modus: ganzer Track)",new String[]{"1×","2×","3×","4×","5×"},"repeat",1);
         chunkPick=spinner("Fragmentlänge (Fragment / Lehrer)",new String[]{"2 Wörter","3 Wörter","4 Wörter","5 Wörter","8 Wörter","Ganze Sätze"},"chunk",5);
         betweenPick=spinner("Pause zwischen Wiederholungen",new String[]{"0 s","1 s","2 s","3 s","5 s"},"between",2);
@@ -164,6 +164,7 @@ public class DiktatActivity extends Activity {
         bar=new ProgressBar(this,null,android.R.attr.progressBarStyleHorizontal);root.addView(bar,new LinearLayout.LayoutParams(-1,dp(6)));
         LinearLayout play=row();pauseBtn=compact(play,"Ⅱ Pause",this::pauseOrContinue);diktatStop=compact(play,"■ Stop / Zurück",()->{if(guided!=null&&guided.ownsDiktat()&&running)pauseOrContinue();else exitSessionScreen();});
         LinearLayout tools=row();compact(tools,"↶ Satz",()->jump(-1));compact(tools,"↻ Wiederholen",()->jump(0));compact(tools,"Audio ⋮",this::showTrackMenu);
+        button("Digital schreiben · Mitschrift",this::digitalDictation);
         sessionStatus=label("",13,SUB);sessionStatus.setMaxLines(3);
         guidedTimer=label("",14,GOLD);guidedTimer.setVisibility(View.GONE);
         label("Hörtext",18,GOLD).setTypeface(null,Typeface.BOLD);
@@ -174,6 +175,14 @@ public class DiktatActivity extends Activity {
         guidedNext=button("Fertig – Weiter",()->{if(guided!=null)guided.confirm();});guidedNext.setVisibility(View.GONE);
         guidedBack=button("← Lernplan",()->{if(guided!=null&&guided.ownsDiktat()){if(running&&!paused)togglePause();guided.returnToPlan();}else exitSessionScreen();});guidedBack.setVisibility(View.GONE);
         sessionPanel.setVisibility(View.GONE);root=homeContent;
+    }
+    private void digitalDictation(){
+        if(track==null)return;final String key="draft_"+track.key;SharedPreferences draft=getSharedPreferences("digital_diktat_v1",MODE_PRIVATE);
+        LinearLayout wrap=new LinearLayout(this);wrap.setOrientation(LinearLayout.VERTICAL);wrap.setPadding(dp(16),dp(8),dp(16),dp(8));
+        TextView count=new TextView(this);wrap.addView(count);EditText input=new EditText(this);input.setGravity(android.view.Gravity.TOP);input.setInputType(android.text.InputType.TYPE_CLASS_TEXT|android.text.InputType.TYPE_TEXT_FLAG_MULTI_LINE|android.text.InputType.TYPE_TEXT_FLAG_NO_SUGGESTIONS);input.setHint("Eigene Mitschrift …");input.setMinLines(6);input.setText(draft.getString(key,""));wrap.addView(input,new LinearLayout.LayoutParams(-1,-2));
+        Runnable refresh=()->{String value=input.getText().toString().trim();count.setText((value.isEmpty()?0:value.split("\\s+").length)+" Wörter · lokal gespeichert");};
+        input.addTextChangedListener(new android.text.TextWatcher(){public void beforeTextChanged(CharSequence s,int start,int count,int after){}public void onTextChanged(CharSequence s,int start,int before,int count){draft.edit().putString(key,s.toString()).apply();refresh.run();}public void afterTextChanged(android.text.Editable s){}});
+        refresh.run();AlertDialog a=new AlertDialog.Builder(this).setTitle("Digitale Mitschrift").setView(wrap).setNeutralButton("Pause / Weiter",null).setPositiveButton("Schließen",null).create();a.setOnShowListener(d->a.getButton(AlertDialog.BUTTON_NEUTRAL).setOnClickListener(v->pauseOrContinue()));a.show();
     }
     private void openSessionScreen(){boolean g=guided!=null&&guided.ownsDiktat();guidedTimer.setVisibility(g?View.VISIBLE:View.GONE);guidedBack.setVisibility(g?View.VISIBLE:View.GONE);guidedNext.setVisibility(View.GONE);diktatStop.setText(g?"■ Pause":"■ Stop / Zurück");if(g)guided.attachLabel(guidedTimer);sessionOpen=true;homePanel.setVisibility(View.GONE);sessionPanel.setVisibility(View.VISIBLE);status=sessionStatus;sessionTitle.setText("Track "+(tracks.indexOf(track)+1)+" / "+tracks.size()+" · Diktat");sessionStatus.setText("");if(track.textOnly)sessionTitle.setText("Track "+(tracks.indexOf(track)+1)+" / "+tracks.size()+" · Lehrer-Stimme (TTS)"+(track.textReviewed?"":" · Text ungeprüft"));else if(!track.textReviewed&&track.words.length>0)sessionTitle.setText("Track "+(tracks.indexOf(track)+1)+" / "+tracks.size()+" · Text ungeprüft");pauseBtn.setText("Ⅱ Pause");followText=true;transcript.setTextIsSelectable(false);transcriptScroll.scrollTo(0,0);}
     private void exitSessionScreen(){if(guided!=null&&guided.ownsDiktat()){if(running&&!paused)togglePause();guided.returnToPlan();return;}stop();sessionOpen=false;sessionPanel.setVisibility(View.GONE);homePanel.setVisibility(View.VISIBLE);status=homeStatus;status.setText("Track auswählen oder neu starten.");}

@@ -19,7 +19,7 @@ import java.util.*;
 final class ParaphraseTraining {
     private static final int BG=0xff121923, FG=0xfff0f3f8, GOLD=0xffffc76b, BLUE=0xff263649, RED=0xffff7979, GREEN=0xff69df91;
     private static final String FREE="paraphrase_free_v1";
-    private static final float[] RATES={.65f,.75f,.85f,1f,1.15f,1.3f};
+    private static final float[] RATES={.65f,.75f,.85f,1f,1.15f,1.3f,1.5f,1.7f,2f,.5f};
     private final DiktatActivity host;
     private final GuidedLernplan coordinator;
     private final boolean guided,professional;
@@ -87,7 +87,7 @@ final class ParaphraseTraining {
         ScrollView scroll=new ScrollView(host);scroll.setFillViewport(true);shell.addView(scroll,new LinearLayout.LayoutParams(-1,0,1));LinearLayout body=col();scroll.addView(body);
         title=text(body,"",22,GOLD);
         text(body,"Höre den "+targetLabel()+"-Satz. Schreibe ihn auf Papier. Prüfe deine Schreibweise, überlege die Bedeutung und bewerte dein Verständnis.",15,FG);
-        text(body,"Geschwindigkeit",14,FG);speed=select(body,new String[]{"0,65×","0,75×","0,85×","1,00×","1,15×","1,30×"},speedIndex);
+        text(body,"Geschwindigkeit",14,FG);speed=select(body,new String[]{"0,65×","0,75×","0,85×","1,00×","1,15×","1,30×","1,50×","1,70×","2,00×","0,50×"},speedIndex);
         text(body,"Deutsche Stimme · Stimme auswählen",14,FG);
         voicePick=select(body,new String[]{"Stimmen werden geladen …"},0);
         voicePick.setEnabled(false);

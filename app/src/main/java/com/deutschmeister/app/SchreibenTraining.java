@@ -23,8 +23,8 @@ import java.util.*;
 /** Independent, full-screen paper dictation. The solution stays hidden until completion. */
 final class SchreibenTraining {
     private static final int BG=0xff121923, FG=0xfff0f3f8, SUB=0xffaebdcc, GOLD=0xffffc76b, BLUE=0xff263649, GREEN=0xff69df91;
-    private static final float[] RATES={.60f,.75f,.85f,1f,1.10f,1.25f,1.40f,1.60f,1.80f};
-    private static final String[] RATE_LABELS={"0,60×","0,75×","0,85×","1,00×","1,10×","1,25×","1,40×","1,60×","1,80×"};
+    private static final float[] RATES={.60f,.75f,.85f,1f,1.10f,1.25f,1.40f,1.60f,1.80f,2f,.50f};
+    private static final String[] RATE_LABELS={"0,60×","0,75×","0,85×","1,00×","1,10×","1,25×","1,40×","1,60×","1,80×","2,00×","0,50×"};
     private static final String[] MODES={"Ganzer Text","Ganze Sätze","Bis 5 Wörter","Bis 8 Wörter"};
     private static final int[] WRITING_PAUSES={0,3,5,8,10,15,20,30};
     private static final int[] REPEAT_PAUSES={0,1,2,3,5};
@@ -94,6 +94,7 @@ final class SchreibenTraining {
         select=button(content,"Text auswählen ▾",this::chooseText,false);
         title=label(content,"",19,GOLD);title.setTypeface(null,Typeface.BOLD);
         task=label(content,"",16,FG);
+        button(content,"Digital schreiben · eigene Antwort",this::digitalWrite,false);
         label(content,"Auf Papier schreiben · Mustertext erst am Ende sichtbar",14,SUB);
         modeBtn=button(content,"",()->choose("Diktat-Modus",MODES,modeIndex,i->{modeIndex=i;saveSettings();refreshSetup();}),false);
         speedBtn=button(content,"",()->choose("Geschwindigkeit",RATE_LABELS,rateIndex,i->{rateIndex=i;saveSettings();refreshSetup();}),false);
@@ -132,6 +133,15 @@ final class SchreibenTraining {
     }
     private String voiceLabel(Voice v){return (v.isNetworkConnectionRequired()?"Online":"Offline")+" · "+v.getName();}
     private Voice selectedVoice(){if(!voiceName.isEmpty())for(Voice v:voices)if(v.getName().equals(voiceName))return v;for(Voice v:voices)if(!v.isNetworkConnectionRequired())return v;return null;}
+    private void digitalWrite(){
+        final SchreibenMaterial.Entry e=SchreibenMaterial.DATA[category][selected];final String draftKey="digital_"+host.learningRoute().name()+"_"+key+"_"+selected;
+        LinearLayout wrap=vertical();wrap.setPadding(dp(16),dp(8),dp(16),dp(8));label(wrap,e.task,16,FG);
+        TextView count=label(wrap,"",14,SUB);
+        EditText field=new EditText(host);field.setHint("Eigene Antwort auf Deutsch …");field.setGravity(android.view.Gravity.TOP);field.setInputType(android.text.InputType.TYPE_CLASS_TEXT|android.text.InputType.TYPE_TEXT_FLAG_MULTI_LINE|android.text.InputType.TYPE_TEXT_FLAG_NO_SUGGESTIONS);field.setMinLines(6);field.setText(prefs.getString(draftKey,""));wrap.addView(field,new LinearLayout.LayoutParams(-1,-2));
+        Runnable refresh=()->{String value=field.getText().toString().trim();count.setText((value.isEmpty()?0:value.split("\\s+").length)+" Wörter · automatisch lokal gespeichert");};
+        field.addTextChangedListener(new android.text.TextWatcher(){public void beforeTextChanged(CharSequence s,int start,int count,int after){}public void onTextChanged(CharSequence s,int start,int before,int count){prefs.edit().putString(draftKey,s.toString()).apply();refresh.run();}public void afterTextChanged(android.text.Editable s){}});
+        refresh.run();ScrollView sc=new ScrollView(host);sc.addView(wrap);new AlertDialog.Builder(host).setTitle(e.title).setView(sc).setNegativeButton("Schließen",null).setPositiveButton("Musterlösung vergleichen",(d,w)->new AlertDialog.Builder(host).setTitle("Musterlösung").setMessage(e.text).setPositiveButton("OK",null).show()).show();
+    }
     private void chooseVoice(){if(!ready)return;String[] labels=new String[voices.size()+1];labels[0]="Automatisch · beste Offline-Stimme";int checked=0;for(int i=0;i<voices.size();i++){labels[i+1]=voiceLabel(voices.get(i));if(voices.get(i).getName().equals(voiceName))checked=i+1;}choose("Deutsche Stimme",labels,checked,i->{voiceName=i==0?"":voices.get(i-1).getName();saveSettings();setupStatus.setText(selectedVoice()==null?"Keine Offline-Stimme installiert.":"Stimme ausgewählt.");refreshSetup();});}
     private void start(){if(closed||active||!ready||tts==null)return;Voice chosen=selectedVoice();if(chosen==null)return;if(tts.setVoice(chosen)!=TextToSpeech.SUCCESS){setupStatus.setText("Stimme konnte nicht aktiviert werden.");return;}if(tts.setSpeechRate(RATES[rateIndex])!=TextToSpeech.SUCCESS){setupStatus.setText("Geschwindigkeit nicht unterstützt.");return;}tts.setPitch(1f);entry=SchreibenMaterial.DATA[category][selected];seq=new SchreibenMaterial.Sequence(SchreibenMaterial.split(entry.text,modeIndex),repeatIndex+1);
         active=true;paused=false;pending=false;complete=false;remainingWait=0;pausedTotal=0;startedAt=SystemClock.elapsedRealtime();setup.setVisibility(View.GONE);session.setVisibility(View.VISIBLE);next.setVisibility(View.GONE);sessionTitle.setText(SchreibenMaterial.TITLES[category]+" · "+entry.title);body.setText("✎ Auf Papier schreiben\n\n"+entry.task+"\n\nDer Mustertext erscheint automatisch nach der letzten Schreibpause.");resultScroll.scrollTo(0,0);pause.setEnabled(true);pause.setText("Ⅱ Pause");stop.setText("■ Stop / Zurück");bar.setMax(seq.total());bar.setProgress(0);if(guidedMode()){stop.setText("■ Pause");host.guided().startClock();captureGuided();}speak();}

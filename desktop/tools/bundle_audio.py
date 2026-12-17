@@ -1,0 +1,221 @@
+"""Reproducible, fail-closed Windows app-image assembly. No user-side installation."""
+from pathlib import Path
+import hashlib, json, os, shutil, subprocess, sys, tempfile, time, urllib.request, wave, struct, math, zipfile
+
+PIPER = "2023.11.14-2"
+VOICE_REV = "v1.0.0"
+FFMPEG_SHA = "d1406dea139dba8b99409d78222272fe25fe30cc5dad7e11c70874f45e4ed17f"
+PIPER_SHA = "f3c58906402b24f3a96d92145f58acba6d86c9b5db896d207f78dc80811efcea"
+VOICES = [
+    ("thorsten", "high", "9df1c43c61149ef9b39e618e2b861fbe41e1fcea9390b2dac62e8761573ea4f1"),
+    ("kerstin", "low", "d352a7641892cebf2903859af94e9ba81a141110215fe3943bcda7f7da401b7a"),
+]
+TOOLS = Path(__file__).resolve().parent
+
+def require(cond, msg):
+    if not cond:
+        raise RuntimeError(msg)
+
+def digest(path):
+    with path.open("rb") as f:
+        return hashlib.file_digest(f, "sha256").hexdigest()
+
+def download(url, out, sha=None):
+    out.parent.mkdir(parents=True, exist_ok=True)
+    print("Downloading:", url, flush=True)
+    for attempt in range(3):
+        try:
+            request = urllib.request.Request(url, headers={"User-Agent": "DeutschMeister-build/1"})
+            with urllib.request.urlopen(request, timeout=120) as r, out.open("wb") as w:
+                shutil.copyfileobj(r, w)
+            require(out.stat().st_size > 0, f"Empty download: {url}")
+            if sha:
+                require(digest(out) == sha, f"SHA-256 mismatch: {url}")
+            return
+        except Exception:
+            out.unlink(missing_ok=True)
+            if attempt == 2:
+                raise
+            time.sleep(3 * (attempt + 1))
+
+def run(args, **kw):
+    return subprocess.run([str(x) for x in args], check=True, timeout=kw.pop("timeout", 1200), **kw)
+
+def unzip(path, dest):
+    with zipfile.ZipFile(path) as z:
+        for i in z.infolist():
+            p = dest / i.filename
+            require(p.resolve().is_relative_to(dest.resolve()), "Unsafe zip entry")
+        z.extractall(dest)
+
+def extract_source_licenses(archive, licenses, name):
+    """Recognize canonical top-level license files, including fmt's LICENSE.rst."""
+    allowed = {"LICENSE", "LICENCE", "COPYING", "NOTICE", "COPYRIGHT"}
+    extensions = {"", ".TXT", ".MD", ".RST", ".MARKDOWN"}
+    with zipfile.ZipFile(archive) as z:
+        candidates=[]
+        primary=[]
+        for info in z.infolist():
+            parts=info.filename.split("/")
+            if info.is_dir() or len(parts)!=2:
+                continue
+            filename=parts[-1]
+            stem, ext=os.path.splitext(filename.upper())
+            if stem in allowed and ext in extensions:
+                candidates.append(info)
+                if stem in {"LICENSE", "LICENCE", "COPYING"}:
+                    primary.append(info)
+        require(bool(primary), f"Source license missing for {name}")
+        for info in candidates:
+            data=z.read(info)
+            require(bool(data.strip()), f"Empty license file for {name}: {info.filename}")
+            (licenses/f"{name}-{Path(info.filename).name}").write_bytes(data)
+        print(f"PASS: source notices for {name}: " + ", ".join(Path(i.filename).name for i in candidates), flush=True)
+
+def wav_seconds(path):
+    with wave.open(str(path), "rb") as f:
+        return f.getnframes() / f.getframerate()
+
+def smoke(root, tmp):
+    exe = root / "ffmpeg" / "ffmpeg.exe"
+    piper = root / "piper" / "piper.exe"
+    env = dict(os.environ)
+    env["PATH"] = str(Path(os.environ["SystemRoot"]) / "System32")
+    license_text = run([exe, "-L"], env=env, capture_output=True, text=True).stdout
+    require("Lesser General Public License" in license_text, "FFmpeg must be LGPL")
+    src = tmp / "tone.wav"
+    with wave.open(str(src), "wb") as f:
+        f.setparams((1, 2, 16000, 0, "NONE", "not compressed"))
+        f.writeframes(b"".join(struct.pack("<h", int(12000*math.sin(2*math.pi*440*i/16000))) for i in range(32000)))
+    for speed in [0.5, 0.75, 1.25, 1.7, 2.0]:
+        out = tmp / "tempo.wav"
+        run([exe, "-nostdin", "-y", "-loglevel", "error", "-i", src, "-af", f"atempo={speed}", "-c:a", "pcm_s16le", out], env=env)
+        require(abs(wav_seconds(out) - 2/speed) < .20, f"Bad duration at {speed}")
+        with wave.open(str(out), "rb") as f:
+            sr=f.getframerate(); vals=struct.unpack("<"+"h"*f.getnframes(), f.readframes(f.getnframes()))
+        crossings=sum(a<=0<b for a,b in zip(vals, vals[1:]))
+        require(abs(crossings/(len(vals)/sr)-440)<20, f"Pitch changed at {speed}")
+    for name, quality, _ in VOICES:
+        model = root / "voices" / f"de_DE-{name}-{quality}.onnx"
+        out = tmp / f"{name}.wav"
+        run([piper, "--model", model, "--output_file", out], cwd=piper.parent, env=env,
+            input="Guten Morgen. Ich möchte Deutsch lernen.\n".encode("utf-8"))
+        require(wav_seconds(out) > .5, f"No speech from {name}")
+        print(f"PASS: {name} offline speech")
+    print("PASS: FFmpeg tempo/duration/pitch")
+
+def find_msvc_crt():
+    # Hosted runner images change Visual Studio versions. Discover installations
+    # rather than assuming either a year-based path or a specific VC toolset.
+    roots = [Path(os.environ[k]) for k in ("ProgramFiles", "ProgramFiles(x86)", "ProgramW6432") if os.environ.get(k)]
+    installations = set()
+    vswhere = next((p/"Microsoft Visual Studio"/"Installer"/"vswhere.exe" for p in roots
+                    if (p/"Microsoft Visual Studio"/"Installer"/"vswhere.exe").is_file()), None)
+    if vswhere is None and shutil.which("vswhere.exe"):
+        vswhere = Path(shutil.which("vswhere.exe"))
+    if vswhere:
+        try:
+            result = run([vswhere, "-all", "-prerelease", "-products", "*", "-format", "json", "-utf8"],
+                         capture_output=True, encoding="utf-8-sig", timeout=30)
+            installations.update(Path(i["installationPath"]) for i in json.loads(result.stdout)
+                                 if i.get("installationPath"))
+        except (OSError, ValueError, subprocess.SubprocessError) as exc:
+            print("vswhere discovery failed, checking standard directories:", exc)
+    for base in set(roots):
+        vs = base/"Microsoft Visual Studio"
+        for pattern in ("*/VC/Redist/MSVC", "*/*/VC/Redist/MSVC"):
+            installations.update(p.parents[2] for p in vs.glob(pattern))
+    candidates = set()
+    for installation in installations:
+        candidates.update((installation/"VC"/"Redist"/"MSVC").glob("*/x64/Microsoft.VC*.CRT"))
+    required = ("msvcp140.dll", "vcruntime140.dll", "vcruntime140_1.dll")
+    candidates = [p for p in candidates if all((p/dll).is_file() for dll in required)]
+    require(bool(candidates), "MSVC x64 redistributable CRT not found in discovered Visual Studio installations: "
+            + ", ".join(sorted(str(x) for x in installations)))
+    def version(p):
+        return tuple(int(c) if c.isdigit() else 0 for c in p.parents[1].name.split("."))
+    chosen = max(candidates, key=lambda p: (version(p), str(p)))
+    print("Using Microsoft x64 app-local redistributable:", chosen, flush=True)
+    return chosen
+
+def main(image):
+    require(os.name == "nt", "Windows runner required")
+    require((image/"DeutschMeister.exe").is_file(), "App image not generated")
+    crt = find_msvc_crt()
+    target = image / "audio-tools"
+    with tempfile.TemporaryDirectory(prefix="dm-audio-") as directory:
+        tmp = Path(directory)
+        root = tmp / "audio-tools"; root.mkdir()
+        sources = root / "sources"; sources.mkdir()
+        licenses = root / "licenses"; licenses.mkdir()
+        ffdir = root / "ffmpeg"; ffdir.mkdir()
+        archive = tmp/"piper.zip"
+        download(f"https://github.com/rhasspy/piper/releases/download/{PIPER}/piper_windows_amd64.zip", archive, PIPER_SHA)
+        unpack = tmp/"piper-unpack"; unpack.mkdir(); unzip(archive, unpack)
+        exes = list(unpack.rglob("piper.exe")); require(len(exes)==1, "Invalid Piper package")
+        shutil.copytree(exes[0].parent, root/"piper")
+        require((root/"piper"/"espeak-ng-data").is_dir(),"Piper phoneme data missing")
+        # Include the MSVC app-local redistributable files from the licensed build tools.
+        for dll in crt.glob("*.dll"):
+            shutil.copy2(dll, root/"piper"/dll.name)
+        # Some native builds use the OpenMP redistributable from the same toolset.
+        for omp in crt.parent.glob("Microsoft.VC*.OpenMP"):
+            for dll in omp.glob("*.dll"):
+                shutil.copy2(dll, root/"piper"/dll.name)
+        # Corresponding source archives and upstream notices. The GPL component is
+        # eSpeak NG; its exact fork revision is the one used for this Piper release.
+        source_urls = {
+          "piper": f"https://github.com/rhasspy/piper/archive/refs/tags/{PIPER}.zip",
+          "piper-phonemize": f"https://github.com/rhasspy/piper-phonemize/archive/refs/tags/{PIPER}.zip",
+          "espeak-ng": "https://github.com/rhasspy/espeak-ng/archive/0f65aa301e0d6bae5e172cc74197d32a6182200f.zip",
+          "fmt": "https://github.com/fmtlib/fmt/archive/refs/tags/10.0.0.zip",
+          "spdlog": "https://github.com/gabime/spdlog/archive/refs/tags/v1.12.0.zip",
+        }
+        for name,url in source_urls.items():
+            dest=sources/f"{name}.zip"; download(url,dest)
+            extract_source_licenses(dest, licenses, name)
+        for filename in ["LICENSE","ThirdPartyNotices.txt"]:
+            download(f"https://raw.githubusercontent.com/microsoft/onnxruntime/v1.14.1/{filename}", licenses/f"ONNXRuntime-{filename}")
+        (licenses/"THIRD-PARTY-NOTICES.txt").write_text(
+            "FFmpeg 7.1.6, LGPL-2.1-or-later; source and exact build script in sources/. https://ffmpeg.org/\n"
+            "Piper 2023.11.14-2, MIT; includes eSpeak NG, GPL-3.0-or-later, and piper-phonemize. Source and licenses included.\n"
+            "ONNX Runtime 1.14.1, MIT: https://github.com/microsoft/onnxruntime/tree/v1.14.1\n"
+            "fmt 10.0.0 and spdlog 1.12.0 (MIT), licenses and source included.\n"
+            "Microsoft Visual C++ app-local runtime: Microsoft redistributable files from Visual Studio build tools; Microsoft terms apply. https://learn.microsoft.com/cpp/windows/redistributing-visual-cpp-files\n"
+            "Piper voices: MIT repository; Thorsten and Kerstin training datasets CC0; model cards bundled. https://huggingface.co/rhasspy/piper-voices\n",
+            encoding="utf-8")
+        base = f"https://huggingface.co/rhasspy/piper-voices/resolve/{VOICE_REV}/"
+        download(base+"README.md", licenses/"piper-voices-README.md")
+        require("license: mit" in (licenses/"piper-voices-README.md").read_text(encoding="utf-8"), "Unexpected voice repository license")
+        for name, quality, sha in VOICES:
+            key=f"de_DE-{name}-{quality}"; prefix=f"de/de_DE/{name}/{quality}/"
+            download(base+prefix+key+".onnx", root/"voices"/(key+".onnx"), sha)
+            config=root/"voices"/(key+".onnx.json")
+            download(base+prefix+key+".onnx.json", config)
+            json.loads(config.read_text(encoding="utf-8"))
+            card=licenses/f"{key}-MODEL_CARD.txt"
+            download(base+prefix+"MODEL_CARD",card)
+            require("CC0" in card.read_text(encoding="utf-8"), f"Unexpected model license: {key}")
+        # Validate all download URLs and notices before spending time building FFmpeg.
+        src = tmp / "ffmpeg-7.1.6.tar.xz"
+        download("https://ffmpeg.org/releases/ffmpeg-7.1.6.tar.xz", src, FFMPEG_SHA)
+        msys = Path(os.environ.get("DM_MSYS2_ROOT", r"C:\msys64")) / "usr/bin/bash.exe"
+        require(msys.is_file(), "MSYS2 missing on build runner")
+        env = dict(os.environ, MSYSTEM="UCRT64", CHERE_INVOKING="1")
+        # bash receives native Windows paths as positional parameters.
+        run([msys,"-lc",'bash "$(cygpath -u "$1")" "$2"',"dm",TOOLS/"build-ffmpeg.sh",tmp], env=env, timeout=1800)
+        ffsource = tmp / "ffmpeg-7.1.6"
+        shutil.copy2(ffsource/"ffmpeg.exe", ffdir/"ffmpeg.exe")
+        shutil.copy2(src, sources/src.name)
+        shutil.copy2(TOOLS/"build-ffmpeg.sh", sources/"build-ffmpeg.sh")
+        for filename in ["COPYING.LGPLv2.1","COPYING.LGPLv3","LICENSE.md"]:
+            shutil.copy2(ffsource/filename, licenses/f"FFmpeg-{filename}")
+        smoke(root,tmp)
+        manifest={p.relative_to(root).as_posix():digest(p) for p in sorted(root.rglob("*")) if p.is_file()}
+        (root/"sha256-manifest.json").write_text(json.dumps(manifest,indent=2),encoding="utf-8")
+        if target.exists(): shutil.rmtree(target)
+        shutil.copytree(root,target)
+    print("Windows audio tools, voices, notices and sources packaged:", target)
+
+if __name__ == "__main__":
+    main(Path(sys.argv[1]).resolve())

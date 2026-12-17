@@ -21,39 +21,30 @@ import java.util.prefs.Preferences
 private val studyPrefs=Preferences.userRoot().node("DeutschMeister/Desktop/Study")
 private data class Lesson(val id:String,val title:String)
 private val lessons=listOf(Lesson("PARAPHRASE","B1–B2 · Umformulierungen"),Lesson("PROFESSIONAL","B2 Beruf · Synonyme"),Lesson("WORDS","Wortschatz"),Lesson("GRAMMAR","Grammatik"),Lesson("SENTENCE","Satzbau"),Lesson("FORUM","Forumsbeitrag"),Lesson("COMPLAINT","Beschwerde"),Lesson("PRESENT","Präsentation"),Lesson("NOTES","Telefonnotizen"),Lesson("NAME","Namen buchstabieren"),Lesson("PHONE","Telefonnummern"))
-@Composable internal fun TrainingPanel(voices:List<String>,voice:String,setVoice:(String)->Unit,category:StudyLevel?,setCategory:(StudyLevel?)->Unit,openAudio:(StudyLevel,Boolean)->Unit){
+@Composable internal fun TrainingPanel(voices:List<String>,voice:String,setVoice:(String)->Unit,category:StudyLevel?,setCategory:(StudyLevel?)->Unit,guide:DesktopGuide,openAudio:(StudyLevel,Boolean)->Unit){
     var module by remember(category){mutableStateOf("")}
-    var hours by remember(category){mutableStateOf(studyPrefs.getInt(if(category==StudyLevel.BERUF)"hours" else "hours_${category?.name}",4).let{if(it in listOf(4,5,6,8))it else 4})}
     var voiceMenu by remember{mutableStateOf(false)}
-    val date=LocalDate.now().toString();val anchor=remember(category){val k=if(category==StudyLevel.BERUF)"anchor" else "anchor_${category?.name}";studyPrefs.get(k,date).also{studyPrefs.put(k,it)}}
     val route=category?:StudyLevel.BERUF
-    val plan=remember(date,anchor,hours,route){SharedStudy.plan(date,anchor,hours,route.name)}
-    var doneRevision by remember{mutableStateOf(0)}
     val accent=androidx.compose.ui.graphics.Color(route.accent())
     fun open(id:String){if(id=="DIKTAT"||id=="DTB"||id=="HOEREN")openAudio(route,id!="DIKTAT")else module=id}
-    fun doneKey(id:String)=if(route==StudyLevel.BERUF)"done_${date}_$id" else "done_${route.name}_${date}_$id"
+    LaunchedEffect(guide.request,category){val id=guide.request;if(id!=null&&category==guide.route){guide.consume();open(id)}}
     Column(Modifier.fillMaxSize().padding(8.dp).verticalScroll(rememberScrollState()),verticalArrangement=Arrangement.spacedBy(10.dp)){
         if(category==null){
             Text("Willkommen! Wähle deinen Lernbereich.",fontSize=24.sp)
             StudyLevel.categories().forEach{l->Button({setCategory(l)},colors=ButtonDefaults.buttonColors(backgroundColor=androidx.compose.ui.graphics.Color(l.accent()),contentColor=androidx.compose.ui.graphics.Color.White),modifier=Modifier.fillMaxWidth().height(78.dp)){Text(l.title,fontSize=21.sp)}}
         }else{
             Row(horizontalArrangement=Arrangement.spacedBy(8.dp)){
-                OutlinedButton({if(module.isNotEmpty())module="" else setCategory(null)}){Text(if(module.isNotEmpty())"← Lernbereich" else "← Start")}
+                OutlinedButton({guide.leave();if(module.isNotEmpty())module="" else setCategory(null)}){Text(if(module.isNotEmpty())"← Lernbereich" else "← Start")}
                 Text(category.title,fontSize=24.sp,modifier=Modifier.weight(1f))
                 Box{OutlinedButton({voiceMenu=true},enabled=voices.isNotEmpty()){Text(voice.ifBlank{"Keine deutsche Stimme"})};DropdownMenu(voiceMenu,{voiceMenu=false}){voices.forEach{v->DropdownMenuItem({setVoice(v);voiceMenu=false}){Text(v)}}}}
             }
             if(module.isNotEmpty()){
                 key(category,module){if(module=="PLAN"){
-                    Text("Tagesplan · ${route.title}",fontSize=22.sp)
-                    Text("Eigener Lernplan und Fortschritt für diesen Lernbereich. Zeiten sind Lernziele; erledigte Blöcke werden manuell markiert.")
-                    if(route==StudyLevel.A1_A2)Text("Vorläufiges Programm · 90 Minuten, bis weitere geprüfte Anfängerübungen verfügbar sind.")
-                    else Row(horizontalArrangement=Arrangement.spacedBy(6.dp)){listOf(4,5,6,8).forEach{h->OutlinedButton({hours=h;studyPrefs.putInt(if(route==StudyLevel.BERUF)"hours" else "hours_${route.name}",h)}){Text(if(h==hours)"✓ $h h Basis" else "$h h Basis")}}}
-                    Text("Gesamt: ${plan.sumOf{it[2].toInt()}} Minuten")
-                    plan.forEach{b->val completed=remember(date,b[0],doneRevision,route){studyPrefs.getBoolean(doneKey(b[0]),false)};Row(Modifier.fillMaxWidth(),horizontalArrangement=Arrangement.spacedBy(8.dp)){Checkbox(completed,{studyPrefs.putBoolean(doneKey(b[0]),it);doneRevision++});Text("${b[1]} · ${b[2]} min",modifier=Modifier.weight(1f));OutlinedButton({open(b[0])}){Text("Öffnen")}}}
+                    DesktopPlanPanel(route,guide)
                 }else if(!route.supports(module))Text("Für diesen Lernbereich sind noch keine geprüften Materialien vorhanden. Andere Niveaus werden nicht beigemischt.")
-                else LessonPanel(module,voice,route)}
+                else LessonPanel(module,voice,route,guide)}
             }else{
-                val hasProgress=plan.any{studyPrefs.getBoolean(doneKey(it[0]),false)}
+                val hasProgress=guide.hasProgress(route)
                 Button({module="PLAN"},colors=ButtonDefaults.buttonColors(backgroundColor=accent,contentColor=androidx.compose.ui.graphics.Color.White),modifier=Modifier.fillMaxWidth()){Text(if(hasProgress)"▶ Lernplan fortsetzen" else "▶ Lernplan starten")}
                 Text("Hören & Sprechen",fontSize=20.sp)
                 Row(Modifier.fillMaxWidth(),horizontalArrangement=Arrangement.spacedBy(8.dp)){
@@ -69,28 +60,30 @@ private val lessons=listOf(Lesson("PARAPHRASE","B1–B2 · Umformulierungen"),Le
         }
     }
 }
-@Composable private fun LessonPanel(module:String,voice:String,route:StudyLevel){
+@Composable private fun LessonPanel(module:String,voice:String,route:StudyLevel,guide:DesktopGuide){
     val scope=rememberCoroutineScope();val writing=module in listOf("FORUM","COMPLAINT","PRESENT");val para=module in listOf("PARAPHRASE","PROFESSIONAL");val phone=module in listOf("NOTES","NAME","PHONE")
     val rows:Array<Array<String>> = remember(module,route){when{writing->SharedStudy.writing(listOf("FORUM","COMPLAINT","PRESENT").indexOf(module));para->SharedStudy.paraphrases(module=="PROFESSIONAL");phone->emptyArray();else->SharedStudy.cards(listOf("WORDS","GRAMMAR","SENTENCE").indexOf(module),route.name)}}
     val indexKey=if(route==StudyLevel.BERUF)"index_$module" else "index_${route.name}_$module"
     var index by remember{mutableStateOf(studyPrefs.getInt(indexKey,0).coerceIn(0,(rows.size-1).coerceAtLeast(0)))}
     var phoneRows by remember{mutableStateOf(if(phone)SharedStudy.phone(if(module=="NAME")1 else if(module=="PHONE")2 else 0,ThreadLocalRandom.current().nextLong(),0) else emptyArray())}
-    var reveal by remember{mutableStateOf(false)};var translation by remember{mutableStateOf(false)};var typed by remember{mutableStateOf("")};var job by remember{mutableStateOf<Job?>(null)};var busy by remember{mutableStateOf(false)};var generation by remember{mutableStateOf(0)};var status by remember{mutableStateOf("")};var repeats by remember{mutableStateOf(2)};var speed by remember{mutableStateOf(0.85)};var step by remember{mutableStateOf(0)}
+    var reveal by remember{mutableStateOf(false)};var translation by remember{mutableStateOf(false)};val draftKey="draft_"+route.name+"_"+module;var typed by remember{mutableStateOf(if(phone)"" else Drafts.read(draftKey+"_"+index))};var job by remember{mutableStateOf<Job?>(null)};var busy by remember{mutableStateOf(false)};var generation by remember{mutableStateOf(0)};var status by remember{mutableStateOf("")};var repeats by remember{mutableStateOf(2)};var speed by remember{mutableStateOf(1.0)};var step by remember{mutableStateOf(0)}
     val row=if(phone)phoneRows[0] else rows[index]
     val canListen=writing||para||phone
     val spoken=when{phone->phoneRows.drop(1).map{it[0]};writing->listOf(row[2]);para->listOf(row[1]);else->listOf(row[1])}
-    fun stop(){generation++;job?.cancel();job=null;busy=false}
-    fun next(delta:Int){stop();if(phone){phoneRows=SharedStudy.phone(if(module=="NAME")1 else if(module=="PHONE")2 else 0,ThreadLocalRandom.current().nextLong(),ThreadLocalRandom.current().nextInt(30))}else{index=(index+delta).coerceIn(0,rows.lastIndex);studyPrefs.putInt(indexKey,index)};reveal=false;translation=false;typed="";step=0;status=""}
+    fun stop(){generation++;job?.cancel();job=null;busy=false;if(guide.kind==module)guide.pause()}
+    LaunchedEffect(guide.breakLeft>0){if(guide.breakLeft>0)stop()}
+    fun next(delta:Int){stop();if(phone){phoneRows=SharedStudy.phone(if(module=="NAME")1 else if(module=="PHONE")2 else 0,ThreadLocalRandom.current().nextLong(),ThreadLocalRandom.current().nextInt(30))}else{index=(index+delta).coerceIn(0,rows.lastIndex);studyPrefs.putInt(indexKey,index)};reveal=false;translation=false;typed=if(phone)"" else Drafts.read(draftKey+"_"+index);step=0;status=""}
     val parts=remember(row,phoneRows){if(writing){val words=row[2].trim().split(Regex("\\s+")).toTypedArray();DictationText.chunks(words,0,900).map{words.copyOfRange(it[0],it[1]).joinToString(" ")}}else spoken}
-    fun play(all:Boolean){if(!canListen||busy||voice.isBlank())return;busy=true;val token=++generation;job=scope.launch{try{val chosen=if(all||phone)parts else listOf(parts[step.coerceIn(0,parts.lastIndex)]);for((i,text) in chosen.withIndex()){if(text.isNotBlank()){val wav=withContext(Dispatchers.IO){Files.createTempFile("dm-training-",".wav")};try{runInterruptible(Dispatchers.IO){WindowsSpeech.synthesize(text,voice,wav)};repeat(if(phone)1 else repeats){r->status="Wiedergabe ${i+1}/${chosen.size} · ${r+1}";withTimeout(120000){Playback.play(wav,0,null,speed)};if(r+1<repeats&&!phone)delay(1500)}}finally{runCatching{Files.deleteIfExists(wav)}}};if(phone)delay(phoneRows[i+1][1].toLong())else if(all)delay(3000)};status="Fertig · Lösung anzeigen, wenn du bereit bist."}catch(e:CancellationException){throw e}catch(e:Exception){status="Audio: ${e.message}"}finally{if(generation==token)busy=false}}}
+    fun play(all:Boolean){if(!canListen||busy||voice.isBlank()||guide.breakLeft>0)return;if(guide.kind==module)guide.resume();busy=true;val token=++generation;job=scope.launch{try{val chosen=if(all||phone)parts else listOf(parts[step.coerceIn(0,parts.lastIndex)]);for((i,text) in chosen.withIndex()){if(text.isNotBlank()){val wav=withContext(Dispatchers.IO){Files.createTempFile("dm-training-",".wav")};try{runInterruptible(Dispatchers.IO){WindowsSpeech.synthesize(text,voice,wav)};repeat(if(phone)1 else repeats){r->status="Wiedergabe ${i+1}/${chosen.size} · ${r+1}";withTimeout(120000){Playback.play(wav,0,null,speed)};if(r+1<repeats&&!phone)delay(1500)}}finally{runCatching{Files.deleteIfExists(wav)}}};if(phone)delay(phoneRows[i+1][1].toLong())else if(all)delay(3000)};status="Fertig · Lösung anzeigen, wenn du bereit bist."}catch(e:CancellationException){throw e}catch(e:Exception){status="Audio: ${e.message}"}finally{if(generation==token)busy=false}}}
     Text(lessons.first{it.id==module}.title,fontSize=23.sp)
     Text(if(phone)"Hören und auf Papier notieren." else "${index+1} / ${rows.size}",color=MaterialTheme.colors.secondary)
     when{writing->{Text(row[0],fontSize=20.sp);Text(row[1]);Text("Satz ${step+1} / ${parts.size}")};para->Text("Höre den B2-Satz, schreibe ihn und formuliere ihn um.");phone->Text("Notiere Name, Nummer bzw. Gesprächsinformationen.");else->Text(row[0],fontSize=20.sp)}
-    if(canListen)Row(horizontalArrangement=Arrangement.spacedBy(8.dp)){OutlinedButton({repeats=if(repeats>=5)1 else repeats+1},enabled=!busy){Text("$repeats×")};OutlinedButton({speed=if(speed>=1.15)0.75 else speed+0.1},enabled=!busy){Text(String.format(java.util.Locale.ROOT,"%.2f×",speed))};Button({play(false)},enabled=!busy&&voice.isNotBlank()){Text(if(writing)"Satz hören" else "Hören")};if(writing)OutlinedButton({play(true)},enabled=!busy&&voice.isNotBlank()){Text("Alle Sätze")};OutlinedButton({stop()},enabled=busy){Text("Stop")}}
+    if(canListen)Row(horizontalArrangement=Arrangement.spacedBy(8.dp)){OutlinedButton({repeats=if(repeats>=5)1 else repeats+1},enabled=!busy){Text("$repeats×")};Column(Modifier.width(180.dp)){Text(String.format(java.util.Locale.ROOT,"Tempo %.2f×",speed));Slider(value=speed.toFloat(),onValueChange={speed=(kotlin.math.round(it*20)/20).toDouble()},valueRange=0.5f..2f,steps=29,enabled=!busy)};Button({play(false)},enabled=!busy&&voice.isNotBlank()&&guide.breakLeft==0L){Text(if(writing)"Satz hören" else "Hören")};if(writing)OutlinedButton({play(true)},enabled=!busy&&voice.isNotBlank()&&guide.breakLeft==0L){Text("Alle Sätze")};OutlinedButton({stop()},enabled=busy){Text("Stop")}}
     if(writing)Row(horizontalArrangement=Arrangement.spacedBy(8.dp)){OutlinedButton({stop();step=(step-1).coerceAtLeast(0)},enabled=step>0){Text("← Satz")};OutlinedButton({stop();step=(step+1).coerceAtMost(parts.lastIndex)},enabled=step<parts.lastIndex){Text("Satz →")}}
     if(canListen&&voice.isBlank())Text("Deutsche Windows-Stimme fehlt. Schriftliches Training bleibt verfügbar.")
     Text(status,color=MaterialTheme.colors.secondary)
-    OutlinedTextField(typed,{typed=it},label={Text("Eigene Notizen / Antwort (freiwillig)")},modifier=Modifier.fillMaxWidth(),minLines=3)
+    OutlinedTextField(typed,{typed=it;if(!phone)Drafts.write(draftKey+"_"+index,it)},label={Text("Eigene Antwort / Notizen")},modifier=Modifier.fillMaxWidth(),minLines=5)
+    Text("${typed.trim().split(Regex("\\s+")).count{it.isNotBlank()}} Wörter"+if(phone)"" else " · Entwurf lokal gespeichert")
     OutlinedButton({reveal=!reveal}){Text(if(reveal)"Lösung verbergen" else "Lösung anzeigen")}
     if(reveal)SelectionContainer{Column(verticalArrangement=Arrangement.spacedBy(8.dp)){when{writing->parts.forEachIndexed{i,s->Text("${i+1}. $s",fontSize=18.sp)};para->{Text("B2: ${row[1]}",fontSize=19.sp);Text("Vergleich: ${row[0]}");Text(row[3]);OutlinedButton({translation=!translation}){Text("Rumänische Bedeutung")};if(translation)Text("${row[2]}\n${row[4]}")};phone->{if(module!="PHONE")Text("Name: ${row[1]}");if(module!="NAME")Text("Telefon: ${row[2]}");if(module=="NOTES")Text("${row[3]}\n${row[4]}\n${row[5]}");Text(row[0])};else->{Text(row[1],fontSize=18.sp);Text(row[2])}};Text("Selbstkorrektur · freie Antworten werden noch nicht von KI bewertet.")}}
     Row(horizontalArrangement=Arrangement.spacedBy(8.dp)){if(!phone)OutlinedButton({next(-1)},enabled=index>0){Text("← Zurück")};Button({next(1)},enabled=phone||index<rows.lastIndex){Text(if(phone)"Neue Aufgabe" else "Weiter →")}}

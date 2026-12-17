@@ -42,7 +42,7 @@ public final class UpdateFeed {
             String host=url.getHost().toLowerCase(Locale.ROOT);
             if(!"https".equals(url.getProtocol()) || !(host.equals("github.com")||host.endsWith(".githubusercontent.com"))) throw new IOException("Nicht vertrauenswürdige Update-Adresse.");
             HttpURLConnection c=(HttpURLConnection)url.openConnection();c.setInstanceFollowRedirects(false);c.setConnectTimeout(15000);c.setReadTimeout(30000);
-            c.setRequestProperty("User-Agent","DeutschMeister-Updater/1");c.setRequestProperty("Accept","application/octet-stream");
+            c.setUseCaches(false);c.setRequestProperty("Cache-Control","no-cache, no-store, max-age=0");c.setRequestProperty("Pragma","no-cache");c.setRequestProperty("User-Agent","DeutschMeister-Updater/2");c.setRequestProperty("Accept","application/octet-stream");
             int status=c.getResponseCode();
             if(status>=300&&status<400){String location=c.getHeaderField("Location");c.disconnect();if(location==null)throw new IOException("Update-Weiterleitung fehlt.");url=new URL(url,location);continue;}
             if(status!=200){c.disconnect();throw new IOException(status==404?"Keine öffentliche Update-Freigabe gefunden (GitHub).":"Update-Server: HTTP "+status);}
@@ -51,7 +51,7 @@ public final class UpdateFeed {
         throw new IOException("Zu viele Update-Weiterleitungen.");
     }
     public static Release latest(String repo) throws IOException {
-        HttpURLConnection c=connect(base(repo)+"latest/download/"+MANIFEST);
+        HttpURLConnection c=connect(base(repo)+"latest/download/"+MANIFEST+"?dm_check="+System.currentTimeMillis());
         try(InputStream in=c.getInputStream()){return parse(in);}finally{c.disconnect();}
     }
     public static String assetUrl(String repo, Release release, boolean windows) {
