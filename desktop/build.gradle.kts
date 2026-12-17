@@ -9,6 +9,7 @@ val releaseCode = System.getenv("DM_VERSION_CODE") ?: "14"
 val releaseName = System.getenv("DM_VERSION_NAME") ?: "2.8.0"
 val releaseRepository = System.getenv("DM_RELEASE_REPO") ?: "DanGont1/DeutschMeister"
 tasks.processResources {
+    from("../app/src/main/assets") { include("daily_knowledge_seed_v37.json") }
     inputs.property("releaseCode", releaseCode)
     inputs.property("releaseName", releaseName)
     inputs.property("releaseRepository", releaseRepository)

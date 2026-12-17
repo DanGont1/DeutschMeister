@@ -106,6 +106,8 @@ public class MainActivity extends Activity {
     private Button colorButton(String title,int color,View.OnClickListener action){Button b=button(title,action);b.setBackground(shape(color));return b;}
     private void showHome(){inSession=false;quizActive=false;adaptive=false;b2Menu=false;stopVoice();screen();atHome=true;activeLearningLevel=null;label("DeutschMeister",30,GOLD,true);label("Willkommen! Wähle deinen Lernbereich.",17,MUTED,false);
         for(com.deutschmeister.core.StudyLevel level:com.deutschmeister.core.StudyLevel.categories())colorButton(level.title,level.accent(),v->showLevel(level)).setMinHeight(dp(78));
+        colorButton("Mein Lerntagebuch · KI-Sprachtrainer",0xff9a5c32,v->startActivity(new Intent(this,JournalActivity.class))).setMinHeight(dp(78));
+        colorButton("Satzbibliothek · Updates & Statistik",0xff385d68,v->startActivity(new Intent(this,JournalActivity.class).putExtra("library",true)));
         label("Verwaltung",17,MUTED,true);colorButton("Bibliothek & Einstellungen",0xff36465d,v->showLibrary());colorButton("App-Update prüfen",0xff3d5965,v->{if(appUpdate!=null)appUpdate.check(true);});
     }
     private void levelButton(com.deutschmeister.core.StudyLevel level,String id,String title,View.OnClickListener action){colorButton(title,com.deutschmeister.core.StudyLevel.moduleAccent(id),v->{if(level.supports(id))action.onClick(v);else new AlertDialog.Builder(this).setTitle(title).setMessage("Für diesen Lernbereich sind noch keine geprüften Materialien vorhanden. Sie werden bei der Bibliotheksanalyse ergänzt. Andere Niveaus werden nicht beigemischt.").setPositiveButton("OK",null).show();});}
@@ -127,6 +129,7 @@ public class MainActivity extends Activity {
         levelButton(level,"FORUM","Forumsbeitrag",v->new AlertDialog.Builder(this).setTitle("Forumsbeitrag").setItems(new String[]{"Modelltexte","Prüfungsblöcke","Satztraining"},(d,w)->{if(w==0)openDiktat("forum",id);else start(w==1?0:5);}).show());
         levelButton(level,"COMPLAINT","Beschwerde",v->new AlertDialog.Builder(this).setTitle("Beschwerde").setItems(new String[]{"Modelltexte","Prüfungsblöcke","Satztraining"},(d,w)->{if(w==0)openDiktat("complaint",id);else start(w==1?1:6);}).show());
         levelButton(level,"DTB","Prüfung & Materialien",v->showB2());
+        colorButton("Eigene KI-Sätze · Nachschreiben",0xff385d68,v->startActivity(new Intent(this,JournalActivity.class).putExtra("route",id)));
     }
     private void returnToLearning(){if(activeLearningLevel!=null)showLevel(activeLearningLevel);else showHome();}
     private void materials(String category){Intent i=new Intent(this,StudyMaterialsActivity.class);i.putExtra("dm_category",category);startActivity(i);}

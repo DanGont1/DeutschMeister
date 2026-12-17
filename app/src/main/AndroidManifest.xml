@@ -41,6 +41,7 @@
             android:configChanges="orientation|screenSize|keyboardHidden|screenLayout|smallestScreenSize"
     android:exported="false"
     android:windowSoftInputMode="adjustResize" />
+        <activity android:name=".JournalActivity" android:exported="false" android:windowSoftInputMode="adjustResize" />
         <activity android:name=".FullBackupActivity" android:exported="false" />
     </application>
 </manifest>

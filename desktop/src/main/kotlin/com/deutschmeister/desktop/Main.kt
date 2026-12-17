@@ -55,6 +55,8 @@ private fun chooseArchive():Path? {
     var updateBusy by remember { mutableStateOf(false) }
     var updateMessage by remember { mutableStateOf<String?>(null) }
     var enginesOpen by remember{mutableStateOf(false)}
+    var previewBusy by remember{mutableStateOf(false)}
+    var previewStatus by remember{mutableStateOf("")}
     fun checkUpdate(manual:Boolean) {
         if(updateBusy)return
         updateBusy=true
@@ -70,7 +72,7 @@ private fun chooseArchive():Path? {
     var library by remember { mutableStateOf<BackupLibrary?>(null) };var active by remember{mutableStateOf<List<Track>>(emptyList())}
     var selected by remember{mutableStateOf<Track?>(null)};var loading by remember{mutableStateOf(false)}
     var status by remember{mutableStateOf("Android-Vollbackup oder Material-ZIP vom Laptop öffnen.")}
-    var voiceList by remember{mutableStateOf<List<String>>(emptyList())};var voice by remember{mutableStateOf("")}
+    var voiceList by remember{mutableStateOf<List<String>>(emptyList())};var voice by remember{mutableStateOf(VoiceRotation.saved())}
     var mode by remember{mutableStateOf("Original · Satzdiktat")};var speed by remember{mutableStateOf(1.0)};var repeats by remember{mutableStateOf(3)}
     var pause by remember{mutableStateOf(5)};var between by remember{mutableStateOf(2)};var padding by remember{mutableStateOf(500)};var spell by remember{mutableStateOf(true)}
     var index by remember{mutableStateOf(0)};var rep by remember{mutableStateOf(0)};var show by remember{mutableStateOf(false)};var finished by remember{mutableStateOf(false)}
@@ -90,11 +92,12 @@ private fun chooseArchive():Path? {
     fun select(t:Track){reset();selected=t;if(t.audioEntry==null)mode="Lehrer · Stimme";else if(listening||t.timing==null)mode="Original · ganzer Track";else mode="Original · Satzdiktat";status="Bereit · ${t.words.size} Wörter"}
     fun chooseLevel(l:StudyLevel){reset();levelFilter=l;val first=active.firstOrNull{matchesLevel(it)&&(!onlyActive||!DesktopState.excluded(it))};if(first!=null)select(first)else{selected=null;status="Keine Tracks dieses Niveaus. Alle Materialien öffnen und Niveau zuordnen."}}
     fun load(path:Path){if(loading)return;reset();loading=true;status="Bibliothek wird gelesen …";scope.launch{try{val l=withContext(Dispatchers.IO){BackupLibrary.open(path)};library=l;DesktopState.saveArchive(path);refresh(null);selected?.let{select(it)};status="${active.size} aktive Tracks · Quelle bleibt unverändert."}catch(e:Exception){status="Import fehlgeschlagen: ${e.message}"}finally{loading=false}}}
-    fun getVoices(){scope.launch{try{val found=runInterruptible(Dispatchers.IO){WindowsSpeech.voices()};voiceList=found;voice=voice.takeIf{it in found}?:found.firstOrNull().orEmpty();status=if(found.isEmpty())"Keine deutsche Stimme gefunden. Bitte DeutschMeister aktualisieren. Originalaudio bleibt verfügbar." else "${found.size} deutsche Stimme(n) gefunden."}catch(e:CancellationException){throw e}catch(e:Exception){voiceList=emptyList();voice="";status="Windows-Stimmen: ${e.message}"}}}
+    fun getVoices(){scope.launch{try{val found=runInterruptible(Dispatchers.IO){WindowsSpeech.voices()};voiceList=VoiceRotation.options(found);voice=voice.takeIf{it in voiceList}?:voiceList.firstOrNull().orEmpty();status=if(found.isEmpty())"Keine deutsche Stimme gefunden. Bitte DeutschMeister aktualisieren. Originalaudio bleibt verfügbar." else "${found.size} deutsche Stimme(n) gefunden."}catch(e:CancellationException){throw e}catch(e:Exception){voiceList=emptyList();voice="";status="Windows-Stimmen: ${e.message}"}}}
     fun skip(){val t=selected?:return;val candidates=active.filter{matchesLevel(it)&&(!onlyActive||!DesktopState.excluded(it))};val pos=candidates.indexOfFirst{it.key==t.key};val next=if(candidates.isEmpty())null else candidates[(pos+1)%candidates.size];if(next==null||next.key==t.key){reset();status="Kein weiterer aktiver Track."}else select(next)}
     val modes=listOf("Original · Satzdiktat","Original · ganzer Track","Lehrer · Stimme")
     val track=selected
     val chunks=remember(track,mode){if(track==null)emptyList()else if(mode==modes[1])listOf(intArrayOf(0,track.words.size))else DictationText.chunks(track.words,0,if(mode==modes[2])900 else 0)}
+    val teacherVoice=remember(track,mode,voice,voiceList){if(mode==modes[2])VoiceRotation.choose(voice,voiceList) else ""}
     fun start(){
         val t=selected?:return;val l=library?:return
         if(running||loading||guide.breakLeft>0)return
@@ -104,7 +107,7 @@ private fun chooseArchive():Path? {
         if(mode==modes[2]&&voice.isEmpty()){status="Deutsche Stimme auswählen.";return}
         if(chunks.isEmpty()){status="Kein Hörtext verfügbar.";return}
         if(finished){index=0;rep=0;show=false;finished=false;playhead=0f}
-        val sessionMode=mode;val seekable=listening&&sessionMode==modes[1];val sessionSpeed=speed;val sessionVoice=voice;val sessionRepeats=repeats;val sessionPause=pause;val sessionBetween=between;val sessionPadding=padding
+        val sessionMode=mode;val seekable=listening&&sessionMode==modes[1];val sessionSpeed=speed;val sessionVoice=teacherVoice;val sessionRepeats=repeats;val sessionPause=pause;val sessionBetween=between;val sessionPadding=padding
         running=true
         if(seekable)playbackControl=Playback.Control(playhead)
         job=scope.launch {
@@ -137,7 +140,7 @@ private fun chooseArchive():Path? {
             }
             if(guide.breakLeft>0)Text("10 Minuten Lernpause · noch ${clock(guide.breakLeft)}",color=MaterialTheme.colors.secondary)
         }
-        if(trainingOpen){Box(Modifier.weight(1f).fillMaxWidth()){TrainingPanel(voiceList,voice,{voice=it},route,{guide.leave();route=it},guide){l,listen->trainingOpen=false;listening=listen;if(listen){repeats=1;speed=1.0};chooseLevel(l)}}}else Row(Modifier.weight(1f),horizontalArrangement=Arrangement.spacedBy(16.dp)) {
+        if(trainingOpen){Box(Modifier.weight(1f).fillMaxWidth()){TrainingPanel(voiceList,voice,{voice=it;VoiceRotation.save(it)},route,{guide.leave();route=it},guide,active,library?.archive){l,listen->trainingOpen=false;listening=listen;if(listen){repeats=1;speed=1.0};chooseLevel(l)}}}else Row(Modifier.weight(1f),horizontalArrangement=Arrangement.spacedBy(16.dp)) {
             Column(Modifier.width(345.dp).fillMaxHeight()) {
                 Text("Audio-Bibliothek · ${active.count{matchesLevel(it)}} / ${active.size} Tracks",fontSize=18.sp);OutlinedTextField(filter,{filter=it},label={Text("Suchen")},singleLine=true,modifier=Modifier.fillMaxWidth());Row(verticalAlignment=Alignment.CenterVertically){Checkbox(onlyActive,{onlyActive=it});Text("Zu einfache ausblenden")}
                 if(levelFilter==StudyLevel.ALL)Text("Alle Materialien · Verwaltung",color=MaterialTheme.colors.secondary) else Text(levelFilter.title,color=MaterialTheme.colors.secondary)
@@ -150,7 +153,7 @@ private fun chooseArchive():Path? {
                 Text(track?.title?:"Kein Track ausgewählt",fontSize=20.sp);Text(if(track==null)"" else "${track.words.size} Wörter · ${if(track.timing!=null)"Zeitmarken vorhanden" else "keine Zeitmarken"} · ${DesktopState.sessions(track)} Desktop-Sitzungen",color=Color.LightGray)
                 if(track!=null&&levelFilter==StudyLevel.ALL){val level=remember(track,labelRevision){DesktopState.level(track)};Choice("Track-Niveau",StudyLevel.assignments().toList(),level,{it.title},{l->DesktopState.setLevel(track,l);labelRevision++;if(!matchesLevel(track))chooseLevel(levelFilter)},!running,Modifier.fillMaxWidth())}
                 Choice("Modus",modes,mode,{it},{reset();mode=it},!running,Modifier.fillMaxWidth())
-                if(mode==modes[2])Row(verticalAlignment=Alignment.CenterVertically){Choice("Stimme",voiceList,voice,{it.ifBlank{"Keine deutsche Stimme"}},{voice=it},!running&&voiceList.isNotEmpty(),Modifier.weight(1f));OutlinedButton({getVoices()},enabled=!running){Text("Stimmen laden")}}
+                if(mode==modes[2])Row(verticalAlignment=Alignment.CenterVertically){Choice("Stimme",voiceList,voice,{it.ifBlank{"Keine deutsche Stimme"}},{voice=it;VoiceRotation.save(it)},!running&&voiceList.isNotEmpty(),Modifier.weight(1f));OutlinedButton({getVoices()},enabled=!running){Text("Stimmen laden")}}
                 Row(horizontalArrangement=Arrangement.spacedBy(8.dp)){Choice("Tempo",(10..40).map{it/20.0},speed,{"${it}×"},{speed=it},!running,Modifier.weight(1f));Choice("Wiederholung",(1..5).toList(),repeats,{"${it}×"},{repeats=it},!running,Modifier.weight(1f));Choice("Puffer",listOf(200,500,900),padding,{"$it ms"},{padding=it},!running,Modifier.weight(1f))}
                 if(!listening)Row(horizontalArrangement=Arrangement.spacedBy(8.dp)){Choice("Schreibpause",listOf(3,5,8,10,15,20,30),pause,{"$it s"},{pause=it},!running,Modifier.weight(1f));Choice("Zwischen Wiederholungen",listOf(0,1,2,3,5),between,{"$it s"},{between=it},!running,Modifier.weight(1f))}
                 Row(horizontalArrangement=Arrangement.spacedBy(8.dp)){Button({if(running){stop();guide.pause()}else{start();if(running)guide.resume()}},enabled=track!=null&&matchesLevel(track)&&!loading&&guide.breakLeft==0L){Text(if(running)"Ⅱ Pause" else "▶ Start / Weiter")};OutlinedButton({reset();status="Sitzung zurückgesetzt."},enabled=track!=null){Text("Stop")};OutlinedButton({stop();index=(index-1).coerceAtLeast(0);rep=0;finished=false;start()},enabled=track!=null&&chunks.isNotEmpty()){Text("← Satz")};OutlinedButton({stop();index=index.coerceAtMost((chunks.size-1).coerceAtLeast(0));rep=0;finished=false;start()},enabled=track!=null&&chunks.isNotEmpty()){Text("↻ Satz")}}
@@ -179,12 +182,14 @@ private fun chooseArchive():Path? {
         }
         Divider();Text("Lernmaterialien und Tagesplan gemeinsam · KI, vollständige Prüfung und Fortschritts-Synchronisation folgen.",color=Color.LightGray,fontSize=12.sp)
     }
-    if(enginesOpen)AlertDialog(onDismissRequest={enginesOpen=false},title={Text("Audio & Stimmen")},text={Column(verticalArrangement=Arrangement.spacedBy(8.dp)){
+    if(enginesOpen)AlertDialog(onDismissRequest={if(!previewBusy)enginesOpen=false},title={Text("Audio & Stimmen")},text={Column(verticalArrangement=Arrangement.spacedBy(8.dp)){
         Text(if(NativeAudio.ffmpeg()!=null)"FFmpeg integriert · Tonhöhe bleibt beim Tempo erhalten." else "FFmpeg im Paket fehlt. Bitte DeutschMeister aktualisieren. Ohne FFmpeg ist Tempo 1,00× verfügbar.")
         if(NativeAudio.ffmpeg()==null)OutlinedButton({chooseEngineFile("FFmpeg auswählen","ffmpeg.exe")?.let{p->runCatching{NativeAudio.setFfmpeg(p)}.onSuccess{enginesOpen=false;status="FFmpeg ausgewählt."}.onFailure{enginesOpen=false;updateMessage=it.message}}}){Text("ffmpeg.exe auswählen")}
-        Text("Piper: Thorsten und Kerstin sind offline im Windows-Paket enthalten. Unter Stimme auswählen. Weitere eigene ONNX-Modelle sind optional.")
+        Text("Piper: integrierte Offline-Stimmen. Automatik wechselt je Aufgabe; Dialogrollen behalten ihre Stimme.")
+        Choice("Stimme",voiceList,voice,{it},{voice=it;VoiceRotation.save(it)},!previewBusy&&voiceList.isNotEmpty(),Modifier.fillMaxWidth())
+        OutlinedButton({previewBusy=true;scope.launch{var wav:Path?=null;try{val chosen=VoiceRotation.choose(voice,voiceList);previewStatus=chosen;val target=withContext(Dispatchers.IO){Files.createTempFile("dm-voice-test-",".wav")};wav=target;runInterruptible(Dispatchers.IO){WindowsSpeech.synthesize("Guten Tag. Meine Telefonnummer lautet null eins sieben sechs, zweiundvierzig, siebenundachtzig. Ich freue mich auf Ihren Rückruf.",chosen,target)};Playback.play(target,0,null,1.0)}catch(e:CancellationException){throw e}catch(e:Exception){previewStatus="Audio: ${e.message}"}finally{wav?.let{runCatching{Files.deleteIfExists(it)}};previewBusy=false}}},enabled=!previewBusy&&voiceList.isNotEmpty()){Text(if(previewBusy)"Stimme läuft …" else "Stimme testen")};Text(previewStatus)
         OutlinedButton({val model=chooseEngineFile("Deutsches Piper-Modell auswählen","*.onnx");if(model!=null)runCatching{NativeAudio.registerModel(model)}.onSuccess{enginesOpen=false;getVoices()}.onFailure{enginesOpen=false;updateMessage=it.message}}){Text("Eigene Piper-Stimme hinzufügen")}
-    }},confirmButton={TextButton({enginesOpen=false}){Text("Schließen")}})
+    }},confirmButton={TextButton({enginesOpen=false},enabled=!previewBusy){Text("Schließen")}})
     if(availableUpdate!=null){
         val release=availableUpdate!!
         AlertDialog(onDismissRequest={if(!updateBusy)availableUpdate=null},title={Text("Neue Version: ${release.version}")},text={Text(if(updateBusy)"Download und Prüfung laufen …" else "DeutschMeister aktualisieren? Bibliothek und Einstellungen bleiben erhalten. Die Anwendung wird anschließend neu gestartet.")},confirmButton={TextButton(enabled=!updateBusy&&!running&&!loading,onClick={

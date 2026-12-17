@@ -4,11 +4,13 @@ import hashlib, json, os, shutil, subprocess, sys, tempfile, time, urllib.reques
 
 PIPER = "2023.11.14-2"
 VOICE_REV = "v1.0.0"
+MLS_SPEAKERS = [0, 25, 50, 75, 100, 125]
 FFMPEG_SHA = "d1406dea139dba8b99409d78222272fe25fe30cc5dad7e11c70874f45e4ed17f"
 PIPER_SHA = "f3c58906402b24f3a96d92145f58acba6d86c9b5db896d207f78dc80811efcea"
 VOICES = [
     ("thorsten", "high", "9df1c43c61149ef9b39e618e2b861fbe41e1fcea9390b2dac62e8761573ea4f1"),
     ("kerstin", "low", "d352a7641892cebf2903859af94e9ba81a141110215fe3943bcda7f7da401b7a"),
+    ("mls", "medium", "69cd1d2aa5a35839a518966fcc4924b5f93e5f8c948ed0752b1a616ad53f65bf"),
 ]
 TOOLS = Path(__file__).resolve().parent
 
@@ -97,11 +99,13 @@ def smoke(root, tmp):
         require(abs(crossings/(len(vals)/sr)-440)<20, f"Pitch changed at {speed}")
     for name, quality, _ in VOICES:
         model = root / "voices" / f"de_DE-{name}-{quality}.onnx"
-        out = tmp / f"{name}.wav"
-        run([piper, "--model", model, "--output_file", out], cwd=piper.parent, env=env,
-            input="Guten Morgen. Ich möchte Deutsch lernen.\n".encode("utf-8"))
-        require(wav_seconds(out) > .5, f"No speech from {name}")
-        print(f"PASS: {name} offline speech")
+        for speaker in MLS_SPEAKERS if name == "mls" else [None]:
+            out = tmp / f"{name}-{speaker}.wav"
+            args = [piper, "--model", model, "--output_file", out]
+            if speaker is not None: args += ["--speaker", str(speaker)]
+            run(args, cwd=piper.parent, env=env, input="Guten Morgen. Ich möchte Deutsch lernen.\n".encode("utf-8"))
+            require(wav_seconds(out) > .5, f"No speech from {name} speaker {speaker}")
+            print(f"PASS: {name} {speaker} offline speech")
     print("PASS: FFmpeg tempo/duration/pitch")
 
 def find_msvc_crt():
@@ -182,7 +186,7 @@ def main(image):
             "ONNX Runtime 1.14.1, MIT: https://github.com/microsoft/onnxruntime/tree/v1.14.1\n"
             "fmt 10.0.0 and spdlog 1.12.0 (MIT), licenses and source included.\n"
             "Microsoft Visual C++ app-local runtime: Microsoft redistributable files from Visual Studio build tools; Microsoft terms apply. https://learn.microsoft.com/cpp/windows/redistributing-visual-cpp-files\n"
-            "Piper voices: MIT repository; Thorsten and Kerstin training datasets CC0; model cards bundled. https://huggingface.co/rhasspy/piper-voices\n",
+            "Piper voices: MIT repository; Thorsten and Kerstin training datasets CC0; MLS German dataset CC BY 4.0, model cards bundled. MLS: Vineel Pratap et al., Multilingual LibriSpeech, 2020, https://www.openslr.org/94/ ; https://creativecommons.org/licenses/by/4.0/ . Unmodified upstream model. https://huggingface.co/rhasspy/piper-voices\n",
             encoding="utf-8")
         base = f"https://huggingface.co/rhasspy/piper-voices/resolve/{VOICE_REV}/"
         download(base+"README.md", licenses/"piper-voices-README.md")
@@ -195,7 +199,13 @@ def main(image):
             json.loads(config.read_text(encoding="utf-8"))
             card=licenses/f"{key}-MODEL_CARD.txt"
             download(base+prefix+"MODEL_CARD",card)
-            require("CC0" in card.read_text(encoding="utf-8"), f"Unexpected model license: {key}")
+            notice=card.read_text(encoding="utf-8")
+            if name == "mls":
+                require("CC-BY 4.0" in notice, f"Unexpected MLS dataset license: {key}")
+                cfg=json.loads(config.read_text(encoding="utf-8"))
+                require(cfg["num_speakers"] > max(MLS_SPEAKERS), "MLS speaker configuration invalid")
+                download("https://creativecommons.org/licenses/by/4.0/legalcode.txt",licenses/"MLS-CC-BY-4.0.txt")
+            else: require("CC0" in notice, f"Unexpected model license: {key}")
         # Validate all download URLs and notices before spending time building FFmpeg.
         src = tmp / "ffmpeg-7.1.6.tar.xz"
         download("https://ffmpeg.org/releases/ffmpeg-7.1.6.tar.xz", src, FFMPEG_SHA)

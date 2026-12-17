@@ -55,12 +55,14 @@ internal object NativeAudio {
         }finally{runCatching{Files.deleteIfExists(wav)}}
     }
     private fun models():List<Path> {
-        val shipped=listOf("de_DE-thorsten-high.onnx","de_DE-kerstin-low.onnx").mapNotNull{bundled("voices/"+it)}
+        val shipped=listOf("de_DE-thorsten-high.onnx","de_DE-kerstin-low.onnx","de_DE-mls-medium.onnx").mapNotNull{bundled("voices/"+it)}
         val extras=prefs.get("models","").lineSequence().mapNotNull{valid(it)}.toList()
         return (shipped+extras).filter{Files.isRegularFile(Path.of(it.toString()+".json"))}.distinctBy{label(it)}
     }
     private fun label(model:Path)="Piper · "+model.fileName.toString().removeSuffix(".onnx")
-    fun voices():List<String> = if(piper()==null)emptyList() else models().map{label(it)}
+    private val mlsSpeakers=listOf(0,25,50,75,100,125)
+    private fun labels(model:Path):List<String> = if(model.fileName.toString()=="de_DE-mls-medium.onnx")mlsSpeakers.map{label(model)+" · Sprecher "+it} else listOf(label(model))
+    fun voices():List<String> = if(piper()==null)emptyList() else models().flatMap{labels(it)}
     fun registerModel(model:Path){
         val exe=piper()?:error("Piper fehlt im Anwendungspaket.")
         registerPiper(exe,model)
@@ -71,8 +73,8 @@ internal object NativeAudio {
         prefs.put("piper",exe.toAbsolutePath().toString());prefs.put("models",(models().filter{label(it)!=label(model)}+listOf(model.toAbsolutePath())).joinToString("\n"))
     }
     fun synthesize(text:String,voice:String,wav:Path){
-        val exe=piper()?:error("Piper fehlt im Anwendungspaket.");val model=models().firstOrNull{label(it)==voice}?:error("Piper-Modell fehlt.")
+        val exe=piper()?:error("Piper fehlt im Anwendungspaket.");val model=models().firstOrNull{voice in labels(it)}?:error("Piper-Modell fehlt.")
         val input=Files.createTempFile("dm-piper-",".txt")
-        try{Files.writeString(input,text+"\n",Charsets.UTF_8);run(listOf(exe.toString(),"--model",model.toString(),"--output_file",wav.toAbsolutePath().toString()),input,180);check(Files.size(wav)>44){"Piper hat keine Audiodaten erzeugt."}}finally{Files.deleteIfExists(input)}
+        try{Files.writeString(input,text+"\n",Charsets.UTF_8);val args=mutableListOf(exe.toString(),"--model",model.toString(),"--output_file",wav.toAbsolutePath().toString());if(model.fileName.toString()=="de_DE-mls-medium.onnx"){args.addAll(listOf("--speaker",voice.substringAfterLast(" ")))};run(args,input,180);check(Files.size(wav)>44){"Piper hat keine Audiodaten erzeugt."}}finally{Files.deleteIfExists(input)}
     }
 }
