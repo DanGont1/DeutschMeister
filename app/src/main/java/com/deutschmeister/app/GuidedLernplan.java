@@ -76,6 +76,7 @@ final class GuidedLernplan {
     private void detachViews(){labels.clear();}
     private void launch(){if(!hasPlan()||stage.equals("break"))return;pauseClock();switching=true;attached=false;detachViews();host.guidedCloseViews();closeInternal();switching=false;attached=true;host.guidedLaunch(kind());}
     void leave(){if(switching||!attached)return;host.captureGuided();pauseClock();attached=false;detachViews();}
+    void restartDiktat(){if(!ownsDiktat())return;pauseClock();snapshot=new JSONObject();stage="ready";persist();launch();}
     void returnToPlan(){leave();switching=true;closeInternal();switching=false;host.guidedShowPlan();}
     void beforeBackground(){if(paraphrase!=null)paraphrase.beforeBackground();if(!hasPlan()){if(clock!=0)pauseClock();return;}host.captureGuided();pauseClock();}
     void dispose(){beforeBackground();dead=true;h.removeCallbacksAndMessages(null);switching=true;closeInternal();if(breakDialog!=null)breakDialog.dismiss();}

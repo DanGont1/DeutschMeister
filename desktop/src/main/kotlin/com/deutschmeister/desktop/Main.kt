@@ -1,0 +1,118 @@
+package com.deutschmeister.desktop
+
+import androidx.compose.foundation.VerticalScrollbar
+import androidx.compose.foundation.layout.*
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.rememberScrollbarAdapter
+import androidx.compose.foundation.verticalScroll
+import androidx.compose.foundation.text.selection.SelectionContainer
+import androidx.compose.material.*
+import androidx.compose.runtime.*
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
+import androidx.compose.ui.window.Window
+import androidx.compose.ui.window.application
+import androidx.compose.ui.window.rememberWindowState
+import com.deutschmeister.core.AudioBounds
+import com.deutschmeister.core.DictationText
+import kotlinx.coroutines.*
+import java.awt.FileDialog
+import java.awt.Frame
+import java.nio.file.Files
+import java.nio.file.Path
+
+fun main() {
+    Playback.init()
+    application {
+        Window(onCloseRequest={exitApplication();javafx.application.Platform.exit()},title="DeutschMeister · Desktop Vorschau",state=rememberWindowState(width=1150.dp,height=820.dp)) {
+            MaterialTheme(colors=darkColors(primary=Color(0xFF80CBC4),secondary=Color(0xFFFFC76B),background=Color(0xFF121923),surface=Color(0xFF1E2A36))) { Surface(Modifier.fillMaxSize()) { App() } }
+        }
+    }
+}
+private fun chooseArchive():Path? {
+    val dialog=FileDialog(null as Frame?,"DeutschMeister Vollbackup / Material-ZIP öffnen",FileDialog.LOAD)
+    dialog.file="*.zip";dialog.isVisible=true
+    return dialog.file?.let{Path.of(dialog.directory,it)}.also{dialog.dispose()}
+}
+@Composable private fun <T> Choice(label:String, items:List<T>, selected:T, text:(T)->String, onChange:(T)->Unit,enabled:Boolean=true,modifier:Modifier=Modifier) {
+    var open by remember{mutableStateOf(false)}
+    Box(modifier){OutlinedButton({open=true},enabled=enabled,modifier=Modifier.fillMaxWidth()){Text("$label: ${text(selected)}",maxLines=2)};DropdownMenu(open,{open=false}){items.forEach{item->DropdownMenuItem({open=false;onChange(item)}){Text(text(item))}}}}
+}
+@Composable private fun App() {
+    val scope=rememberCoroutineScope()
+    var library by remember { mutableStateOf<BackupLibrary?>(null) };var active by remember{mutableStateOf<List<Track>>(emptyList())}
+    var selected by remember{mutableStateOf<Track?>(null)};var loading by remember{mutableStateOf(false)}
+    var status by remember{mutableStateOf("Android-Vollbackup oder Material-ZIP vom Laptop öffnen.")}
+    var voiceList by remember{mutableStateOf<List<String>>(emptyList())};var voice by remember{mutableStateOf("")}
+    var mode by remember{mutableStateOf("Original · Satzdiktat")};var speed by remember{mutableStateOf(0.85)};var repeats by remember{mutableStateOf(3)}
+    var pause by remember{mutableStateOf(5)};var between by remember{mutableStateOf(2)};var padding by remember{mutableStateOf(500)};var spell by remember{mutableStateOf(true)}
+    var index by remember{mutableStateOf(0)};var rep by remember{mutableStateOf(0)};var show by remember{mutableStateOf(false)};var finished by remember{mutableStateOf(false)}
+    var job by remember{mutableStateOf<Job?>(null)};var running by remember{mutableStateOf(false)};var trashOpen by remember{mutableStateOf(false)};var confirmTrash by remember{mutableStateOf(false)}
+    var filter by remember{mutableStateOf("")};var onlyActive by remember{mutableStateOf(true)}
+    fun refresh(prefer:Track?=selected){val rows=library?.tracks.orEmpty().filter{!DesktopState.trashed(it)};active=rows;selected=rows.firstOrNull{it.key==prefer?.key}?:rows.firstOrNull()}
+    fun stop(){job?.cancel();job=null;running=false;status="Pausiert · Satz wird bei Weiter vollständig wiederholt."}
+    fun reset(){stop();index=0;rep=0;show=false;finished=false}
+    fun select(t:Track){reset();selected=t;if(t.audioEntry==null)mode="Lehrer · Windows-Stimme";else if(t.timing==null)mode="Original · ganzer Track";else mode="Original · Satzdiktat";status="Bereit · ${t.words.size} Wörter"}
+    fun load(path:Path){if(loading)return;reset();loading=true;status="Bibliothek wird gelesen …";scope.launch{try{val l=withContext(Dispatchers.IO){BackupLibrary.open(path)};library=l;DesktopState.saveArchive(path);refresh(null);selected?.let{select(it)};status="${active.size} aktive Tracks · Quelle bleibt unverändert."}catch(e:Exception){status="Import fehlgeschlagen: ${e.message}"}finally{loading=false}}}
+    fun getVoices(){scope.launch{try{voiceList=runInterruptible(Dispatchers.IO){WindowsSpeech.voices()};voice=voiceList.firstOrNull().orEmpty();if(voiceList.isEmpty())status="Keine deutsche Windows-SAPI-Stimme gefunden. Originalaudio ist weiterhin verfügbar."}catch(e:Exception){status="Windows-Stimmen: ${e.message}"}}}
+    fun skip(){val t=selected?:return;val candidates=active.filter{!onlyActive||!DesktopState.excluded(it)};val pos=candidates.indexOfFirst{it.key==t.key};val next=if(candidates.isEmpty())null else candidates[(pos+1)%candidates.size];if(next==null||next.key==t.key){reset();status="Kein weiterer aktiver Track."}else select(next)}
+    val modes=listOf("Original · Satzdiktat","Original · ganzer Track","Lehrer · Windows-Stimme")
+    val track=selected
+    val chunks=remember(track,mode){if(track==null)emptyList()else if(mode==modes[1])listOf(intArrayOf(0,track.words.size))else DictationText.chunks(track.words,0,if(mode==modes[2])900 else 0)}
+    fun start(){
+        val t=selected?:return;val l=library?:return
+        if(running||loading)return
+        if(mode!=modes[2]&&t.audioEntry==null){status="Kein Original-Audio. Lehrer-Stimme wählen.";return}
+        if(mode==modes[0]&&t.timing==null){status="Keine geprüften/gespeicherten Zeitmarken. Ganzen Track hören oder Lehrer-Stimme verwenden.";return}
+        if(mode==modes[2]&&voice.isEmpty()){status="Deutsche Windows-Stimme auswählen bzw. installieren.";return}
+        if(chunks.isEmpty()){status="Kein Hörtext verfügbar.";return}
+        if(finished){index=0;rep=0;show=false;finished=false}
+        val sessionMode=mode;val sessionSpeed=speed;val sessionVoice=voice;val sessionRepeats=repeats;val sessionPause=pause;val sessionBetween=between;val sessionPadding=padding
+        running=true
+        job=scope.launch {
+            var temp:Path?=null;var speech:Path?=null
+            try{
+                if(sessionMode!=modes[2]){temp=withContext(Dispatchers.IO){Files.createTempFile("dm-original-",".mp3")};val destination=temp!!;destination.toFile().deleteOnExit();runInterruptible(Dispatchers.IO){l.extractAudio(t,destination)}}
+                while(index<chunks.size){
+                    val c=chunks[index];val spoken=t.words.copyOfRange(c[0],c[1]).joinToString(" ")
+                    val limits=if(sessionMode==modes[0])AudioBounds.segment(t.timing!!,c[0],c[1],t.duration,sessionPadding)else intArrayOf(0,t.duration)
+                    if(sessionMode==modes[2]){speech=withContext(Dispatchers.IO){Files.createTempFile("dm-voice-",".wav")};val wav=speech!!;wav.toFile().deleteOnExit();status="Windows-Stimme wird vorbereitet …";runInterruptible(Dispatchers.IO){WindowsSpeech.synthesize(spoken,sessionVoice,wav)}}
+                    while(rep<sessionRepeats){status="Satz ${index+1}/${chunks.size} · Wiederholung ${rep+1}/$sessionRepeats";withTimeout(60_000L+((when(sessionMode){modes[0]->(limits[1]-limits[0]).toDouble();modes[1]->t.duration.toDouble();else->spoken.length*200.0})/sessionSpeed).toLong().coerceAtLeast(0L)){Playback.play(if(sessionMode==modes[2])speech!! else temp!!,limits[0],if(sessionMode==modes[0])limits[1] else null,sessionSpeed)};rep++;if(rep<sessionRepeats){status="Wiederholung folgt";delay(sessionBetween*1000L)}}
+                    speech?.let{Files.deleteIfExists(it)};speech=null;status="Schreibpause";delay(sessionPause*1000L);index++;rep=0
+                }
+                DesktopState.done(t);finished=true;show=true;status="Diktat abgeschlossen · Hörtext zur Korrektur";running=false
+            }catch(e:TimeoutCancellationException){status="Wiedergabe antwortet nicht. Bitte Satz erneut starten.";running=false}catch(e:CancellationException){throw e}catch(e:Exception){status="Wiedergabe: ${e.message}";running=false}finally{runCatching{temp?.let{Files.deleteIfExists(it)}};runCatching{speech?.let{Files.deleteIfExists(it)}}}
+        }
+    }
+    LaunchedEffect(Unit){getVoices();val last=DesktopState.lastArchive();if(last.isNotEmpty()&&Files.isRegularFile(Path.of(last)))load(Path.of(last))}
+    Column(Modifier.fillMaxSize().padding(20.dp)) {
+        Row(verticalAlignment=Alignment.CenterVertically){Column(Modifier.weight(1f)){Text("DeutschMeister",fontSize=29.sp,color=MaterialTheme.colors.primary);Text("Windows · Diktat-Vorschau · gemeinsame Text- und Audio-Grenzen",color=Color.LightGray)};Button(onClick={chooseArchive()?.let{load(it)}},enabled=!loading){Text("Backup / ZIP öffnen")};Spacer(Modifier.width(8.dp));OutlinedButton({trashOpen=true}){Text("Papierkorb")}}
+        Spacer(Modifier.height(12.dp));Divider();Spacer(Modifier.height(12.dp))
+        Row(Modifier.weight(1f),horizontalArrangement=Arrangement.spacedBy(16.dp)) {
+            Column(Modifier.width(345.dp).fillMaxHeight()) {
+                Text("Audio-Bibliothek · ${active.size} Tracks",fontSize=18.sp);OutlinedTextField(filter,{filter=it},label={Text("Suchen")},singleLine=true,modifier=Modifier.fillMaxWidth());Row(verticalAlignment=Alignment.CenterVertically){Checkbox(onlyActive,{onlyActive=it});Text("Zu einfache ausblenden")}
+                val filtered=active.filter{(!onlyActive||!DesktopState.excluded(it))&&it.title.contains(filter,true)};val scroll=rememberScrollState()
+                Box(Modifier.weight(1f).fillMaxWidth()){Column(Modifier.fillMaxSize().padding(end=12.dp).verticalScroll(scroll)){filtered.forEach{t->TextButton({select(t)},modifier=Modifier.fillMaxWidth()){Text((if(t.key==selected?.key)"▶ " else "")+(if(DesktopState.excluded(t))"[Einfach] " else "")+t.title,modifier=Modifier.fillMaxWidth(),color=if(t.key==selected?.key)MaterialTheme.colors.secondary else MaterialTheme.colors.onSurface)};Divider()}};VerticalScrollbar(rememberScrollbarAdapter(scroll),Modifier.align(Alignment.CenterEnd).fillMaxHeight())}
+                Row(horizontalArrangement=Arrangement.spacedBy(5.dp)){OutlinedButton({skip()},enabled=track!=null){Text("Überspringen")};OutlinedButton({track?.let{val v=!DesktopState.excluded(it);DesktopState.setExcluded(it,v);if(v)skip()else status="Wieder aktiv.";refresh(selected)}},enabled=track!=null){Text(if(track!=null&&DesktopState.excluded(track))"Aktivieren" else "Zu einfach")}}
+                OutlinedButton({stop();confirmTrash=true},enabled=track!=null,modifier=Modifier.fillMaxWidth()){Text("Audio löschen · Papierkorb")}
+            }
+            Column(Modifier.weight(1f).fillMaxHeight()) {
+                Text(track?.title?:"Kein Track ausgewählt",fontSize=20.sp);Text(if(track==null)"" else "${track.words.size} Wörter · ${if(track.timing!=null)"Zeitmarken vorhanden" else "keine Zeitmarken"} · ${DesktopState.sessions(track)} Desktop-Sitzungen",color=Color.LightGray)
+                Choice("Modus",modes,mode,{it},{reset();mode=it},!running,Modifier.fillMaxWidth())
+                if(mode==modes[2])Row(verticalAlignment=Alignment.CenterVertically){Choice("Stimme",voiceList,voice,{it.ifBlank{"Keine deutsche Stimme"}},{voice=it},!running,Modifier.weight(1f));OutlinedButton({getVoices()},enabled=!running){Text("Stimmen laden")}}
+                Row(horizontalArrangement=Arrangement.spacedBy(8.dp)){Choice("Tempo",listOf(.5,.75,.85,1.0,1.15,1.25),speed,{"${it}×"},{speed=it},!running,Modifier.weight(1f));Choice("Wiederholung",(1..5).toList(),repeats,{"${it}×"},{repeats=it},!running,Modifier.weight(1f));Choice("Puffer",listOf(200,500,900),padding,{"$it ms"},{padding=it},!running,Modifier.weight(1f))}
+                Row(horizontalArrangement=Arrangement.spacedBy(8.dp)){Choice("Schreibpause",listOf(3,5,8,10,15,20,30),pause,{"$it s"},{pause=it},!running,Modifier.weight(1f));Choice("Zwischen Wiederholungen",listOf(0,1,2,3,5),between,{"$it s"},{between=it},!running,Modifier.weight(1f))}
+                Row(horizontalArrangement=Arrangement.spacedBy(8.dp)){Button({if(running)stop()else start()},enabled=track!=null&&!loading){Text(if(running)"Ⅱ Pause" else "▶ Start / Weiter")};OutlinedButton({reset();status="Sitzung zurückgesetzt."},enabled=track!=null){Text("Stop")};OutlinedButton({stop();index=(index-1).coerceAtLeast(0);rep=0;finished=false;start()},enabled=track!=null&&chunks.isNotEmpty()){Text("← Satz")};OutlinedButton({stop();index=index.coerceAtMost((chunks.size-1).coerceAtLeast(0));rep=0;finished=false;start()},enabled=track!=null&&chunks.isNotEmpty()){Text("↻ Satz")}}
+                LinearProgressIndicator(progress=if(chunks.isEmpty())0f else (index.toFloat()/chunks.size).coerceIn(0f,1f),modifier=Modifier.fillMaxWidth().padding(vertical=10.dp));Text(status,color=MaterialTheme.colors.secondary)
+                Row(verticalAlignment=Alignment.CenterVertically){TextButton({show=!show},enabled=track?.words?.isNotEmpty()==true){Text(if(show)"Hörtext verbergen" else "Hörtext zur Korrektur anzeigen")};Checkbox(spell,{spell=it});Text("Zahlen ausschreiben")}
+                val textScroll=rememberScrollState();Box(Modifier.weight(1f).fillMaxWidth()){SelectionContainer{Column(Modifier.fillMaxSize().padding(end=15.dp).verticalScroll(textScroll)){if(show&&track!=null){if(!track.reviewed)Text("Ungeprüftes Transkript",color=MaterialTheme.colors.secondary);Text(DictationText.format(track.words,spell,true),fontSize=21.sp,lineHeight=31.sp)}else Text("Hörtext verborgen · zuerst zuhören und schreiben.",color=Color.LightGray,fontSize=18.sp)}};VerticalScrollbar(rememberScrollbarAdapter(textScroll),Modifier.align(Alignment.CenterEnd).fillMaxHeight())}
+            }
+        }
+        Divider();Text("Vorschau: Diktat, Originalaudio und lokale Auswahl. Lernplan, Prüfungen, AI und Synchronisation sind noch nicht migriert.",color=Color.LightGray,fontSize=12.sp)
+    }
+    if(confirmTrash)AlertDialog(onDismissRequest={confirmTrash=false},title={Text("Audio entfernen?")},text={Text("Der Track wird aus der aktiven Desktop-Bibliothek entfernt. Die Original-ZIP-Datei bleibt unverändert.")},confirmButton={TextButton({confirmTrash=false;track?.let{DesktopState.setTrash(it,true)};reset();refresh(null);selected?.let{select(it)}}){Text("Entfernen")}},dismissButton={TextButton({confirmTrash=false}){Text("Abbrechen")}})
+    if(trashOpen)AlertDialog(onDismissRequest={trashOpen=false},title={Text("Papierkorb · Wiederherstellen")},text={val trashed=library?.tracks.orEmpty().filter{DesktopState.trashed(it)};Column(Modifier.heightIn(max=360.dp).verticalScroll(rememberScrollState())){if(trashed.isEmpty())Text("Keine entfernten Tracks.");trashed.forEach{t->TextButton({DesktopState.setTrash(t,false);refresh();trashOpen=false}){Text("Wiederherstellen · ${t.title}")}}}},confirmButton={TextButton({trashOpen=false}){Text("Schließen")}})
+}

@@ -1,6 +1,7 @@
 package com.deutschmeister.app;
 
 import android.media.AudioFormat;
+import com.deutschmeister.core.DictationText;
 import android.media.MediaCodec;
 import android.media.MediaExtractor;
 import android.media.MediaFormat;
@@ -106,14 +107,14 @@ final class DiktatAlignment {
     // LCS with the recognized audio as reference; skips spoken exercise headings.
     static Result align(String[] words,List<Heard> heard,int duration)throws IOException{
         int n=words.length,m=heard.size();if(n==0||m==0||duration<=0)throw new IOException("Keine passenden Wörter gefunden");if((long)(n+1)*(m+1)>8_000_000L)throw new IOException("Track zu lang; bitte aufteilen");
-        String[] x=new String[n],y=new String[m];for(int i=0;i<n;i++)x[i]=norm(words[i]);for(int j=0;j<m;j++)y[j]=norm(heard.get(j).text);
+        String[] x=new String[n],y=new String[m];for(int i=0;i<n;i++)x[i]=DictationText.alignmentKey(words[i],DictationText.ordinalAt(words,i));for(int j=0;j<m;j++)y[j]=DictationText.alignmentKey(heard.get(j).text,false);
         int[][] dp=new int[n+1][m+1];for(int i=n-1;i>=0;i--)for(int j=m-1;j>=0;j--)dp[i][j]=!x[i].isEmpty()&&x[i].equals(y[j])?1+dp[i+1][j+1]:Math.max(dp[i+1][j],dp[i][j+1]);
         int[] match=new int[n];Arrays.fill(match,-1);int i=0,j=0;while(i<n&&j<m){if(!x[i].isEmpty()&&x[i].equals(y[j])&&dp[i][j]==1+dp[i+1][j+1]){match[i++]=j++;}else if(dp[i][j+1]>=dp[i+1][j])j++;else i++;}
         int hits=dp[0][0],coverage=100*hits/n;if(coverage<70||hits<1)throw new IOException("Nur "+coverage+" % Worttreffer. Live-Text wäre unzuverlässig.");
         int[][] t=new int[n][2];int first=-1,last=-1;for(i=0;i<n;i++)if(match[i]>=0){Heard h=heard.get(match[i]);t[i][0]=Math.max(0,Math.min(duration-1,h.a));t[i][1]=Math.max(t[i][0]+1,Math.min(duration,h.b));if(first<0)first=i;last=i;}
         if(first>2||n-1-last>3)throw new IOException("Textanfang / Textende nicht zuverlässig erkannt");
-        for(i=0;i<first;i++){// No speculative early display: unmatched leading words appear at first reliable anchor.
-            t[i][0]=t[first][0];t[i][1]=t[first][1];}
+        for(i=0;i<first;i++){// Reserve time before the first recognized word instead of cutting leading words.
+            int start=Math.max(0,t[first][0]-350*first);t[i][0]=start+(t[first][0]-start)*i/first;t[i][1]=start+(t[first][0]-start)*(i+1)/first;}
         int left=first;while(left<last){int right=left+1;while(match[right]<0)right++;int missing=right-left-1;if(missing>8)throw new IOException("Zu große Lücke in der Worterkennung");int lo=t[left][1],hi=Math.max(lo,t[right][0]);for(i=1;i<=missing;i++){t[left+i][0]=lo+(hi-lo)*(i-1)/missing;t[left+i][1]=lo+(hi-lo)*i/missing;}left=right;}
         for(i=last+1;i<n;i++){t[i][0]=t[last][1];t[i][1]=duration;}
         for(i=0;i<n;i++){if(i>0){t[i][0]=Math.max(t[i][0],t[i-1][0]);t[i][1]=Math.max(t[i][1],t[i-1][1]);}t[i][0]=Math.min(duration-1,t[i][0]);t[i][1]=Math.min(duration,Math.max(t[i][0]+1,t[i][1]));}
