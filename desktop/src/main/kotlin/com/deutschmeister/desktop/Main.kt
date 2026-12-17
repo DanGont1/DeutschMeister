@@ -28,7 +28,7 @@ fun main() {
     Playback.init()
     application {
         Window(onCloseRequest={exitApplication();javafx.application.Platform.exit()},title="DeutschMeister · Desktop Vorschau",state=rememberWindowState(width=1150.dp,height=820.dp)) {
-            MaterialTheme(colors=darkColors(primary=Color(0xFF80CBC4),secondary=Color(0xFFFFC76B),background=Color(0xFF121923),surface=Color(0xFF1E2A36))) { Surface(Modifier.fillMaxSize()) { App() } }
+            MaterialTheme(colors=darkColors(primary=Color(0xFF80CBC4),secondary=Color(0xFFFFC76B),background=Color(0xFF121923),surface=Color(0xFF1E2A36))) { Surface(Modifier.fillMaxSize()) { App { exitApplication(); javafx.application.Platform.exit() } } }
         }
     }
 }
@@ -41,8 +41,23 @@ private fun chooseArchive():Path? {
     var open by remember{mutableStateOf(false)}
     Box(modifier){OutlinedButton({open=true},enabled=enabled,modifier=Modifier.fillMaxWidth()){Text("$label: ${text(selected)}",maxLines=2)};DropdownMenu(open,{open=false}){items.forEach{item->DropdownMenuItem({open=false;onChange(item)}){Text(text(item))}}}}
 }
-@Composable private fun App() {
+@Composable private fun App(closeForUpdate:()->Unit) {
     val scope=rememberCoroutineScope()
+    var availableUpdate by remember { mutableStateOf<com.deutschmeister.core.UpdateFeed.Release?>(null) }
+    var updateBusy by remember { mutableStateOf(false) }
+    var updateMessage by remember { mutableStateOf<String?>(null) }
+    fun checkUpdate(manual:Boolean) {
+        if(updateBusy)return
+        updateBusy=true
+        scope.launch {
+            try {
+                val r=runInterruptible(Dispatchers.IO){DesktopUpdate.check()}
+                if(r!=null)availableUpdate=r else if(manual)updateMessage="DeutschMeister ist aktuell."
+            } catch(e:CancellationException){throw e} catch(e:Exception){if(manual)updateMessage="Update: ${e.message}"}
+            finally {updateBusy=false}
+        }
+    }
+    LaunchedEffect(Unit){checkUpdate(false)}
     var library by remember { mutableStateOf<BackupLibrary?>(null) };var active by remember{mutableStateOf<List<Track>>(emptyList())}
     var selected by remember{mutableStateOf<Track?>(null)};var loading by remember{mutableStateOf(false)}
     var status by remember{mutableStateOf("Android-Vollbackup oder Material-ZIP vom Laptop öffnen.")}
@@ -57,7 +72,7 @@ private fun chooseArchive():Path? {
     fun reset(){stop();index=0;rep=0;show=false;finished=false}
     fun select(t:Track){reset();selected=t;if(t.audioEntry==null)mode="Lehrer · Windows-Stimme";else if(t.timing==null)mode="Original · ganzer Track";else mode="Original · Satzdiktat";status="Bereit · ${t.words.size} Wörter"}
     fun load(path:Path){if(loading)return;reset();loading=true;status="Bibliothek wird gelesen …";scope.launch{try{val l=withContext(Dispatchers.IO){BackupLibrary.open(path)};library=l;DesktopState.saveArchive(path);refresh(null);selected?.let{select(it)};status="${active.size} aktive Tracks · Quelle bleibt unverändert."}catch(e:Exception){status="Import fehlgeschlagen: ${e.message}"}finally{loading=false}}}
-    fun getVoices(){scope.launch{try{voiceList=runInterruptible(Dispatchers.IO){WindowsSpeech.voices()};voice=voiceList.firstOrNull().orEmpty();if(voiceList.isEmpty())status="Keine deutsche Windows-SAPI-Stimme gefunden. Originalaudio ist weiterhin verfügbar."}catch(e:Exception){status="Windows-Stimmen: ${e.message}"}}}
+    fun getVoices(){scope.launch{try{val found=runInterruptible(Dispatchers.IO){WindowsSpeech.voices()};voiceList=found;voice=voice.takeIf{it in found}?:found.firstOrNull().orEmpty();status=if(found.isEmpty())"Keine deutsche Windows-SAPI-Stimme gefunden. Windows-Einstellungen → Zeit und Sprache → Spracherkennung: deutsche Stimme installieren. Originalaudio bleibt verfügbar." else "${found.size} deutsche Windows-Stimme(n) gefunden."}catch(e:CancellationException){throw e}catch(e:Exception){voiceList=emptyList();voice="";status="Windows-Stimmen: ${e.message}"}}}
     fun skip(){val t=selected?:return;val candidates=active.filter{!onlyActive||!DesktopState.excluded(it)};val pos=candidates.indexOfFirst{it.key==t.key};val next=if(candidates.isEmpty())null else candidates[(pos+1)%candidates.size];if(next==null||next.key==t.key){reset();status="Kein weiterer aktiver Track."}else select(next)}
     val modes=listOf("Original · Satzdiktat","Original · ganzer Track","Lehrer · Windows-Stimme")
     val track=selected
@@ -89,7 +104,7 @@ private fun chooseArchive():Path? {
     }
     LaunchedEffect(Unit){getVoices();val last=DesktopState.lastArchive();if(last.isNotEmpty()&&Files.isRegularFile(Path.of(last)))load(Path.of(last))}
     Column(Modifier.fillMaxSize().padding(20.dp)) {
-        Row(verticalAlignment=Alignment.CenterVertically){Column(Modifier.weight(1f)){Text("DeutschMeister",fontSize=29.sp,color=MaterialTheme.colors.primary);Text("Windows · Diktat-Vorschau · gemeinsame Text- und Audio-Grenzen",color=Color.LightGray)};Button(onClick={chooseArchive()?.let{load(it)}},enabled=!loading){Text("Backup / ZIP öffnen")};Spacer(Modifier.width(8.dp));OutlinedButton({trashOpen=true}){Text("Papierkorb")}}
+        Row(verticalAlignment=Alignment.CenterVertically){Column(Modifier.weight(1f)){Text("DeutschMeister",fontSize=29.sp,color=MaterialTheme.colors.primary);Text("Windows · ${DesktopUpdate.version} · Diktat-Vorschau",color=Color.LightGray)};Button(onClick={chooseArchive()?.let{load(it)}},enabled=!loading){Text("Backup / ZIP öffnen")};Spacer(Modifier.width(8.dp));OutlinedButton({trashOpen=true}){Text("Papierkorb")};Spacer(Modifier.width(8.dp));OutlinedButton({checkUpdate(true)},enabled=!updateBusy&&!running){Text(if(updateBusy)"Update …" else "Update prüfen")}}
         Spacer(Modifier.height(12.dp));Divider();Spacer(Modifier.height(12.dp))
         Row(Modifier.weight(1f),horizontalArrangement=Arrangement.spacedBy(16.dp)) {
             Column(Modifier.width(345.dp).fillMaxHeight()) {
@@ -102,7 +117,7 @@ private fun chooseArchive():Path? {
             Column(Modifier.weight(1f).fillMaxHeight()) {
                 Text(track?.title?:"Kein Track ausgewählt",fontSize=20.sp);Text(if(track==null)"" else "${track.words.size} Wörter · ${if(track.timing!=null)"Zeitmarken vorhanden" else "keine Zeitmarken"} · ${DesktopState.sessions(track)} Desktop-Sitzungen",color=Color.LightGray)
                 Choice("Modus",modes,mode,{it},{reset();mode=it},!running,Modifier.fillMaxWidth())
-                if(mode==modes[2])Row(verticalAlignment=Alignment.CenterVertically){Choice("Stimme",voiceList,voice,{it.ifBlank{"Keine deutsche Stimme"}},{voice=it},!running,Modifier.weight(1f));OutlinedButton({getVoices()},enabled=!running){Text("Stimmen laden")}}
+                if(mode==modes[2])Row(verticalAlignment=Alignment.CenterVertically){Choice("Stimme",voiceList,voice,{it.ifBlank{"Keine deutsche Stimme"}},{voice=it},!running&&voiceList.isNotEmpty(),Modifier.weight(1f));OutlinedButton({getVoices()},enabled=!running){Text("Stimmen laden")}}
                 Row(horizontalArrangement=Arrangement.spacedBy(8.dp)){Choice("Tempo",listOf(.5,.75,.85,1.0,1.15,1.25),speed,{"${it}×"},{speed=it},!running,Modifier.weight(1f));Choice("Wiederholung",(1..5).toList(),repeats,{"${it}×"},{repeats=it},!running,Modifier.weight(1f));Choice("Puffer",listOf(200,500,900),padding,{"$it ms"},{padding=it},!running,Modifier.weight(1f))}
                 Row(horizontalArrangement=Arrangement.spacedBy(8.dp)){Choice("Schreibpause",listOf(3,5,8,10,15,20,30),pause,{"$it s"},{pause=it},!running,Modifier.weight(1f));Choice("Zwischen Wiederholungen",listOf(0,1,2,3,5),between,{"$it s"},{between=it},!running,Modifier.weight(1f))}
                 Row(horizontalArrangement=Arrangement.spacedBy(8.dp)){Button({if(running)stop()else start()},enabled=track!=null&&!loading){Text(if(running)"Ⅱ Pause" else "▶ Start / Weiter")};OutlinedButton({reset();status="Sitzung zurückgesetzt."},enabled=track!=null){Text("Stop")};OutlinedButton({stop();index=(index-1).coerceAtLeast(0);rep=0;finished=false;start()},enabled=track!=null&&chunks.isNotEmpty()){Text("← Satz")};OutlinedButton({stop();index=index.coerceAtMost((chunks.size-1).coerceAtLeast(0));rep=0;finished=false;start()},enabled=track!=null&&chunks.isNotEmpty()){Text("↻ Satz")}}
@@ -113,6 +128,16 @@ private fun chooseArchive():Path? {
         }
         Divider();Text("Vorschau: Diktat, Originalaudio und lokale Auswahl. Lernplan, Prüfungen, AI und Synchronisation sind noch nicht migriert.",color=Color.LightGray,fontSize=12.sp)
     }
+    if(availableUpdate!=null){
+        val release=availableUpdate!!
+        AlertDialog(onDismissRequest={if(!updateBusy)availableUpdate=null},title={Text("Neue Version: ${release.version}")},text={Text(if(updateBusy)"Download und Prüfung laufen …" else "DeutschMeister aktualisieren? Bibliothek und Einstellungen bleiben erhalten. Die Anwendung wird anschließend neu gestartet.")},confirmButton={TextButton(enabled=!updateBusy&&!running&&!loading,onClick={
+            updateBusy=true;scope.launch {
+                try {val stage=runInterruptible(Dispatchers.IO){DesktopUpdate.prepare(release)};DesktopUpdate.launchInstaller(stage);closeForUpdate()}
+                catch(e:CancellationException){throw e}catch(e:Exception){availableUpdate=null;updateMessage="Update fehlgeschlagen: ${e.message}"}finally{updateBusy=false}
+            }
+        }){Text("Jetzt aktualisieren")}},dismissButton={TextButton({availableUpdate=null},enabled=!updateBusy){Text("Später")}})
+    }
+    if(updateMessage!=null)AlertDialog(onDismissRequest={updateMessage=null},title={Text("App-Update")},text={Text(updateMessage.orEmpty())},confirmButton={TextButton({updateMessage=null}){Text("OK")}})
     if(confirmTrash)AlertDialog(onDismissRequest={confirmTrash=false},title={Text("Audio entfernen?")},text={Text("Der Track wird aus der aktiven Desktop-Bibliothek entfernt. Die Original-ZIP-Datei bleibt unverändert.")},confirmButton={TextButton({confirmTrash=false;track?.let{DesktopState.setTrash(it,true)};reset();refresh(null);selected?.let{select(it)}}){Text("Entfernen")}},dismissButton={TextButton({confirmTrash=false}){Text("Abbrechen")}})
     if(trashOpen)AlertDialog(onDismissRequest={trashOpen=false},title={Text("Papierkorb · Wiederherstellen")},text={val trashed=library?.tracks.orEmpty().filter{DesktopState.trashed(it)};Column(Modifier.heightIn(max=360.dp).verticalScroll(rememberScrollState())){if(trashed.isEmpty())Text("Keine entfernten Tracks.");trashed.forEach{t->TextButton({DesktopState.setTrash(t,false);refresh();trashOpen=false}){Text("Wiederherstellen · ${t.title}")}}}},confirmButton={TextButton({trashOpen=false}){Text("Schließen")}})
 }

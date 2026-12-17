@@ -5,6 +5,17 @@ plugins {
     id("org.jetbrains.kotlin.plugin.compose") version "2.1.20"
     id("org.jetbrains.compose") version "1.8.2"
 }
+val releaseCode = System.getenv("DM_VERSION_CODE") ?: "14"
+val releaseName = System.getenv("DM_VERSION_NAME") ?: "2.8.0"
+val releaseRepository = System.getenv("DM_RELEASE_REPO") ?: "DanGont1/DeutschMeister"
+tasks.processResources {
+    inputs.property("releaseCode", releaseCode)
+    inputs.property("releaseName", releaseName)
+    inputs.property("releaseRepository", releaseRepository)
+    filesMatching("update-build.properties") {
+        expand("releaseCode" to releaseCode, "releaseName" to releaseName, "releaseRepository" to releaseRepository)
+    }
+}
 kotlin { jvmToolchain(21) }
 sourceSets { main { java.srcDir("../shared/src/main/java") } }
 dependencies {
@@ -25,7 +36,7 @@ compose.desktop {
         nativeDistributions {
             targetFormats(TargetFormat.Exe, TargetFormat.Msi)
             packageName = "DeutschMeister"
-            packageVersion = "0.1.0"
+            packageVersion = releaseName
             description = "DeutschMeister Desktop – Diktat Vorschau"
             vendor = "DeutschMeister"
             includeAllModules = true

@@ -46,6 +46,7 @@ public class MainActivity extends Activity {
     private SharedPreferences memory;
     private PersonalLibraryDatabase database;
     private TextToSpeech tts;
+    private AppUpdate appUpdate;
     private boolean voiceReady, inSession, atHome;
     private int mode, round, position, remembered;
     private boolean[] missed;
@@ -81,7 +82,9 @@ public class MainActivity extends Activity {
         }catch(RuntimeException e){android.util.Log.w("DeutschMeister","Bibliothek-Update konnte nicht gestartet werden",e);}
         try{adaptiveData=asset("dm25_adaptive.json");}catch(Exception e){android.util.Log.w("DeutschMeister","Adaptive Sätze fehlen",e);}
         try{examBlocks=asset("dm26_pruefungsbloecke.json");}catch(Exception e){android.util.Log.w("DeutschMeister","Prüfungsblöcke fehlen",e);}
+        appUpdate=new AppUpdate(this);
         showHome();
+        appUpdate.check(false);
     }
     private int dp(int n){return Math.round(n*getResources().getDisplayMetrics().density);}
     private GradientDrawable shape(int color){GradientDrawable d=new GradientDrawable();d.setColor(color);d.setCornerRadius(dp(14));return d;}
@@ -106,6 +109,7 @@ public class MainActivity extends Activity {
         if(java.time.LocalDate.now().toString().equals(lp.getString("guided2_date",""))&&!planStage.equals("idle")&&!planStage.equals("done"))button("▶ Lernplan fortsetzen",v->{stopVoice();startActivity(new Intent(this,DiktatActivity.class));});
         button("B2 Beruf · Prüfung & Materialien",v->showB2());button("C1 · später",v->new AlertDialog.Builder(this).setMessage("Der C1-Prüfungsbereich wird später ausgebaut. Bestehende C1-Materialien bleiben in der Bibliothek verfügbar.").setPositiveButton("OK",null).show());
         label("Heute gelernt: "+memory.getInt("count_"+dayKey(),0),15,MUTED,false);
+        button("App-Update prüfen",v->{if(appUpdate!=null)appUpdate.check(true);});
         LinearLayout row=new LinearLayout(this);row.setOrientation(LinearLayout.HORIZONTAL);root.addView(row,new LinearLayout.LayoutParams(-1,-2));
         Button lib=makeButton("Bibliothek",PANEL),add=makeButton("+ Neues Wort",PANEL);for(Button b:new Button[]{lib,add}){LinearLayout.LayoutParams p=new LinearLayout.LayoutParams(0,-2,1);p.setMargins(dp(3),dp(10),dp(3),0);row.addView(b,p);}lib.setOnClickListener(v->showLibrary());add.setOnClickListener(v->addWord(null));
     }

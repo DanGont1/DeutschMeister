@@ -41,28 +41,66 @@ internal object Playback {
     }
 }
 internal object WindowsSpeech {
-    private fun execute(script:String,env:Map<String,String>):String {
-        require(System.getProperty("os.name").startsWith("Windows",true)){"Windows-Sprachausgabe nur unter Windows verfügbar."}
-        val encoded=Base64.getEncoder().encodeToString(script.toByteArray(Charsets.UTF_16LE))
-        val log=Files.createTempFile("dm-speech-",".log")
-        val p=ProcessBuilder("powershell.exe","-NoProfile","-NonInteractive","-EncodedCommand",encoded).apply{environment().putAll(env);redirectErrorStream(true);redirectOutput(log.toFile())}.start()
-        try{if(!p.waitFor(90,TimeUnit.SECONDS)){p.destroyForcibly();error("Windows-Sprachausgabe antwortet nicht")};val text=Files.readString(log,Charsets.UTF_8).trim();check(p.exitValue()==0){text.ifBlank{"Windows-Sprachausgabe fehlgeschlagen"}};return text}
-        finally{if(p.isAlive)p.destroyForcibly();Files.deleteIfExists(log)}
+    private fun execute(script: String, env: Map<String, String>): String {
+        require(System.getProperty("os.name").startsWith("Windows", true)) { "Windows-Sprachausgabe nur unter Windows verfügbar." }
+        val encoded = Base64.getEncoder().encodeToString(script.toByteArray(Charsets.UTF_16LE))
+        val output = Files.createTempFile("dm-speech-", ".out")
+        val errors = Files.createTempFile("dm-speech-", ".err")
+        try {
+            val p = ProcessBuilder("powershell.exe", "-NoLogo", "-NoProfile", "-NonInteractive", "-EncodedCommand", encoded).apply {
+                environment().putAll(env)
+                redirectOutput(output.toFile())
+                redirectError(errors.toFile())
+            }.start()
+            try {
+                if (!p.waitFor(90, TimeUnit.SECONDS)) error("Windows-Sprachausgabe antwortet nicht.")
+                val stdout = Files.readString(output, Charsets.UTF_8)
+                val failure = stdout.lineSequence().firstOrNull { it.startsWith("DM_ERROR:") }
+                check(p.exitValue() == 0 && failure == null) {
+                    failure?.let { decodeSpeechRecord(it, "DM_ERROR:") }
+                        ?: "Windows-Sprachausgabe fehlgeschlagen. Bitte deutsche Windows-Stimme prüfen."
+                }
+                return stdout
+            } finally { if (p.isAlive) p.destroyForcibly() }
+        } finally { Files.deleteIfExists(output); Files.deleteIfExists(errors) }
     }
-    private val setup="""
+    private val setup = """
       ${'$'}ErrorActionPreference = 'Stop'
+      ${'$'}ProgressPreference = 'SilentlyContinue'
+      ${'$'}WarningPreference = 'SilentlyContinue'
+      ${'$'}InformationPreference = 'SilentlyContinue'
       [Console]::OutputEncoding = [System.Text.UTF8Encoding]::new(${'$'}false)
-      Add-Type -AssemblyName System.Speech
-      ${'$'}s = New-Object System.Speech.Synthesis.SpeechSynthesizer
+      function Write-DmRecord([string]${'$'}prefix, [string]${'$'}value) {
+          [Console]::WriteLine(${'$'}prefix + [Convert]::ToBase64String([Text.Encoding]::UTF8.GetBytes(${'$'}value)))
+      }
     """.trimIndent()
-    fun voices():List<String> = execute(setup+"\n"+"""
-      try { ${'$'}s.GetInstalledVoices() | Where-Object { ${'$'}_.Enabled -and ${'$'}_.VoiceInfo.Culture.TwoLetterISOLanguageName -eq 'de' } | ForEach-Object { ${'$'}_.VoiceInfo.Name } } finally { ${'$'}s.Dispose() }
-    """.trimIndent(),emptyMap()).lineSequence().map{it.trim()}.filter{it.isNotEmpty()}.toList()
-    fun synthesize(text:String,voice:String,wav:Path){
-        val input=Files.createTempFile("dm-speech-",".txt")
-        try{Files.writeString(input,text,Charsets.UTF_8);execute(setup+"\n"+"""
-          try { ${'$'}s.SelectVoice(${'$'}env:DM_VOICE); ${'$'}s.SetOutputToWaveFile(${'$'}env:DM_WAV); ${'$'}s.Speak([System.IO.File]::ReadAllText(${'$'}env:DM_TEXT,[System.Text.Encoding]::UTF8)) } finally { ${'$'}s.Dispose() }
-        """.trimIndent(),mapOf("DM_VOICE" to voice,"DM_WAV" to wav.toAbsolutePath().toString(),"DM_TEXT" to input.toAbsolutePath().toString()));check(Files.size(wav)>44){"Keine Sprachdatei erzeugt"}}
-        finally{Files.deleteIfExists(input)}
+    private fun runSpeech(body: String, env: Map<String, String> = emptyMap()): String = execute(setup + "\n" + """
+      ${'$'}s = ${'$'}null
+      try {
+          Add-Type -AssemblyName System.Speech
+          ${'$'}s = New-Object System.Speech.Synthesis.SpeechSynthesizer
+          $body
+      } catch {
+          Write-DmRecord 'DM_ERROR:' ${'$'}_.Exception.Message
+          exit 1
+      } finally { if (${'$'}null -ne ${'$'}s) { ${'$'}s.Dispose() } }
+    """.trimIndent(), env)
+    fun voices(): List<String> = parseVoiceRecords(runSpeech("""
+        ${'$'}s.GetInstalledVoices() | Where-Object { ${'$'}_.Enabled -and ${'$'}_.VoiceInfo.Culture.TwoLetterISOLanguageName -eq 'de' } | ForEach-Object { Write-DmRecord 'DM_VOICE:' ${'$'}_.VoiceInfo.Name }
+    """.trimIndent()))
+    fun synthesize(text: String, voice: String, wav: Path) {
+        require(voice.isNotBlank()) { "Bitte zuerst eine deutsche Windows-Stimme auswählen." }
+        val input = Files.createTempFile("dm-speech-", ".txt")
+        try {
+            Files.writeString(input, text, Charsets.UTF_8)
+            runSpeech("""
+                ${'$'}match = @(${'$'}s.GetInstalledVoices() | Where-Object { ${'$'}_.Enabled -and ${'$'}_.VoiceInfo.Culture.TwoLetterISOLanguageName -eq 'de' -and ${'$'}_.VoiceInfo.Name -eq ${'$'}env:DM_VOICE })
+                if (${'$'}match.Count -eq 0) { throw 'Deutsche Stimme nicht mehr verfügbar. Bitte Stimmen neu laden.' }
+                ${'$'}s.SelectVoice(${'$'}match[0].VoiceInfo.Name)
+                ${'$'}s.SetOutputToWaveFile(${'$'}env:DM_WAV)
+                ${'$'}s.Speak([System.IO.File]::ReadAllText(${'$'}env:DM_TEXT, [System.Text.Encoding]::UTF8))
+            """.trimIndent(), mapOf("DM_VOICE" to voice, "DM_WAV" to wav.toAbsolutePath().toString(), "DM_TEXT" to input.toAbsolutePath().toString()))
+            check(Files.size(wav) > 44) { "Keine Sprachdatei erzeugt." }
+        } finally { Files.deleteIfExists(input) }
     }
 }
