@@ -16,12 +16,24 @@ import kotlin.coroutines.resumeWithException
 
 internal object Playback {
     fun init(){Platform.startup { Platform.setImplicitExit(false) }}
-    suspend fun play(file:Path, start:Int, stop:Int?, speed:Double){
-        if(kotlin.math.abs(speed-1.0)<0.0001)playNormal(file,start,stop) else NativeAudio.tempo(file,start,stop,speed){wav->playNormal(wav,0,null)}
+    data class Position(val elapsedMs:Double=0.0,val totalMs:Double=0.0){val fraction:Float get()=if(totalMs>0)(elapsedMs/totalMs).toFloat().coerceIn(0f,1f) else 0f}
+    class Control(initial:Float=0f){
+        private val position=AtomicReference(Position())
+        private val pending=AtomicReference<Float?>(initial.coerceIn(0f,0.999f))
+        private var player:MediaPlayer?=null // accessed only on JavaFX thread
+        private var lo=0.0;private var hi=0.0
+        fun snapshot():Position=position.get()
+        fun seek(fraction:Float){val f=fraction.coerceIn(0f,0.999f);pending.set(f);Platform.runLater{applySeek()}}
+        private fun applySeek(){val p=player?:return;val f=pending.getAndSet(null)?:return;val ms=(hi-lo)*f;position.set(Position(ms,hi-lo));p.seek(Duration.millis(lo+ms))}
+        internal fun attach(p:MediaPlayer,start:Double,end:Double){player=p;lo=start;hi=end;position.set(Position(0.0,end-start));p.currentTimeProperty().addListener{_,_,value->if(player===p&&pending.get()==null)position.set(Position((value.toMillis()-lo).coerceIn(0.0,hi-lo),hi-lo))};applySeek()}
+        internal fun detach(p:MediaPlayer,ended:Boolean){if(player===p){if(ended)position.set(Position(hi-lo,hi-lo));player=null}}
     }
-    private suspend fun playNormal(file:Path, start:Int, stop:Int?)=suspendCancellableCoroutine<Unit>{ c ->
+    suspend fun play(file:Path, start:Int, stop:Int?, speed:Double,control:Control?=null){
+        if(kotlin.math.abs(speed-1.0)<0.0001)playNormal(file,start,stop,control) else NativeAudio.tempo(file,start,stop,speed){wav->playNormal(wav,0,null,control)}
+    }
+    private suspend fun playNormal(file:Path, start:Int, stop:Int?,control:Control?)=suspendCancellableCoroutine<Unit>{ c ->
         val ref=AtomicReference<MediaPlayer?>();val done=AtomicBoolean(false)
-        fun complete(e:Throwable?=null){if(!done.compareAndSet(false,true))return;ref.getAndSet(null)?.dispose();if(c.isActive){if(e==null)c.resume(Unit)else c.resumeWithException(e)}}
+        fun complete(e:Throwable?=null,ended:Boolean=false){if(!done.compareAndSet(false,true))return;ref.getAndSet(null)?.let{control?.detach(it,ended);it.dispose()};if(c.isActive){if(e==null)c.resume(Unit)else c.resumeWithException(e)}}
         c.invokeOnCancellation { Platform.runLater { complete() } }
         Platform.runLater {
             if(!c.isActive||done.get())return@runLater
@@ -32,13 +44,13 @@ internal object Playback {
                 player.setOnReady {
                     try {
                         if(!c.isActive){complete();return@setOnReady}
-                        val len=media.duration.toMillis();val lo=start.toDouble().coerceIn(0.0,(len-1).coerceAtLeast(0.0));val hi=stop?.toDouble()?.coerceIn(lo+1,len) ?: len
+                        val len=media.duration.toMillis();require(len.isFinite()&&len>0){"Ungültige Audio-Dauer"};val lo=start.toDouble().coerceIn(0.0,(len-1).coerceAtLeast(0.0));val hi=stop?.toDouble()?.coerceIn((lo+1).coerceAtMost(len),len) ?: len
                         if(lo>0)player.startTime=Duration.millis(lo)
                         if(hi.isFinite()&&hi>lo)player.stopTime=Duration.millis(hi)
-                        player.rate=1.0;player.play()
+                        player.rate=1.0;control?.attach(player,lo,hi);player.play()
                     }catch(e:Throwable){complete(e)}
                 }
-                player.setOnEndOfMedia { complete() }
+                player.setOnEndOfMedia { complete(ended=true) }
             }catch(e:Throwable){complete(e)}
         }
     }

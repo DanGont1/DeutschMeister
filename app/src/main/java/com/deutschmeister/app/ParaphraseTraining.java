@@ -39,6 +39,7 @@ final class ParaphraseTraining {
     private Button[] grades=new Button[3];
     private Button progressButton,importButton,exportButton;
     private RadioGroup spelling;
+    private DigitalAnswer digitalAnswer;
     private int spellingGrade=-1;
     private boolean submitted;
     private Spinner speed, repetitions, voicePick;
@@ -64,7 +65,7 @@ final class ParaphraseTraining {
         savedVoice=p.getString("paraphrase_voice_v2","");
         dialog=new Dialog(a,android.R.style.Theme_Material_NoActionBar);build();
         dialog.setOnDismissListener(d->{dispose();if(!programmaticClose)coordinator.paraphraseDismissed(this,guided);});
-        dialog.show();if(dialog.getWindow()!=null){dialog.getWindow().setLayout(-1,-1);dialog.getWindow().addFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON);}
+        dialog.show();if(dialog.getWindow()!=null){dialog.getWindow().setLayout(-1,-1);dialog.getWindow().setSoftInputMode(WindowManager.LayoutParams.SOFT_INPUT_ADJUST_RESIZE);dialog.getWindow().addFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON);}
         render();
         tts=new TextToSpeech(a,result->h.post(()->initVoice(result)));
         tts.setOnUtteranceProgressListener(new UtteranceProgressListener(){
@@ -86,7 +87,7 @@ final class ParaphraseTraining {
         if(guided)coordinator.attachLabel(text(shell,"",15,GOLD));
         ScrollView scroll=new ScrollView(host);scroll.setFillViewport(true);shell.addView(scroll,new LinearLayout.LayoutParams(-1,0,1));LinearLayout body=col();scroll.addView(body);
         title=text(body,"",22,GOLD);
-        text(body,"Höre den "+targetLabel()+"-Satz. Schreibe ihn auf Papier. Prüfe deine Schreibweise, überlege die Bedeutung und bewerte dein Verständnis.",15,FG);
+        text(body,"Höre den "+targetLabel()+"-Satz. Schreibe ihn auf Papier oder direkt hier. Prüfe deine Schreibweise, überlege die Bedeutung und bewerte dein Verständnis.",15,FG);
         text(body,"Geschwindigkeit",14,FG);speed=select(body,new String[]{"0,65×","0,75×","0,85×","1,00×","1,15×","1,30×","1,50×","1,70×","2,00×","0,50×"},speedIndex);
         text(body,"Deutsche Stimme · Stimme auswählen",14,FG);
         voicePick=select(body,new String[]{"Stimmen werden geladen …"},0);
@@ -96,6 +97,7 @@ final class ParaphraseTraining {
         play=button(body,"▶ "+targetLabel()+" anhören",()->startAudio(false));stop=button(body,"Ⅱ Stop / Pause",this::pauseAudio);
         if(guided)clockButton=button(body,"▶ Lernzeit fortsetzen",()->{if(coordinator.isRunning())pauseAudio();else if(heard) {coordinator.startClock();render();}});
         status=text(body,"Deutsche Offline-Stimme wird vorbereitet …",14,GOLD);
+        digitalAnswer=new DigitalAnswer(body,host,"Eigene Mitschrift / Umformulierung …",4);
         reveal=button(body,professional?"Lösung anzeigen · B2 und B2-Beruf":"Lösung anzeigen · B2 und B1",()->{if(!heard||speaking)return;phase=Math.max(1,phase);capture();render();});
         german=text(body,"",20,FG);german.setTextIsSelectable(true);
         spelling=new RadioGroup(host);spelling.setOrientation(RadioGroup.VERTICAL);body.addView(spelling);
@@ -152,7 +154,7 @@ final class ParaphraseTraining {
         });
         render();if(autoStartPending&&ready&&selectedVoice()!=null&&phase==0){autoStartPending=false;startAudio(false);}
     }
-    private void render(){if(closed)return;String[] row=rows.get(index);
+    private void render(){if(closed)return;String[] row=rows.get(index);digitalAnswer.bind(p,"digital_para_"+professional+"_"+DigitalAnswer.id(row[1]),false);
         title.setText(categoryTitle()+"\nSatz "+(index+1)+" / "+rows.size()+ (library.early(professional,index)?" · Freie Wiederholung":""));
         progressButton.setText("Themenstatus · "+rows.size()+" Paare");
         german.setText(targetLabel()+" · Diktat\n"+row[1]+"\n\n"+firstLabel()+"\n"+row[0]);german.setVisibility(phase>=1?View.VISIBLE:View.GONE);spelling.setVisibility(phase>=1?View.VISIBLE:View.GONE);

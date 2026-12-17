@@ -23,6 +23,20 @@ public class SharedStudyTest {
       check(Arrays.stream(plan).mapToInt(x->Integer.parseInt(x[2])).sum()==(route==StudyLevel.A1_A2?90:route==StudyLevel.B1_B2?240:300));
       for(int type=0;type<3;type++){String[][] deck=SharedStudy.cards(type,route.name());check(deck.length>=8);check(Arrays.stream(deck).allMatch(x->x.length==3&&Arrays.stream(x).noneMatch(String::isBlank)));if(route!=StudyLevel.BERUF)check(!Arrays.equals(deck[0],SharedStudy.cards(type)[0]));}
     }
+    java.time.LocalDate start=java.time.LocalDate.of(2026,12,17);
+    for(StudyLevel route:StudyLevel.categories())for(int minutes:new int[]{30,45,60,90,120,180,240,330,480,720}){
+      Set<String> all=new HashSet<>();Set<String> patterns=new HashSet<>();
+      for(int day=0;day<7;day++){
+        String[][] plan=SharedStudy.plan(start.plusDays(day).toString(),start.toString(),SharedStudy.adaptiveBudget(minutes,route.name()),route.name());
+        check(Arrays.stream(plan).mapToInt(b->Integer.parseInt(b[2])).sum()==minutes);
+        check(plan[0][0].equals("DIKTAT"));check(Arrays.stream(plan).allMatch(b->route.supports(b[0])&&Integer.parseInt(b[2])>=5));
+        check(Arrays.stream(plan).map(b->b[0]).distinct().count()==plan.length);
+        if(minutes<=120)check(plan.length<=4);
+        for(String[] b:plan){all.add(b[0]);if(b[0].equals("NAME")||b[0].equals("PHONE"))check(Integer.parseInt(b[2])<=15);}
+        patterns.add(Arrays.toString(Arrays.stream(plan).map(b->b[0]).toArray()));
+      }
+      if(minutes==120){check(patterns.size()>1);if(route==StudyLevel.BERUF)check(all.containsAll(Arrays.asList("FORUM","COMPLAINT","NAME","PHONE","NOTES","DTB","PARAPHRASE","PROFESSIONAL")));}
+    }
     System.out.println("SharedStudyTest: "+checks+" checks passed");
   }
 }

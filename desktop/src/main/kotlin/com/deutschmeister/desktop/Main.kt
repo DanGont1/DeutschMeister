@@ -80,8 +80,13 @@ private fun chooseArchive():Path? {
     fun matchesLevel(t:Track):Boolean=levelFilter.matches(DesktopState.level(t))
 
     fun refresh(prefer:Track?=selected){val rows=library?.tracks.orEmpty().filter{!DesktopState.trashed(it)};active=rows;val eligible=rows.filter{matchesLevel(it)&&(!onlyActive||!DesktopState.excluded(it))};selected=eligible.firstOrNull{it.key==prefer?.key}?:eligible.firstOrNull()}
-    fun stop(){job?.cancel();job=null;running=false;status="Pausiert · Satz wird bei Weiter vollständig wiederholt."}
-    fun reset(){stop();index=0;rep=0;show=false;finished=false}
+    var playbackControl by remember{mutableStateOf<Playback.Control?>(null)}
+    var playhead by remember{mutableStateOf(0f)}
+    var playbackDuration by remember{mutableStateOf(0L)}
+    var dragging by remember{mutableStateOf(false)}
+    LaunchedEffect(playbackControl,running){while(running){val pos=playbackControl?.snapshot();if(pos!=null&&pos.totalMs>0){playbackDuration=pos.totalMs.toLong();if(!dragging)playhead=pos.fraction};delay(120)}}
+    fun stop(){if(listening&&mode=="Original · ganzer Track"){playbackControl?.snapshot()?.let{if(it.totalMs>0&&!dragging)playhead=it.fraction};status="Pausiert · Weiter ab aktueller Position."}else status="Pausiert · Satz wird bei Weiter vollständig wiederholt.";job?.cancel();job=null;playbackControl=null;running=false;dragging=false}
+    fun reset(){stop();index=0;rep=0;show=false;finished=false;playhead=0f;playbackDuration=0L}
     fun select(t:Track){reset();selected=t;if(t.audioEntry==null)mode="Lehrer · Stimme";else if(listening||t.timing==null)mode="Original · ganzer Track";else mode="Original · Satzdiktat";status="Bereit · ${t.words.size} Wörter"}
     fun chooseLevel(l:StudyLevel){reset();levelFilter=l;val first=active.firstOrNull{matchesLevel(it)&&(!onlyActive||!DesktopState.excluded(it))};if(first!=null)select(first)else{selected=null;status="Keine Tracks dieses Niveaus. Alle Materialien öffnen und Niveau zuordnen."}}
     fun load(path:Path){if(loading)return;reset();loading=true;status="Bibliothek wird gelesen …";scope.launch{try{val l=withContext(Dispatchers.IO){BackupLibrary.open(path)};library=l;DesktopState.saveArchive(path);refresh(null);selected?.let{select(it)};status="${active.size} aktive Tracks · Quelle bleibt unverändert."}catch(e:Exception){status="Import fehlgeschlagen: ${e.message}"}finally{loading=false}}}
@@ -98,9 +103,10 @@ private fun chooseArchive():Path? {
         if(mode==modes[0]&&t.timing==null){status="Keine geprüften/gespeicherten Zeitmarken. Ganzen Track hören oder Lehrer-Stimme verwenden.";return}
         if(mode==modes[2]&&voice.isEmpty()){status="Deutsche Stimme auswählen.";return}
         if(chunks.isEmpty()){status="Kein Hörtext verfügbar.";return}
-        if(finished){index=0;rep=0;show=false;finished=false}
-        val sessionMode=mode;val sessionSpeed=speed;val sessionVoice=voice;val sessionRepeats=repeats;val sessionPause=pause;val sessionBetween=between;val sessionPadding=padding
+        if(finished){index=0;rep=0;show=false;finished=false;playhead=0f}
+        val sessionMode=mode;val seekable=listening&&sessionMode==modes[1];val sessionSpeed=speed;val sessionVoice=voice;val sessionRepeats=repeats;val sessionPause=pause;val sessionBetween=between;val sessionPadding=padding
         running=true
+        if(seekable)playbackControl=Playback.Control(playhead)
         job=scope.launch {
             var temp:Path?=null;var speech:Path?=null
             try{
@@ -109,10 +115,10 @@ private fun chooseArchive():Path? {
                     val c=chunks[index];val spoken=t.words.copyOfRange(c[0],c[1]).joinToString(" ")
                     val limits=if(sessionMode==modes[0])AudioBounds.segment(t.timing!!,c[0],c[1],t.duration,sessionPadding)else intArrayOf(0,t.duration)
                     if(sessionMode==modes[2]){speech=withContext(Dispatchers.IO){Files.createTempFile("dm-voice-",".wav")};val wav=speech!!;wav.toFile().deleteOnExit();status="Stimme wird vorbereitet …";runInterruptible(Dispatchers.IO){WindowsSpeech.synthesize(spoken,sessionVoice,wav)}}
-                    while(rep<sessionRepeats){status="Satz ${index+1}/${chunks.size} · Wiederholung ${rep+1}/$sessionRepeats";withTimeout(60_000L+((when(sessionMode){modes[0]->(limits[1]-limits[0]).toDouble();modes[1]->t.duration.toDouble();else->spoken.length*200.0})/sessionSpeed).toLong().coerceAtLeast(0L)){Playback.play(if(sessionMode==modes[2])speech!! else temp!!,limits[0],if(sessionMode==modes[0])limits[1] else null,sessionSpeed)};rep++;if(rep<sessionRepeats){status="Wiederholung folgt";delay(sessionBetween*1000L)}}
+                    while(rep<sessionRepeats){status="Satz ${index+1}/${chunks.size} · Wiederholung ${rep+1}/$sessionRepeats";withTimeout(60_000L+((when(sessionMode){modes[0]->(limits[1]-limits[0]).toDouble();modes[1]->t.duration.toDouble();else->spoken.length*200.0})/sessionSpeed).toLong().coerceAtLeast(0L)){Playback.play(if(sessionMode==modes[2])speech!! else temp!!,limits[0],if(sessionMode==modes[0])limits[1] else null,sessionSpeed,if(seekable)playbackControl else null)};if(seekable){playhead=1f};rep++;if(rep<sessionRepeats){status="Wiederholung folgt";delay(sessionBetween*1000L);if(seekable){playhead=0f;playbackControl=Playback.Control()}}}
                     speech?.let{Files.deleteIfExists(it)};speech=null;status="Schreibpause";delay(sessionPause*1000L);index++;rep=0
                 }
-                DesktopState.done(t);finished=true;show=true;status="Diktat abgeschlossen · Hörtext zur Korrektur";running=false
+                DesktopState.done(t);finished=true;show=true;status=if(listening)"Hören abgeschlossen · Hörtext zur Korrektur" else "Diktat abgeschlossen · Hörtext zur Korrektur";running=false
             }catch(e:TimeoutCancellationException){status="Wiedergabe antwortet nicht. Bitte Satz erneut starten.";running=false}catch(e:CancellationException){throw e}catch(e:Exception){status="Wiedergabe: ${e.message}";running=false}finally{runCatching{temp?.let{Files.deleteIfExists(it)}};runCatching{speech?.let{Files.deleteIfExists(it)}}}
         }
     }
@@ -146,14 +152,29 @@ private fun chooseArchive():Path? {
                 Choice("Modus",modes,mode,{it},{reset();mode=it},!running,Modifier.fillMaxWidth())
                 if(mode==modes[2])Row(verticalAlignment=Alignment.CenterVertically){Choice("Stimme",voiceList,voice,{it.ifBlank{"Keine deutsche Stimme"}},{voice=it},!running&&voiceList.isNotEmpty(),Modifier.weight(1f));OutlinedButton({getVoices()},enabled=!running){Text("Stimmen laden")}}
                 Row(horizontalArrangement=Arrangement.spacedBy(8.dp)){Choice("Tempo",(10..40).map{it/20.0},speed,{"${it}×"},{speed=it},!running,Modifier.weight(1f));Choice("Wiederholung",(1..5).toList(),repeats,{"${it}×"},{repeats=it},!running,Modifier.weight(1f));Choice("Puffer",listOf(200,500,900),padding,{"$it ms"},{padding=it},!running,Modifier.weight(1f))}
-                Row(horizontalArrangement=Arrangement.spacedBy(8.dp)){Choice("Schreibpause",listOf(3,5,8,10,15,20,30),pause,{"$it s"},{pause=it},!running,Modifier.weight(1f));Choice("Zwischen Wiederholungen",listOf(0,1,2,3,5),between,{"$it s"},{between=it},!running,Modifier.weight(1f))}
+                if(!listening)Row(horizontalArrangement=Arrangement.spacedBy(8.dp)){Choice("Schreibpause",listOf(3,5,8,10,15,20,30),pause,{"$it s"},{pause=it},!running,Modifier.weight(1f));Choice("Zwischen Wiederholungen",listOf(0,1,2,3,5),between,{"$it s"},{between=it},!running,Modifier.weight(1f))}
                 Row(horizontalArrangement=Arrangement.spacedBy(8.dp)){Button({if(running){stop();guide.pause()}else{start();if(running)guide.resume()}},enabled=track!=null&&matchesLevel(track)&&!loading&&guide.breakLeft==0L){Text(if(running)"Ⅱ Pause" else "▶ Start / Weiter")};OutlinedButton({reset();status="Sitzung zurückgesetzt."},enabled=track!=null){Text("Stop")};OutlinedButton({stop();index=(index-1).coerceAtLeast(0);rep=0;finished=false;start()},enabled=track!=null&&chunks.isNotEmpty()){Text("← Satz")};OutlinedButton({stop();index=index.coerceAtMost((chunks.size-1).coerceAtLeast(0));rep=0;finished=false;start()},enabled=track!=null&&chunks.isNotEmpty()){Text("↻ Satz")}}
-                LinearProgressIndicator(progress=if(chunks.isEmpty())0f else (index.toFloat()/chunks.size).coerceIn(0f,1f),modifier=Modifier.fillMaxWidth().padding(vertical=10.dp));Text(status,color=MaterialTheme.colors.secondary)
+                if(listening&&mode==modes[1]&&track!=null){
+                    val sourceMs=if(track.duration>0)track.duration.toLong() else (playbackDuration*speed).toLong()
+                    fun audioClock(ms:Long)=clock((ms.coerceAtLeast(0)+999)/1000)
+                    Text("Audio verbleibend  ${audioClock((sourceMs*(1f-playhead)).toLong())} / ${audioClock(sourceMs)}",fontSize=20.sp,color=MaterialTheme.colors.secondary)
+                    Slider(value=playhead,onValueChange={dragging=true;playhead=it.coerceIn(0f,0.999f)},onValueChangeFinished={playbackControl?.seek(playhead);dragging=false;if(!running&&finished){finished=false;index=0;rep=0}},enabled=sourceMs>0,modifier=Modifier.fillMaxWidth())
+                    Row(horizontalArrangement=Arrangement.spacedBy(8.dp)){Text(audioClock((sourceMs*playhead).toLong()),color=Color.LightGray,modifier=Modifier.weight(1f));listOf(-10,10).forEach{delta->OutlinedButton({playhead=(playhead+delta*1000f/sourceMs).coerceIn(0f,0.999f);playbackControl?.seek(playhead);if(!running&&finished){finished=false;index=0;rep=0}},enabled=sourceMs>0){Text(if(delta<0)"↶ 10 s" else "10 s ↷")}}}
+                }else LinearProgressIndicator(progress=if(chunks.isEmpty())0f else (index.toFloat()/chunks.size).coerceIn(0f,1f),modifier=Modifier.fillMaxWidth().padding(vertical=10.dp))
+                Text(status,color=MaterialTheme.colors.secondary)
                 Row(verticalAlignment=Alignment.CenterVertically){TextButton({show=!show},enabled=track?.words?.isNotEmpty()==true){Text(if(show)"Hörtext verbergen" else "Hörtext zur Korrektur anzeigen")};Checkbox(spell,{spell=it});Text("Zahlen ausschreiben")}
-                var digital by remember(track){mutableStateOf(false)}
-                var answer by remember(track){mutableStateOf(track?.let{Drafts.read("diktat_"+it.key)}.orEmpty())}
-                if(track!=null){TextButton({digital=!digital}){Text(if(digital)"Papiertraining" else "Digital schreiben")};if(digital){OutlinedTextField(answer,{answer=it;Drafts.write("diktat_"+track.key,it)},label={Text("Eigene Mitschrift")},modifier=Modifier.fillMaxWidth(),minLines=3);Text("${answer.trim().split(Regex("\\s+")).count{it.isNotBlank()}} Wörter · lokal gespeichert")}}
-                val textScroll=rememberScrollState();Box(Modifier.weight(1f).fillMaxWidth()){SelectionContainer{Column(Modifier.fillMaxSize().padding(end=15.dp).verticalScroll(textScroll)){if(show&&track!=null){if(!track.reviewed)Text("Ungeprüftes Transkript",color=MaterialTheme.colors.secondary);Text(DictationText.format(track.words,spell,true),fontSize=21.sp,lineHeight=31.sp)}else Text("Hörtext verborgen · zuerst zuhören und schreiben.",color=Color.LightGray,fontSize=18.sp)}};VerticalScrollbar(rememberScrollbarAdapter(textScroll),Modifier.align(Alignment.CenterEnd).fillMaxHeight())}
+                var digital by remember(track,listening){mutableStateOf(levelFilter!=StudyLevel.ALL)}
+                val draftKey=track?.let{(if(listening)"hoeren_" else "diktat_")+it.key}.orEmpty()
+                var answer by remember(draftKey){mutableStateOf(if(draftKey.isEmpty())"" else Drafts.read(draftKey))}
+                if(track!=null)TextButton({digital=!digital}){Text(if(digital)"Papiertraining · Schreibfeld ausblenden" else "Digital schreiben · eigene Antwort")}
+                Row(Modifier.weight(1f).fillMaxWidth(),horizontalArrangement=Arrangement.spacedBy(12.dp)){
+                    if(digital&&track!=null){Column(Modifier.weight(1f).fillMaxHeight()){
+                        Text(if(listening)"Eigene Antwort / Notizen" else "Eigene Mitschrift",color=MaterialTheme.colors.secondary,fontSize=17.sp)
+                        OutlinedTextField(answer,{answer=it;Drafts.write(draftKey,it)},label={Text("Hier auf Deutsch schreiben …")},modifier=Modifier.weight(1f).fillMaxWidth())
+                        Text("${answer.trim().split(Regex("\\s+")).count{it.isNotBlank()}} Wörter · lokal gespeichert",fontSize=12.sp,color=Color.LightGray)
+                    }}
+                    if(!digital||show){val textScroll=rememberScrollState();Box(Modifier.weight(1f).fillMaxHeight()){SelectionContainer{Column(Modifier.fillMaxSize().padding(end=15.dp).verticalScroll(textScroll)){if(show&&track!=null){if(!track.reviewed)Text("Ungeprüftes Transkript",color=MaterialTheme.colors.secondary);Text(DictationText.format(track.words,spell,true),fontSize=19.sp,lineHeight=27.sp)}else Text("Hörtext verborgen · zuerst zuhören und schreiben.",color=Color.LightGray,fontSize=18.sp)}};VerticalScrollbar(rememberScrollbarAdapter(textScroll),Modifier.align(Alignment.CenterEnd).fillMaxHeight())}}
+                }
             }
         }
         Divider();Text("Lernmaterialien und Tagesplan gemeinsam · KI, vollständige Prüfung und Fortschritts-Synchronisation folgen.",color=Color.LightGray,fontSize=12.sp)
