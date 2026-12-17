@@ -39,7 +39,7 @@ final class TelefonExercise {
         {"1", "Ich möchte für die Personalabteilung 120 Wandkalender für das nächste Jahr bestellen. Auf jedem Kalender soll unser Logo oben rechts stehen. Die Lieferung ist bis zum 10. Dezember erforderlich, weil wir die Kalender auf der Weihnachtsfeier verteilen. Bitte schicken Sie uns zunächst eine digitale Vorschau und den endgültigen Preis.", "120 Wandkalender; Logo oben rechts; Lieferung bis 10. Dezember", "Digitale Vorschau und endgültigen Preis schicken"},
         {"2", "Unsere Mitarbeiter haben gestern an Ihrer Online-Schulung teilgenommen. Allerdings funktionierte der Zugangslink bei vier von insgesamt zehn Personen nicht. Diese vier konnten deshalb nicht teilnehmen. Wir möchten für sie einen Ersatztermin ohne zusätzliche Gebühren. Bitte schlagen Sie uns zwei Termine in der kommenden Woche vor.", "4 von 10 konnten wegen defektem Link nicht teilnehmen; Ersatz kostenlos", "2 Ersatztermine nächste Woche vorschlagen"}
     };
-    private static final String[] PREFIX={"0176","0157","0151","0172","0162","0179","030","040","0211","0221","089","069","0511","0711","0231","0341"};
+    static final String[] PREFIX={"0176","0157","0151","0172","0162","0179","030","040","0211","0221","089","069","0511","0711","0231","0341"};
     private static final String[] DIGITS={"null","eins","zwei","drei","vier","fünf","sechs","sieben","acht","neun"};
     private static final String[] REASONS={"Angebot","Bestellung/Buchung","Beschwerde"};
     static final int BATCH=4;
@@ -105,8 +105,8 @@ final class TelefonExercise {
         p.add(new Part(spoken+".",exam?120:180));
         t.append(spoken).append(".\n\n");
     }
-    private static String digitWords(String s){StringJoiner j=new StringJoiner(" ");for(char c:s.toCharArray())j.add(DIGITS[c-'0']);return j.toString();}
-    private static String numberWord(int n){String[] small={"null","eins","zwei","drei","vier","fünf","sechs","sieben","acht","neun","zehn","elf","zwölf","dreizehn","vierzehn","fünfzehn","sechzehn","siebzehn","achtzehn","neunzehn"};String[] tens={"","","zwanzig","dreißig","vierzig","fünfzig","sechzig","siebzig","achtzig","neunzig"};if(n<20)return small[n];if(n<100)return (n%10==0?"":(n%10==1?"ein":small[n%10])+"und")+tens[n/10];return (n/100==1?"ein":small[n/100])+"hundert"+(n%100==0?"":numberWord(n%100));}
+    static String digitWords(String s){StringJoiner j=new StringJoiner(" ");for(char c:s.toCharArray())j.add(DIGITS[c-'0']);return j.toString();}
+    static String numberWord(int n){String[] small={"null","eins","zwei","drei","vier","fünf","sechs","sieben","acht","neun","zehn","elf","zwölf","dreizehn","vierzehn","fünfzehn","sechzehn","siebzehn","achtzehn","neunzehn"};String[] tens={"","","zwanzig","dreißig","vierzig","fünfzig","sechzig","siebzig","achtzig","neunzig"};if(n<20)return small[n];if(n<100)return (n%10==0?"":(n%10==1?"ein":small[n%10])+"und")+tens[n/10];return (n/100==1?"ein":small[n/100])+"hundert"+(n%100==0?"":numberWord(n%100));}
     // Exam practice: only A-Z, one utterance per letter, no accent labels.
     static List<Part> spellingParts(String name){
         if(!name.matches("[A-Za-z]+"))throw new IllegalArgumentException("Nur A-Z im Buchstabiertraining");

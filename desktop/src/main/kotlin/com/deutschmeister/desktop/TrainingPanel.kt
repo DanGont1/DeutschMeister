@@ -42,7 +42,7 @@ private val lessons=listOf(Lesson("PARAPHRASE","B1–B2 · Umformulierungen"),Le
             Row(horizontalArrangement=Arrangement.spacedBy(8.dp)){
                 OutlinedButton({guide.leave();if(module.isNotEmpty())module="" else setCategory(null)}){Text(if(module.isNotEmpty())"← Lernbereich" else "← Start")}
                 Text(category.title,fontSize=24.sp,modifier=Modifier.weight(1f))
-                Box{OutlinedButton({voiceMenu=true},enabled=voices.isNotEmpty()){Text(voice.ifBlank{"Keine deutsche Stimme"})};DropdownMenu(voiceMenu,{voiceMenu=false}){voices.forEach{v->DropdownMenuItem({setVoice(v);voiceMenu=false}){Text(VoiceRotation.display(v))}}}}
+                if(module!="NAME"&&module!="PHONE")Box{OutlinedButton({voiceMenu=true},enabled=voices.isNotEmpty()){Text(voice.ifBlank{"Keine deutsche Stimme"})};DropdownMenu(voiceMenu,{voiceMenu=false}){voices.forEach{v->DropdownMenuItem({setVoice(v);voiceMenu=false}){Text(VoiceRotation.display(v))}}}}
             }
             if(module.isNotEmpty()){
                 key(category,module){if(module=="PLAN"){
@@ -76,13 +76,20 @@ private val lessons=listOf(Lesson("PARAPHRASE","B1–B2 · Umformulierungen"),Le
     val row=if(phone)phoneRows[0] else rows[index]
     val canListen=writing||para||phone
     val sessionVoice=remember(module,index,phoneRows,voice,voices){VoiceRotation.choose(voice,voices)}
+    val examOnly=module=="NAME"||module=="PHONE"
+    var examPacks by remember{mutableStateOf(if(examOnly)runCatching{ExamVoicePack.list()}.getOrDefault(emptyList())else emptyList())}
+    var examChoice by remember{mutableStateOf(if(examOnly)ExamVoicePack.saved()else ExamVoicePack.AUTO)}
+    var examMenu by remember{mutableStateOf(false)}
+    val chosenPack=remember(examOnly,phoneRows,examPacks,examChoice){if(examOnly)ExamVoicePack.choose(examPacks,examChoice)else null}
+    val audioReady=chosenPack!=null||sessionVoice.isNotBlank()
+
     val spoken=when{phone->phoneRows.drop(1).map{it[0]};writing->listOf(row[2]);para->listOf(row[1]);else->listOf(row[1])}
     fun stop(){generation++;job?.cancel();job=null;busy=false;if(guide.kind==module)guide.pause()}
     LaunchedEffect(guide.breakLeft>0){if(guide.breakLeft>0)stop()}
     fun next(delta:Int){stop();if(phone){phoneRows=SharedStudy.phone(if(module=="NAME")1 else if(module=="PHONE")2 else 0,ThreadLocalRandom.current().nextLong(),ThreadLocalRandom.current().nextInt(30))}else{index=(index+delta).coerceIn(0,rows.lastIndex);studyPrefs.putInt(indexKey,index)};reveal=false;translation=false;typed=if(phone)"" else Drafts.read(draftKey+"_"+index);step=0;status=""}
     val parts=remember(row,phoneRows){if(writing){VoiceRotation.dialogueParts(row[2])?:run{val words=row[2].trim().split(Regex("\\s+")).toTypedArray();DictationText.chunks(words,0,900).map{words.copyOfRange(it[0],it[1]).joinToString(" ")}}}else spoken}
-    fun play(all:Boolean){if(!canListen||busy||voice.isBlank()||guide.breakLeft>0)return;if(guide.kind==module)guide.resume();busy=true;val token=++generation;job=scope.launch{try{
-        if(phone){val wav=withContext(Dispatchers.IO){Files.createTempFile("dm-phone-exercise-",".wav")};try{status="Übung wird vorbereitet · danach ohne Unterbrechungen";runInterruptible(Dispatchers.IO){SpeechSequence.render(phoneRows,sessionVoice,speed,wav){i,n->scope.launch{if(generation==token&&busy)status="Audio vorbereiten · $i/$n"}}};repeat(repeats){i->status="Wiedergabe ${i+1}/$repeats · $sessionVoice";withTimeout(180000){Playback.play(wav,0,null,if(sessionVoice.startsWith("Piper · "))1.0 else speed)};if(i+1<repeats)delay(1200)}}finally{runCatching{Files.deleteIfExists(wav)}}
+    fun play(all:Boolean){if(!canListen||busy||!audioReady||guide.breakLeft>0)return;if(guide.kind==module)guide.resume();busy=true;val token=++generation;job=scope.launch{try{
+        if(phone){val wav=withContext(Dispatchers.IO){Files.createTempFile("dm-phone-exercise-",".wav")};try{status="Übung wird vorbereitet · danach ohne Unterbrechungen";runInterruptible(Dispatchers.IO){val report:(Int,Int)->Unit={i,n->scope.launch{if(generation==token&&busy)status="Audio vorbereiten · $i/$n"}};if(chosenPack!=null)ExamVoicePack.render(chosenPack,phoneRows[0][1],phoneRows[0][2],module=="NAME",wav,report)else SpeechSequence.render(phoneRows,sessionVoice,speed,wav,report)};repeat(repeats){i->status="Wiedergabe ${i+1}/$repeats · ${chosenPack?.voice?:sessionVoice}";withTimeout(180000){Playback.play(wav,0,null,if(chosenPack==null&&sessionVoice.startsWith("Piper · "))1.0 else speed)};if(i+1<repeats)delay(1200)}}finally{runCatching{Files.deleteIfExists(wav)}}
         }else{val chosen=if(all)parts else listOf(parts[step.coerceIn(0,parts.lastIndex)]);val roleVoices=VoiceRotation.roleVoices(parts,sessionVoice,voices);val prepared=mutableListOf<Pair<Path,String>>();try{for((i,text) in chosen.withIndex()){if(text.isNotBlank()){val wav=withContext(Dispatchers.IO){Files.createTempFile("dm-training-",".wav")};val v=roleVoices[if(all)i else step.coerceIn(0,roleVoices.lastIndex)];prepared.add(wav to v);status="Audio vorbereiten · ${i+1}/${chosen.size}";runInterruptible(Dispatchers.IO){WindowsSpeech.synthesize(VoiceRotation.spoken(text),v,wav,speed)}}};for((i,pair) in prepared.withIndex()){repeat(repeats){rr->status="Wiedergabe ${i+1}/${prepared.size} · ${rr+1}";withTimeout(180000){Playback.play(pair.first,0,null,if(pair.second.startsWith("Piper · "))1.0 else speed)};if(rr+1<repeats)delay(1500)};if(all&&i+1<prepared.size)delay(3000)}}finally{prepared.forEach{runCatching{Files.deleteIfExists(it.first)}}}}
         status="Fertig · Lösung anzeigen, wenn du bereit bist."
     }catch(e:CancellationException){throw e}catch(e:Exception){status="Audio: ${e.message}"}finally{if(generation==token)busy=false}}}
@@ -90,10 +97,19 @@ private val lessons=listOf(Lesson("PARAPHRASE","B1–B2 · Umformulierungen"),Le
     Text(lessons.first{it.id==module}.title,fontSize=23.sp)
     Text(if(phone)"Hören und auf Papier notieren." else "${index+1} / ${rows.size}",color=MaterialTheme.colors.secondary)
     when{writing->{Text(row[0],fontSize=20.sp);Text(row[1]);Text("Satz ${step+1} / ${parts.size}")};para->Text("Höre den B2-Satz, schreibe ihn und formuliere ihn um.");phone->Text("Notiere Name, Nummer bzw. Gesprächsinformationen.");else->Text(row[0],fontSize=20.sp)}
-    if(canListen)Row(horizontalArrangement=Arrangement.spacedBy(8.dp)){OutlinedButton({repeats=if(repeats>=5)1 else repeats+1},enabled=!busy){Text("$repeats×")};Column(Modifier.width(180.dp)){Text(String.format(java.util.Locale.ROOT,"Tempo %.2f×",speed));Slider(value=speed.toFloat(),onValueChange={speed=(kotlin.math.round(it*20)/20).toDouble()},valueRange=0.5f..2f,steps=29,enabled=!busy)};Button({play(false)},enabled=!busy&&voice.isNotBlank()&&guide.breakLeft==0L){Text(if(writing)"Satz hören" else "Hören")};if(writing)OutlinedButton({play(true)},enabled=!busy&&voice.isNotBlank()&&guide.breakLeft==0L){Text("Alle Sätze")};OutlinedButton({stop()},enabled=busy){Text("Stop")}}
+    if(examOnly){
+        Text("Prüfungsstimmen · private Android-Audioclips",fontSize=18.sp,color=MaterialTheme.colors.secondary)
+        Row(horizontalArrangement=Arrangement.spacedBy(8.dp)){
+            OutlinedButton({ExamVoicePack.chooseFile()?.let{source->busy=true;scope.launch{try{val imported=withContext(Dispatchers.IO){ExamVoicePack.importFile(source)};examPacks=withContext(Dispatchers.IO){ExamVoicePack.list()};examChoice=imported.id;ExamVoicePack.save(examChoice);status="Stimmenpaket importiert · ${imported.label}"}catch(e:CancellationException){throw e}catch(e:Exception){status="Import: ${e.message}"}finally{busy=false}}}},enabled=!busy){Text("Android-Stimmenpaket importieren")}
+            if(examPacks.isNotEmpty())Box{OutlinedButton({examMenu=true},enabled=!busy){Text(if(examChoice==ExamVoicePack.AUTO)"Automatisch · wechselnde Stimmen" else chosenPack?.label?:"Android-Stimme")};DropdownMenu(examMenu,{examMenu=false}){DropdownMenuItem({examChoice=ExamVoicePack.AUTO;ExamVoicePack.save(examChoice);examMenu=false}){Text("Automatisch · wechselnde Stimmen")};examPacks.forEach{p->DropdownMenuItem({examChoice=p.id;ExamVoicePack.save(examChoice);examMenu=false}){Text(p.label)}}}}
+        }
+        if(chosenPack==null)Text("Noch kein Android-Paket. Bisherige Stimme nur als Übergang. Am Handy unter Verwaltung → Windows · Prüfungsstimmen exportieren ein privates ZIP erzeugen.",color=MaterialTheme.colors.secondary)
+        else Text("Aktiv: ${chosenPack.label} · keine KI-Synthese bei der Wiedergabe",color=MaterialTheme.colors.secondary)
+    }
+    if(canListen)Row(horizontalArrangement=Arrangement.spacedBy(8.dp)){OutlinedButton({repeats=if(repeats>=5)1 else repeats+1},enabled=!busy){Text("$repeats×")};Column(Modifier.width(180.dp)){Text(String.format(java.util.Locale.ROOT,"Tempo %.2f×",speed));Slider(value=speed.toFloat(),onValueChange={speed=(kotlin.math.round(it*20)/20).toDouble()},valueRange=0.5f..2f,steps=29,enabled=!busy)};Button({play(false)},enabled=!busy&&audioReady&&guide.breakLeft==0L){Text(if(writing)"Satz hören" else "Hören")};if(writing)OutlinedButton({play(true)},enabled=!busy&&audioReady&&guide.breakLeft==0L){Text("Alle Sätze")};OutlinedButton({stop()},enabled=busy){Text("Stop")}}
     if(writing)Row(horizontalArrangement=Arrangement.spacedBy(8.dp)){OutlinedButton({stop();step=(step-1).coerceAtLeast(0)},enabled=step>0){Text("← Satz")};OutlinedButton({stop();step=(step+1).coerceAtMost(parts.lastIndex)},enabled=step<parts.lastIndex){Text("Satz →")}}
-    if(canListen&&sessionVoice.isNotBlank())Text("Stimme: ${VoiceRotation.display(sessionVoice)}",color=MaterialTheme.colors.secondary)
-    if(canListen&&voice.isBlank())Text("Deutsche Windows-Stimme fehlt. Schriftliches Training bleibt verfügbar.")
+    if(canListen&&chosenPack==null&&sessionVoice.isNotBlank())Text("Stimme: ${VoiceRotation.display(sessionVoice)}",color=MaterialTheme.colors.secondary)
+    if(canListen&&!audioReady)Text("Deutsche Windows-Stimme fehlt. Schriftliches Training bleibt verfügbar.")
     Text(status,color=MaterialTheme.colors.secondary)
     OutlinedTextField(typed,{typed=it;if(!phone)Drafts.write(draftKey+"_"+index,it)},label={Text("Eigene Antwort / Notizen")},modifier=Modifier.fillMaxWidth(),minLines=5)
     Text("${typed.trim().split(Regex("\\s+")).count{it.isNotBlank()}} Wörter"+if(phone)"" else " · Entwurf lokal gespeichert")

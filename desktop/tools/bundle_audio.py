@@ -205,6 +205,9 @@ def verify_application(image,tmp):
     args=[java,"-cp",str(image/"app"/"*"),test]
     for mode in ["save","load","remove"]:run(args+[mode,tmp/"dpapi-test"],timeout=60)
     print("PASS Windows package marker and DPAPI across independent processes",flush=True)
+    exam=TOOLS.parent.parent/"tests/WindowsExamVoiceSmoke.java"
+    env=dict(os.environ,LOCALAPPDATA=str(tmp/"exam-voice-fixture"))
+    run([java,"-cp",str(image/"app"/"*"),exam,tmp/"exam-voice-input"],env=env,timeout=120)
 
 def main(image):
     require(os.name == "nt", "Windows runner required")
@@ -286,7 +289,6 @@ def main(image):
             shutil.copy2(ffsource/filename, licenses/f"FFmpeg-{filename}")
         verify_application(image,tmp)
         smoke(root,tmp)
-        bundle_pocket(root,tmp,crt)
         manifest={p.relative_to(root).as_posix():digest(p) for p in sorted(root.rglob("*")) if p.is_file()}
         (root/"sha256-manifest.json").write_text(json.dumps(manifest,indent=2),encoding="utf-8")
         if target.exists(): shutil.rmtree(target)
