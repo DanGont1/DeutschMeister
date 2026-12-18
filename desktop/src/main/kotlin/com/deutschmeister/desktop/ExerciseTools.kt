@@ -20,7 +20,7 @@ internal fun feedbackColor(result:Int)=when(result){
 }
 
 /** The reference is revealed explicitly. Free answers are not exact-string graded as wrong. */
-@Composable internal fun AnswerFeedback(task:String,expected:String,typed:String,mode:Int,enabled:Boolean=true,showReference:Boolean=true,compact:Boolean=false,moreActions:@Composable RowScope.()->Unit={},details:@Composable ()->Unit={}){
+@Composable internal fun AnswerFeedback(task:String,expected:String,typed:String,mode:Int,enabled:Boolean=true,showReference:Boolean=true,compact:Boolean=false,onRetry:(()->Unit)?=null,moreActions:@Composable RowScope.()->Unit={},details:@Composable ()->Unit={}){
     val scope=rememberCoroutineScope()
     var checked by remember(task,expected,typed){mutableStateOf(false)}
     var consent by remember(task,expected,typed){mutableStateOf(false)}
@@ -33,11 +33,16 @@ internal fun feedbackColor(result:Int)=when(result){
     Row(horizontalArrangement=Arrangement.spacedBy(8.dp)){
         OutlinedButton({checked=true},enabled=enabled&&typed.isNotBlank()){Text("Antwort prüfen")}
         if(mode==0)OutlinedButton({consent=true},enabled=enabled&&!busy&&typed.isNotBlank()){Text(if(busy)"KI prüft …" else "Freie Antwort mit KI prüfen")}
+        if(checked&&onRetry!=null)OutlinedButton({checked=false;onRetry.invoke()},enabled=enabled){Text("↻ Wiederholen")}
         moreActions()
     }
     val feedbackScroll=rememberScrollState()
     Column(Modifier.fillMaxWidth().then(if(compact)Modifier.heightIn(max=145.dp).verticalScroll(feedbackScroll) else Modifier),verticalArrangement=Arrangement.spacedBy(3.dp)){
-    if(checked){Text(ExerciseFeedback.label(local),color=feedbackColor(local));if(showReference&&local!=ExerciseFeedback.CORRECT&&expected.isNotBlank())Text("Musterlösung:\n$expected")}
+    if(checked){
+        var strict by remember(task,expected){mutableStateOf(false)}
+        if(mode==0&&showReference)TextButton({strict=!strict}){Text(if(strict)"Freie Antwort vergleichen" else "Wortgetreu prüfen")}
+        if(showReference)PracticeDiff(typed,expected,if(strict)1 else mode) else Text(ExerciseFeedback.label(local),color=feedbackColor(local))
+    }
     result?.let{r->val color=when(r[0]){"correct"->Color(0xFF76DC93);"needs_correction"->Color(0xFFFF7979);else->Color(0xFFFFC76B)};Text(when(r[0]){"correct"->"✓ KI: Richtig";"needs_correction"->"KI: Korrektur";else->"KI: Unsicher"},color=color);Text(r[2],color=color);if(r[1].isNotBlank())Text(r[1])}
     if(error.isNotBlank())Text(error,color=Color(0xFFFFC76B))
     details()

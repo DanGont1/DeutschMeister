@@ -110,8 +110,10 @@ public class MainActivity extends Activity {
         colorButton("Meine Datenbank · Bestand / KI / Backup",0xff385d68,v->startActivity(new Intent(this,JournalActivity.class).putExtra("library",true)));
         label("Verwaltung",17,MUTED,true);colorButton("Bibliothek & Einstellungen",0xff36465d,v->showLibrary());colorButton("App-Update prüfen",0xff3d5965,v->{if(appUpdate!=null)appUpdate.check(true);});
     }
-    private void levelButton(com.deutschmeister.core.StudyLevel level,String id,String title,View.OnClickListener action){colorButton(title,com.deutschmeister.core.StudyLevel.moduleAccent(id),v->{if(level.supports(id))action.onClick(v);else new AlertDialog.Builder(this).setTitle(title).setMessage("Für diesen Lernbereich sind noch keine geprüften Materialien vorhanden. Sie werden bei der Bibliotheksanalyse ergänzt. Andere Niveaus werden nicht beigemischt.").setPositiveButton("OK",null).show();});}
+    private void levelButton(com.deutschmeister.core.StudyLevel level,String id,String title,View.OnClickListener action){colorButton(title,com.deutschmeister.core.StudyLevel.moduleAccent(id),v->{if(level.supports(id))action.onClick(v);else if(java.util.Arrays.asList(com.deutschmeister.core.Practice.IDS).contains(id))OwnMaterials.open(this,level.name(),id);else new AlertDialog.Builder(this).setTitle(title).setMessage("Für diesen Lernbereich sind noch keine geprüften Materialien vorhanden. Sie werden bei der Bibliotheksanalyse ergänzt. Andere Niveaus werden nicht beigemischt.").setPositiveButton("OK",null).show();});}
     private void showLevel(com.deutschmeister.core.StudyLevel level){inSession=false;quizActive=false;adaptive=false;b2Menu=false;stopVoice();screen();activeLearningLevel=level;levelPage=true;button("← Start",v->showHome());label(level.title,26,GOLD,true);
+        // DM_PRACTICE_V3
+        button("+ Material hinzufügen",v->OwnMaterials.choose(this,level.name()));
         android.content.SharedPreferences lp=getSharedPreferences(level.planStore(),MODE_PRIVATE);String stage=lp.getString("guided2_stage","idle");boolean resume=java.time.LocalDate.now().toString().equals(lp.getString("guided2_date",""))&&!stage.equals("idle")&&!stage.equals("done");String id=level.name();
         colorButton(resume?"▶ Lernplan fortsetzen":"▶ Lernplan starten",level.accent(),v->openDiktat("plan",id));
         PlanProgressView.add(this,root,level,java.time.LocalDate.now(),false);
@@ -124,8 +126,8 @@ public class MainActivity extends Activity {
         levelButton(level,"NOTES","Telefonnotizen",v->openDiktat("phone",id));
         levelButton(level,"PRESENT","Präsentation",v->openDiktat("present",id));
         label("Sprache & Schreiben",17,MUTED,true);
-        levelButton(level,"WORDS","Wortschatz",v->{if(level==com.deutschmeister.core.StudyLevel.BERUF)start(2);else openDiktat("words",id);});
-        levelButton(level,"GRAMMAR","Grammatik",v->{if(level==com.deutschmeister.core.StudyLevel.BERUF)start(7);else openDiktat("grammar",id);});
+        levelButton(level,"WORDS","Wortschatz",v->{if(level==com.deutschmeister.core.StudyLevel.BERUF)new AlertDialog.Builder(this).setTitle("Übungsart").setItems(new String[]{"Schreiben und wiederholen","Bisheriges Training","+ Material hinzufügen"},(dialog,choice)->{if(choice==0)openDiktat("words",id);else if(choice==1)start(2);else OwnMaterials.open(this,id,"WORDS");}).show();else openDiktat("words",id);});
+        levelButton(level,"GRAMMAR","Grammatik",v->{if(level==com.deutschmeister.core.StudyLevel.BERUF)new AlertDialog.Builder(this).setTitle("Übungsart").setItems(new String[]{"Schreiben und wiederholen","Bisheriges Training","+ Material hinzufügen"},(dialog,choice)->{if(choice==0)openDiktat("grammar",id);else if(choice==1)start(7);else OwnMaterials.open(this,id,"GRAMMAR");}).show();else openDiktat("grammar",id);});
         levelButton(level,"SENTENCE","Satzbau",v->openDiktat("sentence",id));
         levelButton(level,"PARAPHRASE","Synonyme & Umformulierungen",v->{if(level==com.deutschmeister.core.StudyLevel.BERUF)new AlertDialog.Builder(this).setTitle("Synonyme & Umformulierungen").setItems(new String[]{"B1–B2","B2 Beruf"},(d,w)->openDiktat(w==0?"para":"pro",id)).show();else openDiktat("para",id);});
         levelButton(level,"FORUM","Forumsbeitrag",v->new AlertDialog.Builder(this).setTitle("Forumsbeitrag").setItems(new String[]{"Modelltexte","Prüfungsblöcke","Satztraining"},(d,w)->{if(w==0)openDiktat("forum",id);else start(w==1?0:5);}).show());

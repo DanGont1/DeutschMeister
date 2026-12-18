@@ -44,6 +44,7 @@ private val lessons=listOf(Lesson("PARAPHRASE","B1–B2 · Umformulierungen"),Le
         }else{
             Row(horizontalArrangement=Arrangement.spacedBy(8.dp)){
                 OutlinedButton({guide.leave();if(module.isNotEmpty())module="" else setCategory(null)}){Text(if(module.isNotEmpty())"← Lernbereich" else "← Start")}
+                MaterialButton(route,if(module=="PLAN")"" else module,VoiceRotation.choose(voice,voices))
                 Text(category.title,fontSize=if(focusLesson)16.sp else 24.sp,modifier=Modifier.weight(1f))
 
             }
@@ -110,7 +111,7 @@ private val lessons=listOf(Lesson("PARAPHRASE","B1–B2 · Umformulierungen"),Le
         status="Fertig · Lösung anzeigen, wenn du bereit bist."
     }catch(e:CancellationException){throw e}catch(e:Exception){status="Audio: ${e.message}"}finally{if(generation==token)busy=false}}}
 
-    Column(modifier.fillMaxWidth(),verticalArrangement=Arrangement.spacedBy(4.dp)){
+    Column(modifier.fillMaxWidth().verticalScroll(rememberScrollState()),verticalArrangement=Arrangement.spacedBy(4.dp)){
     Row(Modifier.fillMaxWidth(),verticalAlignment=androidx.compose.ui.Alignment.CenterVertically,horizontalArrangement=Arrangement.spacedBy(6.dp)){
         Text(lessons.first{it.id==module}.title,fontSize=21.sp,modifier=Modifier.weight(1f))
         if(!phone){TextButton({taskMenu=true},enabled=!busy){Text("${index+1} / ${rows.size} ▾")};TextButton({ownOpen=true},enabled=!busy){Text("+ Eigene Aufgabe")}}
@@ -190,11 +191,15 @@ private val lessons=listOf(Lesson("PARAPHRASE","B1–B2 · Umformulierungen"),Le
     }
     if(canListen&&!audioReady)Text("Keine deutsche Stimme verfügbar · schriftliches Training möglich.",fontSize=13.sp)
     if(status.isNotBlank())Text(status,color=MaterialTheme.colors.secondary,fontSize=13.sp,maxLines=2)
-    OutlinedTextField(typed,{typed=it;if(!phone)Drafts.write(draftId(index),it)},label={Text("Eigene Antwort / Notizen")},modifier=Modifier.fillMaxWidth().weight(1f),minLines=1)
+    OutlinedTextField(typed,{typed=it;if(!phone)Drafts.write(draftId(index),it)},label={Text("Eigene Antwort / Notizen")},modifier=if(module=="NAME"||module=="PHONE")Modifier.widthIn(max=400.dp).fillMaxWidth() else Modifier.fillMaxWidth(),minLines=if(writing)3 else if(module=="NOTES")2 else 1,maxLines=8)
     Text("${typed.trim().split(Regex("\\s+")).count{it.isNotBlank()}} Wörter"+if(phone)"" else " · Entwurf lokal gespeichert",fontSize=12.sp)
     val answerTask=when{phone->lessons.first{it.id==module}.title;writing->row[1];para->"Formuliere um: "+row[0];else->row[0]}
     val answerReference=when{module=="NAME"->row[1];module=="PHONE"->row[2];module=="NOTES"->row.drop(1).joinToString("\n");writing->row[2];else->row[1]}
-    AnswerFeedback(answerTask,answerReference,typed,when(module){"NAME"->2;"PHONE"->3;else->0},!busy,compact=true,moreActions={
+    AnswerFeedback(answerTask,answerReference,typed,when(module){"NAME"->2;"PHONE"->3;else->0},!busy,compact=true,onRetry={
+        if(!phone){Drafts.write(draftId(index)+"_previous",typed);Drafts.write(draftId(index),"")}
+        typed="";reveal=false;translation=false;step=0
+        if(canListen)play(writing)
+    },moreActions={
         OutlinedButton({reveal=!reveal}){Text(if(reveal)"Lösung verbergen" else "Lösung anzeigen")}
     },details={
     if(reveal)SelectionContainer{Column(verticalArrangement=Arrangement.spacedBy(8.dp)){val state=when(module){"NAME"->com.deutschmeister.core.ExerciseFeedback.phone(typed,answerReference,false);"PHONE"->com.deutschmeister.core.ExerciseFeedback.phone(typed,answerReference,true);else->com.deutschmeister.core.ExerciseFeedback.compare(typed,answerReference,false)};Text(com.deutschmeister.core.ExerciseFeedback.label(state),color=feedbackColor(state));when{writing->parts.forEachIndexed{i,s->Text("${i+1}. $s",fontSize=18.sp)};para->{Text("B2: ${row[1]}",fontSize=19.sp);Text("Vergleich: ${row[0]}");Text(row[3]);OutlinedButton({translation=!translation}){Text("Rumänische Bedeutung")};if(translation)Text("${row[2]}\n${row[4]}")};phone->{if(module!="PHONE")Text("Name: ${row[1]}");if(module!="NAME")Text("Telefon: ${row[2]}");if(module=="NOTES")Text("${row[3]}\n${row[4]}\n${row[5]}");Text(row[0])};else->{Text(row[1],fontSize=18.sp);Text(row[2])}}}}

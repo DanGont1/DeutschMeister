@@ -1,0 +1,79 @@
+package com.deutschmeister.core;
+import java.io.*;
+import java.util.*;
+import java.text.Normalizer;
+import java.util.regex.*;
+import java.security.*;
+import java.nio.charset.StandardCharsets;
+import java.nio.file.Files;
+public final class Practice {
+ public static final String[] IDS={"DIKTAT","HOEREN","NAME","PHONE","NOTES","GRAMMAR","SENTENCE","WORDS","FORUM","COMPLAINT","PRESENT","PARAPHRASE","PROFESSIONAL","KI_SATZ","DTB"};
+ public static final String[] LABELS={"Diktat","Hören","Namen","Telefonnummern","Telefonnotizen","Grammatik","Satzbau","Wortschatz","Forum","Beschwerde","Präsentation","Synonyme B1–B2","Synonyme Beruf","Satztraining","Prüfung"};
+ public static String label(String key){int i=Arrays.asList(IDS).indexOf(key);return i<0?key:LABELS[i];}
+ public static int mode(String k){return k.equals("PHONE")?3:k.equals("NAME")?2:k.equals("DIKTAT")||k.equals("KI_SATZ")?1:0;}
+ public static String clean(String s){return Normalizer.normalize(s,Normalizer.Form.NFC).replaceAll("(?U)\\s+"," ").trim();}
+ static List<String> units(String s,int mode){
+  s=clean(s);if(mode==3)s=s.replaceAll("[ ()/.-]","");
+  List<String> r=new ArrayList<>();Matcher m=Pattern.compile(mode>=2?"(?s).":"[\\p{L}\\p{M}\\p{N}]+|[^\\s]").matcher(s);
+  while(m.find())r.add(m.group());return r;
+ }
+ public static final class Mark {public final String text; public final int color;Mark(String t,int c){text=t;color=c;}}
+ public static List<Mark> diff(String typed,String ref,int mode){
+  List<String>a=units(typed,mode),b=units(ref,mode);List<Mark> out=new ArrayList<>();
+  if(a.isEmpty()||b.isEmpty()){out.add(new Mark(b.isEmpty()?"Keine Referenz · Selbstkontrolle":"Bitte zuerst schreiben.",0));return out;}
+  if(a.equals(b)){out.add(new Mark("😊 Richtig!\n"+typed,1));return out;}
+  out.add(new Mark(mode==0?"Vergleich mit dem Muster · andere Formulierungen sind möglich.\n":"😠 Noch einmal · rot = abweichend, [ ] = fehlt\n",mode==0?0:-1));
+  int n=a.size(),m=b.size();String space=mode>=2?"":" ";
+  // Bounded lookahead keeps long transcripts linear in length and memory.
+  for(int i=0,j=0;i<n||j<m;){
+   if(i<n&&j<m&&a.get(i).equals(b.get(j))){out.add(new Mark(a.get(i++)+space,1));j++;continue;}
+   int x=1,y=1;
+   if(i==n)x=0;else if(j==m)y=0;else outer:for(int d=1;d<=16;d++)for(int k=0;k<=d;k++){
+    if(i+k<n&&j+d-k<m&&a.get(i+k).equals(b.get(j+d-k))){x=k;y=d-k;break outer;}
+   }
+   for(int k=0;k<x;k++)out.add(new Mark(a.get(i++)+space,-1));
+   for(int k=0;k<y;k++)out.add(new Mark("["+b.get(j++)+"]"+space,mode==0?0:-1));
+  }
+  out.add(new Mark("\n"+(mode==0?"Musterlösung":"Richtig")+"\n"+ref,1));return out;
+ }
+ public static String spoken(String module,String value){
+  if(module.equals("NAME")||module.equals("PHONE"))return (module.equals("NAME")?"Ich buchstabiere. ":"Telefonnummer. ")+String.join(", ",units(value,module.equals("NAME")?2:3));
+  return value;
+ }
+ public static final class Item {
+  public final String title,answer,prompt,date,id; public final File audio;
+  Item(File f)throws Exception{Properties p=new Properties();try(InputStream in=new FileInputStream(f)){p.load(in);}
+   title=p.getProperty("title");answer=p.getProperty("answer");prompt=p.getProperty("prompt");date=p.getProperty("date");id=f.getName().replace(".properties","");audio=p.containsKey("audio")?new File(f.getParentFile(),id+".mp3"):null;}
+  public String toString(){return date+" · "+title;}
+ }
+ private final File dir;private final String kind;
+ public Practice(File home,String level,String module){
+  if(!level.matches("[A-Z0-9_]+")||!Arrays.asList(IDS).contains(module))throw new IllegalArgumentException("Niveau / Modul");
+  kind=module;dir=new File(new File(home,level),module);
+ }
+ public List<Item> list()throws Exception{
+  List<Item> out=new ArrayList<>();File[] fs=dir.listFiles((d,n)->n.endsWith(".properties"));
+  if(fs!=null){Arrays.sort(fs,(a,b)->Long.compare(b.lastModified(),a.lastModified()));for(File f:fs)out.add(new Item(f));}return out;
+ }
+ public static void copy(InputStream in,File target)throws IOException{
+  try(OutputStream o=new FileOutputStream(target)){byte[] b=new byte[32768];long size=0;int n;while((n=in.read(b))!=-1){if((size+=n)>256L*1024*1024)throw new IOException("Maximal 256 MB");o.write(b,0,n);}if(size==0)throw new IOException("Leere Datei");}
+ }
+ public Item save(String title,String prompt,String answer,File audio)throws Exception{
+  synchronized(Practice.class){
+   if(audio==null&&clean(answer).isEmpty())throw new IOException("Text oder Lösung fehlt");
+   if(answer.length()>100000||prompt.length()>20000)throw new IOException("Bitte in kürzere Abschnitte teilen.");
+   dir.mkdirs();MessageDigest hash=MessageDigest.getInstance("SHA-256");
+   if(audio!=null){try(InputStream in=new FileInputStream(audio)){byte[] buf=new byte[32768];int n;while((n=in.read(buf))!=-1)hash.update(buf,0,n);}}
+   else hash.update((clean(prompt)+"\n"+(kind.equals("PHONE")?String.join("",units(answer,3)):clean(answer))).toLowerCase(Locale.GERMAN).getBytes(StandardCharsets.UTF_8));
+   StringBuilder id=new StringBuilder();for(byte b:hash.digest())id.append(String.format(Locale.ROOT,"%02x",b&255));
+   File dest=new File(dir,id+".properties"),mp3=new File(dir,id+".mp3");
+   if(dest.exists())throw new IOException("Bereits vorhanden · "+new Item(dest));
+   Properties p=new Properties();p.setProperty("title",title.trim().isEmpty()?"Eigene Aufgabe":title.trim());p.setProperty("answer",answer.trim());p.setProperty("prompt",prompt.trim());p.setProperty("date",new java.text.SimpleDateFormat("dd.MM.yyyy HH:mm",Locale.GERMANY).format(new Date()));
+   File tmp=File.createTempFile("new",".tmp",dir);
+   try{if(audio!=null){try(InputStream in=new FileInputStream(audio)){copy(in,mp3);}p.setProperty("audio","1");}
+    try(OutputStream os=new FileOutputStream(tmp)){p.store(os,null);}Files.move(tmp.toPath(),dest.toPath());}
+   finally{tmp.delete();if(!dest.exists())mp3.delete();}
+   return new Item(dest);
+  }
+ }
+}

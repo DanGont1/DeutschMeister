@@ -1,0 +1,114 @@
+package com.deutschmeister.desktop
+
+import androidx.compose.foundation.layout.*
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
+import androidx.compose.material.*
+import androidx.compose.runtime.*
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.text.*
+import androidx.compose.ui.unit.dp
+import com.deutschmeister.core.Practice
+import com.deutschmeister.core.StudyLevel
+import kotlinx.coroutines.*
+import java.io.File
+import java.nio.file.Files
+import java.awt.FileDialog
+import java.awt.Frame
+
+@Composable internal fun PracticeDiff(typed:String,expected:String,mode:Int){
+    val body=remember(typed,expected,mode){
+        buildAnnotatedString {
+            for(part in Practice.diff(typed,expected,mode)){
+                val c=if(part.color>0)Color(0xFF76DC93) else if(part.color<0)Color(0xFFFF7979) else Color(0xFFFFC76B)
+                withStyle(SpanStyle(color=c)){append(part.text)}
+            }
+        }
+    }
+    Text(body)
+}
+
+private fun readPracticeText(file:File):String{
+    require(file.length()<=64L*1024*1024){"Maximal 64 MB für Dokumente"}
+    if(file.extension.equals("txt",true)){require(file.length()<500000);return file.readText()}
+    require(file.extension.equals("pdf",true)){"Bitte PDF, TXT oder MP3 wählen"}
+    return org.apache.pdfbox.Loader.loadPDF(file).use{doc->
+        require(doc.numberOfPages<=200&&doc.currentAccessPermission.canExtractContent()){"PDF nicht geeignet"}
+        org.apache.pdfbox.text.PDFTextStripper().getText(doc).also{require(it.isNotBlank()){"Keine Textebene · OCR erforderlich"}}
+    }
+}
+@Composable internal fun MaterialButton(level:StudyLevel,initial:String,voice:String,enabled:Boolean=true){
+    var open by remember(level,initial){mutableStateOf(false)}
+    TextButton({open=true},enabled=enabled){Text("+ Material hinzufügen")}
+    if(open)key(level,initial){
+        val scope=rememberCoroutineScope()
+        var module by remember{mutableStateOf(initial)}
+        var edit by remember{mutableStateOf(false)}
+        var current by remember{mutableStateOf<Practice.Item?>(null)}
+        var items by remember{mutableStateOf<List<Practice.Item>>(emptyList())}
+        var title by remember{mutableStateOf("")}
+        var prompt by remember{mutableStateOf("")}
+        var solution by remember{mutableStateOf("")}
+        var audio by remember{mutableStateOf<File?>(null)}
+        var status by remember{mutableStateOf("")}
+        var busy by remember{mutableStateOf(false)}
+        var job by remember{mutableStateOf<Job?>(null)}
+        val store=remember(module,level){if(module.isEmpty())null else Practice(JournalFiles.root.resolve("practice-v3").toFile(),level.name,module)}
+        fun work(block:suspend ()->Unit){
+            if(busy)return
+            busy=true;status=""
+            job=scope.launch{try{block()}catch(e:CancellationException){throw e}catch(e:Exception){status=e.message?:"Fehler"}finally{busy=false}}
+        }
+        LaunchedEffect(store,edit,current){if(store!=null&&!edit&&current==null)try{items=withContext(Dispatchers.IO){store.list()}}catch(e:Exception){status=e.message.orEmpty()}}
+        fun play(item:Practice.Item)=work{
+            if(item.audio!=null)Playback.play(item.audio.toPath(),0,null,1.0)
+            else{
+                require(voice.isNotBlank()){"Bitte deutsche Stimme auswählen"}
+                val wav=Files.createTempFile("dm-own-",".wav")
+                try{for(piece in Practice.spoken(module,item.answer).chunked(2500)){
+                    runInterruptible(Dispatchers.IO){WindowsSpeech.synthesize(piece,voice,wav,1.0)}
+                    Playback.play(wav,0,null,1.0)
+                }}finally{Files.deleteIfExists(wav)}
+            }
+        }
+        AlertDialog(onDismissRequest={if(!busy)open=false},title={Text(level.title+" · "+if(module.isEmpty())"Material" else Practice.label(module))},text={
+            Column(Modifier.fillMaxWidth().heightIn(max=480.dp).verticalScroll(rememberScrollState()),verticalArrangement=Arrangement.spacedBy(5.dp)){
+                if(status.isNotBlank())Text(status,color=Color(0xFFFFC76B))
+                val item=current
+                if(module.isEmpty()){
+                    Practice.IDS.forEach{m->TextButton({module=m}){Text(Practice.label(m))}}
+                }else if(item!=null){
+                    Text(item.toString());if(item.prompt.isNotBlank())Text(item.prompt)
+                    val key="own_"+level.name+"_"+module+"_"+item.id
+                    var typed by remember(key){mutableStateOf(Drafts.read(key))}
+                    Row{Button({play(item)},enabled=!busy){Text("▶ Hören")};OutlinedButton({job?.cancel()},enabled=busy){Text("Stop")}}
+                    OutlinedTextField(typed,{typed=it;Drafts.write(key,it)},label={Text("Deine Antwort")},modifier=Modifier.fillMaxWidth(),minLines=if(Practice.mode(module)>=2)1 else 2,maxLines=8)
+                    var checked by remember(typed){mutableStateOf(false)}
+                    var strict by remember(key){mutableStateOf(false)}
+                    if(Practice.mode(module)==0&&item.answer.isNotBlank())Row{Checkbox(strict,{strict=it});Text("Wortgetreu prüfen")}
+                    Row{Button({checked=true},enabled=typed.isNotBlank()){Text("Prüfen")}
+                        if(checked)TextButton({Drafts.write(key+"_previous",typed);typed="";Drafts.write(key,"");play(item)},enabled=!busy){Text("↻ Wiederholen")}}
+                    if(checked)PracticeDiff(typed,item.answer,if(strict)1 else Practice.mode(module))
+                }else if(edit){
+                    OutlinedTextField(title,{title=it},label={Text("Titel")},singleLine=true)
+                    OutlinedTextField(prompt,{prompt=it},label={Text("Aufgabe / Thema (optional)")},maxLines=3)
+                    OutlinedTextField(solution,{solution=it},label={Text("Text / Lösung / Transkript")},minLines=2,maxLines=6)
+                    TextButton({
+                        val dlg=FileDialog(null as Frame?,"PDF, TXT oder MP3",FileDialog.LOAD)
+                        dlg.isVisible=true
+                        val f=dlg.files.firstOrNull();dlg.dispose()
+                        if(f!=null){if(title.isBlank())title=f.nameWithoutExtension
+                            if(f.extension.equals("mp3",true))audio=f else work{val t=withContext(Dispatchers.IO){readPracticeText(f)};solution=(solution+"\n"+t).trim()}}
+                    },enabled=!busy){Text(audio?.name?:"PDF / TXT / MP3 auswählen")}
+                    Button({work{val saved=withContext(Dispatchers.IO){store!!.save(title,prompt,solution,audio)};current=saved;edit=false}},enabled=!busy){Text("Speichern und üben")}
+                }else{
+                    Button({title="";prompt="";solution="";audio=null;edit=true;status=""}){Text("+ Material hinzufügen")}
+                    items.forEach{entry->TextButton({current=entry}){Text(entry.toString())}}
+                }
+            }
+        },confirmButton={TextButton({job?.cancel();open=false}){Text("Schließen")}},dismissButton={
+            if(edit||current!=null)TextButton({edit=false;current=null;status=""},enabled=!busy){Text("Meine Übungen")}
+        })
+    }
+}

@@ -60,3 +60,6 @@ if (System.getProperty("os.name").startsWith("Windows", ignoreCase = true)) {
         }
     }
 }
+
+// DM_PRACTICE_V3
+dependencies { implementation("org.apache.pdfbox:pdfbox:3.0.4") }

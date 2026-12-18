@@ -87,7 +87,7 @@ final class ParaphraseTraining {
         LinearLayout options=col();options.setPadding(dp(12),0,dp(12),dp(8));
         LinearLayout header=col();header.setOrientation(LinearLayout.HORIZONTAL);shell.addView(header,new LinearLayout.LayoutParams(-1,-2));
         Button back=button(header,guided?"← Lernplan":"← Lernbereich",dialog::dismiss);back.setLayoutParams(new LinearLayout.LayoutParams(0,-2,1));
-        Button config=button(header,"⚙ Einstellungen",()->FocusOptions.show(host,"Audio & Aufgaben",options));config.setLayoutParams(new LinearLayout.LayoutParams(0,-2,1));
+        OwnMaterials.button(header,host,host.learningRoute().name(),professional?"PROFESSIONAL":"PARAPHRASE");Button config=button(header,"⚙ Einstellungen",()->FocusOptions.show(host,"Audio & Aufgaben",options));config.setLayoutParams(new LinearLayout.LayoutParams(0,-2,1));
         if(guided)coordinator.attachLabel(text(shell,"",13,GOLD));
         text(options,"Geschwindigkeit",14,FG);speed=select(options,new String[]{"0,65×","0,75×","0,85×","1,00×","1,15×","1,30×","1,50×","1,70×","2,00×","0,50×"},speedIndex);
         text(options,"Deutsche Stimme · Stimme auswählen",14,FG);
@@ -103,6 +103,7 @@ final class ParaphraseTraining {
         play=button(playback,"▶ Anhören",()->startAudio(false));play.setLayoutParams(new LinearLayout.LayoutParams(0,-2,1));
         stop=button(playback,"Ⅱ Stop / Pause",this::pauseAudio);stop.setLayoutParams(new LinearLayout.LayoutParams(0,-2,1));
         digitalAnswer=new DigitalAnswer(body,host,"Eigene Mitschrift / Umformulierung …",4);
+        digitalAnswer.retry(()->{halt();phase=0;heard=false;remaining=0;render();startAudio(false);});
         status=text(body,"Deutsche Offline-Stimme wird vorbereitet …",12,GOLD);status.setMaxLines(3);
         if(guided)clockButton=button(body,"▶ Lernzeit fortsetzen",()->{if(coordinator.isRunning())pauseAudio();else if(heard) {coordinator.startClock();render();}});
         reveal=button(body,professional?"Lösung anzeigen · B2 und B2-Beruf":"Lösung anzeigen · B2 und B1",()->{if(!heard||speaking)return;phase=Math.max(1,phase);capture();render();});

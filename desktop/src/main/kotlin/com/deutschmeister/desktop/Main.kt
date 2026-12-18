@@ -129,7 +129,7 @@ private fun chooseArchive():Path? {
     LaunchedEffect(Unit){getVoices();val last=DesktopState.lastArchive();if(last.isNotEmpty()&&Files.isRegularFile(Path.of(last)))load(Path.of(last))}
     Column(Modifier.fillMaxSize().padding(20.dp)) {
         Row(verticalAlignment=Alignment.CenterVertically){Column(Modifier.weight(1f)){Text("DeutschMeister",fontSize=29.sp,color=MaterialTheme.colors.primary);Text("Windows · ${DesktopUpdate.version}",color=Color.LightGray)};if(!trainingOpen&&levelFilter==StudyLevel.ALL){Button(onClick={chooseArchive()?.let{load(it)}},enabled=!loading){Text("Backup / ZIP öffnen")};Spacer(Modifier.width(8.dp));OutlinedButton({trashOpen=true}){Text("Papierkorb")};Spacer(Modifier.width(8.dp))};OutlinedButton({checkUpdate(true)},enabled=!updateBusy&&!running){Text(if(updateBusy)"Update …" else "Update prüfen")}}
-        Spacer(Modifier.height(8.dp));Row(horizontalArrangement=Arrangement.spacedBy(8.dp)){OutlinedButton({enginesOpen=true},enabled=!running){Text("Audio & Stimmen")};if(!trainingOpen)Button({stop();guide.leave();trainingOpen=true}){Text("← Lernbereich")};OutlinedButton({databaseOpen=false;guide.leave();trainingOpen=false;listening=false;chooseLevel(StudyLevel.ALL)}){Text("Audio-Bibliothek")};OutlinedButton({stop();guide.leave();databaseOpen=true},enabled=!databaseOpen){Text("Meine Datenbank")}};Divider();Spacer(Modifier.height(8.dp))
+        Spacer(Modifier.height(8.dp));Row(horizontalArrangement=Arrangement.spacedBy(8.dp)){if(!trainingOpen && levelFilter!=StudyLevel.ALL) MaterialButton(levelFilter,if(listening)"HOEREN" else "DIKTAT",VoiceRotation.choose(voice,voiceList),!running); OutlinedButton({enginesOpen=true},enabled=!running){Text("Audio & Stimmen")};if(!trainingOpen)Button({stop();guide.leave();trainingOpen=true}){Text("← Lernbereich")};OutlinedButton({databaseOpen=false;guide.leave();trainingOpen=false;listening=false;chooseLevel(StudyLevel.ALL)}){Text("Audio-Bibliothek")};OutlinedButton({stop();guide.leave();databaseOpen=true},enabled=!databaseOpen){Text("Meine Datenbank")}};Divider();Spacer(Modifier.height(8.dp))
         if(guide.kind!=null){
             Text("Lernplan · ${guide.title} · ${clock(guide.elapsed)} / ${clock(guide.target)}",color=MaterialTheme.colors.secondary,fontSize=18.sp)
             Row(horizontalArrangement=Arrangement.spacedBy(8.dp)){
@@ -191,7 +191,10 @@ private fun chooseArchive():Path? {
                     TextButton({show=!show},enabled=track?.words?.isNotEmpty()==true){Text(if(show)"Korrektur verbergen" else "Hörtext / Korrektur anzeigen")}
                 }
                 if(digital&&track!=null){
-                    OutlinedTextField(answer,{answer=it;Drafts.write(draftKey,it)},label={Text(if(listening)"Eigene Antwort / Notizen" else "Eigene Mitschrift")},modifier=Modifier.weight(1f).fillMaxWidth())
+                    OutlinedTextField(answer,{answer=it;Drafts.write(draftKey,it)},label={Text(if(listening)"Eigene Antwort / Notizen" else "Eigene Mitschrift")},modifier=Modifier.fillMaxWidth(),minLines=2,maxLines=6); /* DM_PRACTICE_V3 */
+                        if(!running && answer.isNotBlank()){
+                            OutlinedButton({Drafts.write(draftKey+"_previous",answer);answer="";Drafts.write(draftKey,"");reset();start()}){Text("↻ Wiederholen")}
+                        }
                     Text("${answer.trim().split(Regex("\\s+")).count{it.isNotBlank()}} Wörter · lokal gespeichert",fontSize=12.sp,color=Color.LightGray)
                 }
                 if(show&&track!=null){

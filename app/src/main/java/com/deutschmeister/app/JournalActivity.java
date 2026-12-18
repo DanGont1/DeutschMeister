@@ -58,7 +58,7 @@ public final class JournalActivity extends Activity {
     @Override public void onBackPressed(){if(busy){stopRequested=true;progress("Pause nach diesem Paket …");return;}if(library&&!section.isEmpty()){section="";browseRoute="";render();}else super.onBackPressed();}
     private void renderPractice()throws Exception{
         LinearLayout options=new LinearLayout(this);options.setOrientation(LinearLayout.VERTICAL);options.setPadding(dp(12),0,dp(12),dp(8));
-        LinearLayout header=row();btn(header,"← Lernbereich",this::finish,true);btn(header,"⚙ Einstellungen",()->FocusOptions.show(this,"KI-Sätze · Einstellungen",options),true);
+        LinearLayout header=row();btn(header,"← Lernbereich",this::finish,true);OwnMaterials.button(header,this,route,"KI_SATZ");btn(header,"⚙ Einstellungen",()->FocusOptions.show(this,"KI-Sätze · Einstellungen",options),true);
         text("KI-Sätze · Diktat / Nachschreiben",20,GOLD);
         String[] levels=route.equals("A1_A2")?new String[]{"A1","A2"}:route.equals("B1_B2")?new String[]{"B1","B2"}:new String[]{"B2 Beruf","C1","C2"};
         btn(options,practiceEstimated?"Nur KI-geprüfte Sätze":"Auch lokal geschätzte Sätze üben",()->{FocusOptions.close(options);practiceEstimated=!practiceEstimated;practiceIndex=0;practiceReveal=false;if(practiceTts!=null)practiceTts.stop();render();},false);
@@ -77,7 +77,7 @@ public final class JournalActivity extends Activity {
         // Keep the solution below the editable field, not above it.
         TextView target=text("",19,FG);TextView mark=text("",14,GREEN);
         if(dictationMode){target.setVisibility(View.GONE);mark.setVisibility(View.GONE);btn(body,"Lösung anzeigen / verbergen",()->{practiceReveal=!practiceReveal;target.setVisibility(practiceReveal?View.VISIBLE:View.GONE);mark.setVisibility(practiceReveal?View.VISIBLE:View.GONE);if(practiceReveal)paint(target,mark,expected,answer.value());},false);}else paint(target,mark,expected,answer.value());
-        answer.onChange(v->{if(!dictationMode||practiceReveal)paint(target,mark,expected,v);});
+        answer.retry(()->{practiceReveal=false;if(dictationMode){target.setVisibility(View.GONE);mark.setVisibility(View.GONE);if(practiceTtsReady&&practiceTts!=null)practiceTts.speak(expected,android.speech.tts.TextToSpeech.QUEUE_FLUSH,null,"dm-ki-retry");}});answer.onChange(v->{if(!dictationMode||practiceReveal)paint(target,mark,expected,v);});
     }
     private void renderDiary()throws Exception{
         LinearLayout dates=row();btn(dates,"◀",()->navigate(day.minusDays(1)),true);btn(dates,"Heute",()->navigate(LocalDate.now()),true);btn(dates,"▶",()->navigate(day.plusDays(1)),true);

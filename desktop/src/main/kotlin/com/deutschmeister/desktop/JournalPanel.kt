@@ -167,7 +167,7 @@ internal object JournalFiles {
         Row(horizontalArrangement=Arrangement.spacedBy(8.dp)){OutlinedButton({day(date.minusDays(1))},enabled=!busy&&diaryReady){Text("◀")};OutlinedButton({day(LocalDate.now())},enabled=!busy&&diaryReady){Text("Heute")};OutlinedButton({day(date.plusDays(1))},enabled=!busy&&diaryReady){Text("▶")};OutlinedTextField(dateInput,{dateInput=it},label={Text("Datum (JJJJ-MM-TT)")},enabled=!busy,singleLine=true,modifier=Modifier.width(180.dp));OutlinedButton({runCatching{LocalDate.parse(dateInput)}.onSuccess{day(it)}.onFailure{status="Datum ungültig"}},enabled=!busy){Text("Öffnen")}}
         Text(date.format(DateTimeFormatter.ofPattern("EEEE, dd.MM.yyyy",Locale.GERMANY)),fontSize=20.sp)
         StudyLevel.categories().forEach{l->Text(l.shortTitle(),color=MaterialTheme.colors.secondary);DailyProgress(l,date,guide,true)}
-        OutlinedTextField(text,{if(it.length<=100000){text=it;save()}},label={Text("Was hast du heute gemacht? Freie Notizen auf Deutsch")},modifier=Modifier.fillMaxWidth(),minLines=6,enabled=!busy&&diaryReady)
+        OutlinedTextField(text,{if(it.length<=100000){text=it;save()}},label={Text("Was hast du heute gemacht? Freie Notizen auf Deutsch")},modifier=Modifier.fillMaxWidth(),minLines=3,maxLines=9,enabled=!busy&&diaryReady)
         Row(horizontalArrangement=Arrangement.spacedBy(8.dp)){Button({save();status="Tag gespeichert"},enabled=!busy&&diaryReady){Text("Speichern")};Button({save();request("check")},enabled=!busy&&diaryReady&&keyReady){Text("Gesamten Text prüfen · KI")}}
         Text("GESAMTTEXT · Original, Korrektur und Grammatik",fontSize=16.sp,color=MaterialTheme.colors.primary)
         Text(if(busy)progress else status,color=MaterialTheme.colors.secondary)
@@ -232,26 +232,27 @@ internal object JournalFiles {
         if(rows.isEmpty())Text("Keine Sätze in dieser Auswahl. In der Datenbank lokal einstufen oder online prüfen lassen.") else {
             val expected=rows[index];val n=JournalStore.prefix(expected,typed)
             val sessionVoice=remember(index,voice,voices){VoiceRotation.choose(voice,voices)}
+            val replaySentence:()->Unit={busy=true;status="Audio vorbereiten …";job=scope.launch{var wav:Path?=null;try{
+                        val file=withContext(Dispatchers.IO){Files.createTempFile("dm-indexed-satz-",".wav")};wav=file
+                        runInterruptible(Dispatchers.IO){WindowsSpeech.synthesize(expected,sessionVoice,file,speed.toDouble())}
+                        Playback.play(file,0,null,if(sessionVoice.startsWith("Piper · "))1.0 else speed.toDouble());status="Bereit"
+                    }catch(e:CancellationException){throw e}catch(e:Exception){status="Audio: ${e.message}"}finally{wav?.let{runCatching{Files.deleteIfExists(it)}};busy=false}}}
             Row(verticalAlignment=androidx.compose.ui.Alignment.CenterVertically,horizontalArrangement=Arrangement.spacedBy(6.dp)){
                 OutlinedButton({dictation=false},enabled=!busy){Text("Nachschreiben")}
                 Button({dictation=true},enabled=!busy){Text("Diktat")}
                 if(dictation){
-                    Button({busy=true;status="Audio vorbereiten …";job=scope.launch{var wav:Path?=null;try{
-                        val file=withContext(Dispatchers.IO){Files.createTempFile("dm-indexed-satz-",".wav")};wav=file
-                        runInterruptible(Dispatchers.IO){WindowsSpeech.synthesize(expected,sessionVoice,file,speed.toDouble())}
-                        Playback.play(file,0,null,if(sessionVoice.startsWith("Piper · "))1.0 else speed.toDouble());status="Bereit"
-                    }catch(e:CancellationException){throw e}catch(e:Exception){status="Audio: ${e.message}"}finally{wav?.let{runCatching{Files.deleteIfExists(it)}};busy=false}}},enabled=!busy&&sessionVoice.isNotBlank()){Text("▶ Satz hören")}
+                    Button(replaySentence,enabled=!busy&&sessionVoice.isNotBlank()){Text("▶ Satz hören")}
                     OutlinedButton({job?.cancel();busy=false},enabled=busy){Text("Stop")}
                 }
             }
             if(status.isNotBlank())Text(status,fontSize=13.sp)
             if(!dictation)Column(Modifier.heightIn(max=100.dp).verticalScroll(rememberScrollState())){Text(expected,fontSize=21.sp)}
-            OutlinedTextField(typed,{typed=it},label={Text("Eigene Antwort")},modifier=Modifier.fillMaxWidth().weight(1f),minLines=1)
-            if(dictation)OutlinedButton({reveal=!reveal}){Text(if(reveal)"Lösung verbergen" else "Lösung anzeigen")}
-            if(!dictation||reveal)Column(Modifier.heightIn(max=120.dp).verticalScroll(rememberScrollState())){
-                Text(if(typed==expected)"✓ Richtig" else "$n / ${expected.length} Zeichen richtig",color=if(typed==expected)Color(0xFF76DC93) else MaterialTheme.colors.secondary)
-                Text(buildAnnotatedString{withStyle(SpanStyle(color=Color(0xFF76DC93))){append(expected.take(n))};if(n<expected.length&&typed.length>n){withStyle(SpanStyle(color=Color(0xFFFF7979))){append(expected[n])};append(expected.drop(n+1))}else append(expected.drop(n))},fontSize=18.sp)
+            OutlinedTextField(typed,{typed=it},label={Text("Eigene Antwort")},modifier=Modifier.fillMaxWidth(),minLines=1,maxLines=5)
+            Row{
+                Button({reveal=true},enabled=typed.isNotBlank()){Text("Prüfen")}
+                if(reveal)OutlinedButton({typed="";reveal=false;if(dictation)replaySentence()},enabled=!busy){Text("↻ Wiederholen")}
             }
+            if(reveal)Column(Modifier.heightIn(max=180.dp).verticalScroll(rememberScrollState())){PracticeDiff(typed,expected,1)}
         }
     }
 }
