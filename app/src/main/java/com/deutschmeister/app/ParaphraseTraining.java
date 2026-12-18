@@ -98,6 +98,7 @@ final class ParaphraseTraining {
         if(guided)clockButton=button(body,"▶ Lernzeit fortsetzen",()->{if(coordinator.isRunning())pauseAudio();else if(heard) {coordinator.startClock();render();}});
         status=text(body,"Deutsche Offline-Stimme wird vorbereitet …",14,GOLD);
         digitalAnswer=new DigitalAnswer(body,host,"Eigene Mitschrift / Umformulierung …",4);
+        Button own=new Button(host);own.setText("+ Eigene Aufgabe hinzufügen");own.setAllCaps(false);body.addView(own);own.setOnClickListener(v->ExerciseTools.add(host,professional?"BERUF":"B1_B2",professional?"PROFESSIONAL":"PARAPHRASE",()->{rows=library.rows(professional);render();}));
         reveal=button(body,professional?"Lösung anzeigen · B2 und B2-Beruf":"Lösung anzeigen · B2 und B1",()->{if(!heard||speaking)return;phase=Math.max(1,phase);capture();render();});
         german=text(body,"",20,FG);german.setTextIsSelectable(true);
         spelling=new RadioGroup(host);spelling.setOrientation(RadioGroup.VERTICAL);body.addView(spelling);
@@ -154,7 +155,7 @@ final class ParaphraseTraining {
         });
         render();if(autoStartPending&&ready&&selectedVoice()!=null&&phase==0){autoStartPending=false;startAudio(false);}
     }
-    private void render(){if(closed)return;String[] row=rows.get(index);digitalAnswer.bind(p,"digital_para_"+professional+"_"+DigitalAnswer.id(row[1]),false);
+    private void render(){if(closed)return;String[] row=rows.get(index);digitalAnswer.bind(p,"digital_para_"+professional+"_"+DigitalAnswer.id(row[1]),false);digitalAnswer.configure("Formuliere den Satz um: "+row[0],row[1],0);
         title.setText(categoryTitle()+"\nSatz "+(index+1)+" / "+rows.size()+ (library.early(professional,index)?" · Freie Wiederholung":""));
         progressButton.setText("Themenstatus · "+rows.size()+" Paare");
         german.setText(targetLabel()+" · Diktat\n"+row[1]+"\n\n"+firstLabel()+"\n"+row[0]);german.setVisibility(phase>=1?View.VISIBLE:View.GONE);spelling.setVisibility(phase>=1?View.VISIBLE:View.GONE);

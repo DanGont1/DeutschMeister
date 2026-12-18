@@ -147,5 +147,6 @@ final class LernplanMaterial {
         if(route==com.deutschmeister.core.StudyLevel.B1_B2){switch(k){case WORDS:return MID_WORDS;case GRAMMAR:return MID_GRAMMAR;case SENTENCE:return MID_SENTENCE;default:throw new IllegalArgumentException();}}
         return forKind(k);
     }
-    static String[][] forKind(LernplanEngine.Kind k){switch(k){case WORDS:return WORDS;case GRAMMAR:return GRAMMAR;case SENTENCE:return SENTENCE;default:throw new IllegalArgumentException();}}
+    private static String[][] combinedGrammar(){String[][] rows=java.util.Arrays.copyOf(GRAMMAR,GRAMMAR.length+BerufGrammar.DATA.length);System.arraycopy(BerufGrammar.DATA,0,rows,GRAMMAR.length,BerufGrammar.DATA.length);return rows;}
+    static String[][] forKind(LernplanEngine.Kind k){switch(k){case WORDS:return WORDS;case GRAMMAR:return combinedGrammar();case SENTENCE:return SENTENCE;default:throw new IllegalArgumentException();}}
 }

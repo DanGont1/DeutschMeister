@@ -23,11 +23,26 @@ public final class JournalActivity extends Activity {
     private static final int BG=0xff121923, FG=0xfff0f3f8, GOLD=0xffffc76b, GREEN=0xff76dc93, RED=0xffff7979, PANEL=0xff263649;
     private static final int EXPORT=7210, IMPORT=7211;
     private JournalStore store; private LocalDate day=LocalDate.now(); private LinearLayout body; private TextView status; private EditText draft;
-    private boolean library,busy; private volatile boolean stopRequested; private String route="",section="",browseRoute=""; private int practiceIndex; private boolean dictationMode,practiceReveal; private android.speech.tts.TextToSpeech practiceTts; private boolean practiceTtsReady; private final Handler handler=new Handler(Looper.getMainLooper()); private Runnable pendingSave;
+    private boolean library,busy; private volatile boolean stopRequested; private String route="",section="",browseRoute=""; private int practiceIndex; private boolean dictationMode,practiceReveal,practiceEstimated; private android.speech.tts.TextToSpeech practiceTts; private boolean practiceTtsReady; private final Handler handler=new Handler(Looper.getMainLooper()); private Runnable pendingSave;
+    private static final java.util.concurrent.ExecutorService INVENTORY=java.util.concurrent.Executors.newSingleThreadExecutor();
+    private static final class LibrarySnapshot {
+        final List<AudioRow> audio;final Map<String,Integer> counts,errors;final int estimated,estimatedAudio;
+        LibrarySnapshot(List<AudioRow> a,Map<String,Integer> c,Map<String,Integer> e,int n,int m){audio=a;counts=c;errors=e;estimated=n;estimatedAudio=m;}
+    }
+    private LibrarySnapshot librarySnapshot;private boolean inventoryLoading;private String notice="";
+    private void refreshInventory(){
+        if(inventoryLoading)return;inventoryLoading=true;
+        INVENTORY.execute(()->{try(SatzCorpus db=new SatzCorpus(this)){
+            List<AudioRow> rows=audioRows();restoreLevels(rows);rows=audioRows();
+            LibrarySnapshot loaded=new LibrarySnapshot(rows,store.inventory(allSources(db,rows)),store.errors(),store.estimatedCount(),store.estimatedMaterialCount());
+            runOnUiThread(()->{inventoryLoading=false;librarySnapshot=loaded;if(library&&!busy&&!isFinishing()&&!isDestroyed())render();});
+        }catch(Exception e){runOnUiThread(()->{inventoryLoading=false;notice="Bestand: "+e.getMessage();if(!isFinishing()&&!isDestroyed()&&status!=null)status.setText(notice);});}});
+    }
+    private void invalidateInventory(){librarySnapshot=null;refreshInventory();}
     private int dp(int n){return Math.round(n*getResources().getDisplayMetrics().density);}
     @Override public void onCreate(Bundle state){super.onCreate(state);store=JournalStore.open(new File(getNoBackupFilesDir(),"dm_journal_v1.properties").toPath());route=getIntent().getStringExtra("route");if(route==null)route="";library=getIntent().getBooleanExtra("library",false);section=getIntent().getStringExtra("section");if(section==null)section="";browseRoute=getIntent().getStringExtra("browse_route");if(browseRoute==null)browseRoute="";if(state!=null){try{day=LocalDate.parse(state.getString("date"));}catch(Exception ignored){}library=state.getBoolean("library",library);section=state.getString("section",section);}if(!route.isEmpty())practiceTts=new android.speech.tts.TextToSpeech(this,result->{if(result==android.speech.tts.TextToSpeech.SUCCESS&&practiceTts!=null&&!isDestroyed()){try{android.speech.tts.Voice best=null;for(android.speech.tts.Voice voice:practiceTts.getVoices())if("de".equals(voice.getLocale().getLanguage())&&!voice.isNetworkConnectionRequired()&&(voice.getFeatures()==null||!voice.getFeatures().contains("notInstalled"))&&(best==null||voice.getQuality()>best.getQuality()))best=voice;if(best!=null)practiceTtsReady=practiceTts.setVoice(best)==android.speech.tts.TextToSpeech.SUCCESS;}catch(Exception ignored){practiceTtsReady=false;}}});render();}
     @Override protected void onSaveInstanceState(Bundle out){flush();out.putString("date",day.toString());out.putBoolean("library",library);out.putString("section",section);super.onSaveInstanceState(out);}
-    @Override protected void onResume(){super.onResume();if(library&&!busy&&body!=null)render();}
+    @Override protected void onResume(){super.onResume();if(library&&!busy&&body!=null&&librarySnapshot!=null){invalidateInventory();render();}}
     @Override protected void onPause(){if(practiceTts!=null)practiceTts.stop();flush();SatzIntelligence.onHostPause(this);super.onPause();}
     @Override protected void onDestroy(){stopRequested=true;if(practiceTts!=null){practiceTts.stop();practiceTts.shutdown();practiceTts=null;}flush();SatzIntelligence.onHostDestroy(this);super.onDestroy();}
     private void flush(){if(pendingSave!=null){handler.removeCallbacks(pendingSave);Runnable r=pendingSave;pendingSave=null;r.run();}}
@@ -39,12 +54,12 @@ public final class JournalActivity extends Activity {
     private LinearLayout row(){LinearLayout r=new LinearLayout(this);r.setOrientation(LinearLayout.HORIZONTAL);body.addView(r,new LinearLayout.LayoutParams(-1,-2));return r;}
     private void init(){ScrollView sc=new ScrollView(this);sc.setFillViewport(true);sc.setBackgroundColor(BG);body=new LinearLayout(this);body.setOrientation(LinearLayout.VERTICAL);body.setPadding(dp(16),dp(16),dp(16),dp(24));sc.addView(body);setContentView(sc);draft=null;}
     private void navigate(LocalDate next){flush();day=next;render();}
-    private void render(){if(isFinishing()||isDestroyed())return;flush();init();if(!route.isEmpty()){try{renderPractice();}catch(Exception e){text("Fehler: "+e.getMessage(),15,RED);}return;}LinearLayout bar=row();btn(bar,library&&!section.isEmpty()?"← Datenbank":"← Start",()->{if(library&&!section.isEmpty()){section="";browseRoute="";render();}else finish();},true);btn(bar,library?"Tagebuch":"Datenbank",()->{library=!library;section="";render();},true);text(library?"Meine Datenbank":"Mein Lerntagebuch · KI-Sprachtrainer",25,GOLD).setTypeface(null,Typeface.BOLD);status=text(busy?"KI prüft … Zwischenergebnisse werden gespeichert.":"Lokal gespeichert · Online nur auf Wunsch",14,GREEN);if(busy&&library){Button pause=btn(body,"Nach aktuellem Paket pausieren",()->{stopRequested=true;status.setText("Pause nach diesem Paket …");},false);pause.setEnabled(true);}try{if(library)renderLibrary();else renderDiary();}catch(Exception e){err(e);}}
+    private void render(){if(isFinishing()||isDestroyed())return;flush();init();if(!route.isEmpty()){try{renderPractice();}catch(Exception e){text("Fehler: "+e.getMessage(),15,RED);}return;}LinearLayout bar=row();btn(bar,library&&!section.isEmpty()?"← Datenbank":"← Start",()->{if(library&&!section.isEmpty()){section="";browseRoute="";render();}else finish();},true);btn(bar,library?"Tagebuch":"Datenbank",()->{library=!library;section="";render();},true);text(library?"Meine Datenbank":"Mein Lerntagebuch · KI-Sprachtrainer",25,GOLD).setTypeface(null,Typeface.BOLD);status=text(busy?"KI prüft … Zwischenergebnisse werden gespeichert.":notice.isEmpty()?"Lokal gespeichert · Online nur auf Wunsch":notice,14,GREEN);if(busy&&library){Button pause=btn(body,"Nach aktuellem Paket pausieren",()->{stopRequested=true;status.setText("Pause nach diesem Paket …");},false);pause.setEnabled(true);}try{if(library)renderLibrary();else renderDiary();}catch(Exception e){err(e);}}
     @Override public void onBackPressed(){if(busy){stopRequested=true;progress("Pause nach diesem Paket …");return;}if(library&&!section.isEmpty()){section="";browseRoute="";render();}else super.onBackPressed();}
     private void renderPractice()throws Exception{
         btn(body,"← Lernbereich",this::finish,false);text("Geprüfte KI-Sätze · Diktat / Nachschreiben",24,GOLD);
-        String[] levels=route.equals("A1_A2")?new String[]{"A1","A2"}:route.equals("B1_B2")?new String[]{"B1","B2"}:new String[]{"B2 Beruf","C1","C2"};List<String> rows=store.practiceTexts(levels,40000);
-        if(rows.isEmpty()){text("Noch keine doppelt geprüften Sätze dieses Niveaus. Im Tagebuch oder in der Satzbibliothek prüfen lassen.",16,FG);return;}
+        String[] levels=route.equals("A1_A2")?new String[]{"A1","A2"}:route.equals("B1_B2")?new String[]{"B1","B2"}:new String[]{"B2 Beruf","C1","C2"};btn(body,practiceEstimated?"Nur KI-geprüfte Sätze":"Auch lokal geschätzte Sätze üben",()->{practiceEstimated=!practiceEstimated;practiceIndex=0;practiceReveal=false;if(practiceTts!=null)practiceTts.stop();render();},false);if(practiceEstimated)text("Auch ungeprüfte lokale Niveauschätzungen; Sätze können Fehler enthalten.",14,GOLD);List<String> rows=store.practiceTexts(levels,40000,practiceEstimated);
+        if(rows.isEmpty()){text("Noch keine Sätze dieser Auswahl. In der Datenbank lokal einstufen oder online prüfen lassen.",16,FG);return;}
         practiceIndex=Math.floorMod(practiceIndex,rows.size());String expected=rows.get(practiceIndex);text((practiceIndex+1)+" / "+rows.size()+" · "+String.join(" / ",levels),16,GOLD);
         LinearLayout modes=row();btn(modes,"Nachschreiben",()->{dictationMode=false;practiceReveal=false;if(practiceTts!=null)practiceTts.stop();render();},true);btn(modes,"Diktat",()->{dictationMode=true;practiceReveal=false;render();},true);
         TextView target=text("",21,FG);TextView mark=text("",14,GREEN);
@@ -90,42 +105,48 @@ public final class JournalActivity extends Activity {
     }
     private List<String> allSources(SatzCorpus db,List<AudioRow> audio)throws Exception{LinkedHashMap<String,String> rows=new LinkedHashMap<>();try(Cursor c=db.getReadableDatabase().rawQuery("SELECT content FROM sentences ORDER BY k",null)){while(c.moveToNext()){String v=c.getString(0);rows.putIfAbsent(JournalStore.key(v),v);}}for(AudioRow a:audio)for(String v:JournalStore.sentences(a.text))rows.putIfAbsent(JournalStore.key(v),v);try(PersonalLibraryDatabase personal=new PersonalLibraryDatabase(this);Cursor c=personal.getAllMaterials()){int type=c.getColumnIndex("material_type"),content=c.getColumnIndex("content");while(c.moveToNext())if(!"word".equals(c.getString(type))){String s=c.getString(content);for(String v:JournalStore.sentences(s))rows.putIfAbsent(JournalStore.key(v),v);}}
         JSONArray entries=KnowledgeSyncEngine.snapshot(this).optJSONArray("entries");if(entries!=null)for(int i=0;i<entries.length();i++){JSONObject e=entries.optJSONObject(i);if(e==null)continue;String v=e.optString("example");if(!v.trim().isEmpty())rows.putIfAbsent(JournalStore.key(v),v);}
-        return new ArrayList<>(rows.values());}
+        for(String v:store.exerciseSources())rows.putIfAbsent(JournalStore.key(v),v);return new ArrayList<>(rows.values());}
     private void showRows(String title,List<String> values,int page){
         int pages=Math.max(1,(values.size()+49)/50),current=Math.max(0,Math.min(page,pages-1));String message=values.isEmpty()?"Noch keine Einträge.":String.join("\n\n",values.subList(current*50,Math.min(values.size(),current*50+50)));
         AlertDialog.Builder b=new AlertDialog.Builder(this).setTitle(title+" · "+values.size()+" · "+(current+1)+"/"+pages).setMessage(message).setPositiveButton("Schließen",null);
         if(current>0)b.setNegativeButton("←", (d,w)->showRows(title,values,current-1));if(current+1<pages)b.setNeutralButton("→",(d,w)->showRows(title,values,current+1));b.show();
     }
-    private void browseLevel(String l){try{showRows(l,store.library(l,40000),0);}catch(Exception e){err(e);}}
+    private void browseLevel(String l){status.setText("Sätze laden …");INVENTORY.execute(()->{try{List<String> values=store.library(l,40000);runOnUiThread(()->{if(!isFinishing()&&!isDestroyed())showRows(l,values,0);});}catch(Exception e){runOnUiThread(()->err(e));}});}
     private void renderLibrary()throws Exception{
-        List<AudioRow> initial=audioRows();restoreLevels(initial);final List<AudioRow> audio=audioRows();
-        Map<String,Integer> counts;try(SatzCorpus db=new SatzCorpus(this)){counts=store.inventory(allSources(db,audio));}
+        final LibrarySnapshot snap=librarySnapshot;final List<AudioRow> audio=snap==null?Collections.emptyList():snap.audio;
+        Map<String,Integer> counts=snap==null?Collections.emptyMap():snap.counts;
+        if(snap==null){text("Bestand wird im Hintergrund geladen …",15,GOLD);if(!busy)refreshInventory();}
+
         if(section.isEmpty()){
-            text("GESAMTBESTAND · "+counts.get("Gesamt")+" unterschiedliche Sätze",23,GREEN);
-            text(counts.get("Nicht geprüft")+" noch ungeprüft · "+audio.size()+" Audio-/Textmaterialien",15,FG);
+            text("GESAMTBESTAND · "+counts.getOrDefault("Gesamt",0)+" unterschiedliche Sätze",23,GREEN);
+            text(counts.getOrDefault("Nicht geprüft",0)+" noch ungeprüft · "+audio.size()+" Audio-/Textmaterialien",15,FG);
             colorBtn("Gesamtbestand · Niveaus & Materialien",0xff22694f,()->subsection("sentences"));
             colorBtn("KI · Niveauanalyse",0xff245e91,()->subsection("analysis"));
             colorBtn("Online-Wortschatz & Offline-Lexikon",0xff765299,()->subsection("vocabulary"));
             colorBtn("Datensicherung · private Dateien",0xff865735,()->subsection("backup"));
         }
         if(section.equals("sentences")){
-            text("Gesamtbestand · "+counts.get("Gesamt")+" unterschiedliche Sätze",22,GREEN);
-            text("Noch nicht geprüft: "+counts.get("Nicht geprüft")+" · Ohne sicheres Niveau: "+counts.get("Offen"),15,GOLD);
+            text("Gesamtbestand · "+counts.getOrDefault("Gesamt",0)+" unterschiedliche Sätze",22,GREEN);
+            text("Noch nicht eingestuft: "+counts.getOrDefault("Nicht geprüft",0)+" · Offen: "+counts.getOrDefault("Offen",0),15,GOLD);if(snap!=null)text(snap.estimated+" Sätze lokal geschätzt (keine Grammatikprüfung).",14,GOLD);
             for(StudyLevel l:StudyLevel.categories()){
                 if(!browseRoute.isEmpty()&&!browseRoute.equals(l.name()))continue;
                 String[] levels=l==StudyLevel.A1_A2?new String[]{"A1","A2"}:l==StudyLevel.B1_B2?new String[]{"B1","B2"}:new String[]{"B2 Beruf","C1","C2"};
                 int count=0;for(String level:levels)count+=counts.getOrDefault(level,0);
-                text(l.title,19,GOLD);text(count+" geprüfte Sätze · "+audio.stream().filter(x->x.route==l).count()+" Tracks",15,FG);
-                for(String level:levels)colorBtn(level+" · "+counts.get(level)+" Sätze",l.accent(),()->browseLevel(level));
+                text(l.title,19,GOLD);text(count+" eingestufte Sätze · "+audio.stream().filter(x->x.route==l).count()+" Tracks",15,FG);
+                for(String level:levels)colorBtn(level+" · "+counts.getOrDefault(level,0)+" Sätze",l.accent(),()->browseLevel(level));
                 btn(body,"Audio / Texte",()->{List<String> v=new ArrayList<>();for(AudioRow x:audio)if(x.route==l)v.add(x.title);showRows("Audio / Texte",v,0);},false);
-                String[] labels={"Wortschatz","Grammatik","Satzbau"};for(int i=0;i<labels.length;i++){final int type=i;btn(body,labels[i],()->{List<String> v=new ArrayList<>();for(String[] card:SharedStudy.cards(type,l.name()))v.add(String.join("\n",card));showRows(labels[type],v,0);},false);}
+                String[] labels={"Wortschatz","Grammatik","Satzbau"};for(int i=0;i<labels.length;i++){final int type=i;btn(body,labels[i],()->{List<String> v=new ArrayList<>();for(String[] card:ExerciseTools.append(this,SharedStudy.cards(type,l.name()),l.name(),new String[]{"WORDS","GRAMMAR","SENTENCE"}[type]))v.add(String.join("\n",card));showRows(labels[type],v,0);},false);}
             }
-            if(browseRoute.isEmpty()){btn(body,"Offene Sätze · "+counts.get("Offen"),()->browseLevel("Offen"),false);btn(body,"Offene Tracks · "+audio.stream().filter(x->x.route==StudyLevel.UNKNOWN).count(),()->{List<String> v=new ArrayList<>();for(AudioRow x:audio)if(x.route==StudyLevel.UNKNOWN)v.add(x.title);showRows("Offene Tracks",v,0);},false);}
-            btn(body,"Bestand neu zählen",this::render,false);
+            if(browseRoute.isEmpty()){btn(body,"Offene Sätze · "+counts.getOrDefault("Offen",0),()->browseLevel("Offen"),false);btn(body,"Offene Tracks · "+audio.stream().filter(x->x.route==StudyLevel.UNKNOWN).count(),()->{List<String> v=new ArrayList<>();for(AudioRow x:audio)if(x.route==StudyLevel.UNKNOWN)v.add(x.title);showRows("Offene Tracks",v,0);},false);}
+            btn(body,"Bestand neu zählen",()->{invalidateInventory();render();},false);
         }
         if(section.equals("analysis")){
-            text("KI · Niveauanalyse",22,GOLD);
-            text(counts.get("Nicht geprüft")+" Sätze noch ungeprüft · "+counts.get("Offen")+" offen",16,FG);
+            text("Niveauanalyse · lokal oder KI",22,GOLD);
+            colorBtn("Offline · alle Sätze jetzt nach Niveau sortieren",0xff22694f,()->runAI("local_sentences"));
+            colorBtn("Offline · Audio / Texte nach Niveau sortieren",0xff22694f,()->runAI("local_material"));
+            text("Offline ist eine Schätzung, keine sprachliche Freigabe. Die Originaldaten bleiben unverändert.",14,GOLD);
+            if(snap!=null)text(snap.estimated+" Sätze / "+snap.estimatedAudio+" Tracks lokal geschätzt · "+audio.stream().filter(x->x.route==StudyLevel.UNKNOWN&&x.text.trim().isEmpty()).count()+" offene Tracks ohne Text",14,FG);
+            text(counts.getOrDefault("Nicht geprüft",0)+" Sätze noch nicht eingestuft · "+counts.getOrDefault("Offen",0)+" offen",16,FG);
             for(StudyLevel l:StudyLevel.assignments())text(l.shortTitle()+": "+audio.stream().filter(x->x.route==l).count()+" Tracks",15,FG);
             colorBtn("Alle ungeprüften Sätze prüfen / fortsetzen",0xff245e91,()->consent("classify"));
             btn(body,"Unsichere Sätze erneut prüfen",()->consent("retry"),false);
@@ -133,7 +154,7 @@ public final class JournalActivity extends Activity {
             btn(body,"Offene Tracks erneut prüfen",()->consent("material_retry"),false);
             text("Nur geprüfte, vorhandene Transkripte. Unsichere Ergebnisse bleiben offen. Originalaudio und manuelle Niveaus bleiben erhalten.",14,FG);
             text("Fehlerprofil · bisherige Einzelkorrekturen",18,GOLD);
-            Map<String,Integer> errors=store.errors();if(errors.isEmpty())text("Noch keine bestätigten Fehler.",15,FG);else for(Map.Entry<String,Integer> e:errors.entrySet())text(e.getKey()+": "+e.getValue(),15,FG);
+            Map<String,Integer> errors=snap==null?Collections.emptyMap():snap.errors;if(errors.isEmpty())text("Noch keine bestätigten Fehler.",15,FG);else for(Map.Entry<String,Integer> e:errors.entrySet())text(e.getKey()+": "+e.getValue(),15,FG);
         }
         if(section.equals("vocabulary")){
             JSONObject lex=KnowledgeSyncEngine.snapshot(this);JSONArray entries=lex.optJSONArray("entries");
@@ -157,10 +178,17 @@ public final class JournalActivity extends Activity {
     private void consent(boolean archive,boolean material){consent(archive?(material?"material":"classify"):"check");}
     private void consent(String action){if(busy)return;flush();String description=action.equals("check")?"Der gesamte aktuelle Tagesentwurf (max. 8000 Zeichen)":action.startsWith("material")?"Alle geeigneten unzugeordneten Transkriptausschnitte (kein Audio)":action.equals("vocab")?"Öffentliche Wörter und Beispielkandidaten (keine Tagebuchtexte)":"Alle noch zu prüfenden Sätze der Bibliothek in Paketen zu 12";
         new AlertDialog.Builder(this).setTitle("Online-KI nutzen?").setMessage(description+" werden an Groq gesendet. Nur Inhalte senden, die du weitergeben darfst. Zwei Modelle prüfen; CEFR bleibt eine Schätzung. Je nach API-Tarif können Kosten entstehen. Pausieren und später fortsetzen ist möglich.").setNegativeButton("Abbrechen",null).setPositiveButton("Jetzt prüfen",(d,w)->runAI(action)).show();}
-    private void runAI(String action){if(busy)return;final String key;try{key=SatzKeyStore.load(this);}catch(Exception e){err(e);return;}if(key.isEmpty()){keyDialog(()->consent(action));return;}
+    private void runAI(String action){if(busy)return;final String key;if(action.startsWith("local_"))key="";else{try{key=SatzKeyStore.load(this);}catch(Exception e){err(e);return;}if(key.isEmpty()){keyDialog(()->consent(action));return;}}
         flush();stopRequested=false;busy=true;render();final LocalDate date=day;SatzCorpus.IO.execute(()->{int done=0;String msg;
         try(SatzCorpus db=new SatzCorpus(this)){
-            if(action.equals("check")){String original=store.text(date);JournalStore.FullReview v=JournalAI.checkText(key,original,this::progress);store.putFull(date,v);if(v.approved){List<SatzCorpus.Source> additions=new ArrayList<>();for(String s:JournalStore.sentences(v.corrected))if(s.length()<=3000)additions.add(new SatzCorpus.Source(s,"KI-Tagebuch · Gesamttext",SatzCorpus.AI));db.ingestChecked(additions);}msg=v.approved?"Gesamter Text geprüft und gespeichert.":"Text gespeichert · KI-Prüfung nicht freigegeben.";}
+            if(action.equals("local_sentences")){progress("Offline · Sätze werden gesammelt und eingestuft …");List<String> source=allSources(db,audioRows());if(!stopRequested)done=store.estimateAll(source);msg=done+" Sätze lokal eingestuft. Schätzungen sind keine Grammatikprüfung.";}
+            else if(action.equals("local_material")){
+                progress("Offline · Transkripte werden eingestuft …");restoreLevels(audioRows());SharedPreferences p=getSharedPreferences("diktat_v1",MODE_PRIVATE);
+                Map<String,String> estimates=new LinkedHashMap<>();
+                for(AudioRow a:audioRows()){if(stopRequested)break;if(a.route!=StudyLevel.UNKNOWN||p.contains("level_"+a.key)||a.text.trim().isEmpty())continue;String level=com.deutschmeister.core.LevelEstimate.material(a.text);if(!"Offen".equals(level))estimates.put(a.key,level);}
+                done=store.putMaterialEstimates(estimates);restoreLevels(audioRows());msg=done+" Tracks lokal eingestuft · ohne ausreichenden Text bleiben offen.";
+            }
+            else if(action.equals("check")){String original=store.text(date);JournalStore.FullReview v=JournalAI.checkText(key,original,this::progress);store.putFull(date,v);if(v.approved){List<SatzCorpus.Source> additions=new ArrayList<>();for(String s:JournalStore.sentences(v.corrected))if(s.length()<=3000)additions.add(new SatzCorpus.Source(s,"KI-Tagebuch · Gesamttext",SatzCorpus.AI));db.ingestChecked(additions);}msg=v.approved?"Gesamter Text geprüft und gespeichert.":"Text gespeichert · KI-Prüfung nicht freigegeben.";}
             else if(action.startsWith("material")){
                 restoreLevels(audioRows());List<AudioRow> candidates=new ArrayList<>();Map<String,String> previous=store.materialLevels();
                 for(AudioRow a:audioRows())if(a.route==StudyLevel.UNKNOWN&&a.reviewed&&!a.text.trim().isEmpty()&&(action.equals("material_retry")||!previous.containsKey(JournalStore.hash(a.key))))candidates.add(a);
@@ -179,7 +207,7 @@ public final class JournalActivity extends Activity {
                 msg=done+" / "+candidates.size()+" Sätze gespeichert.";
             }
         }catch(Exception e){msg=done+" gespeichert · "+(e.getMessage()==null?"KI nicht verfügbar":e.getMessage())+" · Fortsetzen möglich.";}
-        final String result=msg+(stopRequested?" · Pausiert.":"");runOnUiThread(()->{busy=false;if(!isFinishing()&&!isDestroyed()){render();status.setText(result);}});});}
+        final String result=msg+(stopRequested?" · Pausiert.":"");runOnUiThread(()->{busy=false;if(!isFinishing()&&!isDestroyed()){notice=result;librarySnapshot=null;render();status.setText(result);}});});}
     private void pick(int code){Intent i=new Intent(code==EXPORT?Intent.ACTION_CREATE_DOCUMENT:Intent.ACTION_OPEN_DOCUMENT);i.setType(code==EXPORT?"application/octet-stream":"*/*");i.addCategory(Intent.CATEGORY_OPENABLE);if(code==EXPORT)i.putExtra(Intent.EXTRA_TITLE,"DeutschMeister-Journal.properties");startActivityForResult(i,code);}
-    @Override protected void onActivityResult(int request,int result,Intent data){super.onActivityResult(request,result,data);if(SatzIntelligence.onVoiceResult(this,request,result,data))return;if(result!=RESULT_OK||data==null||data.getData()==null)return;try{flush();if(request==EXPORT){try(OutputStream out=getContentResolver().openOutputStream(data.getData())){if(out==null)throw new IOException("Datei nicht verfügbar");store.exportTo(out);}status.setText("Private Sicherung exportiert.");}else if(request==IMPORT){int n;try(InputStream in=getContentResolver().openInputStream(data.getData())){if(in==null)throw new IOException("Datei nicht verfügbar");n=store.importFrom(in);}restoreLevels(audioRows());render();status.setText(n+" Felder ergänzt · bestehende Entwürfe behalten.");}}catch(Exception e){err(e);}}
+    @Override protected void onActivityResult(int request,int result,Intent data){super.onActivityResult(request,result,data);if(SatzIntelligence.onVoiceResult(this,request,result,data))return;if(result!=RESULT_OK||data==null||data.getData()==null)return;try{flush();if(request==EXPORT){try(OutputStream out=getContentResolver().openOutputStream(data.getData())){if(out==null)throw new IOException("Datei nicht verfügbar");store.exportTo(out);}status.setText("Private Sicherung exportiert.");}else if(request==IMPORT){int n;try(InputStream in=getContentResolver().openInputStream(data.getData())){if(in==null)throw new IOException("Datei nicht verfügbar");n=store.importFrom(in);}librarySnapshot=null;render();status.setText(n+" Felder ergänzt · bestehende Entwürfe behalten.");}}catch(Exception e){err(e);}}
 }

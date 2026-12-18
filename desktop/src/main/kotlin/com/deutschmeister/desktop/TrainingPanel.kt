@@ -27,7 +27,7 @@ private data class Lesson(val id:String,val title:String)
 private val lessons=listOf(Lesson("PARAPHRASE","B1–B2 · Umformulierungen"),Lesson("PROFESSIONAL","B2 Beruf · Synonyme"),Lesson("WORDS","Wortschatz"),Lesson("GRAMMAR","Grammatik"),Lesson("SENTENCE","Satzbau"),Lesson("FORUM","Forumsbeitrag"),Lesson("COMPLAINT","Beschwerde"),Lesson("PRESENT","Präsentation"),Lesson("NOTES","Telefonnotizen"),Lesson("NAME","Namen buchstabieren"),Lesson("PHONE","Telefonnummern"))
 @Composable internal fun TrainingPanel(voices:List<String>,voice:String,setVoice:(String)->Unit,category:StudyLevel?,setCategory:(StudyLevel?)->Unit,guide:DesktopGuide,tracks:List<Track>,archive:Path?,openAudio:(StudyLevel,Boolean)->Unit){
     var module by remember(category){mutableStateOf("")}
-    var voiceMenu by remember{mutableStateOf(false)}
+    var voiceMenu by remember{mutableStateOf(false)};var voiceSettings by remember(module){mutableStateOf(false)}
     val route=category?:StudyLevel.BERUF
     val accent=androidx.compose.ui.graphics.Color(route.accent())
     fun open(id:String){if(id=="DIKTAT"||id=="DTB"||id=="HOEREN")openAudio(route,id!="DIKTAT")else module=id}
@@ -44,10 +44,10 @@ private val lessons=listOf(Lesson("PARAPHRASE","B1–B2 · Umformulierungen"),Le
             Row(horizontalArrangement=Arrangement.spacedBy(8.dp)){
                 OutlinedButton({guide.leave();if(module.isNotEmpty())module="" else setCategory(null)}){Text(if(module.isNotEmpty())"← Lernbereich" else "← Start")}
                 Text(category.title,fontSize=24.sp,modifier=Modifier.weight(1f))
-                if(module!="NAME"&&module!="PHONE")Box{OutlinedButton({voiceMenu=true},enabled=voices.isNotEmpty()){Text(voice.ifBlank{"Keine deutsche Stimme"})};DropdownMenu(voiceMenu,{voiceMenu=false}){voices.forEach{v->DropdownMenuItem({setVoice(v);voiceMenu=false}){Text(VoiceRotation.display(v))}}}}
+                if(module in listOf("FORUM","COMPLAINT","PRESENT","PARAPHRASE","PROFESSIONAL","NOTES","KI_SATZ"))Box{OutlinedButton({voiceMenu=true},enabled=voices.isNotEmpty()){Text(voice.ifBlank{"Keine deutsche Stimme"})};DropdownMenu(voiceMenu,{voiceMenu=false}){voices.forEach{v->DropdownMenuItem({setVoice(v);voiceMenu=false}){Text(VoiceRotation.display(v))}}}}
             }
             if(module.isNotEmpty()){
-                if(module!="NAME"&&module!="PHONE"&&module!="PLAN")VoiceSelection(voices){setVoice(VoiceRotation.AUTO)}
+                if(module in listOf("FORUM","COMPLAINT","PRESENT","PARAPHRASE","PROFESSIONAL","NOTES","KI_SATZ")){TextButton({voiceSettings=!voiceSettings}){Text(if(voiceSettings)"Stimmenrotation schließen" else "Stimmenrotation ▾")};if(voiceSettings)VoiceSelection(voices){setVoice(VoiceRotation.AUTO)}}
                 key(category,module){if(module=="PLAN"){
                     DesktopPlanPanel(route,guide)
                 }else if(module=="KI_SATZ")LevelSentencePanel(route,voice,voices) else if(!route.supports(module))Text("Für diesen Lernbereich sind noch keine geprüften Materialien vorhanden. Andere Niveaus werden nicht beigemischt.")
@@ -73,12 +73,18 @@ private val lessons=listOf(Lesson("PARAPHRASE","B1–B2 · Umformulierungen"),Le
 }
 @Composable private fun LessonPanel(module:String,voice:String,voices:List<String>,route:StudyLevel,guide:DesktopGuide){
     val scope=rememberCoroutineScope();val writing=module in listOf("FORUM","COMPLAINT","PRESENT");val para=module in listOf("PARAPHRASE","PROFESSIONAL");val phone=module in listOf("NOTES","NAME","PHONE")
-    val rows:Array<Array<String>> = remember(module,route){when{writing->SharedStudy.writing(listOf("FORUM","COMPLAINT","PRESENT").indexOf(module));para->SharedStudy.paraphrases(module=="PROFESSIONAL");phone->emptyArray();else->SharedStudy.cards(listOf("WORDS","GRAMMAR","SENTENCE").indexOf(module),route.name)}}
+    val baseRows:Array<Array<String>> = remember(module,route){when{writing->SharedStudy.writing(listOf("FORUM","COMPLAINT","PRESENT").indexOf(module));para->SharedStudy.paraphrases(module=="PROFESSIONAL");phone->emptyArray();else->SharedStudy.cards(listOf("WORDS","GRAMMAR","SENTENCE").indexOf(module),route.name)}}
+    var ownRevision by remember{mutableStateOf(0)};var ownOpen by remember{mutableStateOf(false)};var taskMenu by remember{mutableStateOf(false)};var taskSearch by remember{mutableStateOf("")}
+    val rows:Array<Array<String>> = remember(module,route,ownRevision){if(phone)baseRows else runCatching{SharedStudy.withPersonal(baseRows,JournalFiles.store.exercises(route.name,module),module)}.getOrDefault(baseRows)}
+    var audioSettings by remember{mutableStateOf(false)}
+
     val indexKey=if(route==StudyLevel.BERUF)"index_$module" else "index_${route.name}_$module"
     var index by remember{mutableStateOf(studyPrefs.getInt(indexKey,0).coerceIn(0,(rows.size-1).coerceAtLeast(0)))}
     var phoneRows by remember{mutableStateOf(if(phone)SharedStudy.phone(if(module=="NAME")1 else if(module=="PHONE")2 else 0,ThreadLocalRandom.current().nextLong(),0) else emptyArray())}
-    var reveal by remember{mutableStateOf(false)};var translation by remember{mutableStateOf(false)};val draftKey="draft_"+route.name+"_"+module;var typed by remember{mutableStateOf(if(phone)"" else Drafts.read(draftKey+"_"+index))};var job by remember{mutableStateOf<Job?>(null)};var busy by remember{mutableStateOf(false)};var generation by remember{mutableStateOf(0)};var status by remember{mutableStateOf("")};var repeats by remember{mutableStateOf(if(phone)1 else 2)};var speed by remember{mutableStateOf(1.0)};var step by remember{mutableStateOf(0)}
-    val row=if(phone)phoneRows[0] else rows[index]
+    var reveal by remember{mutableStateOf(false)};var translation by remember{mutableStateOf(false)};val draftKey="draft_"+route.name+"_"+module
+    fun draftId(i:Int)=if(i<baseRows.size)draftKey+"_"+i else draftKey+"_"+com.deutschmeister.core.JournalStore.hash(rows[i].joinToString("|"))
+    var typed by remember{mutableStateOf(if(phone)"" else Drafts.read(draftId(index)))};var job by remember{mutableStateOf<Job?>(null)};var busy by remember{mutableStateOf(false)};var generation by remember{mutableStateOf(0)};var status by remember{mutableStateOf("")};var repeats by remember{mutableStateOf(if(phone)1 else 2)};var speed by remember{mutableStateOf(1.0)};var step by remember{mutableStateOf(0)}
+    val row=if(phone)phoneRows[0] else rows[index.coerceIn(0,rows.lastIndex)]
     val canListen=writing||para||phone
     val sessionVoice=remember(module,index,phoneRows,voice,voices){VoiceRotation.choose(voice,voices)}
     val examOnly=module=="NAME"||module=="PHONE"
@@ -93,7 +99,9 @@ private val lessons=listOf(Lesson("PARAPHRASE","B1–B2 · Umformulierungen"),Le
     val spoken=when{phone->phoneRows.drop(1).map{it[0]};writing->listOf(row[2]);para->listOf(row[1]);else->listOf(row[1])}
     fun stop(){generation++;job?.cancel();job=null;busy=false;if(guide.kind==module)guide.pause()}
     LaunchedEffect(guide.breakLeft>0){if(guide.breakLeft>0)stop()}
-    fun next(delta:Int){stop();if(phone){phoneRows=SharedStudy.phone(if(module=="NAME")1 else if(module=="PHONE")2 else 0,ThreadLocalRandom.current().nextLong(),ThreadLocalRandom.current().nextInt(30))}else{index=(index+delta).coerceIn(0,rows.lastIndex);studyPrefs.putInt(indexKey,index)};reveal=false;translation=false;typed=if(phone)"" else Drafts.read(draftKey+"_"+index);step=0;status=""}
+    fun next(delta:Int){stop();if(phone){phoneRows=SharedStudy.phone(if(module=="NAME")1 else if(module=="PHONE")2 else 0,ThreadLocalRandom.current().nextLong(),ThreadLocalRandom.current().nextInt(30))}else{index=(index+delta).coerceIn(0,rows.lastIndex);studyPrefs.putInt(indexKey,index)};reveal=false;translation=false;typed=if(phone)"" else Drafts.read(draftId(index));step=0;status=""}
+    fun jump(i:Int){next(i-index)}
+    LaunchedEffect(ownRevision){if(ownRevision>0&&!phone){jump(rows.lastIndex);status="Eigene Aufgabe gespeichert"}}
     val parts=remember(row,phoneRows){if(writing){VoiceRotation.dialogueParts(row[2])?:run{val words=row[2].trim().split(Regex("\\s+")).toTypedArray();DictationText.chunks(words,0,900).map{words.copyOfRange(it[0],it[1]).joinToString(" ")}}}else spoken}
     fun play(all:Boolean){if(!canListen||busy||!audioReady||guide.breakLeft>0)return;if(guide.kind==module)guide.resume();busy=true;val token=++generation;job=scope.launch{try{
         if(phone){val wav=withContext(Dispatchers.IO){Files.createTempFile("dm-phone-exercise-",".wav")};try{status="Übung wird vorbereitet · danach ohne Unterbrechungen";runInterruptible(Dispatchers.IO){val report:(Int,Int)->Unit={i,n->scope.launch{if(generation==token&&busy)status="Audio vorbereiten · $i/$n"}};if(chosenExam!=null)ExamVoiceCatalog.render(chosenExam,phoneRows,wav)else SpeechSequence.render(phoneRows,sessionVoice,speed,wav,report)};repeat(repeats){i->status="Wiedergabe ${i+1}/$repeats · ${chosenExam?.label?:sessionVoice}";withTimeout(180000){Playback.play(wav,0,null,if(chosenExam==null&&sessionVoice.startsWith("Piper · "))1.0 else speed)};if(i+1<repeats)delay(1200)}}finally{runCatching{Files.deleteIfExists(wav)}}
@@ -102,9 +110,20 @@ private val lessons=listOf(Lesson("PARAPHRASE","B1–B2 · Umformulierungen"),Le
     }catch(e:CancellationException){throw e}catch(e:Exception){status="Audio: ${e.message}"}finally{if(generation==token)busy=false}}}
 
     Text(lessons.first{it.id==module}.title,fontSize=23.sp)
-    Text(if(phone)"Hören und auf Papier notieren." else "${index+1} / ${rows.size}",color=MaterialTheme.colors.secondary)
+    Text(if(phone)"Hören und hier notieren." else "${index+1} / ${rows.size}",color=MaterialTheme.colors.secondary)
+    if(!phone){
+        Row(horizontalArrangement=Arrangement.spacedBy(8.dp)){TextButton({ownOpen=true},enabled=!busy){Text("+ Eigene Aufgabe hinzufügen")};TextButton({taskMenu=true},enabled=!busy){Text("Aufgabe auswählen ▾")}}
+        if(ownOpen)OwnExerciseDialog(route,module,{ownOpen=false},{ownOpen=false;ownRevision++})
+        if(taskMenu)AlertDialog(onDismissRequest={taskMenu=false},title={Text("Aufgaben auswählen")},text={Column(Modifier.height(390.dp)){
+            OutlinedTextField(taskSearch,{taskSearch=it},label={Text("Thema / Satz suchen")},singleLine=true,modifier=Modifier.fillMaxWidth())
+            val found=remember(rows,taskSearch){rows.indices.filter{rows[it][0].contains(taskSearch,true)||(writing&&rows[it][1].contains(taskSearch,true))}}
+            val listState=androidx.compose.foundation.lazy.rememberLazyListState()
+            Row(Modifier.weight(1f)){LazyColumn(Modifier.weight(1f),state=listState){items(found){i->TextButton({jump(i);taskMenu=false},modifier=Modifier.fillMaxWidth()){Text((if(i>=baseRows.size)"Eigene · " else "")+"${i+1}. "+(if(writing)rows[i][1] else rows[i][0]),modifier=Modifier.fillMaxWidth())};Divider()}};androidx.compose.foundation.VerticalScrollbar(androidx.compose.foundation.rememberScrollbarAdapter(listState),Modifier.fillMaxHeight())}
+        }},confirmButton={TextButton({taskMenu=false}){Text("Schließen")}})
+    }
+    if(canListen)TextButton({audioSettings=!audioSettings},enabled=!busy){Text(if(audioSettings)"Audio-Einstellungen schließen" else "Audio-Einstellungen ▾")}
     when{writing->{Text(row[0],fontSize=20.sp);Text(row[1]);Text("Satz ${step+1} / ${parts.size}")};para->Text("Höre den B2-Satz, schreibe ihn und formuliere ihn um.");phone->Text("Notiere Name, Nummer bzw. Gesprächsinformationen.");else->Text(row[0],fontSize=20.sp)}
-    if(examOnly){
+    if(examOnly&&audioSettings){
         Text("Prüfungsstimmen · Windows offline",fontSize=18.sp,color=MaterialTheme.colors.secondary)
         Row(horizontalArrangement=Arrangement.spacedBy(8.dp)){
             OutlinedButton({examMenu=true},enabled=!busy){Text("Stimmen auswählen · "+examSelected.size)}
@@ -138,15 +157,19 @@ private val lessons=listOf(Lesson("PARAPHRASE","B1–B2 · Umformulierungen"),Le
         if(termsOpen)AlertDialog(onDismissRequest={termsOpen=false},title={Text("Supertonic · OpenRAIL-M-Lizenz")},text={Column(Modifier.heightIn(max=450.dp).verticalScroll(rememberScrollState())){Text("Für Supertonic gelten die beigefügten Nutzungsbeschränkungen, insbesondere Abschnitt 5 und Attachment A. Die anderen Motoren bleiben ohne diese Zustimmung verfügbar.");Text(ExamVoiceCatalog.terms().ifBlank{"Lizenzdatei fehlt."},fontSize=12.sp)}},confirmButton={TextButton({ExamVoiceCatalog.acceptTerms();termsOk=true;examSelected=ExamVoiceCatalog.selectedIds(examVoices);termsOpen=false;examMenu=true},enabled=ExamVoiceCatalog.terms().isNotBlank()){Text("Akzeptieren")}},dismissButton={TextButton({termsOpen=false;examMenu=true}){Text("Abbrechen")}})
         removeVoice?.let{v->AlertDialog(onDismissRequest={removeVoice=null},title={Text("Stimme entfernen?")},text={Text("${v.label} dauerhaft aus der Auswahl entfernen? Gemeinsam genutzte Gewichte bleiben bis zur letzten Stimme erhalten.")},confirmButton={TextButton({removeVoice=null;busy=true;scope.launch{try{val warning=withContext(Dispatchers.IO){ExamVoiceCatalog.remove(v)};examVoices=withContext(Dispatchers.IO){ExamVoiceCatalog.list()};examSelected=ExamVoiceCatalog.selectedIds(examVoices);status=warning.ifBlank{"Stimme entfernt"}}catch(e:CancellationException){throw e}catch(e:Exception){status="Löschen: ${e.message}"}finally{busy=false;examMenu=true}}}){Text("Entfernen")}},dismissButton={TextButton({removeVoice=null;examMenu=true}){Text("Abbrechen")}})}
     }
-    if(canListen)Row(horizontalArrangement=Arrangement.spacedBy(8.dp)){OutlinedButton({repeats=if(repeats>=5)1 else repeats+1},enabled=!busy){Text("$repeats×")};Column(Modifier.width(180.dp)){Text(String.format(java.util.Locale.ROOT,"Tempo %.2f×",speed));Slider(value=speed.toFloat(),onValueChange={speed=(kotlin.math.round(it*20)/20).toDouble()},valueRange=0.5f..2f,steps=29,enabled=!busy)};Button({play(false)},enabled=!busy&&audioReady&&guide.breakLeft==0L){Text(if(writing)"Satz hören" else "Hören")};if(writing)OutlinedButton({play(true)},enabled=!busy&&audioReady&&guide.breakLeft==0L){Text("Alle Sätze")};OutlinedButton({stop()},enabled=busy){Text("Stop")}}
+    if(canListen&&audioSettings)Row(horizontalArrangement=Arrangement.spacedBy(8.dp)){OutlinedButton({repeats=if(repeats>=5)1 else repeats+1},enabled=!busy){Text("$repeats×")};Column(Modifier.width(180.dp)){Text(String.format(java.util.Locale.ROOT,"Tempo %.2f×",speed));Slider(value=speed.toFloat(),onValueChange={speed=(kotlin.math.round(it*20)/20).toDouble()},valueRange=0.5f..2f,steps=29,enabled=!busy)}}
+    if(canListen)Row(horizontalArrangement=Arrangement.spacedBy(8.dp)){Button({play(false)},enabled=!busy&&audioReady&&guide.breakLeft==0L){Text(if(writing)"Satz hören" else "Hören")};if(writing)OutlinedButton({play(true)},enabled=!busy&&audioReady&&guide.breakLeft==0L){Text("Alle Sätze")};OutlinedButton({stop()},enabled=busy){Text("Stop")}}
     if(writing)Row(horizontalArrangement=Arrangement.spacedBy(8.dp)){OutlinedButton({stop();step=(step-1).coerceAtLeast(0)},enabled=step>0){Text("← Satz")};OutlinedButton({stop();step=(step+1).coerceAtMost(parts.lastIndex)},enabled=step<parts.lastIndex){Text("Satz →")}}
-    if(canListen&&chosenExam==null&&sessionVoice.isNotBlank())Text("Stimme: ${VoiceRotation.display(sessionVoice)}",color=MaterialTheme.colors.secondary)
+    if(canListen&&audioSettings&&chosenExam==null&&sessionVoice.isNotBlank())Text("Stimme: ${VoiceRotation.display(sessionVoice)}",color=MaterialTheme.colors.secondary)
     if(canListen&&!audioReady)Text("Deutsche Windows-Stimme fehlt. Schriftliches Training bleibt verfügbar.")
     Text(status,color=MaterialTheme.colors.secondary)
-    OutlinedTextField(typed,{typed=it;if(!phone)Drafts.write(draftKey+"_"+index,it)},label={Text("Eigene Antwort / Notizen")},modifier=Modifier.fillMaxWidth(),minLines=5)
+    OutlinedTextField(typed,{typed=it;if(!phone)Drafts.write(draftId(index),it)},label={Text("Eigene Antwort / Notizen")},modifier=Modifier.fillMaxWidth(),minLines=7,maxLines=14)
     Text("${typed.trim().split(Regex("\\s+")).count{it.isNotBlank()}} Wörter"+if(phone)"" else " · Entwurf lokal gespeichert")
+    val answerTask=when{phone->lessons.first{it.id==module}.title;writing->row[1];para->"Formuliere um: "+row[0];else->row[0]}
+    val answerReference=when{module=="NAME"->row[1];module=="PHONE"->row[2];module=="NOTES"->row.drop(1).joinToString("\n");writing->row[2];else->row[1]}
+    AnswerFeedback(answerTask,answerReference,typed,when(module){"NAME"->2;"PHONE"->3;else->0},!busy)
     OutlinedButton({reveal=!reveal}){Text(if(reveal)"Lösung verbergen" else "Lösung anzeigen")}
-    if(reveal)SelectionContainer{Column(verticalArrangement=Arrangement.spacedBy(8.dp)){when{writing->parts.forEachIndexed{i,s->Text("${i+1}. $s",fontSize=18.sp)};para->{Text("B2: ${row[1]}",fontSize=19.sp);Text("Vergleich: ${row[0]}");Text(row[3]);OutlinedButton({translation=!translation}){Text("Rumänische Bedeutung")};if(translation)Text("${row[2]}\n${row[4]}")};phone->{if(module!="PHONE")Text("Name: ${row[1]}");if(module!="NAME")Text("Telefon: ${row[2]}");if(module=="NOTES")Text("${row[3]}\n${row[4]}\n${row[5]}");Text(row[0])};else->{Text(row[1],fontSize=18.sp);Text(row[2])}};Text("Selbstkorrektur · freie Antworten werden noch nicht von KI bewertet.")}}
+    if(reveal)SelectionContainer{Column(verticalArrangement=Arrangement.spacedBy(8.dp)){val state=when(module){"NAME"->com.deutschmeister.core.ExerciseFeedback.phone(typed,answerReference,false);"PHONE"->com.deutschmeister.core.ExerciseFeedback.phone(typed,answerReference,true);else->com.deutschmeister.core.ExerciseFeedback.compare(typed,answerReference,false)};Text(com.deutschmeister.core.ExerciseFeedback.label(state),color=feedbackColor(state));when{writing->parts.forEachIndexed{i,s->Text("${i+1}. $s",fontSize=18.sp)};para->{Text("B2: ${row[1]}",fontSize=19.sp);Text("Vergleich: ${row[0]}");Text(row[3]);OutlinedButton({translation=!translation}){Text("Rumänische Bedeutung")};if(translation)Text("${row[2]}\n${row[4]}")};phone->{if(module!="PHONE")Text("Name: ${row[1]}");if(module!="NAME")Text("Telefon: ${row[2]}");if(module=="NOTES")Text("${row[3]}\n${row[4]}\n${row[5]}");Text(row[0])};else->{Text(row[1],fontSize=18.sp);Text(row[2])}}}}
     Row(horizontalArrangement=Arrangement.spacedBy(8.dp)){if(!phone)OutlinedButton({next(-1)},enabled=index>0){Text("← Zurück")};Button({next(1)},enabled=phone||index<rows.lastIndex){Text(if(phone)"Neue Aufgabe" else "Weiter →")}}
     DisposableEffect(Unit){onDispose{job?.cancel()}}
 }

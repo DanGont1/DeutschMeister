@@ -140,23 +140,40 @@ private fun chooseArchive():Path? {
             }
             if(guide.breakLeft>0)Text("10 Minuten Lernpause · noch ${clock(guide.breakLeft)}",color=MaterialTheme.colors.secondary)
         }
-        if(databaseOpen){Column(Modifier.weight(1f).fillMaxWidth().verticalScroll(rememberScrollState()),verticalArrangement=Arrangement.spacedBy(10.dp)){JournalPanel(true,active,library?.archive,guide){databaseOpen=false;labelRevision++}}}else if(trainingOpen){Box(Modifier.weight(1f).fillMaxWidth()){TrainingPanel(voiceList,voice,{voice=it;VoiceRotation.save(it)},route,{guide.leave();route=it},guide,active,library?.archive){l,listen->trainingOpen=false;listening=listen;if(listen){repeats=1;speed=1.0};chooseLevel(l)}}}else Row(Modifier.weight(1f),horizontalArrangement=Arrangement.spacedBy(16.dp)) {
-            Column(Modifier.width(345.dp).fillMaxHeight()) {
-                Text("Audio-Bibliothek · ${active.count{matchesLevel(it)}} / ${active.size} Tracks",fontSize=18.sp);OutlinedTextField(filter,{filter=it},label={Text("Suchen")},singleLine=true,modifier=Modifier.fillMaxWidth());Row(verticalAlignment=Alignment.CenterVertically){Checkbox(onlyActive,{onlyActive=it});Text("Zu einfache ausblenden")}
-                if(levelFilter==StudyLevel.ALL)Text("Alle Materialien · Verwaltung",color=MaterialTheme.colors.secondary) else Text(levelFilter.title,color=MaterialTheme.colors.secondary)
-                val filtered=remember(active,onlyActive,filter,levelFilter,labelRevision){active.filter{matchesLevel(it)&&(!onlyActive||!DesktopState.excluded(it))&&it.title.contains(filter,true)}};val scroll=rememberScrollState()
-                Box(Modifier.weight(1f).fillMaxWidth()){Column(Modifier.fillMaxSize().padding(end=12.dp).verticalScroll(scroll)){filtered.forEach{t->TextButton({select(t)},modifier=Modifier.fillMaxWidth()){Text((if(t.key==selected?.key)"▶ " else "")+(if(DesktopState.excluded(t))"[Einfach] " else "")+"[${DesktopState.level(t).shortTitle()}] "+t.title,modifier=Modifier.fillMaxWidth(),color=if(t.key==selected?.key)MaterialTheme.colors.secondary else MaterialTheme.colors.onSurface)};Divider()}};VerticalScrollbar(rememberScrollbarAdapter(scroll),Modifier.align(Alignment.CenterEnd).fillMaxHeight())}
-                Row(horizontalArrangement=Arrangement.spacedBy(5.dp)){OutlinedButton({skip()},enabled=track!=null){Text("Überspringen")};OutlinedButton({track?.let{val v=!DesktopState.excluded(it);DesktopState.setExcluded(it,v);labelRevision++;if(v)skip()else status="Wieder aktiv.";refresh(selected)}},enabled=track!=null){Text(if(track!=null&&DesktopState.excluded(track))"Aktivieren" else "Zu einfach")}}
-                OutlinedButton({stop();confirmTrash=true},enabled=track!=null,modifier=Modifier.fillMaxWidth()){Text("Audio löschen · Papierkorb")}
-            }
-            Column(Modifier.weight(1f).fillMaxHeight()) {
-                Text(track?.title?:"Kein Track ausgewählt",fontSize=20.sp);Text(if(track==null)"" else "${track.words.size} Wörter · ${if(track.timing!=null)"Zeitmarken vorhanden" else "keine Zeitmarken"} · ${DesktopState.sessions(track)} Desktop-Sitzungen",color=Color.LightGray)
+        if(databaseOpen){Column(Modifier.weight(1f).fillMaxWidth().verticalScroll(rememberScrollState()),verticalArrangement=Arrangement.spacedBy(10.dp)){JournalPanel(true,active,library?.archive,guide){databaseOpen=false;labelRevision++}}}else if(trainingOpen){Box(Modifier.weight(1f).fillMaxWidth()){TrainingPanel(voiceList,voice,{voice=it;VoiceRotation.save(it)},route,{guide.leave();route=it},guide,active,library?.archive){l,listen->trainingOpen=false;listening=listen;if(listen){repeats=1;speed=1.0};chooseLevel(l)}}}else Column(Modifier.weight(1f).fillMaxWidth(),verticalArrangement=Arrangement.spacedBy(4.dp)) {
+                var trackMenu by remember{mutableStateOf(false)}
+                var settingsMenu by remember{mutableStateOf(false)}
+                val eligible=remember(active,onlyActive,levelFilter,labelRevision){active.filter{matchesLevel(it)&&(!onlyActive||!DesktopState.excluded(it))}}
+                Row(Modifier.fillMaxWidth(),verticalAlignment=Alignment.CenterVertically,horizontalArrangement=Arrangement.spacedBy(8.dp)){
+                    OutlinedButton({trackMenu=true},modifier=Modifier.weight(1f),enabled=!loading){Text((track?.title?:"Track auswählen")+"  ▾",maxLines=2)}
+                    OutlinedButton({settingsMenu=true},enabled=!running){Text("Einstellungen ▾")}
+                    OutlinedButton({skip()},enabled=track!=null&&!running){Text("Nächster Track →")}
+                }
+                Text("${levelFilter.shortTitle()} · ${eligible.size} Tracks · "+if(track==null)"" else "${track.words.size} Wörter · ${if(track.timing!=null)"Zeitmarken" else "ohne Zeitmarken"}",color=Color.LightGray,fontSize=13.sp)
+                if(trackMenu)AlertDialog(onDismissRequest={trackMenu=false},title={Text("Track auswählen · ${eligible.size}")},
+                    text={Column(Modifier.fillMaxWidth().height(440.dp)){
+                        OutlinedTextField(filter,{filter=it},label={Text("Tracks suchen")},singleLine=true,modifier=Modifier.fillMaxWidth())
+                        Row(verticalAlignment=Alignment.CenterVertically){Checkbox(onlyActive,{onlyActive=it});Text("Zu einfache ausblenden")}
+                        val filtered=remember(eligible,filter){eligible.filter{it.title.contains(filter,true)}}
+                        val listState=androidx.compose.foundation.lazy.rememberLazyListState()
+                        Row(Modifier.weight(1f).fillMaxWidth()){
+                            androidx.compose.foundation.lazy.LazyColumn(Modifier.weight(1f).fillMaxHeight(),state=listState){
+                                items(filtered.size){i->val t=filtered[i];TextButton({select(t);trackMenu=false},modifier=Modifier.fillMaxWidth()){Text((if(t.key==selected?.key)"▶ " else "")+"[${DesktopState.level(t).shortTitle()}] "+t.title,modifier=Modifier.fillMaxWidth(),color=if(t.key==selected?.key)MaterialTheme.colors.secondary else MaterialTheme.colors.onSurface)};Divider()}
+                            }
+                            VerticalScrollbar(rememberScrollbarAdapter(listState),Modifier.fillMaxHeight())
+                        }
+                        if(filtered.isEmpty())Text("Keine passenden Tracks.")
+                    }},confirmButton={TextButton({trackMenu=false}){Text("Schließen")}})
+                if(settingsMenu)AlertDialog(onDismissRequest={settingsMenu=false},title={Text("Audio-Einstellungen")},text={Column(Modifier.heightIn(max=450.dp).verticalScroll(rememberScrollState()),verticalArrangement=Arrangement.spacedBy(6.dp)){
                 if(track!=null&&levelFilter==StudyLevel.ALL){val level=remember(track,labelRevision){DesktopState.level(track)};Choice("Track-Niveau",StudyLevel.assignments().toList(),level,{it.title},{l->DesktopState.setLevel(track,l);labelRevision++;if(!matchesLevel(track))chooseLevel(levelFilter)},!running,Modifier.fillMaxWidth())}
                 Choice("Modus",modes,mode,{it},{reset();mode=it},!running,Modifier.fillMaxWidth())
                 if(mode==modes[2])Row(verticalAlignment=Alignment.CenterVertically){Choice("Stimme",voiceList,voice,{it.ifBlank{"Keine deutsche Stimme"}},{voice=it;VoiceRotation.save(it)},!running&&voiceList.isNotEmpty(),Modifier.weight(1f));OutlinedButton({getVoices()},enabled=!running){Text("Stimmen laden")}}
                 if(mode==modes[2])VoiceSelection(voiceList,!running){voice=VoiceRotation.AUTO}
                 Row(horizontalArrangement=Arrangement.spacedBy(8.dp)){Choice("Tempo",(10..40).map{it/20.0},speed,{"${it}×"},{speed=it},!running,Modifier.weight(1f));Choice("Wiederholung",(1..5).toList(),repeats,{"${it}×"},{repeats=it},!running,Modifier.weight(1f));Choice("Puffer",listOf(200,500,900),padding,{"$it ms"},{padding=it},!running,Modifier.weight(1f))}
                 if(!listening)Row(horizontalArrangement=Arrangement.spacedBy(8.dp)){Choice("Schreibpause",listOf(3,5,8,10,15,20,30),pause,{"$it s"},{pause=it},!running,Modifier.weight(1f));Choice("Zwischen Wiederholungen",listOf(0,1,2,3,5),between,{"$it s"},{between=it},!running,Modifier.weight(1f))}
+                Row(verticalAlignment=Alignment.CenterVertically){Checkbox(spell,{spell=it});Text("Zahlen ausschreiben")}
+                if(track!=null){OutlinedButton({val v=!DesktopState.excluded(track);DesktopState.setExcluded(track,v);labelRevision++;if(v)skip()else status="Wieder aktiv.";refresh(selected);settingsMenu=false}){Text(if(DesktopState.excluded(track))"Aktivieren" else "Zu einfach")};OutlinedButton({stop();settingsMenu=false;confirmTrash=true}){Text("Audio löschen · Papierkorb")}}
+                }},confirmButton={TextButton({settingsMenu=false}){Text("Fertig")}})
                 Row(horizontalArrangement=Arrangement.spacedBy(8.dp)){Button({if(running){stop();guide.pause()}else{start();if(running)guide.resume()}},enabled=track!=null&&matchesLevel(track)&&!loading&&guide.breakLeft==0L){Text(if(running)"Ⅱ Pause" else "▶ Start / Weiter")};OutlinedButton({reset();status="Sitzung zurückgesetzt."},enabled=track!=null){Text("Stop")};OutlinedButton({stop();index=(index-1).coerceAtLeast(0);rep=0;finished=false;start()},enabled=track!=null&&chunks.isNotEmpty()){Text("← Satz")};OutlinedButton({stop();index=index.coerceAtMost((chunks.size-1).coerceAtLeast(0));rep=0;finished=false;start()},enabled=track!=null&&chunks.isNotEmpty()){Text("↻ Satz")}}
                 if(listening&&mode==modes[1]&&track!=null){
                     val sourceMs=if(track.duration>0)track.duration.toLong() else (playbackDuration*speed).toLong()
@@ -166,20 +183,30 @@ private fun chooseArchive():Path? {
                     Row(horizontalArrangement=Arrangement.spacedBy(8.dp)){Text(audioClock((sourceMs*playhead).toLong()),color=Color.LightGray,modifier=Modifier.weight(1f));listOf(-10,10).forEach{delta->OutlinedButton({playhead=(playhead+delta*1000f/sourceMs).coerceIn(0f,0.999f);playbackControl?.seek(playhead);if(!running&&finished){finished=false;index=0;rep=0}},enabled=sourceMs>0){Text(if(delta<0)"↶ 10 s" else "10 s ↷")}}}
                 }else LinearProgressIndicator(progress=if(chunks.isEmpty())0f else (index.toFloat()/chunks.size).coerceIn(0f,1f),modifier=Modifier.fillMaxWidth().padding(vertical=10.dp))
                 Text(status,color=MaterialTheme.colors.secondary)
-                Row(verticalAlignment=Alignment.CenterVertically){TextButton({show=!show},enabled=track?.words?.isNotEmpty()==true){Text(if(show)"Hörtext verbergen" else "Hörtext zur Korrektur anzeigen")};Checkbox(spell,{spell=it});Text("Zahlen ausschreiben")}
                 var digital by remember(track,listening){mutableStateOf(levelFilter!=StudyLevel.ALL)}
                 val draftKey=track?.let{(if(listening)"hoeren_" else "diktat_")+it.key}.orEmpty()
                 var answer by remember(draftKey){mutableStateOf(if(draftKey.isEmpty())"" else Drafts.read(draftKey))}
-                if(track!=null)TextButton({digital=!digital}){Text(if(digital)"Papiertraining · Schreibfeld ausblenden" else "Digital schreiben · eigene Antwort")}
-                Row(Modifier.weight(1f).fillMaxWidth(),horizontalArrangement=Arrangement.spacedBy(12.dp)){
-                    if(digital&&track!=null){Column(Modifier.weight(1f).fillMaxHeight()){
-                        Text(if(listening)"Eigene Antwort / Notizen" else "Eigene Mitschrift",color=MaterialTheme.colors.secondary,fontSize=17.sp)
-                        OutlinedTextField(answer,{answer=it;Drafts.write(draftKey,it)},label={Text("Hier auf Deutsch schreiben …")},modifier=Modifier.weight(1f).fillMaxWidth())
-                        Text("${answer.trim().split(Regex("\\s+")).count{it.isNotBlank()}} Wörter · lokal gespeichert",fontSize=12.sp,color=Color.LightGray)
-                    }}
-                    if(!digital||show){val textScroll=rememberScrollState();Box(Modifier.weight(1f).fillMaxHeight()){SelectionContainer{Column(Modifier.fillMaxSize().padding(end=15.dp).verticalScroll(textScroll)){if(show&&track!=null){if(!track.reviewed)Text("Ungeprüftes Transkript",color=MaterialTheme.colors.secondary);Text(DictationText.format(track.words,spell,true),fontSize=19.sp,lineHeight=27.sp)}else Text("Hörtext verborgen · zuerst zuhören und schreiben.",color=Color.LightGray,fontSize=18.sp)}};VerticalScrollbar(rememberScrollbarAdapter(textScroll),Modifier.align(Alignment.CenterEnd).fillMaxHeight())}}
+                Row(verticalAlignment=Alignment.CenterVertically,horizontalArrangement=Arrangement.spacedBy(8.dp)){
+                    if(track!=null)TextButton({digital=!digital}){Text(if(digital)"Papiertraining" else "Digital schreiben")}
+                    TextButton({show=!show},enabled=track?.words?.isNotEmpty()==true){Text(if(show)"Korrektur verbergen" else "Hörtext / Korrektur anzeigen")}
                 }
-            }
+                if(digital&&track!=null){
+                    OutlinedTextField(answer,{answer=it;Drafts.write(draftKey,it)},label={Text(if(listening)"Eigene Antwort / Notizen" else "Eigene Mitschrift")},modifier=Modifier.weight(1f).fillMaxWidth())
+                    Text("${answer.trim().split(Regex("\\s+")).count{it.isNotBlank()}} Wörter · lokal gespeichert",fontSize=12.sp,color=Color.LightGray)
+                }
+                if(show&&track!=null){
+                    val expected=remember(track,spell){DictationText.format(track.words,spell,false)}
+                    val textScroll=rememberScrollState()
+                    Column((if(digital)Modifier.heightIn(max=190.dp) else Modifier.weight(1f)).fillMaxWidth().verticalScroll(textScroll),verticalArrangement=Arrangement.spacedBy(6.dp)){
+                        if(!track.reviewed)Text("Ungeprüftes Transkript · keine sichere Bewertung",color=MaterialTheme.colors.secondary)
+                        if(digital&&track.reviewed&&!listening){val result=com.deutschmeister.core.ExerciseFeedback.compare(answer,expected,true);Text(com.deutschmeister.core.ExerciseFeedback.label(result),color=feedbackColor(result))}
+                        if(digital&&listening&&track.reviewed)AnswerFeedback("Notiere die relevanten Informationen aus dem Hörtext.",expected,answer,0,!running,false)
+                        SelectionContainer{if(digital&&track.reviewed&&!listening&&answer.isNotBlank()){
+                            val marked=remember(answer,expected){com.deutschmeister.core.ExerciseFeedback.tokens(expected) to com.deutschmeister.core.ExerciseFeedback.matchedWords(answer,expected)}
+                            Text(androidx.compose.ui.text.buildAnnotatedString{marked.first.forEachIndexed{i,w->if(i>0)append(" ");pushStyle(androidx.compose.ui.text.SpanStyle(color=if(marked.second[i])Color(0xFF76DC93) else Color(0xFFFF7979)));append(w);pop()}},fontSize=18.sp,lineHeight=24.sp)
+                        }else Text(expected,fontSize=18.sp,lineHeight=24.sp)}
+                    }
+                }else if(!digital){Text("Hörtext verborgen · zuerst zuhören und schreiben.",color=Color.LightGray);Spacer(Modifier.weight(1f))}
         }
         Divider();Text("Gesamttext-Journal v3 · Groq DPAPI · Pocket DE · lokale Bibliothek",color=Color.LightGray,fontSize=12.sp)
     }
