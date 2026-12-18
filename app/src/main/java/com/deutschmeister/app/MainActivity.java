@@ -84,8 +84,52 @@ public class MainActivity extends Activity {
         try{adaptiveData=asset("dm25_adaptive.json");}catch(Exception e){android.util.Log.w("DeutschMeister","Adaptive Sätze fehlen",e);}
         try{examBlocks=asset("dm26_pruefungsbloecke.json");}catch(Exception e){android.util.Log.w("DeutschMeister","Prüfungsblöcke fehlen",e);}
         appUpdate=new AppUpdate(this);
+        android.net.ConnectivityManager cm=(android.net.ConnectivityManager)getSystemService(CONNECTIVITY_SERVICE);
+        if(b==null && cm!=null && !cm.isActiveNetworkMetered()){
+            File sharedRoot=new File(getFilesDir(),"practice-v3");
+            new Thread(()->{
+                try{com.deutschmeister.core.SharedLibrary.sync(sharedRoot,false);}
+                catch(Exception error){android.util.Log.w("DeutschMeister","Bibliothek offline",error);}
+            },"dm-library").start();
+        }
         showHome();
-        appUpdate.check(false);
+        if (b == null && Intent.ACTION_MAIN.equals(getIntent().getAction())
+                && memory.getBoolean("intro_enabled",true)) showStartupIntro();
+        else appUpdate.check(false);
+    }
+    private android.app.Dialog introDialog;
+    private void showStartupIntro(){
+        final android.app.Dialog dialog = new android.app.Dialog(this,android.R.style.Theme_Black_NoTitleBar_Fullscreen);
+        introDialog = dialog;
+        FrameLayout layer = new FrameLayout(this);
+        layer.setBackgroundColor(Color.BLACK);
+        VideoView movie = new VideoView(this);
+        layer.addView(movie,new FrameLayout.LayoutParams(-1,-1,Gravity.CENTER));
+        Button skip = new Button(this);
+        skip.setText("Überspringen  ›");
+        skip.setTextColor(Color.WHITE);
+        skip.setBackground(shape(0xcc202945));
+        FrameLayout.LayoutParams params = new FrameLayout.LayoutParams(-2,-2,Gravity.BOTTOM|Gravity.END);
+        params.setMargins(dp(20),dp(20),dp(20),dp(48));
+        layer.addView(skip,params);
+        dialog.setContentView(layer);
+        Runnable timeout = dialog::dismiss;
+        dialog.setOnDismissListener(d->{
+            movie.removeCallbacks(timeout);
+            movie.stopPlayback();
+            introDialog=null;
+            if(!isFinishing() && !isDestroyed() && !isChangingConfigurations()) appUpdate.check(false);
+        });
+        skip.setOnClickListener(v->dialog.dismiss());
+        movie.setOnCompletionListener(mp->dialog.dismiss());
+        movie.setOnErrorListener((mp,what,extra)->{dialog.dismiss();return true;});
+        try {
+            dialog.show();
+            dialog.getWindow().setLayout(-1,-1);
+            movie.setVideoURI(android.net.Uri.parse("android.resource://"+getPackageName()+"/"+R.raw.dm_intro));
+            movie.postDelayed(timeout,8000);
+            movie.start();
+        } catch(RuntimeException error) { dialog.dismiss(); }
     }
     private int dp(int n){return Math.round(n*getResources().getDisplayMetrics().density);}
     private GradientDrawable shape(int color){GradientDrawable d=new GradientDrawable();d.setColor(color);d.setCornerRadius(dp(14));return d;}
@@ -436,6 +480,13 @@ public class MainActivity extends Activity {
         for(com.deutschmeister.core.StudyLevel l:com.deutschmeister.core.StudyLevel.categories())colorButton(l.title,l.accent(),v->showLibraryLevel(l));
         colorButton("Grammatik & Wissen",0xff397054,v->startActivity(new Intent(this,KnowledgeLibraryActivity.class)));
         colorButton("Audio verwalten · Import / Niveau",0xff356e75,v->openDiktat("manage","ALL"));
+        Switch startupSwitch=new Switch(this);
+        startupSwitch.setText("Intro beim Start anzeigen");
+        startupSwitch.setTextColor(Color.WHITE);
+        startupSwitch.setMinHeight(dp(48));
+        startupSwitch.setChecked(memory.getBoolean("intro_enabled",true));
+        startupSwitch.setOnCheckedChangeListener((control,value)->memory.edit().putBoolean("intro_enabled",value).apply());
+        root.addView(startupSwitch);
         colorButton("Einstellungen",0xff36465d,v->startActivity(new Intent(this,SettingsActivity.class)));
         button("DE → RO · Offline-Sprachpaket",v->translationSettings());
         button("← Start",v->showHome());
@@ -457,6 +508,6 @@ public class MainActivity extends Activity {
     private void showRedemittel(){screen();button("← Bibliothek",v->showLibrary());label("B2-Beruf · Redemittel",25,GOLD,true);try{JSONArray a=asset("library_b2.json").getJSONArray("units");for(int i=0;i<a.length();i++){JSONObject j=a.getJSONObject(i);label(j.optString("title"),20,GOLD,true);label(j.optString("structure"),19,TEXT,true);label(j.optString("example"),17,MUTED,false);}}catch(Exception e){label("Bibliothek konnte nicht gelesen werden.",17,RED,false);}}
     @Override public void onBackPressed(){if(quizActive)exitQuiz();else if(inSession)exitSession();else if(atHome)super.onBackPressed();else if(levelPage)showHome();else returnToLearning();}
     @Override protected void onResume(){super.onResume();if(levelPage&&activeLearningLevel!=null&&!inSession&&!quizActive)showLevel(activeLearningLevel);}
-    @Override protected void onPause(){stopVoice();super.onPause();}
+    @Override protected void onPause(){if(introDialog!=null)introDialog.dismiss();stopVoice();super.onPause();}
     @Override protected void onDestroy(){if(tts!=null){tts.stop();tts.shutdown();}if(database!=null)database.close();super.onDestroy();}
 }

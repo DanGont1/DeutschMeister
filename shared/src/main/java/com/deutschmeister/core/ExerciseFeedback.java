@@ -11,7 +11,7 @@ public final class ExerciseFeedback {
         return exact?DIFFERENT:REVIEW;
     }
     public static int phone(String typed,String expected,boolean number){
-        String a=typed.trim(),b=expected.trim();if(a.isEmpty())return EMPTY;
+        String a=Practice.clean(typed),b=Practice.clean(expected);if(a.isEmpty())return EMPTY;
         if(number){if(!a.matches("[0-9+() /.-]+"))return DIFFERENT;a=a.replaceAll("[^0-9]","");b=b.replaceAll("[^0-9]","");}
         else {a=a.replaceAll("[\\s-]+","").toLowerCase(Locale.GERMAN);b=b.replaceAll("[\\s-]+","").toLowerCase(Locale.GERMAN);}
         return !b.isEmpty()&&a.equals(b)?CORRECT:DIFFERENT;

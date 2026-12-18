@@ -6,6 +6,7 @@ import android.widget.*;
 import android.media.MediaPlayer;
 import android.speech.tts.TextToSpeech;
 import com.deutschmeister.core.Practice;
+import com.deutschmeister.core.SharedLibrary;
 import java.io.*;
 import java.util.*;
 import com.tom_roush.pdfbox.android.PDFBoxResourceLoader;
@@ -42,8 +43,25 @@ public class OwnMaterials extends DialogFragment {
   new Thread(()->{try{T value=work.run();a.runOnUiThread(()->{if(isAdded()&&generation==token){busy=false;status.setText("");done.accept(value);}});}
   catch(Exception e){a.runOnUiThread(()->{if(isAdded()&&generation==token){busy=false;status.setText("Hinweis · "+e.getMessage());}});}}).start();
  }
+ private Practice.Item exporting;
+ private void writeLines(){
+  reset();discard();
+  EditText lines=field("Ein Satz pro Zeile",3);
+  status=text("");
+  action("Sätze speichern",()->{
+   String typed=lines.getText().toString();
+   io(()->store.addLines(typed),msg->{Toast.makeText(getActivity(),msg,Toast.LENGTH_LONG).show();library();});
+  });
+  action("← Meine Übungen",this::library);
+  lines.requestFocus();
+  lines.post(()->{if(isAdded())((android.view.inputmethod.InputMethodManager)getActivity().getSystemService(Context.INPUT_METHOD_SERVICE)).showSoftInput(lines,0);});
+ }
  private void library(){
-  reset();discard();action("+ Material hinzufügen",this::form);status=text("");
+  reset();discard();action("✎ Sätze schreiben",this::writeLines);action("Text / PDF / TXT / MP3",this::form);status=text("");
+  action("Bibliothek aktualisieren",()->{
+   File root=new File(getActivity().getFilesDir(),"practice-v3");
+   io(()->SharedLibrary.sync(root,true),msg->{Toast.makeText(getActivity(),msg,Toast.LENGTH_LONG).show();library();});
+  });
   io(store::list,items->{if(items.isEmpty())status.setText("Noch keine eigenen Übungen.");for(Practice.Item item:items)action(item.toString(),()->practice(item));});
  }
  private void form(){
@@ -56,6 +74,18 @@ public class OwnMaterials extends DialogFragment {
  private void pick(int req){Intent i=new Intent(Intent.ACTION_OPEN_DOCUMENT).addCategory(Intent.CATEGORY_OPENABLE).setType(req==42?"audio/mpeg":"*/*");
   if(req==41)i.putExtra(Intent.EXTRA_MIME_TYPES,new String[]{"application/pdf","text/plain"});startActivityForResult(i,req);}
  public void onActivityResult(int req,int result,Intent data){
+  if(req==43){
+   Practice.Item selected=exporting;exporting=null;
+   if(result!=Activity.RESULT_OK||data==null||data.getData()==null||selected==null)return;
+   Activity host=getActivity();String level=getArguments().getString("level");
+   io(()->{try(OutputStream out=host.getContentResolver().openOutputStream(data.getData(),"wt")){
+    SharedLibrary.exportItem(out,level,module,selected);
+   }return "Paket gespeichert";},msg->new AlertDialog.Builder(host).setTitle(msg)
+    .setMessage("Nur eigene oder freigegebene Inhalte veröffentlichen. Die gespeicherte .dmzip auf GitHub in library hochladen und bestätigen. Sie ist dann öffentlich.")
+    .setPositiveButton("GitHub öffnen",(d,w)->{try{host.startActivity(new Intent(Intent.ACTION_VIEW,android.net.Uri.parse(SharedLibrary.UPLOAD)));}catch(Exception ex){status.setText(SharedLibrary.UPLOAD);}})
+    .setNegativeButton("Schließen",null).show());
+   return;
+  }
   if(result!=Activity.RESULT_OK||data==null||data.getData()==null||answer==null)return;
   Activity a=getActivity();android.net.Uri uri=data.getData();
   io(()->{File f=File.createTempFile("dm-import",req==42?".mp3":".tmp",a.getCacheDir());
@@ -73,6 +103,11 @@ public class OwnMaterials extends DialogFragment {
   DigitalAnswer d=new DigitalAnswer(box,getActivity(),"Deine Antwort",Practice.mode(module)>=2?1:2);
   d.bind(getActivity().getSharedPreferences("own-v3",0),getArguments().getString("level")+module+item.id,true);
   d.configure(item.prompt,item.answer,Practice.mode(module));d.retry(()->play(item));
+  action("Für Bibliothek exportieren",()->{
+   exporting=item;
+   startActivityForResult(new Intent(Intent.ACTION_CREATE_DOCUMENT).addCategory(Intent.CATEGORY_OPENABLE)
+    .setType("application/octet-stream").putExtra(Intent.EXTRA_TITLE,SharedLibrary.filename(getArguments().getString("level"),module,item)),43);
+  });
  }
  private void play(Practice.Item item){
   stop();try{if(item.audio!=null){player=new MediaPlayer();player.setDataSource(item.audio.getAbsolutePath());player.setOnPreparedListener(p->{if(player==p)p.start();});player.setOnErrorListener((p,w,e)->{status.setText("MP3 nicht abspielbar");return true;});player.prepareAsync();}

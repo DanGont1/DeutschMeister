@@ -26,9 +26,11 @@ try {
     if ($new.HasExited) { throw 'New application failed to start' }
     try {
         $shell = New-Object -ComObject WScript.Shell
-        $desktop = [Environment]::GetFolderPath('DesktopDirectory')
-        $link = $shell.CreateShortcut((Join-Path $desktop 'DeutschMeister.lnk'))
-        $link.TargetPath = $exe; $link.WorkingDirectory = $target; $link.IconLocation = $exe; $link.Save()
+        foreach ($folder in 'DesktopDirectory','Programs') {
+            $dir = [Environment]::GetFolderPath($folder)
+            $link = $shell.CreateShortcut((Join-Path $dir 'DeutschMeister.lnk'))
+            $link.TargetPath = $exe; $link.WorkingDirectory = $target; $link.IconLocation = "$exe,0"; $link.Save()
+        }
     } catch { Write-Warning $_ }
     # Keep previous installations until the user explicitly chooses to remove them.
     # Never delete a user library or any previous application directory automatically.

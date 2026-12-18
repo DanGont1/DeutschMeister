@@ -10,6 +10,7 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.*
 import androidx.compose.ui.unit.dp
 import com.deutschmeister.core.Practice
+import com.deutschmeister.core.SharedLibrary
 import com.deutschmeister.core.StudyLevel
 import kotlinx.coroutines.*
 import java.io.File
@@ -44,6 +45,9 @@ private fun readPracticeText(file:File):String{
     if(open)key(level,initial){
         val scope=rememberCoroutineScope()
         var module by remember{mutableStateOf(initial)}
+        var writing by remember{mutableStateOf(false)}
+        var lines by remember{mutableStateOf("")}
+        var exported by remember{mutableStateOf(false)}
         var edit by remember{mutableStateOf(false)}
         var current by remember{mutableStateOf<Practice.Item?>(null)}
         var items by remember{mutableStateOf<List<Practice.Item>>(emptyList())}
@@ -60,7 +64,7 @@ private fun readPracticeText(file:File):String{
             busy=true;status=""
             job=scope.launch{try{block()}catch(e:CancellationException){throw e}catch(e:Exception){status=e.message?:"Fehler"}finally{busy=false}}
         }
-        LaunchedEffect(store,edit,current){if(store!=null&&!edit&&current==null)try{items=withContext(Dispatchers.IO){store.list()}}catch(e:Exception){status=e.message.orEmpty()}}
+        LaunchedEffect(store,edit,current,writing){if(store!=null&&!edit&&current==null)try{items=withContext(Dispatchers.IO){store.list()}}catch(e:Exception){status=e.message.orEmpty()}}
         fun play(item:Practice.Item)=work{
             if(item.audio!=null)Playback.play(item.audio.toPath(),0,null,1.0)
             else{
@@ -90,6 +94,30 @@ private fun readPracticeText(file:File):String{
                     Row{Button({checked=true},enabled=typed.isNotBlank()){Text("Prüfen")}
                         if(checked)TextButton({Drafts.write(key+"_previous",typed);typed="";Drafts.write(key,"");play(item)},enabled=!busy){Text("↻ Wiederholen")}}
                     if(checked)PracticeDiff(typed,item.answer,if(strict)1 else Practice.mode(module))
+                    TextButton({
+                        val dlg=FileDialog(null as Frame?,"Bibliothek exportieren",FileDialog.SAVE)
+                        dlg.file=SharedLibrary.filename(level.name,module,item)
+                        dlg.isVisible=true
+                        val file=dlg.files.firstOrNull();dlg.dispose()
+                        if(file!=null)work{
+                            withContext(Dispatchers.IO){
+                                Files.newOutputStream(file.toPath(),java.nio.file.StandardOpenOption.CREATE_NEW).use{
+                                    SharedLibrary.exportItem(it,level.name,module,item)
+                                }
+                            }
+                            exported=true
+                        }
+                    },enabled=!busy){Text("Für Bibliothek exportieren")}
+                    if(exported){
+                        Text("Nur freigegebene Inhalte veröffentlichen. Die gespeicherte .dmzip in library hochladen und bestätigen. Sie wird öffentlich.")
+                        TextButton({runCatching{java.awt.Desktop.getDesktop().browse(java.net.URI(SharedLibrary.UPLOAD))}.onFailure{status=SharedLibrary.UPLOAD}}){Text("GitHub öffnen")}
+                    }
+                }else if(writing){
+                    OutlinedTextField(lines,{lines=it},label={Text("Ein Satz pro Zeile")},modifier=Modifier.fillMaxWidth(),minLines=2,maxLines=8,enabled=!busy)
+                    Button({work{
+                        status=withContext(Dispatchers.IO){store!!.addLines(lines)}
+                        lines="";writing=false
+                    }},enabled=!busy&&lines.isNotBlank()){Text("Sätze speichern")}
                 }else if(edit){
                     OutlinedTextField(title,{title=it},label={Text("Titel")},singleLine=true)
                     OutlinedTextField(prompt,{prompt=it},label={Text("Aufgabe / Thema (optional)")},maxLines=3)
@@ -103,12 +131,17 @@ private fun readPracticeText(file:File):String{
                     },enabled=!busy){Text(audio?.name?:"PDF / TXT / MP3 auswählen")}
                     Button({work{val saved=withContext(Dispatchers.IO){store!!.save(title,prompt,solution,audio)};current=saved;edit=false}},enabled=!busy){Text("Speichern und üben")}
                 }else{
-                    Button({title="";prompt="";solution="";audio=null;edit=true;status=""}){Text("+ Material hinzufügen")}
+                    Button({writing=true;status=""},enabled=!busy){Text("✎ Sätze schreiben")}
+                    Button({title="";prompt="";solution="";audio=null;edit=true;status=""},enabled=!busy){Text("Text / PDF / TXT / MP3")}
+                    TextButton({work{
+                        status=withContext(Dispatchers.IO){SharedLibrary.sync(JournalFiles.root.resolve("practice-v3").toFile(),true)}
+                        items=withContext(Dispatchers.IO){store!!.list()}
+                    }},enabled=!busy){Text("Bibliothek aktualisieren")}
                     items.forEach{entry->TextButton({current=entry}){Text(entry.toString())}}
                 }
             }
         },confirmButton={TextButton({job?.cancel();open=false}){Text("Schließen")}},dismissButton={
-            if(edit||current!=null)TextButton({edit=false;current=null;status=""},enabled=!busy){Text("Meine Übungen")}
+            if(writing||edit||current!=null)TextButton({writing=false;exported=false;edit=false;current=null;status=""},enabled=!busy){Text("Meine Übungen")}
         })
     }
 }

@@ -48,6 +48,10 @@ public final class Practice {
  }
  private static List<Mark> compareAnswer(String typed,String ref,int mode){
   List<String>a=units(typed,mode),b=units(ref,mode);List<Mark> out=new ArrayList<>();
+  if(mode==2||mode==4){
+   a=units(clean(typed).toLowerCase(Locale.GERMAN).replace(" ",""),mode==4?3:2);
+   b=units(clean(ref).toLowerCase(Locale.GERMAN).replace(" ",""),mode==4?3:2);
+  }
   if(a.isEmpty()||b.isEmpty()){out.add(new Mark(b.isEmpty()?"Keine Referenz · Selbstkontrolle":"Bitte zuerst schreiben.",0));return out;}
   if(a.equals(b)){out.add(new Mark("😊 Richtig!\n"+typed,1));return out;}
   out.add(new Mark(mode==0?"Vergleich mit dem Muster · andere Formulierungen sind möglich.\n":"😠 Noch einmal · rot = abweichend, [ ] = fehlt\n",mode==0?0:-1));
@@ -74,6 +78,17 @@ public final class Practice {
    title=p.getProperty("title");answer=p.getProperty("answer");prompt=p.getProperty("prompt");date=p.getProperty("date");id=f.getName().replace(".properties","");audio=p.containsKey("audio")?new File(f.getParentFile(),id+".mp3"):null;}
   public String toString(){return date+" · "+title;}
  }
+ public static final class Duplicate extends IOException {Duplicate(String text){super(text);}}
+ public String addLines(String lines)throws Exception{
+  int added=0,skipped=0;
+  for(String raw:lines.split("\\r?\\n")){
+   String s=clean(raw);if(s.isEmpty())continue;
+   try{save(s.substring(0,s.offsetByCodePoints(0,Math.min(62,s.codePointCount(0,s.length())))),"",s,null);added++;}
+   catch(Duplicate e){skipped++;}
+  }
+  if(added+skipped==0)throw new IOException("Bitte einen Satz schreiben.");
+  return added+" gespeichert · "+skipped+" bereits vorhanden";
+ }
  private final File dir;private final String kind;
  public Practice(File home,String level,String module){
   if(!level.matches("[A-Z0-9_]+")||!Arrays.asList(IDS).contains(module))throw new IllegalArgumentException("Niveau / Modul");
@@ -95,7 +110,7 @@ public final class Practice {
    else hash.update((clean(prompt)+"\n"+(kind.equals("PHONE")?String.join("",units(answer,3)):clean(answer))).toLowerCase(Locale.GERMAN).getBytes(StandardCharsets.UTF_8));
    StringBuilder id=new StringBuilder();for(byte b:hash.digest())id.append(String.format(Locale.ROOT,"%02x",b&255));
    File dest=new File(dir,id+".properties"),mp3=new File(dir,id+".mp3");
-   if(dest.exists())throw new IOException("Bereits vorhanden · "+new Item(dest));
+   if(dest.exists())throw new Duplicate("Bereits vorhanden · "+new Item(dest));
    Properties p=new Properties();p.setProperty("title",title.trim().isEmpty()?"Eigene Aufgabe":title.trim());p.setProperty("answer",answer.trim());p.setProperty("prompt",prompt.trim());p.setProperty("date",new java.text.SimpleDateFormat("dd.MM.yyyy HH:mm",Locale.GERMANY).format(new Date()));
    File tmp=File.createTempFile("new",".tmp",dir);
    try{if(audio!=null){try(InputStream in=new FileInputStream(audio)){copy(in,mp3);}p.setProperty("audio","1");}

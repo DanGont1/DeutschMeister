@@ -33,11 +33,16 @@ def download(url, out, sha=None):
             if sha:
                 require(digest(out) == sha, f"SHA-256 mismatch: {url}")
             return
-        except Exception:
+        except Exception as error:
             out.unlink(missing_ok=True)
             if attempt == 2:
                 raise
-            time.sleep(3 * (attempt + 1))
+            delay = 3 * (attempt + 1)
+            if getattr(error, "code", None) == 429:
+                retry = error.headers.get("Retry-After", "")
+                delay = min(300, int(retry)) if retry.isdigit() else 65 * (attempt+1)
+            print(f"Retrying download in {delay}s", flush=True)
+            time.sleep(delay)
 
 def run(args, **kw):
     return subprocess.run([str(x) for x in args], check=True, timeout=kw.pop("timeout", 1200), **kw)
