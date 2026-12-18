@@ -1,6 +1,8 @@
 package com.deutschmeister.desktop
 
 import androidx.compose.foundation.layout.*
+import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.foundation.text.selection.SelectionContainer
@@ -32,7 +34,7 @@ private val lessons=listOf(Lesson("PARAPHRASE","B1–B2 · Umformulierungen"),Le
     LaunchedEffect(guide.request,category){val id=guide.request;if(id!=null&&category==guide.route){guide.consume();open(id)}}
     Column(Modifier.fillMaxSize().padding(8.dp).verticalScroll(rememberScrollState()),verticalArrangement=Arrangement.spacedBy(10.dp)){
         if(category==null&&(module=="JOURNAL"||module=="LIBRARY")){
-            JournalPanel(module=="LIBRARY",tracks,archive){module=""}
+            JournalPanel(module=="LIBRARY",tracks,archive,guide){module=""}
         }else if(category==null){
             Text("Willkommen! Wähle deinen Lernbereich.",fontSize=24.sp)
             StudyLevel.categories().forEach{l->Button({setCategory(l)},colors=ButtonDefaults.buttonColors(backgroundColor=androidx.compose.ui.graphics.Color(l.accent()),contentColor=androidx.compose.ui.graphics.Color.White),modifier=Modifier.fillMaxWidth().height(78.dp)){Text(l.title,fontSize=21.sp)}}
@@ -45,13 +47,16 @@ private val lessons=listOf(Lesson("PARAPHRASE","B1–B2 · Umformulierungen"),Le
                 if(module!="NAME"&&module!="PHONE")Box{OutlinedButton({voiceMenu=true},enabled=voices.isNotEmpty()){Text(voice.ifBlank{"Keine deutsche Stimme"})};DropdownMenu(voiceMenu,{voiceMenu=false}){voices.forEach{v->DropdownMenuItem({setVoice(v);voiceMenu=false}){Text(VoiceRotation.display(v))}}}}
             }
             if(module.isNotEmpty()){
+                if(module!="NAME"&&module!="PHONE"&&module!="PLAN")VoiceSelection(voices){setVoice(VoiceRotation.AUTO)}
                 key(category,module){if(module=="PLAN"){
                     DesktopPlanPanel(route,guide)
-                }else if(module=="KI_SATZ")LevelSentencePanel(route) else if(!route.supports(module))Text("Für diesen Lernbereich sind noch keine geprüften Materialien vorhanden. Andere Niveaus werden nicht beigemischt.")
+                }else if(module=="KI_SATZ")LevelSentencePanel(route,voice,voices) else if(!route.supports(module))Text("Für diesen Lernbereich sind noch keine geprüften Materialien vorhanden. Andere Niveaus werden nicht beigemischt.")
                 else LessonPanel(module,voice,voices,route,guide)}
             }else{
                 val hasProgress=guide.hasProgress(route)
                 Button({module="PLAN"},colors=ButtonDefaults.buttonColors(backgroundColor=accent,contentColor=androidx.compose.ui.graphics.Color.White),modifier=Modifier.fillMaxWidth()){Text(if(hasProgress)"▶ Lernplan fortsetzen" else "▶ Lernplan starten")}
+                DailyProgress(route,LocalDate.now(),guide)
+                DailyProgress(route,LocalDate.now().minusDays(1),guide)
                 Text("Hören & Sprechen",fontSize=20.sp)
                 Row(Modifier.fillMaxWidth(),horizontalArrangement=Arrangement.spacedBy(8.dp)){
                     Button({openAudio(category,false)},modifier=Modifier.weight(1f),colors=ButtonDefaults.buttonColors(backgroundColor=androidx.compose.ui.graphics.Color(StudyLevel.moduleAccent("DIKTAT")),contentColor=androidx.compose.ui.graphics.Color.White)){Text("Diktat")}
@@ -61,7 +66,7 @@ private val lessons=listOf(Lesson("PARAPHRASE","B1–B2 · Umformulierungen"),Le
                     if(section==1)Text("Sprache & Schreiben",fontSize=20.sp)
                     ids.chunked(2).forEach{pair->Row(Modifier.fillMaxWidth(),horizontalArrangement=Arrangement.spacedBy(8.dp)){pair.forEach{id->val lesson=lessons.first{it.id==id};val color=androidx.compose.ui.graphics.Color(StudyLevel.moduleAccent(id));Button({open(id)},colors=ButtonDefaults.buttonColors(backgroundColor=color,contentColor=androidx.compose.ui.graphics.Color.White),modifier=Modifier.weight(1f)){Text((if(id=="PARAPHRASE"||id=="PROFESSIONAL")"Synonyme & Umformulierungen" else lesson.title)+(if(route.supports(id))"" else " · folgt"))}};if(pair.size==1)Spacer(Modifier.weight(1f))}}
                 }
-                OutlinedButton({open("KI_SATZ")}){Text("Eigene KI-Sätze · Nachschreiben")};if(route==StudyLevel.BERUF){OutlinedButton({open("PARAPHRASE")}){Text("B1–B2 · Umformulierungen")};OutlinedButton({openAudio(route,true)}){Text("Prüfung · Hörmaterialien")}}
+                OutlinedButton({open("KI_SATZ")}){Text("Geprüfte KI-Sätze · Diktat / Nachschreiben")};if(route==StudyLevel.BERUF){OutlinedButton({openAudio(route,true)}){Text("Prüfung · Hörmaterialien")}}
             }
         }
     }
@@ -78,10 +83,10 @@ private val lessons=listOf(Lesson("PARAPHRASE","B1–B2 · Umformulierungen"),Le
     val sessionVoice=remember(module,index,phoneRows,voice,voices){VoiceRotation.choose(voice,voices)}
     val examOnly=module=="NAME"||module=="PHONE"
     var examVoices by remember{mutableStateOf(emptyList<ExamVoiceCatalog.Voice>())}
-    var examChoice by remember{mutableStateOf(if(examOnly)ExamVoiceCatalog.saved()else ExamVoiceCatalog.AUTO)}
+    var examSelected by remember{mutableStateOf(emptySet<String>())}
     var examMenu by remember{mutableStateOf(false)};var termsOpen by remember{mutableStateOf(false)};var termsOk by remember{mutableStateOf(ExamVoiceCatalog.termsAccepted())};var removeVoice by remember{mutableStateOf<ExamVoiceCatalog.Voice?>(null)}
-    LaunchedEffect(examOnly){if(examOnly){val warning=withContext(Dispatchers.IO){ExamVoiceCatalog.cleanup()};examVoices=withContext(Dispatchers.IO){ExamVoiceCatalog.list()};if(warning.isNotBlank())status=warning}}
-    val chosenExam=remember(examOnly,phoneRows,examVoices,examChoice,termsOk){if(examOnly)ExamVoiceCatalog.choose(examVoices,examChoice)else null}
+    LaunchedEffect(examOnly){if(examOnly){val warning=withContext(Dispatchers.IO){ExamVoiceCatalog.cleanup()};examVoices=withContext(Dispatchers.IO){ExamVoiceCatalog.list()};examSelected=ExamVoiceCatalog.selectedIds(examVoices);if(warning.isNotBlank())status=warning}}
+    val chosenExam=remember(examOnly,phoneRows,examVoices,examSelected,termsOk){if(examOnly)ExamVoiceCatalog.rotation(examVoices,examSelected)else null}
     val audioReady=chosenExam!=null||sessionVoice.isNotBlank()
     fun testVoice(v:ExamVoiceCatalog.Voice){if(busy)return;if(!ExamVoiceCatalog.usable(v)){examMenu=false;termsOpen=true;return};busy=true;val token=++generation;job=scope.launch{try{status="Stimmprobe · ${v.label}";Playback.play(ExamVoiceCatalog.demo(v),0,null,1.0);status="Stimmprobe beendet · ${v.label}"}catch(e:CancellationException){throw e}catch(e:Exception){status="Stimmprobe: ${e.message}"}finally{if(generation==token)busy=false}}}
 
@@ -102,27 +107,36 @@ private val lessons=listOf(Lesson("PARAPHRASE","B1–B2 · Umformulierungen"),Le
     if(examOnly){
         Text("Prüfungsstimmen · Windows offline",fontSize=18.sp,color=MaterialTheme.colors.secondary)
         Row(horizontalArrangement=Arrangement.spacedBy(8.dp)){
-            OutlinedButton({examMenu=true},enabled=!busy){Text("Stimme · "+if(examChoice==ExamVoiceCatalog.AUTO)"Automatisch" else chosenExam?.label.orEmpty())}
+            OutlinedButton({examMenu=true},enabled=!busy){Text("Stimmen auswählen · "+examSelected.size)}
             OutlinedButton({chosenExam?.let{testVoice(it)}},enabled=!busy&&chosenExam!=null){Text("▶ Stimmprobe")}
             Text("${examVoices.size} Stimmen im Katalog")
         }
         if(!termsOk&&examVoices.any{it.family=="supertonic"})TextButton({termsOpen=true},enabled=!busy){Text("Supertonic-Lizenz einmalig akzeptieren") }
         if(chosenExam==null)Text("Keine neue freigegebene Prüfungsstimme verfügbar. Bisherige Stimme als Reserve.",color=MaterialTheme.colors.secondary)
         else Text("Aktiv: ${chosenExam.label}",color=MaterialTheme.colors.secondary)
-        if(examMenu)AlertDialog(onDismissRequest={examMenu=false},title={Text("Stimmen auswählen / löschen")},text={Column(Modifier.heightIn(max=450.dp).verticalScroll(rememberScrollState())){
-            Text("Stimmprobe: derselbe Name und dieselbe Nummer. X entfernt die Stimme dauerhaft. Gemeinsame Modelldateien werden erst nach der letzten Stimme des Motors gelöscht.")
-            TextButton({examChoice=ExamVoiceCatalog.AUTO;ExamVoiceCatalog.save(examChoice);examMenu=false},enabled=!busy){Text("Automatisch · wechselnde Stimmen")}
-            examVoices.forEach{v->Row(Modifier.fillMaxWidth(),horizontalArrangement=Arrangement.spacedBy(4.dp)){
-                TextButton({if(!ExamVoiceCatalog.usable(v)){examMenu=false;termsOpen=true}else{examChoice=v.id;ExamVoiceCatalog.save(examChoice);examMenu=false}},modifier=Modifier.weight(1f),enabled=!busy){Text((if(examChoice==v.id)"✓ " else "")+v.label)}
-                TextButton({testVoice(v)},enabled=!busy){Text("▶")}
-                TextButton({examMenu=false;removeVoice=v},enabled=!busy){Text("X",color=Color(0xFFFF7979))}
-            }}
-            if(busy){Text(status);TextButton({stop()}){Text("Stop")}}
-            if(!termsOk&&examVoices.any{it.family=="supertonic"})TextButton({examMenu=false;termsOpen=true}){Text("Supertonic-Lizenz lesen / akzeptieren")}
-            val details=ExamVoiceCatalog.report();if(details.isNotBlank())Text(details.take(3500),fontSize=12.sp)
-        }},confirmButton={TextButton({examMenu=false}){Text("Schließen")}})
-        if(termsOpen)AlertDialog(onDismissRequest={termsOpen=false},title={Text("Supertonic · OpenRAIL-M-Lizenz")},text={Column(Modifier.heightIn(max=450.dp).verticalScroll(rememberScrollState())){Text("Für Supertonic gelten die beigefügten Nutzungsbeschränkungen, insbesondere Abschnitt 5 und Attachment A. Die anderen Motoren bleiben ohne diese Zustimmung verfügbar.");Text(ExamVoiceCatalog.terms().ifBlank{"Lizenzdatei fehlt."},fontSize=12.sp)}},confirmButton={TextButton({ExamVoiceCatalog.acceptTerms();termsOk=true;termsOpen=false;examMenu=true},enabled=ExamVoiceCatalog.terms().isNotBlank()){Text("Akzeptieren")}},dismissButton={TextButton({termsOpen=false;examMenu=true}){Text("Abbrechen")}})
-        removeVoice?.let{v->AlertDialog(onDismissRequest={removeVoice=null},title={Text("Stimme entfernen?")},text={Text("${v.label} dauerhaft aus der Auswahl entfernen? Gemeinsam genutzte Gewichte bleiben bis zur letzten Stimme erhalten.")},confirmButton={TextButton({removeVoice=null;busy=true;scope.launch{try{val warning=withContext(Dispatchers.IO){ExamVoiceCatalog.remove(v)};examVoices=withContext(Dispatchers.IO){ExamVoiceCatalog.list()};examChoice=ExamVoiceCatalog.saved();status=warning.ifBlank{"Stimme entfernt"}}catch(e:CancellationException){throw e}catch(e:Exception){status="Löschen: ${e.message}"}finally{busy=false;examMenu=true}}}){Text("Entfernen")}},dismissButton={TextButton({removeVoice=null;examMenu=true}){Text("Abbrechen")}})}
+        if(examMenu)AlertDialog(onDismissRequest={if(!busy)examMenu=false},title={Text("Prüfungsstimmen auswählen")},text={
+            Column(Modifier.fillMaxWidth().height(360.dp),verticalArrangement=Arrangement.spacedBy(4.dp)){
+                Text("Mehrere Stimmen wählen. Pro neuer Aufgabe wechselt die Stimme; Wiederholungen bleiben gleich.",fontSize=13.sp)
+                Row{TextButton({val ids=examVoices.filter{ExamVoiceCatalog.usable(it)}.map{it.id}.toSet();if(ids.isNotEmpty()){examSelected=ids;ExamVoiceCatalog.saveSelected(ids)}},enabled=!busy){Text("Alle auswählen")}
+                    if(!termsOk&&examVoices.any{it.family=="supertonic"})TextButton({examMenu=false;termsOpen=true},enabled=!busy){Text("Lizenz")}}
+                val listState=androidx.compose.foundation.lazy.rememberLazyListState()
+                Row(Modifier.weight(1f).fillMaxWidth()){
+                    LazyColumn(Modifier.weight(1f).fillMaxHeight(),state=listState){
+                        items(examVoices,key={it.id}){v->Row(Modifier.fillMaxWidth(),verticalAlignment=androidx.compose.ui.Alignment.CenterVertically){
+                            Checkbox(v.id in examSelected,{checked->if(!ExamVoiceCatalog.usable(v)){examMenu=false;termsOpen=true}else{val ids=if(checked)examSelected+v.id else examSelected-v.id;if(ids.isNotEmpty()){examSelected=ids;ExamVoiceCatalog.saveSelected(ids)}}},enabled=!busy)
+                            Text(v.label,modifier=Modifier.weight(1f),fontSize=13.sp)
+                            TextButton({testVoice(v)},enabled=!busy){Text("▶")}
+                            TextButton({examMenu=false;removeVoice=v},enabled=!busy){Text("X",color=Color(0xFFFF7979))}
+                        }}
+                    }
+                    androidx.compose.foundation.VerticalScrollbar(androidx.compose.foundation.rememberScrollbarAdapter(listState),modifier=Modifier.fillMaxHeight())
+                }
+                Text("${examSelected.size} ausgewählt · X entfernt eine Stimme dauerhaft",fontSize=12.sp)
+                if(busy){Text(status,fontSize=12.sp);TextButton({stop()}){Text("Stop")}}
+            }
+        },confirmButton={TextButton({examMenu=false},enabled=!busy){Text("Schließen")}})
+        if(termsOpen)AlertDialog(onDismissRequest={termsOpen=false},title={Text("Supertonic · OpenRAIL-M-Lizenz")},text={Column(Modifier.heightIn(max=450.dp).verticalScroll(rememberScrollState())){Text("Für Supertonic gelten die beigefügten Nutzungsbeschränkungen, insbesondere Abschnitt 5 und Attachment A. Die anderen Motoren bleiben ohne diese Zustimmung verfügbar.");Text(ExamVoiceCatalog.terms().ifBlank{"Lizenzdatei fehlt."},fontSize=12.sp)}},confirmButton={TextButton({ExamVoiceCatalog.acceptTerms();termsOk=true;examSelected=ExamVoiceCatalog.selectedIds(examVoices);termsOpen=false;examMenu=true},enabled=ExamVoiceCatalog.terms().isNotBlank()){Text("Akzeptieren")}},dismissButton={TextButton({termsOpen=false;examMenu=true}){Text("Abbrechen")}})
+        removeVoice?.let{v->AlertDialog(onDismissRequest={removeVoice=null},title={Text("Stimme entfernen?")},text={Text("${v.label} dauerhaft aus der Auswahl entfernen? Gemeinsam genutzte Gewichte bleiben bis zur letzten Stimme erhalten.")},confirmButton={TextButton({removeVoice=null;busy=true;scope.launch{try{val warning=withContext(Dispatchers.IO){ExamVoiceCatalog.remove(v)};examVoices=withContext(Dispatchers.IO){ExamVoiceCatalog.list()};examSelected=ExamVoiceCatalog.selectedIds(examVoices);status=warning.ifBlank{"Stimme entfernt"}}catch(e:CancellationException){throw e}catch(e:Exception){status="Löschen: ${e.message}"}finally{busy=false;examMenu=true}}}){Text("Entfernen")}},dismissButton={TextButton({removeVoice=null;examMenu=true}){Text("Abbrechen")}})}
     }
     if(canListen)Row(horizontalArrangement=Arrangement.spacedBy(8.dp)){OutlinedButton({repeats=if(repeats>=5)1 else repeats+1},enabled=!busy){Text("$repeats×")};Column(Modifier.width(180.dp)){Text(String.format(java.util.Locale.ROOT,"Tempo %.2f×",speed));Slider(value=speed.toFloat(),onValueChange={speed=(kotlin.math.round(it*20)/20).toDouble()},valueRange=0.5f..2f,steps=29,enabled=!busy)};Button({play(false)},enabled=!busy&&audioReady&&guide.breakLeft==0L){Text(if(writing)"Satz hören" else "Hören")};if(writing)OutlinedButton({play(true)},enabled=!busy&&audioReady&&guide.breakLeft==0L){Text("Alle Sätze")};OutlinedButton({stop()},enabled=busy){Text("Stop")}}
     if(writing)Row(horizontalArrangement=Arrangement.spacedBy(8.dp)){OutlinedButton({stop();step=(step-1).coerceAtLeast(0)},enabled=step>0){Text("← Satz")};OutlinedButton({stop();step=(step+1).coerceAtMost(parts.lastIndex)},enabled=step<parts.lastIndex){Text("Satz →")}}

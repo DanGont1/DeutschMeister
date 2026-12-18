@@ -30,6 +30,17 @@ internal object ExamVoiceCatalog {
     fun usable(v:Voice)=v.family!="supertonic"||termsAccepted()
     fun saved()=prefs.get("choice",AUTO)
     fun save(id:String){prefs.put("choice",id);prefs.flush()}
+    fun selectedIds(voices:List<Voice>):Set<String>{
+        val allowed=voices.filter(::usable).map{it.id}.toSet()
+        val raw=prefs.get("selected_ids_v2",null)
+        val stored=if(raw!=null)raw.split("|").filter{it.isNotBlank()}.toSet() else if(saved()==AUTO)allowed else setOf(saved())
+        return if(raw!=null)stored intersect allowed else (stored intersect allowed).ifEmpty{allowed}
+    }
+    fun saveSelected(ids:Set<String>){require(ids.isNotEmpty());prefs.put("selected_ids_v2",ids.sorted().joinToString("|"));save(AUTO)}
+    fun rotation(voices:List<Voice>,ids:Set<String>):Voice?{
+        val allowed=voices.filter{usable(it)&&it.id in ids}
+        return choose(allowed,AUTO)
+    }
     private var last=""
     @Synchronized fun choose(voices:List<Voice>,id:String):Voice?{
         val allowed=voices.filter{usable(it)}
@@ -47,7 +58,7 @@ internal object ExamVoiceCatalog {
         if(all.none{it.family in setOf("supertonic","scylla")&&!removed(it)})try{deleteTree(r.resolve("py"))}catch(e:Exception){failed=true}
         return if(failed)"Auswahl gespeichert; einige Dateien konnten nicht gelöscht werden. Nach Neustart erneut versuchen." else ""
     }
-    fun remove(v:Voice):String{require(v in catalog());prefs.putBoolean("removed_"+v.id,true);if(saved()==v.id)save(AUTO);prefs.flush();return cleanup()}
+    fun remove(v:Voice):String{require(v in catalog());prefs.putBoolean("removed_"+v.id,true);if(saved()==v.id)save(AUTO);prefs.get("selected_ids_v2",null)?.let{raw->prefs.put("selected_ids_v2",raw.split("|").filter{it!=v.id}.joinToString("|"))};prefs.flush();return cleanup()}
     /** Explicit letter names grouped into a complete utterance; no isolated-letter model starts. */
     fun text(rows:Array<Array<String>>):String {
         require(rows.size>1)

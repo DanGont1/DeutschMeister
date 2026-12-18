@@ -23,6 +23,10 @@ public final class JournalStore {
     public static List<String> sentences(String text){ArrayList<String> out=new ArrayList<>();for(String line:text.replaceAll("(?<=[.!?])(?=[A-ZÄÖÜ])"," ").split("\\R")){BreakIterator it=BreakIterator.getSentenceInstance(Locale.GERMANY);it.setText(line);for(int a=it.first(),b=it.next();b!=BreakIterator.DONE;a=b,b=it.next()){String s=normalize(line.substring(a,b));if(!s.isEmpty())out.add(s);}}return out;}
     public static int prefix(String expected,String typed){int i=0;while(i<Math.min(expected.length(),typed.length())&&expected.charAt(i)==typed.charAt(i))i++;return i;}
     public static String route(String level){switch(level){case "A1":case "A2":return "A1_A2";case "B1":case "B2":return "B1_B2";case "B2 Beruf":case "C1":case "C2":return "BERUF";default:return "UNKNOWN";}}
+    public static String agreedLevel(String a,String b){
+        if(!LEVELS.contains(a)||!LEVELS.contains(b)||"Offen".equals(a)||"Offen".equals(b)||!route(a).equals(route(b)))return "Offen";
+        return LEVELS.indexOf(a)<=LEVELS.indexOf(b)?a:b;
+    }
     /** Bounded representative excerpt, retaining the beginning, middle and end. */
     public static String excerpt(String text){String t=normalize(text);if(t.length()<=1200)return t;int m=t.length()/2;return t.substring(0,380)+"\n[…]\n"+t.substring(m-190,m+190)+"\n[…]\n"+t.substring(t.length()-380);}
     private Properties read() throws IOException {Properties p=new Properties();if(Files.exists(file)){if(Files.size(file)>LIMIT)throw new IOException("Journal zu groß");try(InputStream in=Files.newInputStream(file)){p.load(in);}if(!"dm-journal-1".equals(p.getProperty("format")))throw new IOException("Unbekanntes Journalformat");}else p.setProperty("format","dm-journal-1");return p;}
@@ -61,6 +65,28 @@ public final class JournalStore {
     public synchronized void practice(LocalDate d,String original,String typed)throws IOException{Properties p=read();String k=reviewKey(d,original);Review r=review(p,k);if(r==null||!r.approved)throw new IOException("Keine freigegebene Korrektur");if(typed.length()>6000)throw new IOException("Text zu lang");p.setProperty(k+"typed",typed);save(p);}
     private static void add(Properties p,String s,String level,String source){if(key(s).isEmpty())return;String k=lib(s);if(p.containsKey(k+"text")&&!((p.getProperty(k+"source","").startsWith("Nicht freigegeben")||"Offen".equals(p.getProperty(k+"level")))&&source.startsWith("KI ")&&!"Offen".equals(level)))return;p.setProperty(k+"text",s);p.setProperty(k+"level",level);p.setProperty(k+"source",source);}
     public synchronized void classify(String s,String level,String source)throws IOException{if(!LEVELS.contains(level)||s.length()>3000)throw new IOException("Ungültiger Satz");Properties p=read();add(p,s,level,source);save(p);}
+    public synchronized void classifyBatch(List<String> sentences,List<String> levels,String source)throws IOException{
+        if(sentences.size()!=levels.size()||sentences.size()>12)throw new IOException("Ungültiges Paket");
+        Properties p=read();
+        for(int i=0;i<sentences.size();i++){String v=sentences.get(i),l=levels.get(i);if(!LEVELS.contains(l)||v.length()>3000||key(v).isEmpty())throw new IOException("Ungültiger Satz");add(p,v,l,"Offen".equals(l)?"Nicht freigegeben · "+source:"KI geprüft · "+source);}
+        save(p);
+    }
+    /** Do not overwrite an existing approved sentence; allow an explicitly requested retry of uncertain entries. */
+    public synchronized Set<String> classifiedKeys(boolean includeUncertain)throws IOException{
+        Properties p=read();Set<String> out=new HashSet<>();
+        for(String k:p.stringPropertyNames())if(k.startsWith("sentence.")&&k.endsWith(".text")&&(includeUncertain||!"Offen".equals(p.getProperty(k.substring(0,k.length()-4)+"level"))))out.add(key(p.getProperty(k)));
+        return out;
+    }
+    public synchronized List<String> uncertainTexts()throws IOException{
+        Properties p=read();List<String> out=new ArrayList<>();
+        for(String k:p.stringPropertyNames())if(k.startsWith("sentence.")&&k.endsWith(".text")&&"Offen".equals(p.getProperty(k.substring(0,k.length()-4)+"level")))out.add(p.getProperty(k));
+        return out;
+    }
+    public synchronized Set<String> vocabularyTerms()throws IOException{
+        Properties p=read();Set<String> out=new HashSet<>();String prefix="KI geprüft · Wortschatz: ";
+        for(String k:p.stringPropertyNames())if(k.startsWith("sentence.")&&k.endsWith(".source")&&p.getProperty(k).startsWith(prefix))out.add(key(p.getProperty(k).substring(prefix.length())));
+        return out;
+    }
     public synchronized boolean classified(String s)throws IOException{return read().containsKey(lib(s)+"text");}
     public synchronized Set<String> classifiedKeys()throws IOException{Properties p=read();Set<String> out=new HashSet<>();for(String k:p.stringPropertyNames())if(k.startsWith("sentence.")&&k.endsWith(".text"))out.add(key(p.getProperty(k)));return out;}
     public synchronized Map<String,Integer> counts()throws IOException{Properties p=read();Map<String,Integer> out=new LinkedHashMap<>();for(String l:LEVELS)out.put(l,0);for(String k:p.stringPropertyNames())if(k.startsWith("sentence.")&&k.endsWith(".level")){String l=p.getProperty(k);out.put(l,out.getOrDefault(l,0)+1);}return out;}

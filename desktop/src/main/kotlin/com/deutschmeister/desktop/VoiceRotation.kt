@@ -14,7 +14,13 @@ internal object VoiceRotation {
     fun display(v:String)=v
     private fun legacy(v:String)=!v.startsWith("Pocket DE · ")&&!v.contains("de_DE-mls-medium")
     fun options(voices:List<String>):List<String>{val old=voices.filter{legacy(it)&&it!=AUTO}.distinct();return if(old.isEmpty())emptyList() else listOf(AUTO)+old}
-    private fun pool(voices:List<String>):List<String>{val actual=voices.filter{it.isNotBlank()&&it!=AUTO&&legacy(it)};return actual.filter{it.startsWith("Piper · ")}.ifEmpty{actual}}
+    fun selected(voices:List<String>):Set<String>{
+        val actual=voices.filter{it.isNotBlank()&&it!=AUTO&&legacy(it)}.toSet()
+        val raw=prefs.get("rotation_pool_v1",null)
+        return if(raw==null)actual.filter{it.startsWith("Piper · ")}.toSet().ifEmpty{actual} else (raw.split("\n").toSet() intersect actual).ifEmpty{actual}
+    }
+    fun savePool(voices:Set<String>){require(voices.isNotEmpty());prefs.put("rotation_pool_v1",voices.sorted().joinToString("\n"));save(AUTO);prefs.flush()}
+    private fun pool(voices:List<String>):List<String>{val selected=selected(voices);return voices.filter{it in selected}}
     @Synchronized fun choose(selected:String,voices:List<String>):String{
         if(selected!=AUTO&&selected in voices&&legacy(selected))return selected
         val p=pool(voices);if(p.isEmpty())return ""

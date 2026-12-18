@@ -51,7 +51,7 @@ final class LernplanTraining {
     private void render(){if(closed)return;body.removeAllViews();
         compactCalendar();text(body,day.format(DATE),19,GOLD).setTypeface(null,Typeface.BOLD);
         int target=LernplanEngine.totalMinutes(day,anchor,hours(day),host.learningRoute()), actual=sum(day), n=done(day), total=blocks(day).size();text(body,actual+" / "+target+" min · "+n+" / "+total+" Lernblöcke",16,actual>=target&&n==total?GREEN:FG);
-        ProgressBar progress=new ProgressBar(host,null,android.R.attr.progressBarStyleHorizontal);progress.setMax(target);progress.setProgress(Math.min(target,actual));body.addView(progress,new LinearLayout.LayoutParams(-1,dp(8)));
+        PlanProgressView.add(host,body,host.learningRoute(),day,false);
         LinearLayout profiles=row(body);for(int h:new int[]{1,2,4,6}){Button b=btn(profiles,h+" Std.",()->saveBudget(h*60,false),true,h*60==target?GOLD:BLUE);b.setEnabled(editable(day));}
         LinearLayout budgetActions=row(body);btn(budgetActions,"Eigene Lernzeit",()->customTime(false),true,BLUE).setEnabled(editable(day));btn(budgetActions,"7 Tage planen",()->customTime(true),true,BLUE).setEnabled(editable(day));
         text(body,"Automatische Aufgabenrotation · Lernzeit ohne Pausen · Diktat täglich. Laufende Tage bleiben unverändert.",13,SUB);

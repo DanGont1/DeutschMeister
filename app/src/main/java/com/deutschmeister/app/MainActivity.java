@@ -108,12 +108,14 @@ public class MainActivity extends Activity {
         for(com.deutschmeister.core.StudyLevel level:com.deutschmeister.core.StudyLevel.categories())colorButton(level.title,level.accent(),v->showLevel(level)).setMinHeight(dp(78));
         colorButton("Mein Lerntagebuch · KI-Sprachtrainer",0xff9a5c32,v->startActivity(new Intent(this,JournalActivity.class))).setMinHeight(dp(78));
         colorButton("Meine Datenbank · Bestand / KI / Backup",0xff385d68,v->startActivity(new Intent(this,JournalActivity.class).putExtra("library",true)));
-        label("Verwaltung",17,MUTED,true);colorButton("Windows · Prüfungsstimmen exportieren",0xff36465d,v->startActivity(new Intent(this,ExamVoiceExportActivity.class)));colorButton("Bibliothek & Einstellungen",0xff36465d,v->showLibrary());colorButton("App-Update prüfen",0xff3d5965,v->{if(appUpdate!=null)appUpdate.check(true);});
+        label("Verwaltung",17,MUTED,true);colorButton("Bibliothek & Einstellungen",0xff36465d,v->showLibrary());colorButton("App-Update prüfen",0xff3d5965,v->{if(appUpdate!=null)appUpdate.check(true);});
     }
     private void levelButton(com.deutschmeister.core.StudyLevel level,String id,String title,View.OnClickListener action){colorButton(title,com.deutschmeister.core.StudyLevel.moduleAccent(id),v->{if(level.supports(id))action.onClick(v);else new AlertDialog.Builder(this).setTitle(title).setMessage("Für diesen Lernbereich sind noch keine geprüften Materialien vorhanden. Sie werden bei der Bibliotheksanalyse ergänzt. Andere Niveaus werden nicht beigemischt.").setPositiveButton("OK",null).show();});}
     private void showLevel(com.deutschmeister.core.StudyLevel level){inSession=false;quizActive=false;adaptive=false;b2Menu=false;stopVoice();screen();activeLearningLevel=level;levelPage=true;button("← Start",v->showHome());label(level.title,26,GOLD,true);
         android.content.SharedPreferences lp=getSharedPreferences(level.planStore(),MODE_PRIVATE);String stage=lp.getString("guided2_stage","idle");boolean resume=java.time.LocalDate.now().toString().equals(lp.getString("guided2_date",""))&&!stage.equals("idle")&&!stage.equals("done");String id=level.name();
         colorButton(resume?"▶ Lernplan fortsetzen":"▶ Lernplan starten",level.accent(),v->openDiktat("plan",id));
+        PlanProgressView.add(this,root,level,java.time.LocalDate.now(),false);
+        PlanProgressView.add(this,root,level,java.time.LocalDate.now().minusDays(1),false);
         label("Hören & Sprechen",17,MUTED,true);
         levelButton(level,"DIKTAT","Diktat",v->openDiktat("audio",id));
         levelButton(level,"HOEREN","Hören",v->openDiktat("listen",id));
@@ -129,7 +131,7 @@ public class MainActivity extends Activity {
         levelButton(level,"FORUM","Forumsbeitrag",v->new AlertDialog.Builder(this).setTitle("Forumsbeitrag").setItems(new String[]{"Modelltexte","Prüfungsblöcke","Satztraining"},(d,w)->{if(w==0)openDiktat("forum",id);else start(w==1?0:5);}).show());
         levelButton(level,"COMPLAINT","Beschwerde",v->new AlertDialog.Builder(this).setTitle("Beschwerde").setItems(new String[]{"Modelltexte","Prüfungsblöcke","Satztraining"},(d,w)->{if(w==0)openDiktat("complaint",id);else start(w==1?1:6);}).show());
         levelButton(level,"DTB","Prüfung & Materialien",v->showB2());
-        colorButton("Eigene KI-Sätze · Nachschreiben",0xff385d68,v->startActivity(new Intent(this,JournalActivity.class).putExtra("route",id)));
+        colorButton("Geprüfte KI-Sätze · Diktat / Nachschreiben",0xff385d68,v->startActivity(new Intent(this,JournalActivity.class).putExtra("route",id)));
     }
     private void returnToLearning(){if(activeLearningLevel!=null)showLevel(activeLearningLevel);else showHome();}
     private void materials(String category){Intent i=new Intent(this,StudyMaterialsActivity.class);i.putExtra("dm_category",category);startActivity(i);}
@@ -427,7 +429,22 @@ public class MainActivity extends Activity {
     private void addWord(Card c){LinearLayout fields=new LinearLayout(this);fields.setOrientation(LinearLayout.VERTICAL);fields.setPadding(dp(20),dp(8),dp(20),dp(8));EditText de=new EditText(this),ro=new EditText(this),ex=new EditText(this);de.setHint("Wort / Ausdruck (DE)");ro.setHint("Bedeutung (RO), optional");ex.setHint("Beispielsatz (DE), optional");for(EditText f:new EditText[]{de,ro,ex})fields.addView(f,new LinearLayout.LayoutParams(-1,-2));if(c!=null){de.setText(c.de);de.setEnabled(false);ro.setText(c.ro);ex.setText(c.example);}
         AlertDialog dialog=new AlertDialog.Builder(this).setTitle("Mein Lernwort").setView(fields).setNegativeButton("Abbrechen",null).setPositiveButton("Speichern",null).create();dialog.setOnShowListener(d->dialog.getButton(AlertDialog.BUTTON_POSITIVE).setOnClickListener(v->{String word=de.getText().toString().trim();if(word.isEmpty()){de.setError("Bitte ein Wort eingeben");return;}try{if(database.findDuplicate(word)==null&&database.addMaterial(word)<0){de.setError("Speichern fehlgeschlagen");return;}String k="v_"+key(word);String meaning=ro.getText().toString().trim(),example=ex.getText().toString().trim();memory.edit().putString("ro_"+k,meaning).putString("ex_"+k,example).putLong("due_"+k,0).putBoolean("retry_"+k,true).apply();if(c!=null&&inSession){session.set(position,new Card(word,meaning,c.cue,example,k));dialog.dismiss();showCard();}else{dialog.dismiss();showHome();}Toast.makeText(this,"Gespeichert",Toast.LENGTH_SHORT).show();}catch(Exception e){de.setError("Speichern fehlgeschlagen");}}));dialog.show();
     }
-    private void showLibrary(){inSession=false;screen();label("Bibliothek & Verwaltung",28,GOLD,true);button("Audio verwalten · importieren / Niveau zuordnen",v->openDiktat("audio","ALL"));button("+ Neues Wort",v->addWord(null));button("Einstellungen",v->startActivity(new Intent(this,SettingsActivity.class)));button("Prüfungsblöcke · DE / RO",v->showBlocksIndex());button("B2-Beruf · Redemittel",v->showRedemittel());button("Meine Lernmaterialien",v->materials("all"));button("Grammatik & Wissen",v->startActivity(new Intent(this,KnowledgeLibraryActivity.class)));button("Grammatik · Satztraining",v->start(7));button("Forum · Satztraining",v->start(5));button("Beschwerde · Satztraining",v->start(6));button("DE → RO · Offline-Sprachpaket",v->translationSettings());button("Eigene Wörter & Sätze",v->startActivity(new Intent(this,PersonalLibraryActivity.class)));button("🔄 Bibliothek aktualisieren",v->startActivity(new Intent(this,KnowledgeSyncActivity.class)));button("Offline-Lexikon · Bestand",v->startActivity(new Intent(this,LibraryInventoryActivity.class)));button("Datensicherung",v->startActivity(new Intent(this,FullBackupActivity.class)));button("← Start",v->showHome());}
+    private void showLibrary(){inSession=false;screen();label("Bibliothek & Einstellungen",28,GOLD,true);
+        colorButton("Satzbibliothek · nach Niveau",0xff385d68,v->startActivity(new Intent(this,JournalActivity.class).putExtra("library",true).putExtra("section","sentences")));
+        for(com.deutschmeister.core.StudyLevel l:com.deutschmeister.core.StudyLevel.categories())colorButton(l.title,l.accent(),v->showLibraryLevel(l));
+        colorButton("Grammatik & Wissen",0xff397054,v->startActivity(new Intent(this,KnowledgeLibraryActivity.class)));
+        colorButton("Audio verwalten · Import / Niveau",0xff356e75,v->openDiktat("manage","ALL"));
+        colorButton("Einstellungen",0xff36465d,v->startActivity(new Intent(this,SettingsActivity.class)));
+        button("DE → RO · Offline-Sprachpaket",v->translationSettings());
+        button("← Start",v->showHome());
+    }
+    private void showLibraryLevel(com.deutschmeister.core.StudyLevel l){screen();label(l.title,25,GOLD,true);
+        colorButton("Geprüfte Sätze ansehen",l.accent(),v->startActivity(new Intent(this,JournalActivity.class).putExtra("library",true).putExtra("section","sentences").putExtra("browse_route",l.name())));
+        if(l==com.deutschmeister.core.StudyLevel.BERUF){button("Prüfungsblöcke · DE / RO",v->showBlocksIndex());button("Redemittel",v->showRedemittel());}
+        button("Audio- und Textmaterial ansehen",v->openDiktat("manage",l.name()));
+        button("Grammatik & Wissen",v->startActivity(new Intent(this,KnowledgeLibraryActivity.class)));
+        button("← Bibliothek",v->showLibrary());
+    }
     private void showBlocksIndex(){inSession=false;stopVoice();screen();label("Prüfungsblöcke · DE / RO",25,GOLD,true);button("Forum · 15 Kernblöcke",v->showBlocksLibrary(0));button("Beschwerde · 15 Kernblöcke",v->showBlocksLibrary(1));button("← Bibliothek",v->showLibrary());}
     private void showBlocksLibrary(int m){showBlocksLibrary(m,false);}
     private void showBlocksLibrary(int m,boolean expanded){stopVoice();screen();button("← Prüfungsblöcke",v->showBlocksIndex());label(MODES[m]+" · Prüfungsblöcke",25,GOLD,true);label("Kernblöcke zuerst lernen. Beispiele nur passend zur Aufgabenstellung verwenden.",15,MUTED,false);button(expanded?"Nur Kernblöcke anzeigen":"Erweiterungen & Varianten anzeigen",v->showBlocksLibrary(m,!expanded));
@@ -437,6 +454,7 @@ public class MainActivity extends Activity {
     }
     private void showRedemittel(){screen();button("← Bibliothek",v->showLibrary());label("B2-Beruf · Redemittel",25,GOLD,true);try{JSONArray a=asset("library_b2.json").getJSONArray("units");for(int i=0;i<a.length();i++){JSONObject j=a.getJSONObject(i);label(j.optString("title"),20,GOLD,true);label(j.optString("structure"),19,TEXT,true);label(j.optString("example"),17,MUTED,false);}}catch(Exception e){label("Bibliothek konnte nicht gelesen werden.",17,RED,false);}}
     @Override public void onBackPressed(){if(quizActive)exitQuiz();else if(inSession)exitSession();else if(atHome)super.onBackPressed();else if(levelPage)showHome();else returnToLearning();}
+    @Override protected void onResume(){super.onResume();if(levelPage&&activeLearningLevel!=null&&!inSession&&!quizActive)showLevel(activeLearningLevel);}
     @Override protected void onPause(){stopVoice();super.onPause();}
     @Override protected void onDestroy(){if(tts!=null){tts.stop();tts.shutdown();}if(database!=null)database.close();super.onDestroy();}
 }

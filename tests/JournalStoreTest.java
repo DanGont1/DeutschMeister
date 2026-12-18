@@ -30,6 +30,16 @@ public final class JournalStoreTest {
             Map<String,Integer> stock=s.inventory(List.of("Heute arbeite ich an meiner App.","Heute arbeite ich an meiner App!","Unbekannter Satz."));yes(stock.get("Gesamt")==s.counts().values().stream().mapToInt(Integer::intValue).sum()+1);yes(stock.get("Nicht geprüft")==1);
             yes(JournalStore.sentences("Ich gehe.Heute arbeite ich.").size()==2);yes(JournalStore.route("C1").equals("BERUF"));yes(JournalStore.route("Offen").equals("UNKNOWN"));yes(JournalStore.excerpt("x".repeat(5000)).length()<1200);
             s.putMaterialLevel("pack/track","C1");yes(s.materialLevels().get(JournalStore.hash("pack/track")).equals("C1"));ByteArrayOutputStream fullBackup=new ByteArrayOutputStream();s.exportTo(fullBackup);JournalStore restored=new JournalStore(tmp.resolve("full.properties"));restored.importFrom(new ByteArrayInputStream(fullBackup.toByteArray()));yes(restored.fullReviews(later).size()==2);yes(restored.materialLevels().equals(s.materialLevels()));yes(restored.fullReviews(later).stream().anyMatch(x->x.original.equals(original)&&x.complete()));
+            s.classifyBatch(List.of("Das ist ein Test.","Die Instandhaltung erfolgt gemäß den Vorgaben.","Unsicherer Satz."),List.of("A1","B2 Beruf","Offen"),"Altbibliothek");
+            yes(s.classifiedKeys().contains(JournalStore.key("Unsicherer Satz.")));yes(!s.classifiedKeys(false).contains(JournalStore.key("Unsicherer Satz.")));
+            yes(s.uncertainTexts().contains("Unsicherer Satz."));yes(s.practiceTexts(new String[]{"B2 Beruf"},500).contains("Die Instandhaltung erfolgt gemäß den Vorgaben."));
+            yes(!s.practiceTexts(new String[]{"A1","A2"},500).contains("Die Instandhaltung erfolgt gemäß den Vorgaben."));
+            s.classifyBatch(List.of("Unsicherer Satz."),List.of("B1"),"Altbibliothek");yes(s.classifiedKeys(false).contains(JournalStore.key("Unsicherer Satz.")));
+            boolean batchRejected=false;try{s.classifyBatch(List.of("Neu, noch nicht gespeichert.","Ungültig."),List.of("B2","BAD"),"Altbibliothek");}catch(IOException e){batchRejected=true;}yes(batchRejected&&!s.classified("Neu, noch nicht gespeichert."));
+            s.classify("Wir berücksichtigen Ihre Anliegen.","B2","KI geprüft · Wortschatz: berücksichtigen");yes(s.vocabularyTerms().contains("berücksichtigen"));
+            yes(JournalStore.agreedLevel("A1","A2").equals("A1"));yes(JournalStore.agreedLevel("B2","B2 Beruf").equals("Offen"));yes(JournalStore.agreedLevel("C1","B2 Beruf").equals("B2 Beruf"));
+            yes(Arrays.equals(com.deutschmeister.core.StudyProgress.segments(100,new long[]{20,30}),new long[]{20,30,50}));
+            yes(Arrays.equals(com.deutschmeister.core.StudyProgress.segments(100,new long[]{70,80,-1}),new long[]{70,30,0,0}));
             System.out.println("PASS: "+n+" journal persistence, correction, deduplication and backup checks");
         }finally{try(var files=Files.walk(tmp)){for(Path p:files.sorted(Comparator.reverseOrder()).toList())Files.deleteIfExists(p);}}
     }

@@ -102,6 +102,7 @@ internal object DesktopState {
         val l=com.deutschmeister.core.StudyLevel.parse(raw?:t.level)
         return if(raw==null&&l==com.deutschmeister.core.StudyLevel.UNKNOWN)com.deutschmeister.core.StudyLevel.sourceLevel(t.title) else l
     }
+    fun hasLevelOverride(t:Track)=p.get(key(t,"l"),null)!=null
     fun setLevel(t:Track,l:com.deutschmeister.core.StudyLevel){p.put(key(t,"l"),l.name);p.flush()}
     fun lastArchive()=p.get("archive","")
     fun saveArchive(path:Path){p.put("archive",path.toAbsolutePath().toString());p.flush()}

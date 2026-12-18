@@ -1,6 +1,7 @@
 package com.deutschmeister.desktop
 
 import androidx.compose.foundation.layout.*
+import androidx.compose.foundation.background
 import androidx.compose.material.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Modifier
@@ -85,6 +86,20 @@ internal class DesktopGuide {
 }
 internal fun clock(s:Long)=String.format(Locale.ROOT,"%02d:%02d",s/60,s%60)
 
+@Composable internal fun DailyProgress(route:StudyLevel,day:LocalDate,guide:DesktopGuide,details:Boolean=false){
+    val revision=guide.revision
+    val rows=remember(route,day,revision){guide.blocks(route,day)}
+    val target=rows.sumOf{it[2].toLong()*60}
+    val times=rows.map{guide.seconds(route,day,it[0])}.toLongArray()
+    val segments=com.deutschmeister.core.StudyProgress.segments(target,times)
+    val actual=times.sum()
+    Text("${if(day==LocalDate.now()) "Heute" else day.format(DateTimeFormatter.ofPattern("dd.MM.yyyy"))} · ${actual/60} / ${target/60} min")
+    Row(Modifier.fillMaxWidth().height(12.dp).background(Color(0xFF29394B))){
+        if(target>0)segments.forEachIndexed{i,n->if(n>0)Box(Modifier.weight(n.toFloat()).fillMaxHeight().background(if(i<rows.size)Color(StudyLevel.moduleAccent(rows[i][0]))else Color(0xFF29394B)))}
+    }
+    if(details)rows.forEachIndexed{i,b->if(times[i]>0)Text("${b[1]} · ${times[i]/60} min ${times[i]%60} s",fontSize=13.sp,color=MaterialTheme.colors.onSurface)}
+}
+
 @Composable internal fun DesktopPlanPanel(route:StudyLevel,guide:DesktopGuide){
     var day by remember(route){mutableStateOf(LocalDate.now())};var month by remember(route){mutableStateOf(YearMonth.now())}
     val revision=guide.revision
@@ -106,7 +121,7 @@ internal fun clock(s:Long)=String.format(Locale.ROOT,"%02d:%02d",s/60,s%60)
     Text(day.format(DateTimeFormatter.ofPattern("EEEE, dd.MM.yyyy",Locale.GERMANY)),fontSize=20.sp)
     val actual=guide.total(route,day);val completed=rows.count{guide.complete(route,day,it)}
     Text("${actual/60} min ${actual%60} s / ${target} min · $completed / ${rows.size} Lernblöcke")
-    LinearProgressIndicator((actual.toFloat()/(target*60)).coerceIn(0f,1f),modifier=Modifier.fillMaxWidth())
+    DailyProgress(route,day,guide,true)
     Row(horizontalArrangement=Arrangement.spacedBy(8.dp)){
         listOf(1,2,4,6).forEach{h->OutlinedButton({guide.setBudget(route,day,h*60)},enabled=canChange){Text("$h Std.")}}
         OutlinedTextField(custom,{custom=it.filter{c->c.isDigit()}.take(3)},label={Text("Eigene Minuten (30–720)")},enabled=canChange,singleLine=true,modifier=Modifier.weight(1f))
