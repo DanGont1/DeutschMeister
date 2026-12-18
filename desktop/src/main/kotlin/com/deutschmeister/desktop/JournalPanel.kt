@@ -197,41 +197,61 @@ internal object JournalFiles {
     browse?.let{rows->AlertDialog(onDismissRequest={browse=null},title={Text("Bibliothek · ${rows.size} Einträge")},text={Column(Modifier.height(370.dp)){if(rows.isEmpty())Text("Noch keine Einträge.") else {Row{TextButton({browsePage--},enabled=browsePage>0){Text("←")};Text("Seite ${browsePage+1} / ${(rows.size+49)/50}");TextButton({browsePage++},enabled=(browsePage+1)*50<rows.size){Text("→")}};key(browsePage){Column(Modifier.weight(1f).verticalScroll(rememberScrollState())){rows.drop(browsePage*50).take(50).forEach{Text(it);Spacer(Modifier.height(10.dp))}}}}}},confirmButton={TextButton({browse=null}){Text("Schließen")}})}
 }
 
-@Composable internal fun LevelSentencePanel(route:StudyLevel,voice:String,voices:List<String>){
+@Composable internal fun LevelSentencePanel(route:StudyLevel,voice:String,voices:List<String>,setVoice:(String)->Unit,modifier:Modifier){
     val levels=when(route){StudyLevel.A1_A2->arrayOf("A1","A2");StudyLevel.B1_B2->arrayOf("B1","B2");else->arrayOf("B2 Beruf","C1","C2")}
-    var includeEstimated by remember(route){mutableStateOf(false)};var rows by remember(route,includeEstimated){mutableStateOf<List<String>>(emptyList())}
+    var includeEstimated by remember(route){mutableStateOf(false)}
+    var rows by remember(route,includeEstimated){mutableStateOf<List<String>>(emptyList())}
     LaunchedEffect(route,includeEstimated){rows=withContext(Dispatchers.IO){runCatching{JournalFiles.store.practiceTexts(levels,40000,includeEstimated)}.getOrDefault(emptyList())}}
-    TextButton({includeEstimated=!includeEstimated}){Text(if(includeEstimated)"Nur KI-geprüfte Sätze" else "Auch lokal geschätzte Sätze üben")};if(includeEstimated)Text("Auch ungeprüfte lokale Niveauschätzungen · Sätze können Fehler enthalten.",color=MaterialTheme.colors.secondary)
-    var index by remember(route,includeEstimated){mutableStateOf(0)};var typed by remember(index,route,includeEstimated){mutableStateOf("")}
+    var index by remember(route,includeEstimated){mutableStateOf(0)}
+    var typed by remember(index,route,includeEstimated){mutableStateOf("")}
     var dictation by remember{mutableStateOf(false)};var reveal by remember(index,dictation){mutableStateOf(false)}
     var speed by remember{mutableStateOf(1f)};var job by remember{mutableStateOf<Job?>(null)};var busy by remember{mutableStateOf(false)};var status by remember{mutableStateOf("")}
+    var settings by remember{mutableStateOf(false)};var menu by remember{mutableStateOf(false)}
     val scope=rememberCoroutineScope()
     DisposableEffect(Unit){onDispose{job?.cancel()}}
-    Text("Geprüfte KI-Sätze · Diktat / Nachschreiben",fontSize=22.sp)
-    if(rows.isEmpty())Text("Keine Sätze in dieser Auswahl. In der Datenbank lokal einstufen oder online prüfen lassen.") else {
-        val expected=rows[index];val n=JournalStore.prefix(expected,typed)
-        val sessionVoice=remember(index,voice,voices){VoiceRotation.choose(voice,voices)}
-        Text("${index+1} / ${rows.size} · ${levels.joinToString(" / ")}")
-        Row(horizontalArrangement=Arrangement.spacedBy(8.dp)){
-            OutlinedButton({dictation=false},enabled=!busy){Text("Nachschreiben")}
-            Button({dictation=true},enabled=!busy){Text("Diktat")}
-            OutlinedButton({job?.cancel();busy=false},enabled=busy){Text("Stop")}
+    Column(modifier.fillMaxWidth(),verticalArrangement=Arrangement.spacedBy(4.dp)){
+        Row(Modifier.fillMaxWidth(),verticalAlignment=androidx.compose.ui.Alignment.CenterVertically,horizontalArrangement=Arrangement.spacedBy(6.dp)){
+            Text("KI-Sätze · ${levels.joinToString(" / ")}",fontSize=19.sp,modifier=Modifier.weight(1f))
+            OutlinedButton({settings=true}){Text("Einstellungen ▾")}
+            if(rows.isNotEmpty()){
+                Text("${index+1} / ${rows.size}")
+                OutlinedButton({index=Math.floorMod(index-1,rows.size);status=""},enabled=!busy){Text("←")}
+                Button({index=(index+1)%rows.size;status=""},enabled=!busy){Text("Weiter →")}
+            }
         }
-        if(dictation){
-            Text(String.format(Locale.ROOT,"Tempo %.2f×",speed));Slider(speed,{speed=it},valueRange=0.5f..2f,enabled=!busy)
-            Button({busy=true;status="Audio vorbereiten …";job=scope.launch{var wav:Path?=null;try{
-                val file=withContext(Dispatchers.IO){Files.createTempFile("dm-indexed-satz-",".wav")};wav=file
-                runInterruptible(Dispatchers.IO){WindowsSpeech.synthesize(expected,sessionVoice,file,speed.toDouble())}
-                Playback.play(file,0,null,if(sessionVoice.startsWith("Piper · "))1.0 else speed.toDouble());status="Bereit"
-            }catch(e:CancellationException){throw e}catch(e:Exception){status="Audio: ${e.message}"}finally{wav?.let{runCatching{Files.deleteIfExists(it)}};busy=false}}},enabled=!busy&&sessionVoice.isNotBlank()){Text("▶ Satz hören")}
-            OutlinedButton({reveal=!reveal}){Text(if(reveal)"Lösung verbergen" else "Lösung anzeigen")}
-            Text(status)
+        if(settings)AlertDialog(onDismissRequest={settings=false},title={Text("KI-Sätze · Einstellungen")},text={
+            Column(Modifier.heightIn(max=400.dp).verticalScroll(rememberScrollState()),verticalArrangement=Arrangement.spacedBy(5.dp)){
+                TextButton({includeEstimated=!includeEstimated;settings=false},enabled=!busy){Text(if(includeEstimated)"Nur KI-geprüfte Sätze" else "Auch lokal geschätzte Sätze üben")}
+                Text("Lokale Niveauschätzungen sind keine sprachliche Prüfung.",fontSize=13.sp)
+                Text(String.format(Locale.ROOT,"Tempo %.2f×",speed));Slider(speed,{speed=it},valueRange=0.5f..2f,enabled=!busy)
+                Box{OutlinedButton({menu=true},enabled=!busy&&voices.isNotEmpty()){Text("Stimme auswählen ▾")};DropdownMenu(menu,{menu=false}){voices.forEach{v->DropdownMenuItem({setVoice(v);menu=false}){Text(VoiceRotation.display(v))}}}}
+                VoiceSelection(voices,enabled=!busy){setVoice(VoiceRotation.AUTO)}
+            }
+        },confirmButton={TextButton({settings=false}){Text("Schließen")}})
+        if(includeEstimated)Text("Auch lokal geschätzte, ungeprüfte Sätze.",color=MaterialTheme.colors.secondary,fontSize=13.sp)
+        if(rows.isEmpty())Text("Keine Sätze in dieser Auswahl. In der Datenbank lokal einstufen oder online prüfen lassen.") else {
+            val expected=rows[index];val n=JournalStore.prefix(expected,typed)
+            val sessionVoice=remember(index,voice,voices){VoiceRotation.choose(voice,voices)}
+            Row(verticalAlignment=androidx.compose.ui.Alignment.CenterVertically,horizontalArrangement=Arrangement.spacedBy(6.dp)){
+                OutlinedButton({dictation=false},enabled=!busy){Text("Nachschreiben")}
+                Button({dictation=true},enabled=!busy){Text("Diktat")}
+                if(dictation){
+                    Button({busy=true;status="Audio vorbereiten …";job=scope.launch{var wav:Path?=null;try{
+                        val file=withContext(Dispatchers.IO){Files.createTempFile("dm-indexed-satz-",".wav")};wav=file
+                        runInterruptible(Dispatchers.IO){WindowsSpeech.synthesize(expected,sessionVoice,file,speed.toDouble())}
+                        Playback.play(file,0,null,if(sessionVoice.startsWith("Piper · "))1.0 else speed.toDouble());status="Bereit"
+                    }catch(e:CancellationException){throw e}catch(e:Exception){status="Audio: ${e.message}"}finally{wav?.let{runCatching{Files.deleteIfExists(it)}};busy=false}}},enabled=!busy&&sessionVoice.isNotBlank()){Text("▶ Satz hören")}
+                    OutlinedButton({job?.cancel();busy=false},enabled=busy){Text("Stop")}
+                }
+            }
+            if(status.isNotBlank())Text(status,fontSize=13.sp)
+            if(!dictation)Column(Modifier.heightIn(max=100.dp).verticalScroll(rememberScrollState())){Text(expected,fontSize=21.sp)}
+            OutlinedTextField(typed,{typed=it},label={Text("Eigene Antwort")},modifier=Modifier.fillMaxWidth().weight(1f),minLines=1)
+            if(dictation)OutlinedButton({reveal=!reveal}){Text(if(reveal)"Lösung verbergen" else "Lösung anzeigen")}
+            if(!dictation||reveal)Column(Modifier.heightIn(max=120.dp).verticalScroll(rememberScrollState())){
+                Text(if(typed==expected)"✓ Richtig" else "$n / ${expected.length} Zeichen richtig",color=if(typed==expected)Color(0xFF76DC93) else MaterialTheme.colors.secondary)
+                Text(buildAnnotatedString{withStyle(SpanStyle(color=Color(0xFF76DC93))){append(expected.take(n))};if(n<expected.length&&typed.length>n){withStyle(SpanStyle(color=Color(0xFFFF7979))){append(expected[n])};append(expected.drop(n+1))}else append(expected.drop(n))},fontSize=18.sp)
+            }
         }
-        if(!dictation||reveal){
-            Text(buildAnnotatedString{withStyle(SpanStyle(color=Color(0xFF76DC93))){append(expected.take(n))};if(n<expected.length&&typed.length>n){withStyle(SpanStyle(color=Color(0xFFFF7979))){append(expected[n])};append(expected.drop(n+1))}else append(expected.drop(n))},fontSize=23.sp)
-            Text(if(typed==expected)"✓ Richtig" else "$n / ${expected.length} Zeichen richtig")
-        }
-        OutlinedTextField(typed,{typed=it},label={Text("Eigene Antwort")},modifier=Modifier.fillMaxWidth())
-        Row(horizontalArrangement=Arrangement.spacedBy(8.dp)){OutlinedButton({index=Math.floorMod(index-1,rows.size)},enabled=!busy){Text("← Satz")};Button({index=(index+1)%rows.size},enabled=!busy){Text("Nächster Satz →")}}
     }
 }

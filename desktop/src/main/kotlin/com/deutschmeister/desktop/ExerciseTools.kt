@@ -20,7 +20,7 @@ internal fun feedbackColor(result:Int)=when(result){
 }
 
 /** The reference is revealed explicitly. Free answers are not exact-string graded as wrong. */
-@Composable internal fun AnswerFeedback(task:String,expected:String,typed:String,mode:Int,enabled:Boolean=true,showReference:Boolean=true){
+@Composable internal fun AnswerFeedback(task:String,expected:String,typed:String,mode:Int,enabled:Boolean=true,showReference:Boolean=true,compact:Boolean=false,moreActions:@Composable RowScope.()->Unit={},details:@Composable ()->Unit={}){
     val scope=rememberCoroutineScope()
     var checked by remember(task,expected,typed){mutableStateOf(false)}
     var consent by remember(task,expected,typed){mutableStateOf(false)}
@@ -33,10 +33,15 @@ internal fun feedbackColor(result:Int)=when(result){
     Row(horizontalArrangement=Arrangement.spacedBy(8.dp)){
         OutlinedButton({checked=true},enabled=enabled&&typed.isNotBlank()){Text("Antwort prüfen")}
         if(mode==0)OutlinedButton({consent=true},enabled=enabled&&!busy&&typed.isNotBlank()){Text(if(busy)"KI prüft …" else "Freie Antwort mit KI prüfen")}
+        moreActions()
     }
+    val feedbackScroll=rememberScrollState()
+    Column(Modifier.fillMaxWidth().then(if(compact)Modifier.heightIn(max=145.dp).verticalScroll(feedbackScroll) else Modifier),verticalArrangement=Arrangement.spacedBy(3.dp)){
     if(checked){Text(ExerciseFeedback.label(local),color=feedbackColor(local));if(showReference&&local!=ExerciseFeedback.CORRECT&&expected.isNotBlank())Text("Musterlösung:\n$expected")}
     result?.let{r->val color=when(r[0]){"correct"->Color(0xFF76DC93);"needs_correction"->Color(0xFFFF7979);else->Color(0xFFFFC76B)};Text(when(r[0]){"correct"->"✓ KI: Richtig";"needs_correction"->"KI: Korrektur";else->"KI: Unsicher"},color=color);Text(r[2],color=color);if(r[1].isNotBlank())Text(r[1])}
     if(error.isNotBlank())Text(error,color=Color(0xFFFFC76B))
+    details()
+    }
     if(consent)AlertDialog(onDismissRequest={consent=false},title={Text("Antwort online prüfen?")},text={Text("Aufgabe, Musterlösung und deine Antwort werden an Groq übertragen. Nur mit deiner Zustimmung; API-Limits/Kosten sind möglich.")},confirmButton={TextButton({consent=false;busy=true;error="";reviewJob=scope.launch{try{result=withContext(Dispatchers.IO){JournalAI.checkExercise(JournalFiles.loadKey(),task,expected,typed)}}catch(e:CancellationException){throw e}catch(e:Exception){error="KI nicht verfügbar: ${e.message} · Antwort bleibt gespeichert."}finally{busy=false}}}){Text("Prüfen")}},dismissButton={TextButton({consent=false}){Text("Abbrechen")}})
 }
 

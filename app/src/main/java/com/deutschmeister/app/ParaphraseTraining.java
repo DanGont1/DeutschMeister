@@ -83,22 +83,28 @@ final class ParaphraseTraining {
     private void build(){
         LinearLayout shell=col();shell.setBackgroundColor(BG);shell.setPadding(dp(14),dp(10),dp(14),dp(10));
         shell.setOnApplyWindowInsetsListener((v,i)->{v.setPadding(dp(14)+i.getSystemWindowInsetLeft(),dp(10)+i.getSystemWindowInsetTop(),dp(14)+i.getSystemWindowInsetRight(),dp(10)+i.getSystemWindowInsetBottom());return i;});
-        dialog.setContentView(shell);button(shell,"← Lernplan",dialog::dismiss);
-        if(guided)coordinator.attachLabel(text(shell,"",15,GOLD));
-        ScrollView scroll=new ScrollView(host);scroll.setFillViewport(true);shell.addView(scroll,new LinearLayout.LayoutParams(-1,0,1));LinearLayout body=col();scroll.addView(body);
-        title=text(body,"",22,GOLD);
-        text(body,"Höre den "+targetLabel()+"-Satz. Schreibe ihn auf Papier oder direkt hier. Prüfe deine Schreibweise, überlege die Bedeutung und bewerte dein Verständnis.",15,FG);
-        text(body,"Geschwindigkeit",14,FG);speed=select(body,new String[]{"0,65×","0,75×","0,85×","1,00×","1,15×","1,30×","1,50×","1,70×","2,00×","0,50×"},speedIndex);
-        text(body,"Deutsche Stimme · Stimme auswählen",14,FG);
-        voicePick=select(body,new String[]{"Stimmen werden geladen …"},0);
+        dialog.setContentView(shell);shell.setFocusableInTouchMode(true);shell.requestFocus();
+        LinearLayout options=col();options.setPadding(dp(12),0,dp(12),dp(8));
+        LinearLayout header=col();header.setOrientation(LinearLayout.HORIZONTAL);shell.addView(header,new LinearLayout.LayoutParams(-1,-2));
+        Button back=button(header,guided?"← Lernplan":"← Lernbereich",dialog::dismiss);back.setLayoutParams(new LinearLayout.LayoutParams(0,-2,1));
+        Button config=button(header,"⚙ Einstellungen",()->FocusOptions.show(host,"Audio & Aufgaben",options));config.setLayoutParams(new LinearLayout.LayoutParams(0,-2,1));
+        if(guided)coordinator.attachLabel(text(shell,"",13,GOLD));
+        text(options,"Geschwindigkeit",14,FG);speed=select(options,new String[]{"0,65×","0,75×","0,85×","1,00×","1,15×","1,30×","1,50×","1,70×","2,00×","0,50×"},speedIndex);
+        text(options,"Deutsche Stimme · Stimme auswählen",14,FG);
+        voicePick=select(options,new String[]{"Stimmen werden geladen …"},0);
         voicePick.setEnabled(false);
-        text(body,"Offline ist Standard. Bei Auswahl einer Online-Stimme kann Übungstext an den Sprachdienst übertragen werden.",12,FG);
-        text(body,"Wiederholungen",14,FG);repetitions=select(body,new String[]{"1×","2×","3×"},repeatIndex);
-        play=button(body,"▶ "+targetLabel()+" anhören",()->startAudio(false));stop=button(body,"Ⅱ Stop / Pause",this::pauseAudio);
-        if(guided)clockButton=button(body,"▶ Lernzeit fortsetzen",()->{if(coordinator.isRunning())pauseAudio();else if(heard) {coordinator.startClock();render();}});
-        status=text(body,"Deutsche Offline-Stimme wird vorbereitet …",14,GOLD);
+        text(options,"Offline ist Standard. Bei Auswahl einer Online-Stimme kann Übungstext an den Sprachdienst übertragen werden.",12,FG);
+        text(options,"Wiederholungen",14,FG);repetitions=select(options,new String[]{"1×","2×","3×"},repeatIndex);
+        Button own=new Button(host);own.setText("+ Eigene Aufgabe hinzufügen");own.setAllCaps(false);options.addView(own);own.setOnClickListener(v->ExerciseTools.add(host,professional?"BERUF":"B1_B2",professional?"PROFESSIONAL":"PARAPHRASE",()->{rows=library.rows(professional);render();FocusOptions.close(options);}));
+        ScrollView scroll=new ScrollView(host);scroll.setFillViewport(true);shell.addView(scroll,new LinearLayout.LayoutParams(-1,0,1));LinearLayout body=col();scroll.addView(body);
+        title=text(body,"",17,GOLD);title.setMaxLines(2);
+        text(body,"Höre den "+targetLabel()+"-Satz und formuliere ihn um.",15,FG);
+        LinearLayout playback=col();playback.setOrientation(LinearLayout.HORIZONTAL);body.addView(playback,new LinearLayout.LayoutParams(-1,-2));
+        play=button(playback,"▶ Anhören",()->startAudio(false));play.setLayoutParams(new LinearLayout.LayoutParams(0,-2,1));
+        stop=button(playback,"Ⅱ Stop / Pause",this::pauseAudio);stop.setLayoutParams(new LinearLayout.LayoutParams(0,-2,1));
         digitalAnswer=new DigitalAnswer(body,host,"Eigene Mitschrift / Umformulierung …",4);
-        Button own=new Button(host);own.setText("+ Eigene Aufgabe hinzufügen");own.setAllCaps(false);body.addView(own);own.setOnClickListener(v->ExerciseTools.add(host,professional?"BERUF":"B1_B2",professional?"PROFESSIONAL":"PARAPHRASE",()->{rows=library.rows(professional);render();}));
+        status=text(body,"Deutsche Offline-Stimme wird vorbereitet …",12,GOLD);status.setMaxLines(3);
+        if(guided)clockButton=button(body,"▶ Lernzeit fortsetzen",()->{if(coordinator.isRunning())pauseAudio();else if(heard) {coordinator.startClock();render();}});
         reveal=button(body,professional?"Lösung anzeigen · B2 und B2-Beruf":"Lösung anzeigen · B2 und B1",()->{if(!heard||speaking)return;phase=Math.max(1,phase);capture();render();});
         german=text(body,"",20,FG);german.setTextIsSelectable(true);
         spelling=new RadioGroup(host);spelling.setOrientation(RadioGroup.VERTICAL);body.addView(spelling);
@@ -108,12 +114,12 @@ final class ParaphraseTraining {
         easyAudio=button(body,professional?"▶ B2-Alternative anhören":"▶ B1 anhören",()->startAudio(true));
         meaning=button(body,"Rumänische Bedeutung anzeigen",()->{if(phase<1||speaking)return;phase=2;if(guided)coordinator.review();capture();render();});
         romanian=text(body,"",19,FG);romanian.setTextIsSelectable(true);
-        text(body,"Selbstbewertung nach der Übersetzung:",14,GOLD);
+
         String[] labels={"🔴 Nicht verstanden · morgen","🟠 Teilweise verstanden · in 3 Tagen","🟢 Vollständig verstanden · in 7 Tagen"};
         for(int i=0;i<3;i++){final int grade=i;grades[i]=button(body,labels[i],()->finishItem(grade));}
-        progressButton=button(body,"Themenstatus",this::showProgress);
-        importButton=button(body,"Neue Sätze importieren",()->{pauseAudio();ParaphraseLibrary.chooseImport(host);});
-        exportButton=button(body,"Lernfortschritt exportieren",()->{pauseAudio();ParaphraseLibrary.chooseExport(host);});
+        progressButton=button(options,"Themenstatus",this::showProgress);
+        importButton=button(options,"Neue Sätze importieren",()->{pauseAudio();ParaphraseLibrary.chooseImport(host);});
+        exportButton=button(options,"Lernfortschritt exportieren",()->{pauseAudio();ParaphraseLibrary.chooseExport(host);});
         shell.requestApplyInsets();
     }
     private Voice selectedVoice(){
@@ -177,7 +183,7 @@ final class ParaphraseTraining {
     }
     private void speak(){if(closed||!speaking)return;currentId="paraphrase_"+(++generation);String sentence=rows.get(index)[b1Audio?0:1];
         if(tts.speak(sentence,TextToSpeech.QUEUE_FLUSH,null,currentId)==TextToSpeech.ERROR){audioError();return;}
-        if(guided)coordinator.startClock();status.setText("Audio läuft · auf Papier schreiben …");capture();render();
+        if(guided)coordinator.startClock();status.setText("Audio läuft · hier oder auf Papier schreiben …");capture();render();
     }
     private void audioDone(String id){if(closed||!speaking||!id.equals(currentId))return;currentId="";if(--remaining>0){capture();final int gen=generation;status.setText("Wiederholung folgt …");h.postDelayed(()->{if(!closed&&speaking&&generation==gen)speak();},1500);return;}
         speaking=false;if(!b1Audio)heard=true;status.setText(phase==0?"Audio beendet · schreibe den Satz fertig und prüfe dann die Lösung.":"Audio beendet · vergleiche die Bedeutungen.");capture();render();
