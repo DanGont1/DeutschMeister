@@ -45,9 +45,11 @@ jobs:
       - name: Test shared code
         run: |
           mkdir -p "$RUNNER_TEMP/dm-test"
-          javac --release 17 -d "$RUNNER_TEMP/dm-test" $(find shared/src/main/java -name '*.java') tests/DictationCoreTest.java tests/UpdateFeedTest.java
+          javac --release 17 -d "$RUNNER_TEMP/dm-test" $(find shared/src/main/java -name '*.java') tests/DictationCoreTest.java tests/UpdateFeedTest.java tests/PracticeTest.java tests/IntroLibraryTest.java
           java -cp "$RUNNER_TEMP/dm-test" DictationCoreTest
           java -cp "$RUNNER_TEMP/dm-test" UpdateFeedTest
+          java -cp "$RUNNER_TEMP/dm-test" PracticeTest
+          java -cp "$RUNNER_TEMP/dm-test" IntroLibraryTest
   android:
     needs: version
     runs-on: ubuntu-24.04
@@ -110,6 +112,18 @@ jobs:
           gradle-version: '8.9'
       - name: Build Windows application
         run: gradle -p desktop createDistributable --no-daemon --stacktrace
+      - name: Build Windows setup with desktop and Start menu shortcuts
+        shell: pwsh
+        run: |
+          $iscc = Join-Path ${env:ProgramFiles(x86)} 'Inno Setup 6\ISCC.exe'
+          if (!(Test-Path $iscc)) {
+            choco install innosetup -y --no-progress
+            if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          }
+          New-Item -ItemType Directory -Force release | Out-Null
+          & $iscc desktop/DeutschMaster.iss
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          if (!(Test-Path release/DeutschMaster-Setup.exe)) { throw "Setup missing" }
       - name: Package complete application folder
         shell: bash
         run: |
@@ -126,7 +140,9 @@ jobs:
       - uses: actions/upload-artifact@v4
         with:
           name: DeutschMeister-Windows
-          path: release/DeutschMeister-Windows.zip
+          path: |
+            release/DeutschMeister-Windows.zip
+            release/DeutschMaster-Setup.exe
           if-no-files-found: error
           retention-days: 1
   publish:
@@ -152,6 +168,7 @@ jobs:
           cd release
           test -s DeutschMeister-Android.apk
           test -s DeutschMeister-Windows.zip
+          test -s DeutschMaster-Setup.exe
           printf 'format=1\nversionCode=%s\nversionName=%s\nandroidSha256=%s\nwindowsSha256=%s\n' "$CODE" "$VERSION" "$(sha256sum DeutschMeister-Android.apk | cut -d' ' -f1)" "$(sha256sum DeutschMeister-Windows.zip | cut -d' ' -f1)" > update.properties
       - name: Publish both platforms together (explicitly enabled, public feed only)
         run: |
@@ -175,6 +192,6 @@ jobs:
           else
             gh release create "$tag" --repo "$RELEASE_REPO" --draft --title "DeutschMeister $VERSION" --notes "Android and Windows update."
           fi
-          gh release upload "$tag" release/DeutschMeister-Android.apk release/DeutschMeister-Windows.zip release/update.properties --repo "$RELEASE_REPO" --clobber
+          gh release upload "$tag" release/DeutschMeister-Android.apk release/DeutschMeister-Windows.zip release/DeutschMaster-Setup.exe release/update.properties --repo "$RELEASE_REPO" --clobber
           gh release edit "$tag" --repo "$RELEASE_REPO" --draft=false --latest
           echo "### DeutschMeister $VERSION — [Release](https://github.com/$RELEASE_REPO/releases/tag/$tag)" >> "$GITHUB_STEP_SUMMARY"
