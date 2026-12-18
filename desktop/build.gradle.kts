@@ -36,6 +36,8 @@ compose.desktop {
     application {
         mainClass = "com.deutschmeister.desktop.MainKt"
         nativeDistributions {
+            windows { iconFile.set(project.file("dm_teeth.ico")) }
+
             targetFormats(TargetFormat.Exe, TargetFormat.Msi)
             packageName = "DeutschMeister"
             packageVersion = releaseName

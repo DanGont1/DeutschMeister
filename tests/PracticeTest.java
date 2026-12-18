@@ -4,6 +4,13 @@ import java.nio.file.*;
 public class PracticeTest {
  static void ok(boolean b){if(!b)throw new AssertionError();}
  public static void main(String[] args)throws Exception{
+  ok(Practice.clean("  Hallo\u00a0\t  Welt\u202f ").equals("Hallo Welt"));
+  ok(Practice.clean(null).isEmpty());
+  ok(Practice.diff("0176\u00a0458 9362","01764589362",3).get(0).color==1);
+  ok(Practice.diff("Mu\u0308ller","Müller",2).get(0).color==1);
+  ok(Practice.diff("01764589367","01764589362",3).stream().anyMatch(x->x.text.equals("7")&&x.color<0));
+  ok(Practice.diff("01764589362","01764589362",3).get(0).color==1);
+  ok(Practice.diff("",null,3).get(0).color==0);
   var home=Files.createTempDirectory("dm").toFile();
   for(String level:new String[]{"A1_A2","B1_B2","BERUF"})for(String k:Practice.IDS){
    var p=new Practice(home,level,k);ok(p.list().isEmpty());var item=p.save("Satz","","Ich   lerne.",null);ok(p.list().size()==1&&!item.date.isEmpty());

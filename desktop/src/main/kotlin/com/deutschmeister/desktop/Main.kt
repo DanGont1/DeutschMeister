@@ -29,6 +29,11 @@ fun main() {
     Playback.init()
     application {
         Window(onCloseRequest={exitApplication();javafx.application.Platform.exit()},title="DeutschMeister",state=rememberWindowState(width=1150.dp,height=820.dp)) {
+            LaunchedEffect(window) {
+                val logo = Thread.currentThread().contextClassLoader.getResource("dm_teeth.png")
+                if (logo != null) runCatching { window.setIconImage(javax.imageio.ImageIO.read(logo)) }
+            }
+
             MaterialTheme(colors=darkColors(primary=Color(0xFF80CBC4),secondary=Color(0xFFFFC76B),background=Color(0xFF121923),surface=Color(0xFF1E2A36))) { Surface(Modifier.fillMaxSize()) { App { exitApplication(); javafx.application.Platform.exit() } } }
         }
     }

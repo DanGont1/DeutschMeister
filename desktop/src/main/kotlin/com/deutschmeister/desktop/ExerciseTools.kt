@@ -29,7 +29,6 @@ internal fun feedbackColor(result:Int)=when(result){
     var reviewJob by remember(task,expected,typed){mutableStateOf<Job?>(null)}
     var busy by remember(task,expected,typed){mutableStateOf(false)}
     DisposableEffect(task,expected,typed){onDispose{reviewJob?.cancel()}}
-    val local=when(mode){2,3->ExerciseFeedback.phone(typed,expected,mode==3);else->ExerciseFeedback.compare(typed,expected,mode==1)}
     Row(horizontalArrangement=Arrangement.spacedBy(8.dp)){
         OutlinedButton({checked=true},enabled=enabled&&typed.isNotBlank()){Text("Antwort prüfen")}
         if(mode==0)OutlinedButton({consent=true},enabled=enabled&&!busy&&typed.isNotBlank()){Text(if(busy)"KI prüft …" else "Freie Antwort mit KI prüfen")}
@@ -41,7 +40,10 @@ internal fun feedbackColor(result:Int)=when(result){
     if(checked){
         var strict by remember(task,expected){mutableStateOf(false)}
         if(mode==0&&showReference)TextButton({strict=!strict}){Text(if(strict)"Freie Antwort vergleichen" else "Wortgetreu prüfen")}
-        if(showReference)PracticeDiff(typed,expected,if(strict)1 else mode) else Text(ExerciseFeedback.label(local),color=feedbackColor(local))
+        if(showReference)PracticeDiff(typed,expected,if(strict)1 else mode) else {
+            val local=runCatching{when(mode){2,3->ExerciseFeedback.phone(typed,expected,mode==3);else->ExerciseFeedback.compare(typed,expected,mode==1)}}.getOrNull()
+            if(local!=null)Text(ExerciseFeedback.label(local),color=feedbackColor(local)) else Text("Vergleich nicht verfügbar · Antwort bleibt erhalten.")
+        }
     }
     result?.let{r->val color=when(r[0]){"correct"->Color(0xFF76DC93);"needs_correction"->Color(0xFFFF7979);else->Color(0xFFFFC76B)};Text(when(r[0]){"correct"->"✓ KI: Richtig";"needs_correction"->"KI: Korrektur";else->"KI: Unsicher"},color=color);Text(r[2],color=color);if(r[1].isNotBlank())Text(r[1])}
     if(error.isNotBlank())Text(error,color=Color(0xFFFFC76B))

@@ -11,14 +11,42 @@ public final class Practice {
  public static final String[] LABELS={"Diktat","Hören","Namen","Telefonnummern","Telefonnotizen","Grammatik","Satzbau","Wortschatz","Forum","Beschwerde","Präsentation","Synonyme B1–B2","Synonyme Beruf","Satztraining","Prüfung"};
  public static String label(String key){int i=Arrays.asList(IDS).indexOf(key);return i<0?key:LABELS[i];}
  public static int mode(String k){return k.equals("PHONE")?3:k.equals("NAME")?2:k.equals("DIKTAT")||k.equals("KI_SATZ")?1:0;}
- public static String clean(String s){return Normalizer.normalize(s,Normalizer.Form.NFC).replaceAll("(?U)\\s+"," ").trim();}
+ public static String clean(String input){
+  String s=Normalizer.normalize(input==null?"":input,Normalizer.Form.NFC);
+  StringBuilder out=new StringBuilder();boolean pending=false;
+  for(int i=0;i<s.length();){
+   int c=s.codePointAt(i);i+=Character.charCount(c);
+   if(Character.isWhitespace(c)||Character.isSpaceChar(c)||c==0x85){pending=out.length()>0;continue;}
+   if(pending)out.append(' ');
+   out.appendCodePoint(c);pending=false;
+  }
+  return out.toString();
+ }
  static List<String> units(String s,int mode){
-  s=clean(s);if(mode==3)s=s.replaceAll("[ ()/.-]","");
-  List<String> r=new ArrayList<>();Matcher m=Pattern.compile(mode>=2?"(?s).":"[\\p{L}\\p{M}\\p{N}]+|[^\\s]").matcher(s);
-  while(m.find())r.add(m.group());return r;
+  s=clean(s);List<String> r=new ArrayList<>();
+  if(mode>=2){
+   for(int i=0;i<s.length();){
+    int c=s.codePointAt(i);i+=Character.charCount(c);
+    if(mode==3&&" ()/.-".indexOf(c)>=0)continue;
+    r.add(new String(Character.toChars(c)));
+   }
+  }else{
+   Matcher m=Pattern.compile("[\\p{L}\\p{M}\\p{N}]+|[^\\s]").matcher(s);
+   while(m.find())r.add(m.group());
+  }
+  return r;
  }
  public static final class Mark {public final String text; public final int color;Mark(String t,int c){text=t;color=c;}}
  public static List<Mark> diff(String typed,String ref,int mode){
+  try{return compareAnswer(typed,ref,mode);}
+  catch(RuntimeException failure){
+   List<Mark> fallback=new ArrayList<>();
+   fallback.add(new Mark("Vergleich nicht verfügbar · deine Antwort bleibt erhalten.",0));
+   if(ref!=null&&!ref.isEmpty())fallback.add(new Mark("\nMusterlösung\n"+ref,0));
+   return fallback;
+  }
+ }
+ private static List<Mark> compareAnswer(String typed,String ref,int mode){
   List<String>a=units(typed,mode),b=units(ref,mode);List<Mark> out=new ArrayList<>();
   if(a.isEmpty()||b.isEmpty()){out.add(new Mark(b.isEmpty()?"Keine Referenz · Selbstkontrolle":"Bitte zuerst schreiben.",0));return out;}
   if(a.equals(b)){out.add(new Mark("😊 Richtig!\n"+typed,1));return out;}

@@ -21,6 +21,14 @@ final class DigitalAnswer {
     private final Button again,strict;
     void retry(Runnable action){replay=action;}
     static void paint(TextView target,String value,String reference,int mode){
+        try { renderMarks(target,value,reference,mode); }
+        catch(RuntimeException ex){
+            android.util.Log.e("DMCheck","Cannot render comparison",ex);
+            target.setTextColor(0xffffc76b);
+            target.setText("Vergleich nicht verfügbar · Antwort bleibt erhalten.\n"+(reference==null?"":reference));
+        }
+    }
+    private static void renderMarks(TextView target,String value,String reference,int mode){
         android.text.SpannableStringBuilder out=new android.text.SpannableStringBuilder();
         for(com.deutschmeister.core.Practice.Mark mark:com.deutschmeister.core.Practice.diff(value,reference,mode)){
             int a=out.length();out.append(mark.text);
@@ -65,7 +73,18 @@ final class DigitalAnswer {
     String value(){return input.getText().toString();}
     /** mode 0 open answer, 1 exact dictation, 2 spelled name, 3 phone digits. */
     void configure(String prompt,String reference,int evaluationMode){if(!task.equals(prompt)||!expected.equals(reference)||mode!=evaluationMode){again.setVisibility(8);strict.setVisibility(8);feedback.setText("");feedback.setVisibility(android.view.View.GONE);revision++;}task=prompt;expected=reference;mode=evaluationMode;input.setMinLines(mode>=2?1:mode==1?2:Math.min(3,Math.max(2,input.getMinLines())));check.setVisibility(android.view.View.VISIBLE);ai.setVisibility(mode==0?android.view.View.VISIBLE:android.view.View.GONE);}
-    void showFeedback(){feedback.setVisibility(0);paint(feedback,value(),expected,mode);again.setVisibility(value().trim().isEmpty()?8:0);strict.setVisibility(mode==0&&!expected.isEmpty()&&!value().trim().isEmpty()?0:8);}
+    void showFeedback(){
+        String typed=value();
+        feedback.setVisibility(android.view.View.VISIBLE);
+        paint(feedback,typed,expected,mode);
+        again.setVisibility(typed.trim().isEmpty()?8:0);
+        strict.setVisibility(mode==0&&expected!=null&&!expected.isEmpty()&&!typed.trim().isEmpty()?0:8);
+        android.view.inputmethod.InputMethodManager keyboard=(android.view.inputmethod.InputMethodManager)input.getContext().getSystemService(Context.INPUT_METHOD_SERVICE);
+        if(keyboard!=null&&input.getWindowToken()!=null)keyboard.hideSoftInputFromWindow(input.getWindowToken(),0);
+        feedback.post(()->{
+            if(feedback.isShown())feedback.requestRectangleOnScreen(new android.graphics.Rect(0,0,feedback.getWidth(),Math.min(feedback.getHeight(),feedback.getLineHeight()*4)),true);
+        });
+    }
     private void refresh(){String text=input.getText().toString().trim();count.setText((text.isEmpty()?0:text.split("\\s+").length)+" Wörter · lokal gespeichert");}
     static String id(String source){return UUID.nameUUIDFromBytes(source.getBytes(StandardCharsets.UTF_8)).toString();}
 }
