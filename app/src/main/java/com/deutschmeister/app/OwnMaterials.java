@@ -15,6 +15,23 @@ import com.tom_roush.pdfbox.text.PDFTextStripper;
 
 public class OwnMaterials extends DialogFragment {
  private Practice store;private String module;private LinearLayout box;private EditText title,prompt,answer;
+ private VideoView video;
+ private String draft="",draftTitle="",draftPrompt="";
+ private boolean editing;
+ private void remember(){
+  if(!editing)return;
+  draft=answer.getText().toString();
+  draftTitle=title.getText().toString();
+  draftPrompt=prompt.getText().toString();
+ }
+ public void onSaveInstanceState(Bundle out){
+  super.onSaveInstanceState(out);
+  remember();
+  out.putString("draft",draft);
+  out.putString("title",draftTitle);
+  out.putString("prompt",draftPrompt);
+  if(audio!=null)out.putString("media",audio.getName());
+ }
  private File audio;private MediaPlayer player;private TextToSpeech voice;private boolean ready,busy;
  private TextView status;private int generation;
  static void choose(Activity a,String level){
@@ -31,9 +48,52 @@ public class OwnMaterials extends DialogFragment {
   store=new Practice(new File(a.getFilesDir(),"practice-v3"),level,module);
   ScrollView sc=new ScrollView(a);box=new LinearLayout(a);box.setOrientation(LinearLayout.VERTICAL);box.setBackgroundColor(0xff121923);box.setPadding(24,12,24,24);sc.addView(box);
   voice=new TextToSpeech(a,r->{if(voice!=null&&r==TextToSpeech.SUCCESS)ready=voice.setLanguage(Locale.GERMANY)>=0;});
-  library();return new AlertDialog.Builder(a).setTitle(Practice.label(module)+" · "+level.replace('_','–')).setView(sc).setNegativeButton("Schließen",null).create();
+  if(saved!=null){
+   draft=saved.getString("draft","");draftTitle=saved.getString("title","");draftPrompt=saved.getString("prompt","");
+   String name=saved.getString("media");
+   if(name!=null&&name.equals(new File(name).getName())){
+    File file=new File(a.getCacheDir(),name);
+    if(file.isFile())audio=file;
+   }
+  }
+  Dialog page=new Dialog(a,android.R.style.Theme_Material_NoActionBar);
+  LinearLayout frame=new LinearLayout(a);
+  frame.setOrientation(LinearLayout.VERTICAL);
+  frame.setFitsSystemWindows(true);
+  frame.setBackgroundColor(0xff121923);
+  Button back=new Button(a);
+  back.setAllCaps(false);
+  back.setText("←  "+Practice.label(module)+" · "+level.replace('_','–'));
+  back.setOnClickListener(v->requestClose());
+  page.setCanceledOnTouchOutside(false);
+  page.setOnKeyListener((dialog,key,event)->{
+   if(key!=android.view.KeyEvent.KEYCODE_BACK)return false;
+   if(event.getAction()==android.view.KeyEvent.ACTION_UP)requestClose();
+   return true;
+  });
+  frame.addView(back,new LinearLayout.LayoutParams(-1,-2));
+  frame.addView(sc,new LinearLayout.LayoutParams(-1,0,1));
+  page.setContentView(frame);
+  page.getWindow().setSoftInputMode(android.view.WindowManager.LayoutParams.SOFT_INPUT_ADJUST_RESIZE);
+  form();
+  return page;
  }
- private void reset(){stop();generation++;box.removeAllViews();box.post(()->{if(box.getParent() instanceof ScrollView)((ScrollView)box.getParent()).scrollTo(0,0);});}
+ private void requestClose(){
+  if(busy)return;
+  remember();
+  if(draft.trim().isEmpty()&&draftTitle.trim().isEmpty()&&draftPrompt.trim().isEmpty()&&audio==null){
+   dismiss();return;
+  }
+  new AlertDialog.Builder(getActivity()).setTitle("Entwurf verwerfen?")
+   .setMessage("Ungespeicherte Eingaben und Anhänge gehen verloren.")
+   .setNegativeButton("Weiterarbeiten",null)
+   .setPositiveButton("Verwerfen",(dialog,which)->dismiss()).show();
+ }
+ public void onStart(){
+  super.onStart();
+  getDialog().getWindow().setLayout(-1,-1);
+ }
+ private void reset(){stop();video=null;generation++;box.removeAllViews();box.post(()->{if(box.getParent() instanceof ScrollView)((ScrollView)box.getParent()).scrollTo(0,0);});}
  private Button action(String s,Runnable run){Button b=new Button(getActivity());b.setAllCaps(false);b.setText(s);b.setOnClickListener(v->{if(!busy)run.run();});box.addView(b);return b;}
  private TextView text(String s){TextView v=new TextView(getActivity());v.setTextColor(0xffe2edf8);v.setText(s);box.addView(v);return v;}
  private EditText field(String s,int lines){EditText e=new EditText(getActivity());e.setHint(s);e.setHintTextColor(0xffb4c6de);e.setTextColor(0xffffffff);e.setInputType(1|android.text.InputType.TYPE_TEXT_FLAG_MULTI_LINE);FocusOptions.editor(e,lines);box.addView(e);return e;}
@@ -44,20 +104,9 @@ public class OwnMaterials extends DialogFragment {
   catch(Exception e){a.runOnUiThread(()->{if(isAdded()&&generation==token){busy=false;status.setText("Hinweis · "+e.getMessage());}});}}).start();
  }
  private Practice.Item exporting;
- private void writeLines(){
-  reset();discard();
-  EditText lines=field("Ein Satz pro Zeile",3);
-  status=text("");
-  action("Sätze speichern",()->{
-   String typed=lines.getText().toString();
-   io(()->store.addLines(typed),msg->{Toast.makeText(getActivity(),msg,Toast.LENGTH_LONG).show();library();});
-  });
-  action("← Meine Übungen",this::library);
-  lines.requestFocus();
-  lines.post(()->{if(isAdded())((android.view.inputmethod.InputMethodManager)getActivity().getSystemService(Context.INPUT_METHOD_SERVICE)).showSoftInput(lines,0);});
- }
  private void library(){
-  reset();discard();action("✎ Sätze schreiben",this::writeLines);action("Text / PDF / TXT / MP3",this::form);status=text("");
+  remember();editing=false;
+  reset();action("＋ Material schreiben oder importieren",this::form);status=text("");
   action("Bibliothek aktualisieren",()->{
    File root=new File(getActivity().getFilesDir(),"practice-v3");
    io(()->SharedLibrary.sync(root,true),msg->{Toast.makeText(getActivity(),msg,Toast.LENGTH_LONG).show();library();});
@@ -65,13 +114,49 @@ public class OwnMaterials extends DialogFragment {
   io(store::list,items->{if(items.isEmpty())status.setText("Noch keine eigenen Übungen.");for(Practice.Item item:items)action(item.toString(),()->practice(item));});
  }
  private void form(){
-  reset();action("← Meine Übungen",this::library);title=field("Titel (optional)",1);prompt=field("Aufgabe / Thema (optional)",1);
-  answer=field("Text, Name, Nummer, Lösung oder Transkript",3);status=text("Bei MP3 die Mitschrift für den Vergleich vor dem Speichern ergänzen.");
-  action("PDF / TXT einlesen",()->pick(41));action("MP3 auswählen",()->pick(42));
+  reset();editing=true;
+  action("Datei importieren · PDF / TXT / MP3 / MP4",()->{
+   new AlertDialog.Builder(getActivity()).setTitle("Importieren")
+    .setItems(new String[]{"PDF / TXT · Text anfügen","MP3 · Audio","MP4 · Video"},(dialog,index)->pick(index==2?44:41+index)).show();
+  });
+  answer=field("Deutsche Sätze schreiben oder einfügen …",1);
+  answer.setText(draft);
+  answer.setMinLines(10);
+  answer.setMaxLines(Integer.MAX_VALUE);
+  answer.setTextSize(18);
+  answer.setBackgroundColor(0xff202f41);
+  answer.setPadding(24,22,24,22);
+  status=text(audio==null?"":audio.getName().endsWith(".mp4")?"MP4 · lokal":"MP3");
+  if(!module.equals("NAME")&&!module.equals("PHONE")){
+   action("Sätze einstufen und einzeln speichern",()->{
+    if(audio!=null){status.setText("Für einzelne Sätze zuerst den Anhang entfernen.");return;}
+    String typed=answer.getText().toString();
+    io(()->store.classify(typed),summary->{
+     if(answer.getText().toString().equals(typed))answer.setText("");
+     new AlertDialog.Builder(getActivity()).setTitle("Offline-Schätzung").setMessage(summary+
+      "\nA1/A2 → Anfänger · B1/B2 → Mittelstufe\nB2 Beruf/C1 → Beruf · Offen → aktueller Bereich")
+      .setPositiveButton("OK",null).show();
+    });
+   }).setBackgroundColor(0xff246854);
+   text("Jeder Satz wird im passenden Lernbereich gespeichert. Unsichere Sätze bleiben hier.");
+  }
+  action("Zeilen einzeln im aktuellen Niveau speichern",()->{
+   if(audio!=null){status.setText("Für einzelne Zeilen zuerst den Anhang entfernen.");return;}
+   String typed=answer.getText().toString();
+   io(()->store.addLines(typed),summary->{
+    if(answer.getText().toString().equals(typed))answer.setText("");
+    status.setText(summary);
+   });
+  });
+  action("Meine Übungen · Bibliothek",this::library);
+  text("Als eine Übung im aktuellen Niveau speichern · Mitschrift bei Audio oder Video optional");
+  title=field("Titel (optional)",1);title.setText(draftTitle);
+  prompt=field("Aufgabe / Thema (optional)",1);prompt.setText(draftPrompt);
+  action("Anhang entfernen",()->{discard();status.setText("Kein Anhang");});
   action("Speichern und üben",()->{String t=title.getText().toString(),p=prompt.getText().toString(),s=answer.getText().toString();File f=audio;
-   io(()->store.save(t,p,s,f),item->{discard();practice(item);});});
+   io(()->store.save(t,p,s,f),item->{editing=false;draft=draftTitle=draftPrompt="";discard();practice(item);});});
  }
- private void pick(int req){Intent i=new Intent(Intent.ACTION_OPEN_DOCUMENT).addCategory(Intent.CATEGORY_OPENABLE).setType(req==42?"audio/mpeg":"*/*");
+ private void pick(int req){Intent i=new Intent(Intent.ACTION_OPEN_DOCUMENT).addCategory(Intent.CATEGORY_OPENABLE).setType(req==42?"audio/mpeg":req==44?"video/mp4":"*/*");
   if(req==41)i.putExtra(Intent.EXTRA_MIME_TYPES,new String[]{"application/pdf","text/plain"});startActivityForResult(i,req);}
  public void onActivityResult(int req,int result,Intent data){
   if(req==43){
@@ -88,21 +173,37 @@ public class OwnMaterials extends DialogFragment {
   }
   if(result!=Activity.RESULT_OK||data==null||data.getData()==null||answer==null)return;
   Activity a=getActivity();android.net.Uri uri=data.getData();
-  io(()->{File f=File.createTempFile("dm-import",req==42?".mp3":".tmp",a.getCacheDir());
+  io(()->{File f=File.createTempFile("dm-import",req==42?".mp3":req==44?".mp4":".tmp",a.getCacheDir());
    try{try(InputStream in=a.getContentResolver().openInputStream(uri)){if(in==null)throw new IOException("Datei nicht lesbar");Practice.copy(in,f);}
+    if(req==44){
+     android.media.MediaMetadataRetriever metadata=new android.media.MediaMetadataRetriever();
+     try{
+      metadata.setDataSource(f.getAbsolutePath());
+      if(!"yes".equals(metadata.extractMetadata(android.media.MediaMetadataRetriever.METADATA_KEY_HAS_VIDEO)))
+       throw new IOException("Keine Videospur");
+     }finally{metadata.release();}
+     return f;
+    }
     if(req==42)return f;
     try(FileInputStream in=new FileInputStream(f)){if(in.read()=='%'&&in.read()=='P'&&in.read()=='D'&&in.read()=='F'){
      PDFBoxResourceLoader.init(a.getApplicationContext());try(PDDocument doc=PDDocument.load(f)){if(doc.getNumberOfPages()>200||!doc.getCurrentAccessPermission().canExtractContent())throw new IOException("PDF nicht geeignet");return new PDFTextStripper().getText(doc);}}}
     if(f.length()>500000)throw new IOException("Text zu lang");return new String(java.nio.file.Files.readAllBytes(f.toPath()),java.nio.charset.StandardCharsets.UTF_8);
-   }finally{if(req!=42)f.delete();}},value->{if(value instanceof File){discard();audio=(File)value;status.setText("MP3 ausgewählt · Transkript optional");}
+   }catch(Exception error){f.delete();throw error;}finally{if(req==41)f.delete();}},value->{if(value instanceof File){discard();audio=(File)value;status.setText(req==44?"MP4 ausgewählt · nur lokal":"MP3 ausgewählt · Transkript optional");}
     else if(value.toString().trim().isEmpty())status.setText("Keine Textebene · OCR erforderlich");else answer.append((answer.length()>0?"\n":"")+value);});
  }
  private void practice(Practice.Item item){
   reset();action("← Meine Übungen",this::library);text(item.toString());if(!item.prompt.isEmpty())text(item.prompt);
-  action("▶ Hören",()->play(item));action("Stop",this::stop);status=text("");
+  if(item.isVideo()){
+   video=new VideoView(getActivity());
+   box.addView(video,new LinearLayout.LayoutParams(-1,(int)(224*getResources().getDisplayMetrics().density)));
+   video.setMediaController(new MediaController(getActivity()));
+   video.setOnErrorListener((player,what,extra)->{status.setText("Video nicht abspielbar · MP4 mit H.264 verwenden.");return true;});
+  }
+  action(item.isVideo()?"▶ Video":"▶ Hören",()->play(item));action("Stop",this::stop);status=text("");
   DigitalAnswer d=new DigitalAnswer(box,getActivity(),"Deine Antwort",Practice.mode(module)>=2?1:2);
   d.bind(getActivity().getSharedPreferences("own-v3",0),getArguments().getString("level")+module+item.id,true);
   d.configure(item.prompt,item.answer,Practice.mode(module));d.retry(()->play(item));
+  if(item.isVideo()){text("Videos bleiben auf diesem Gerät.");return;}
   action("Für Bibliothek exportieren",()->{
    exporting=item;
    startActivityForResult(new Intent(Intent.ACTION_CREATE_DOCUMENT).addCategory(Intent.CATEGORY_OPENABLE)
@@ -110,12 +211,12 @@ public class OwnMaterials extends DialogFragment {
   });
  }
  private void play(Practice.Item item){
-  stop();try{if(item.audio!=null){player=new MediaPlayer();player.setDataSource(item.audio.getAbsolutePath());player.setOnPreparedListener(p->{if(player==p)p.start();});player.setOnErrorListener((p,w,e)->{status.setText("MP3 nicht abspielbar");return true;});player.prepareAsync();}
+  stop();try{if(item.isVideo()){video.setVideoPath(item.audio.getAbsolutePath());video.start();return;}if(item.audio!=null){player=new MediaPlayer();player.setDataSource(item.audio.getAbsolutePath());player.setOnPreparedListener(p->{if(player==p)p.start();});player.setOnErrorListener((p,w,e)->{status.setText("MP3 nicht abspielbar");return true;});player.prepareAsync();}
    else if(ready){String s=Practice.spoken(module,item.answer);for(int i=0;i<s.length();i+=3000)voice.speak(s.substring(i,Math.min(i+3000,s.length())),TextToSpeech.QUEUE_ADD,null,"own"+i);}
    else status.setText("Deutsche Stimme fehlt oder lädt noch.");}catch(Exception e){status.setText(e.getMessage());}
  }
- private void stop(){if(player!=null){player.release();player=null;}if(voice!=null)voice.stop();}
+ private void stop(){if(video!=null)video.stopPlayback();if(player!=null){player.release();player=null;}if(voice!=null)voice.stop();}
  private void discard(){if(audio!=null){audio.delete();audio=null;}}
  public void onStop(){stop();super.onStop();}
- public void onDestroy(){generation++;stop();discard();if(voice!=null){voice.shutdown();voice=null;}super.onDestroy();}
+ public void onDestroy(){generation++;stop();if(getActivity()==null||!getActivity().isChangingConfigurations())discard();if(voice!=null){voice.shutdown();voice=null;}super.onDestroy();}
 }

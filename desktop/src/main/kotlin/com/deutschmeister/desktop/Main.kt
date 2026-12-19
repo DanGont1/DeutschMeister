@@ -226,11 +226,6 @@ private fun chooseArchive():Path? {
         Divider();Text("Gesamttext-Journal v3 · Groq DPAPI · Pocket DE · lokale Bibliothek",color=Color.LightGray,fontSize=12.sp)
     }
     if(enginesOpen)AlertDialog(onDismissRequest={if(!previewBusy)enginesOpen=false},title={Text("Audio & Stimmen")},text={Column(Modifier.heightIn(max=480.dp).verticalScroll(rememberScrollState()),verticalArrangement=Arrangement.spacedBy(8.dp)){
-        var showIntro by remember { mutableStateOf(Startup.enabled) }
-        Row(verticalAlignment=Alignment.CenterVertically) {
-            Switch(checked=showIntro, onCheckedChange={ value -> Startup.enabled=value; showIntro=value })
-            Text("Intro beim Start anzeigen")
-        }
         Text(if(NativeAudio.ffmpeg()!=null)"FFmpeg integriert · Tonhöhe bleibt beim Tempo erhalten." else "FFmpeg im Paket fehlt. Bitte DeutschMeister aktualisieren. Ohne FFmpeg ist Tempo 1,00× verfügbar.")
         if(NativeAudio.ffmpeg()==null)OutlinedButton({chooseEngineFile("FFmpeg auswählen","ffmpeg.exe")?.let{p->runCatching{NativeAudio.setFfmpeg(p)}.onSuccess{enginesOpen=false;status="FFmpeg ausgewählt."}.onFailure{enginesOpen=false;updateMessage=it.message}}}){Text("ffmpeg.exe auswählen")}
         Text("Normale TTS-Lernmodule: bisherige deutsche Stimmen. Neue Prüfungsstimmen nur in Namen buchstabieren und Telefonnummern. Originalaudio bleibt unverändert.")

@@ -75,10 +75,38 @@ public final class Practice {
  public static final class Item {
   public final String title,answer,prompt,date,id; public final File audio;
   Item(File f)throws Exception{Properties p=new Properties();try(InputStream in=new FileInputStream(f)){p.load(in);}
-   title=p.getProperty("title");answer=p.getProperty("answer");prompt=p.getProperty("prompt");date=p.getProperty("date");id=f.getName().replace(".properties","");audio=p.containsKey("audio")?new File(f.getParentFile(),id+".mp3"):null;}
+   title=p.getProperty("title");answer=p.getProperty("answer");prompt=p.getProperty("prompt");date=p.getProperty("date");id=f.getName().replace(".properties","");audio=p.containsKey("audio")?new File(f.getParentFile(),id+("video".equals(p.getProperty("audio"))?".mp4":".mp3")):null;}
+  public boolean isVideo(){return audio!=null&&audio.getName().endsWith(".mp4");}
   public String toString(){return date+" · "+title;}
  }
  public static final class Duplicate extends IOException {Duplicate(String text){super(text);}}
+ /** Sort German sentences locally. Keep uncertain results in the selected course. */
+ public String classify(String text)throws Exception{
+  if(text.length()>100000)throw new IOException("Bitte in kürzere Abschnitte teilen.");
+  List<String> sentences=JournalStore.sentences(text);
+  if(sentences.isEmpty())throw new IOException("Bitte einen Satz schreiben.");
+  Map<String,Integer> counts=new LinkedHashMap<>();
+  int skipped=0;
+  for(String sentence:sentences){
+   String level=LevelEstimate.sentence(sentence);
+   String route;
+   switch(level){
+    case "A1": case "A2": route="A1_A2";break;
+    case "B1": case "B2": route="B1_B2";break;
+    case "B2 Beruf": case "C1": route="BERUF";break;
+    default: route=dir.getParentFile().getName();
+   }
+   Practice target=new Practice(dir.getParentFile().getParentFile(),route,kind);
+   int end=sentence.offsetByCodePoints(0,Math.min(62,sentence.codePointCount(0,sentence.length())));
+   try{
+    target.save("["+level+"] "+sentence.substring(0,end),"",sentence,null);
+    counts.merge(level,1,Integer::sum);
+   }catch(Duplicate duplicate){skipped++;}
+  }
+  StringBuilder summary=new StringBuilder("Gespeichert nach Niveau");
+  counts.forEach((level,count)->summary.append("\n").append(level).append(" · ").append(count));
+  return summary+"\nBereits vorhanden · "+skipped;
+ }
  public String addLines(String lines)throws Exception{
   int added=0,skipped=0;
   for(String raw:lines.split("\\r?\\n")){
@@ -109,13 +137,13 @@ public final class Practice {
    if(audio!=null){try(InputStream in=new FileInputStream(audio)){byte[] buf=new byte[32768];int n;while((n=in.read(buf))!=-1)hash.update(buf,0,n);}}
    else hash.update((clean(prompt)+"\n"+(kind.equals("PHONE")?String.join("",units(answer,3)):clean(answer))).toLowerCase(Locale.GERMAN).getBytes(StandardCharsets.UTF_8));
    StringBuilder id=new StringBuilder();for(byte b:hash.digest())id.append(String.format(Locale.ROOT,"%02x",b&255));
-   File dest=new File(dir,id+".properties"),mp3=new File(dir,id+".mp3");
+   File dest=new File(dir,id+".properties"),media=new File(dir,id+(audio!=null&&audio.getName().endsWith(".mp4")?".mp4":".mp3"));
    if(dest.exists())throw new Duplicate("Bereits vorhanden · "+new Item(dest));
    Properties p=new Properties();p.setProperty("title",title.trim().isEmpty()?"Eigene Aufgabe":title.trim());p.setProperty("answer",answer.trim());p.setProperty("prompt",prompt.trim());p.setProperty("date",new java.text.SimpleDateFormat("dd.MM.yyyy HH:mm",Locale.GERMANY).format(new Date()));
    File tmp=File.createTempFile("new",".tmp",dir);
-   try{if(audio!=null){try(InputStream in=new FileInputStream(audio)){copy(in,mp3);}p.setProperty("audio","1");}
+   try{if(audio!=null){try(InputStream in=new FileInputStream(audio)){copy(in,media);}p.setProperty("audio",media.getName().endsWith(".mp4")?"video":"1");}
     try(OutputStream os=new FileOutputStream(tmp)){p.store(os,null);}Files.move(tmp.toPath(),dest.toPath());}
-   finally{tmp.delete();if(!dest.exists())mp3.delete();}
+   finally{tmp.delete();if(!dest.exists())media.delete();}
    return new Item(dest);
   }
  }
