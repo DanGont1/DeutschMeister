@@ -82,7 +82,13 @@ private val lessons=listOf(Lesson("PARAPHRASE","B1–B2 · Umformulierungen"),Le
 
     val indexKey=if(route==StudyLevel.BERUF)"index_$module" else "index_${route.name}_$module"
     var index by remember{mutableStateOf(studyPrefs.getInt(indexKey,0).coerceIn(0,(rows.size-1).coerceAtLeast(0)))}
-    var phoneRows by remember{mutableStateOf(if(phone)SharedStudy.phone(if(module=="NAME")1 else if(module=="PHONE")2 else 0,ThreadLocalRandom.current().nextLong(),0) else emptyArray())}
+    val phoneMode=when(module){"NAME"->1;"PHONE"->2;else->0}
+    fun generateExercise():Array<Array<String>> {
+        val random=ThreadLocalRandom.current()
+        return SharedStudy.phone(phoneMode,random.nextLong(),random.nextInt(30))
+    }
+    var exerciseNumber by remember { mutableStateOf(1) }
+    var phoneRows by remember { mutableStateOf(if(phone)generateExercise() else emptyArray<Array<String>>()) }
     var reveal by remember{mutableStateOf(false)};var translation by remember{mutableStateOf(false)};val draftKey="draft_"+route.name+"_"+module
     fun draftId(i:Int)=if(i<baseRows.size)draftKey+"_"+i else draftKey+"_"+com.deutschmeister.core.JournalStore.hash(rows[i].joinToString("|"))
     var typed by remember{mutableStateOf(if(phone)"" else Drafts.read(draftId(index)))};var job by remember{mutableStateOf<Job?>(null)};var busy by remember{mutableStateOf(false)};var generation by remember{mutableStateOf(0)};var status by remember{mutableStateOf("")};var repeats by remember{mutableStateOf(if(phone)1 else 2)};var speed by remember{mutableStateOf(1.0)};var step by remember{mutableStateOf(0)}
@@ -101,7 +107,27 @@ private val lessons=listOf(Lesson("PARAPHRASE","B1–B2 · Umformulierungen"),Le
     val spoken=when{phone->phoneRows.drop(1).map{it[0]};writing->listOf(row[2]);para->listOf(row[1]);else->listOf(row[1])}
     fun stop(){generation++;job?.cancel();job=null;busy=false;if(guide.kind==module)guide.pause()}
     LaunchedEffect(guide.breakLeft>0){if(guide.breakLeft>0)stop()}
-    fun next(delta:Int){stop();if(phone){phoneRows=SharedStudy.phone(if(module=="NAME")1 else if(module=="PHONE")2 else 0,ThreadLocalRandom.current().nextLong(),ThreadLocalRandom.current().nextInt(30))}else{index=(index+delta).coerceIn(0,rows.lastIndex);studyPrefs.putInt(indexKey,index)};reveal=false;translation=false;typed=if(phone)"" else Drafts.read(draftId(index));step=0;status=""}
+    fun next(delta:Int){
+        stop()
+        if(phone){
+            val answerColumn=if(module=="NAME")1 else 2
+            var candidate=generateExercise()
+            for(attempt in 1..10){
+                if(candidate[0][answerColumn]!=phoneRows[0][answerColumn])break
+                candidate=generateExercise()
+            }
+            phoneRows=candidate
+            exerciseNumber++
+        }else{
+            index=(index+delta).coerceIn(0,rows.lastIndex)
+            studyPrefs.putInt(indexKey,index)
+        }
+        reveal=false
+        translation=false
+        typed=if(phone)"" else Drafts.read(draftId(index))
+        step=0
+        status=""
+    }
     fun jump(i:Int){next(i-index)}
     LaunchedEffect(ownRevision){if(ownRevision>0&&!phone){jump(rows.lastIndex);status="Eigene Aufgabe gespeichert"}}
     val parts=remember(row,phoneRows){if(writing){VoiceRotation.dialogueParts(row[2])?:run{val words=row[2].trim().split(Regex("\\s+")).toTypedArray();DictationText.chunks(words,0,900).map{words.copyOfRange(it[0],it[1]).joinToString(" ")}}}else spoken}
@@ -111,9 +137,21 @@ private val lessons=listOf(Lesson("PARAPHRASE","B1–B2 · Umformulierungen"),Le
         status="Fertig · Lösung anzeigen, wenn du bereit bist."
     }catch(e:CancellationException){throw e}catch(e:Exception){status="Audio: ${e.message}"}finally{if(generation==token)busy=false}}}
 
+    // Wait for recomposition so playback uses the new exercise and its selected voice.
+    LaunchedEffect(exerciseNumber){
+        if(phone && exerciseNumber>1){
+            when {
+                guide.breakLeft>0 -> status="Pause aktiv · danach auf Hören klicken."
+                !audioReady -> status="Bitte unter Einstellungen eine deutsche Stimme auswählen."
+                else -> play(false)
+            }
+        }
+    }
+
     Column(modifier.fillMaxWidth().verticalScroll(rememberScrollState()),verticalArrangement=Arrangement.spacedBy(4.dp)){
     Row(Modifier.fillMaxWidth(),verticalAlignment=androidx.compose.ui.Alignment.CenterVertically,horizontalArrangement=Arrangement.spacedBy(6.dp)){
         Text(lessons.first{it.id==module}.title,fontSize=21.sp,modifier=Modifier.weight(1f))
+        if(phone)Text("Aufgabe $exerciseNumber",color=MaterialTheme.colors.secondary)
         if(!phone){TextButton({taskMenu=true},enabled=!busy){Text("${index+1} / ${rows.size} ▾")};TextButton({ownOpen=true},enabled=!busy){Text("+ Eigene Aufgabe")}}
         if(canListen)OutlinedButton({audioSettings=true}){Text("Einstellungen ▾")}
         if(!phone)OutlinedButton({next(-1)},enabled=index>0){Text("←")}
@@ -133,7 +171,11 @@ private val lessons=listOf(Lesson("PARAPHRASE","B1–B2 · Umformulierungen"),Le
             Text(row[0],fontSize=18.sp);Text(row[1],fontSize=14.sp)
         }
     }else if(para)Text("Höre den Satz, schreibe ihn und formuliere ihn um.",fontSize=15.sp)
-    else if(phone)Text("Notiere Name, Nummer bzw. Gesprächsinformationen.",fontSize=15.sp)
+    else if(phone)Text(when(module){
+        "NAME" -> "Höre zu und schreibe den buchstabierten Namen."
+        "PHONE" -> "Höre zu und notiere die Telefonnummer."
+        else -> "Notiere Name, Telefonnummer und Gesprächsinformationen."
+    },fontSize=15.sp)
     else Column(Modifier.heightIn(max=120.dp).verticalScroll(rememberScrollState())){Text(row[0],fontSize=20.sp)}
     if(audioSettings&&canListen)AlertDialog(onDismissRequest={audioSettings=false},title={Text("Audio & Stimmen")},text={
         Column(Modifier.heightIn(max=420.dp).verticalScroll(rememberScrollState()),verticalArrangement=Arrangement.spacedBy(6.dp)){
