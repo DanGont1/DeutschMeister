@@ -24,6 +24,7 @@ public final class SharedLibrary {
  }
  public static void exportItem(OutputStream target,String level,String module,Practice.Item item)throws IOException{
   validate(level,module);
+  if(item.isVideo())throw new IOException("Videos bleiben lokal.");
   if(item.audio!=null&&item.audio.length()>23000000)throw new IOException("MP3 für die Freigabe auf 23 MB kürzen.");
   try(ZipOutputStream zip=new ZipOutputStream(target)){
    zip.putNextEntry(new ZipEntry("lesson.properties"));
