@@ -30,7 +30,7 @@ dependencies {
     val fx = if (os.startsWith("win")) "win" else if (os.startsWith("mac")) {
         if (System.getProperty("os.arch") == "aarch64") "mac-aarch64" else "mac"
     } else if (System.getProperty("os.arch") == "aarch64") "linux-aarch64" else "linux"
-    for (module in listOf("base", "graphics", "media")) implementation("org.openjfx:javafx-$module:21.0.6:$fx")
+    for (module in listOf("base", "graphics", "media", "swing")) implementation("org.openjfx:javafx-$module:21.0.6:$fx")
 }
 compose.desktop {
     application {

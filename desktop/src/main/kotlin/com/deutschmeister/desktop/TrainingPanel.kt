@@ -54,6 +54,14 @@ private val lessons=listOf(Lesson("PARAPHRASE","B1–B2 · Umformulierungen"),Le
             }
             if(module.isNotEmpty()){
 
+                if(route==StudyLevel.BERUF&&module=="WORDS"){
+                    var review by remember{mutableStateOf(false)}
+                    OutlinedButton({review=!review}){Text(if(review)"← Wortschatz" else "DW · Wörter & Sätze wiederholen")}
+                    if(review){
+                        Column(Modifier.weight(1f).verticalScroll(rememberScrollState())){DwReview()}
+                        return@Column
+                    }
+                }
                 key(category,module){if(module=="PLAN"){
                     if(route==StudyLevel.BERUF) OutlinedButton({module="WEEK"}){Text("Hörtexte & Dialoge · Fragen / TELC")}
                     DesktopPlanPanel(route,guide)

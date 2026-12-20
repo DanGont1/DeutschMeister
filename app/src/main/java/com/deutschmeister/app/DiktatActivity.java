@@ -138,6 +138,8 @@ public class DiktatActivity extends Activity {
         LinearLayout top=row();compact(top,"← Lernbereich",()->{if(!importing)finish();});
         if(focusAudioLayout)OwnMaterials.button(top,this,learningRoute.name(),listeningModule?"HOEREN":"DIKTAT");
         Button focusConfig=focusAudioLayout?compact(top,"⚙ Einstellungen",()->{}):null;
+        if("audio".equals(getIntent().getStringExtra("dm_module")) && learningRoute==com.deutschmeister.core.StudyLevel.BERUF)
+            button("DW Online · Nachrichten / Themen / Video",()->{stop();openDw(false);});
         if(focusAudioLayout && scopedLearning && isAudioPage())
             button("Tracks · verschieben / löschen / Papierkorb",this::showTrackMenu);
         if(focusAudioLayout)button("Meine Übungen · Bibliothek",()->OwnMaterials.open(this,learningRoute.name(),listeningModule?"HOEREN":"DIKTAT",true));
@@ -254,7 +256,20 @@ public class DiktatActivity extends Activity {
     private static String clock(int ms){int seconds=(int)Math.ceil(Math.max(0,ms)/1000.0);return String.format(Locale.ROOT,"%02d:%02d",seconds/60,seconds%60);}
     private void updateTimer(int position){audioPosition=Math.max(0,Math.min(track.duration,position));String value=track.textOnly?"Lehrer-Stimme · kein Original-Audio":(mode==2?"Original-Audio (Referenz)":"Audio verbleibend")+"  "+clock(track.duration-audioPosition)+" / "+clock(track.duration);if(!value.contentEquals(timer.getText()))timer.setText(value);}
     private void openLernplan(){if(importing||syncing){homeStatus.setText("Bitte Import / Synchronisierung beenden.");return;}if(guided!=null)guided.leave();guidedShowPlan();}
+    private DwDialog dw;
+    private void openDw(boolean timed){
+        dw=new DwDialog(this,timed?guided:null);
+        dw.open(false);
+    }
     void launchLernplan(LernplanEngine.Kind kind){
+        if(kind==LernplanEngine.Kind.DIKTAT && learningRoute==com.deutschmeister.core.StudyLevel.BERUF){
+            new AlertDialog.Builder(this,AlertDialog.THEME_DEVICE_DEFAULT_DARK).setTitle("Diktat · B2 Beruf")
+                .setItems(new String[]{"DW · Nachrichten / Themen / Video","Eigene Tracks"},(d,i)->{
+                    if(i==0)openDw(guided.ownsDiktat());else launchLocal(kind);
+                }).setOnCancelListener(d->guided.returnToPlan()).show();
+        }else launchLocal(kind);
+    }
+    private void launchLocal(LernplanEngine.Kind kind){
         if(kind==LernplanEngine.Kind.PARAPHRASE||kind==LernplanEngine.Kind.PROFESSIONAL){guided.openFreeParaphrase(kind==LernplanEngine.Kind.PROFESSIONAL);return;}
         if(importing||syncing)return;
         switch(kind){
@@ -484,8 +499,8 @@ public class DiktatActivity extends Activity {
     private void releasePlayer(){if(mp!=null){try{mp.release();}catch(Exception ignored){}mp=null;}}
     private void stop(){++token;resumeAt=-1;running=false;paused=false;waiting=false;waitAction=null;utterance="";ttsSpeaking=false;h.removeCallbacksAndMessages(null);releasePlayer();if(tts!=null)tts.stop();}
     private void fail(String s){if(guided!=null&&guided.ownsDiktat()){if(running&&!paused)togglePause();guided.pauseClock();captureGuided();pauseBtn.setText("▶ Weiter");status.setText(s);return;}stop();if(sessionOpen)pauseBtn.setText("—");status.setText(s);}
-    @Override protected void onPause(){super.onPause();SatzIntelligence.onHostPause(this);if(telefonTraining!=null)telefonTraining.onHostPause();if(schreibenTraining!=null)schreibenTraining.onHostPause();if(running&&!paused){togglePause();if(sessionOpen)pauseBtn.setText("▶ Weiter");}if(guided!=null)guided.beforeBackground();}
-    @Override protected void onDestroy(){if(guided!=null)guided.dispose();destroyed=true;SatzIntelligence.onHostDestroy(this);if(lernplanTraining!=null)lernplanTraining.close();if(telefonTraining!=null)telefonTraining.close();if(schreibenTraining!=null)schreibenTraining.close();if(syncThread!=null)syncThread.interrupt();stop();if(tts!=null){tts.shutdown();tts=null;}super.onDestroy();}
+    @Override protected void onPause(){super.onPause();if(dw!=null)dw.pauseMedia();SatzIntelligence.onHostPause(this);if(telefonTraining!=null)telefonTraining.onHostPause();if(schreibenTraining!=null)schreibenTraining.onHostPause();if(running&&!paused){togglePause();if(sessionOpen)pauseBtn.setText("▶ Weiter");}if(guided!=null)guided.beforeBackground();}
+    @Override protected void onDestroy(){if(dw!=null){dw.setOnDismissListener(null);dw.dismiss();}if(guided!=null)guided.dispose();destroyed=true;SatzIntelligence.onHostDestroy(this);if(lernplanTraining!=null)lernplanTraining.close();if(telefonTraining!=null)telefonTraining.close();if(schreibenTraining!=null)schreibenTraining.close();if(syncThread!=null)syncThread.interrupt();stop();if(tts!=null){tts.shutdown();tts=null;}super.onDestroy();}
 
     GuidedLernplan guided(){return guided;}
     boolean currentWriting(SchreibenTraining t){return schreibenTraining==t;}

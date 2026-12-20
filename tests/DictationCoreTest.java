@@ -5,7 +5,27 @@ public class DictationCoreTest {
   static void eq(Object a,Object b){checks++;if(!Objects.equals(a,b))throw new AssertionError(a+" != "+b);}
   static void yes(boolean value){eq(value,true);}
   static String[] w(String x){return x.split("\\s+");}
-  public static void main(String[] args){
+  public static void main(String[] args) throws Exception {
+    java.io.File dir=java.nio.file.Files.createTempDirectory("dw-cards").toFile();
+    Dw.Cards cards=new Dw.Cards(dir);
+    String term="in Betracht ziehen";
+    String line="Wir sollten das in Betracht ziehen.";
+    yes(cards.add(term,line).startsWith("Gespeichert"));
+    yes(cards.add(" IN  Betracht ziehen ",line).startsWith("Bereits"));
+    cards=new Dw.Cards(dir);
+    eq(cards.due(),Collections.singletonList(term));
+    eq(cards.prompt(term).contains(term),false);
+    yes(cards.prompt(term).contains("Wir sollten das […]"));
+    cards.rate(term,false);
+    yes(new Dw.Cards(dir).due().contains(term));
+    cards.rate(term,true);
+    yes(new Dw.Cards(dir).due().isEmpty());
+    yes(cards.add("",line).startsWith("Bitte"));
+    yes(Dw.check("Wir arbeiten","Wir arbeiten").contains("Richtig"));
+    yes(Dw.check("Wir arbeiten","Wir arbeiten heute").contains("[heute]"));
+    yes(Dw.sample(true).questions().contains("5."));
+    java.nio.file.Files.delete(new java.io.File(dir,"dw-beruf.properties").toPath());
+    java.nio.file.Files.delete(dir.toPath());
     for(int day=0;day<5;day++){
       BerufWeek week=new BerufWeek(day,0,null);
       int saved=0,questions=0;
