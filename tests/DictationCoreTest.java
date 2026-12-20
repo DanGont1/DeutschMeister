@@ -6,6 +6,39 @@ public class DictationCoreTest {
   static void yes(boolean value){eq(value,true);}
   static String[] w(String x){return x.split("\\s+");}
   public static void main(String[] args){
+    for(int day=0;day<5;day++){
+      BerufWeek week=new BerufWeek(day,0,null);
+      int saved=0,questions=0;
+      Set<String> prompts=new HashSet<>();
+      while(!week.complete()){
+        int phase=week.step;
+        if(phase==0)yes(week.parts().size()>=4&&!week.passage().contains("A:"));
+        if(phase==6)yes(week.parts().size()>=6&&week.passage().contains("B:"));
+        if(week.question()){
+          questions++;
+          yes(prompts.add(week.prompt()));
+          yes(!week.reference().isEmpty());
+        }
+        if(phase!=6){
+          yes(!week.check(""));
+          week.next();eq(week.step,phase);
+          yes(week.check("Versuch"));
+          week.edit();yes(!week.reviewed);
+          week.check(week.reference());
+        }
+        week.next();eq(week.step,phase+1);
+        if(phase!=6)saved=week.checkpoint(saved);
+      }
+      eq(saved,17);eq(questions,10);
+      eq(new BerufWeek(day,7,null).checkpoint(0),0);
+    }
+    for(int start:new int[]{0,6}){
+      BerufWeek custom=new BerufWeek(0,start,new BerufWeek.Track("Text","Ein Beispiel.",null,null,false));
+      for(int i=0;i<6;i++){custom.check("Meine Antwort");custom.next();}
+      yes(custom.complete());
+    }
+    BerufWeek exam=new BerufWeek(5,6,new BerufWeek.Track("TELC","Text",null,null,true));
+    exam.next();yes(exam.question()&&!exam.aiAllowed());
     String[] s=w("Ich habe die Gesamtschule nach der 10. Klasse beendet. Danach habe ich gearbeitet.");
     eq(DictationText.chunks(s,0,0).size(),2);
     yes(DictationText.format(s,true,true).contains("nach der zehnten Klasse"));

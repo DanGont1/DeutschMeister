@@ -26,15 +26,21 @@ public final class SharedLibrary {
   validate(level,module);
   if(item.isVideo())throw new IOException("Videos bleiben lokal.");
   if(item.audio!=null&&item.audio.length()>23000000)throw new IOException("MP3 für die Freigabe auf 23 MB kürzen.");
+  try(InputStream mp3=item.audio==null?null:new FileInputStream(item.audio)){
+   exportStream(target,level,module,item,mp3);
+  }
+ }
+ static void exportStream(OutputStream target,String level,String module,Practice.Item item,InputStream mp3)throws IOException{
+  validate(level,module);
   try(ZipOutputStream zip=new ZipOutputStream(target)){
    zip.putNextEntry(new ZipEntry("lesson.properties"));
    Properties p=new Properties();
    p.setProperty("level",level);p.setProperty("module",module);p.setProperty("title",item.title);
    p.setProperty("prompt",item.prompt);p.setProperty("answer",item.answer);
-   p.setProperty("audio",item.audio==null?"0":"1");p.store(zip,null);zip.closeEntry();
-   if(item.audio!=null){
+   p.setProperty("audio",mp3==null?"0":"1");p.store(zip,null);zip.closeEntry();
+   if(mp3!=null){
     zip.putNextEntry(new ZipEntry("audio.mp3"));
-    try(InputStream in=new FileInputStream(item.audio)){copy(in,zip,23000000);}
+    copy(mp3,zip,23000000);
     zip.closeEntry();
    }
   }

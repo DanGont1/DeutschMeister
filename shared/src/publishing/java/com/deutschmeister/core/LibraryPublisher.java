@@ -18,13 +18,20 @@ public final class LibraryPublisher {
     public static final class Entry {
         final String level,module,name;
         final Practice.Item item;
+        final LibrarySources.Audio audio;
+        final long bytes;
+        final String origin;
         Entry(String level,String module,Practice.Item item){
+            this(level,module,item,"Meine Übungen",null,item.audio==null?0:item.audio.length());
+        }
+        Entry(String level,String module,Practice.Item item,String origin,LibrarySources.Audio audio,long bytes){
+            this.origin=origin;this.audio=audio;this.bytes=bytes;
             this.level=level;this.module=module;this.item=item;
             name=SharedLibrary.filename(level,module,item);
         }
         public String toString(){
-            return StudyLevel.valueOf(level).shortTitle()+" · "+Practice.label(module)+" · "+item.title+
-                (item.audio==null?"":" · MP3");
+            return origin+" · "+StudyLevel.valueOf(level).shortTitle()+" · "+Practice.label(module)+" · "+item.title+
+                (bytes==0?"":" · MP3");
         }
         public String details(){return toString()+"\n"+item.prompt+"\n"+item.answer;}
     }
@@ -34,9 +41,16 @@ public final class LibraryPublisher {
     private final Transport transport;
 
     public LibraryPublisher(File root,String key)throws Exception{
-        this(root,key,null);
+        this(root,key,null,null);
+    }
+    public interface Extra {void collect(LibrarySources sources)throws Exception;}
+    public LibraryPublisher(File root,String key,Extra extra)throws Exception{
+        this(root,key,null,extra);
     }
     LibraryPublisher(File root,String key,Transport test)throws Exception{
+        this(root,key,test,null);
+    }
+    LibraryPublisher(File root,String key,Transport test,Extra extra)throws Exception{
         if(!key.matches("github_pat_[A-Za-z0-9_]{20,300}"))throw new IOException("Fine-grained GitHub-Token erforderlich.");
         token=key;
         transport=test==null?this::request:test;
@@ -63,6 +77,17 @@ public final class LibraryPublisher {
                    (item.audio!=null&&(!item.audio.isFile()||item.audio.length()>23000000))){skip++;continue;}
                 fresh.add(e);
             }
+        }
+        if(extra!=null){
+            LibrarySources sources=new LibrarySources();
+            extra.collect(sources);
+            Set<String> seen=new HashSet<>();
+            for(Entry entry:fresh)seen.add(entry.name);
+            for(Entry entry:sources.rows){
+                if(!seen.add(entry.name))continue;
+                if(published.contains(entry.name))known++;else fresh.add(entry);
+            }
+            skip+=sources.skipped;
         }
         existing=known;excluded=skip;entries=Collections.unmodifiableList(fresh);
     }
@@ -101,7 +126,7 @@ public final class LibraryPublisher {
         Set<Entry> chosen=new LinkedHashSet<>(selection);
         if(chosen.isEmpty()||!new HashSet<>(entries).containsAll(chosen))throw new IOException("Auswahl prüfen.");
         long total=0;
-        for(Entry e:chosen)if(e.item.audio!=null)total+=e.item.audio.length();
+        for(Entry e:chosen)total+=e.bytes;
         if(total>50000000||chosen.size()>500)throw new IOException("Pro Schritt höchstens 500 Einträge und 50 MB Audio auswählen.");
         JSONObject response=transport.call("/graphql",out->{
             String query="mutation Publish($input:CreateCommitOnBranchInput!){createCommitOnBranch(input:$input){commit{oid}}}";
@@ -118,7 +143,11 @@ public final class LibraryPublisher {
                     public void write(byte[] b,int off,int len)throws IOException{out.write(b,off,len);}
                     public void close(){}
                 });
-                SharedLibrary.exportItem(block,e.level,e.module,e.item);
+                if(e.audio==null)SharedLibrary.exportItem(block,e.level,e.module,e.item);
+                else try(java.security.DigestInputStream in=LibrarySources.digest(e.audio)){
+                    SharedLibrary.exportStream(block,e.level,e.module,e.item,in);
+                    if(!e.item.id.equals(LibrarySources.id(in)))throw new IOException("Audio geändert. Vorschau erneuern.");
+                }
                 write(out,"\"}");
             }
             write(out,"]}}}}");

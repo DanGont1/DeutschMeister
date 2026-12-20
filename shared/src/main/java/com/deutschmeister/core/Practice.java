@@ -74,6 +74,9 @@ public final class Practice {
  }
  public static final class Item {
   public final String title,answer,prompt,date,id; public final File audio;
+  Item(String id,String title,String prompt,String answer){
+   this.id=id;this.title=title;this.prompt=prompt;this.answer=answer;date="";audio=null;
+  }
   Item(File f)throws Exception{Properties p=new Properties();try(InputStream in=new FileInputStream(f)){p.load(in);}
    title=p.getProperty("title");answer=p.getProperty("answer");prompt=p.getProperty("prompt");date=p.getProperty("date");id=f.getName().replace(".properties","");audio=p.containsKey("audio")?new File(f.getParentFile(),id+("video".equals(p.getProperty("audio"))?".mp4":".mp3")):null;}
   public boolean isVideo(){return audio!=null&&audio.getName().endsWith(".mp4");}

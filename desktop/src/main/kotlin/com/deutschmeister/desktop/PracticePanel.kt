@@ -40,7 +40,7 @@ private fun readPracticeText(file:File):String{
         org.apache.pdfbox.text.PDFTextStripper().getText(doc).also{require(it.isNotBlank()){"Keine Textebene · OCR erforderlich"}}
     }
 }
-@Composable internal fun MaterialButton(level:StudyLevel,initial:String,voice:String,enabled:Boolean=true){
+@Composable internal fun MaterialButton(level:StudyLevel,initial:String,voice:String,enabled:Boolean=true,archive:java.nio.file.Path?=null){
     var open by remember(level,initial){mutableStateOf(false)}
     TextButton({open=true},enabled=enabled){Text("+ Material · Übungen")}
     if(open)key(level,initial){
@@ -83,7 +83,7 @@ private fun readPracticeText(file:File):String{
                 if(status.isNotBlank())Text(status,color=Color(0xFFFFC76B))
                 val item=current
                 if(admin){
-                    PublisherPanel(busy, { task -> work { status=withContext(Dispatchers.IO){task()} } }, {admin=false;status=""})
+                    PublisherPanel(archive,module,busy, { task -> work { status=withContext(Dispatchers.IO){task()} } }, {admin=false;status=""})
                 }else if(module.isEmpty()){
                     Practice.IDS.forEach{m->TextButton({module=m}){Text(Practice.label(m))}}
                 }else if(item!=null){
@@ -158,10 +158,13 @@ private fun readPracticeText(file:File):String{
     }
 }
 
-@Composable private fun PublisherPanel(busy:Boolean,runTask:(()->String)->Unit,back:()->Unit){
+@Composable private fun PublisherPanel(archive:java.nio.file.Path?,module:String,busy:Boolean,runTask:(()->String)->Unit,back:()->Unit){
     var secret by remember { mutableStateOf("") }
     var preview by remember { mutableStateOf<LibraryPublisher?>(null) }
     var confirm by remember { mutableStateOf(false) }
+    var data by remember { mutableStateOf(false) }
+    var audio by remember { mutableStateOf(false) }
+    var listen by remember { mutableStateOf(module=="HOEREN") }
     val plan=preview
     val selected=remember(plan){mutableStateListOf<LibraryPublisher.Entry>()}
     var offset by remember(plan){mutableStateOf(0)}
@@ -170,6 +173,11 @@ private fun readPracticeText(file:File):String{
     if(busy)LinearProgressIndicator(Modifier.fillMaxWidth())
     if(plan==null){
         Text("DanGont1 · Fine-grained GitHub-Token für DeutschMeister mit Contents: Read and write. Leer lassen für die gespeicherte Anmeldung.")
+        Row { Checkbox(data,{data=it},enabled=!busy); Text("Meine Datenbank · eigene Texte, Aufgaben, Wortschatz") }
+        if(archive!=null){
+            Row { Checkbox(audio,{audio=it},enabled=!busy); Text("Audio-Bibliothek · Texte und MP3") }
+            if(audio)Row { Checkbox(listen,{listen=it},enabled=!busy); Text("Audio-Bibliothek an Hören statt Diktat senden") }
+        }else Text("Für importierte Tracks zuerst Backup / ZIP öffnen.")
         OutlinedTextField(secret,{secret=it},enabled=!busy,singleLine=true,label={Text("GitHub-Token")},
             visualTransformation=androidx.compose.ui.text.input.PasswordVisualTransformation())
         Button({
@@ -180,13 +188,15 @@ private fun readPracticeText(file:File):String{
                     require(Files.exists(path)){"Bitte zuerst GitHub-Token eingeben."}
                     GroqCredential.transform(Files.readString(path),false)
                 }
-                val result=LibraryPublisher(JournalFiles.root.resolve("practice-v3").toFile(),key)
+                val result=LibraryPublisher(JournalFiles.root.resolve("practice-v3").toFile(),key){sources ->
+                    collectMaterials(sources,archive,data,audio,listen)
+                }
                 if(entered.isNotEmpty()){
                     Files.createDirectories(path.parent)
                     Files.writeString(path,GroqCredential.transform(key,true))
                 }
                 preview=result
-                result.summary()
+                "GitHub · DanGont1 verbunden · "+result.summary()
             }
         },enabled=!busy){Text("Vorschau · nur neue Inhalte")}
         TextButton({secret="";runTask{Files.deleteIfExists(path);"Anmeldung gelöscht"}},enabled=!busy){
@@ -217,5 +227,36 @@ private fun readPracticeText(file:File):String{
                 runTask{val result=plan.publish(snapshot);preview=null;result}
             }){Text("Veröffentlichen")}},
             dismissButton={TextButton({confirm=false}){Text("Abbrechen")}})
+    }
+}
+
+private fun collectMaterials(out:com.deutschmeister.core.LibrarySources,archive:java.nio.file.Path?,data:Boolean,audio:Boolean,listen:Boolean){
+    if(data){
+        out.exercises(JournalFiles.store)
+        out.vocabulary(JournalFiles.lex.read().optJSONArray("entries"))
+        if(archive!=null)java.util.zip.ZipFile(archive.toFile()).use { z ->
+            z.getEntry("personal.json")?.let { file ->
+                require(file.size in 1..16000000)
+                val bytes=z.getInputStream(file).use{it.readNBytes(16000001)}
+                require(bytes.size<=16000000)
+                val texts=org.json.JSONObject(bytes.toString(Charsets.UTF_8)).getJSONArray("materials")
+                for(i in 0 until texts.length())out.sentences(texts.getString(i))
+            }
+        }
+    }
+    if(!audio||archive==null)return
+    for(track in BackupLibrary.open(archive).tracks){
+        if(DesktopState.trashed(track))continue
+        val source=track.audioEntry?.let { name ->
+            com.deutschmeister.core.LibrarySources.Audio {
+                val zip=java.util.zip.ZipFile(archive.toFile())
+                try {
+                    object:java.io.FilterInputStream(zip.getInputStream(zip.getEntry(name)?:error("MP3 fehlt"))){
+                        override fun close(){try{super.close()}finally{zip.close()}}
+                    }
+                }catch(e:Exception){zip.close();throw e}
+            }
+        }
+        out.track(track.title,track.words.joinToString(" "),DesktopState.level(track),listen,source)
     }
 }

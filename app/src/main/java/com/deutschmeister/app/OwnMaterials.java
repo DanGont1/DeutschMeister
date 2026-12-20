@@ -108,6 +108,10 @@ public class OwnMaterials extends DialogFragment {
   catch(Exception e){a.runOnUiThread(()->{if(isAdded()&&generation==token){busy=false;status.setText("Hinweis · "+e.getMessage());}});}}).start();
  }
  private Practice.Item exporting;
+ private CheckBox option(String label){
+  CheckBox b=new CheckBox(getActivity());
+  b.setTextColor(0xffe2edf8);b.setText(label);box.addView(b);return b;
+ }
  private void admin(){
   reset();
   Activity host=getActivity();
@@ -119,12 +123,20 @@ public class OwnMaterials extends DialogFragment {
   key.setSaveEnabled(false);
   key.setImportantForAutofill(android.view.View.IMPORTANT_FOR_AUTOFILL_NO);
   status=text("");
+  text("Meine Übungen · weitere Quellen für die Vorschau:");
+  CheckBox database=option("Meine Datenbank · eigene Texte, Aufgaben und Wortschatz");
+  CheckBox tracks=option("Audio-Bibliothek · Texte und MP3");
+  CheckBox listening=option("Audio-Bibliothek an Hören statt Diktat senden");
+  listening.setChecked(module.equals("HOEREN"));
+  listening.setVisibility(8);
+  tracks.setOnCheckedChangeListener((v,on)->listening.setVisibility(on?0:8));
   action("Vorschau · nur neue Inhalte",()->{
+   boolean db=database.isChecked(),audio=tracks.isChecked(),listen=listening.isChecked();
    String input=key.getText().toString().trim();
    key.setText("");
    io(()->{
     String token=input.isEmpty()?SatzKeyStore.LIBRARY.load(host):input;
-    LibraryPublisher plan=new LibraryPublisher(new File(host.getFilesDir(),"practice-v3"),token);
+    LibraryPublisher plan=new LibraryPublisher(new File(host.getFilesDir(),"practice-v3"),token,source->PublishingSources.collect(host,source,db,audio,listen));
     if(!input.isEmpty())SatzKeyStore.LIBRARY.save(host,input);
     return plan;
    },this::preview);
@@ -137,7 +149,9 @@ public class OwnMaterials extends DialogFragment {
   reset();
   Activity host=getActivity();
   action("← Administration",this::admin);
+  text("GitHub · DanGont1 verbunden");
   text(plan.summary());
+  if(plan.entries.isEmpty())text("Keine neuen Übungen. Weitere Quellen unter Administration auswählen oder Material hinzufügen.");
   text("Nur freigegebene Inhalte auswählen. Titel, Aufgabe, Lösung und ggf. MP3 sind danach öffentlich.");
   status=text("");
   if(plan.entries.isEmpty())return;
