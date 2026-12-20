@@ -18,7 +18,7 @@ tasks.processResources {
     }
 }
 kotlin { jvmToolchain(21) }
-sourceSets { main { java.srcDir("../shared/src/main/java") } }
+sourceSets { main { java.srcDirs("../shared/src/main/java","../shared/src/publishing/java") } }
 dependencies {
     implementation(compose.desktop.currentOs)
     implementation(compose.material)

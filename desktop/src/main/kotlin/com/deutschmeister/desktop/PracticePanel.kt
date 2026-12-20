@@ -9,6 +9,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.*
 import androidx.compose.ui.unit.dp
+import com.deutschmeister.core.LibraryPublisher
 import com.deutschmeister.core.Practice
 import com.deutschmeister.core.SharedLibrary
 import com.deutschmeister.core.StudyLevel
@@ -41,10 +42,11 @@ private fun readPracticeText(file:File):String{
 }
 @Composable internal fun MaterialButton(level:StudyLevel,initial:String,voice:String,enabled:Boolean=true){
     var open by remember(level,initial){mutableStateOf(false)}
-    TextButton({open=true},enabled=enabled){Text("+ Material hinzufügen")}
+    TextButton({open=true},enabled=enabled){Text("+ Material · Übungen")}
     if(open)key(level,initial){
         val scope=rememberCoroutineScope()
         var module by remember{mutableStateOf(initial)}
+        var admin by remember{mutableStateOf(false)}
         var writing by remember{mutableStateOf(false)}
         var lines by remember{mutableStateOf("")}
         var exported by remember{mutableStateOf(false)}
@@ -80,7 +82,9 @@ private fun readPracticeText(file:File):String{
             Column(Modifier.fillMaxWidth().heightIn(max=480.dp).verticalScroll(rememberScrollState()),verticalArrangement=Arrangement.spacedBy(5.dp)){
                 if(status.isNotBlank())Text(status,color=Color(0xFFFFC76B))
                 val item=current
-                if(module.isEmpty()){
+                if(admin){
+                    PublisherPanel(busy, { task -> work { status=withContext(Dispatchers.IO){task()} } }, {admin=false;status=""})
+                }else if(module.isEmpty()){
                     Practice.IDS.forEach{m->TextButton({module=m}){Text(Practice.label(m))}}
                 }else if(item!=null){
                     Text(item.toString());if(item.prompt.isNotBlank())Text(item.prompt)
@@ -113,11 +117,18 @@ private fun readPracticeText(file:File):String{
                         TextButton({runCatching{java.awt.Desktop.getDesktop().browse(java.net.URI(SharedLibrary.UPLOAD))}.onFailure{status=SharedLibrary.UPLOAD}}){Text("GitHub öffnen")}
                     }
                 }else if(writing){
-                    OutlinedTextField(lines,{lines=it},label={Text("Ein Satz pro Zeile")},modifier=Modifier.fillMaxWidth(),minLines=2,maxLines=8,enabled=!busy)
+                    OutlinedTextField(lines,{lines=it},label={Text("Ein Satz pro Zeile")},modifier=Modifier.fillMaxWidth(),minLines=7,maxLines=14,enabled=!busy)
+                    if(module!="PHONE"&&module!="NAME"){
+                        Text("Offline nach Niveau sortieren · Modul bleibt erhalten. Unklare Sätze bleiben im aktuellen Bereich.")
+                        Button({work{
+                            status=withContext(Dispatchers.IO){store!!.classify(lines)}
+                            lines="";writing=false
+                        }},enabled=!busy&&lines.isNotBlank()){Text("Sätze einstufen und einzeln speichern")}
+                    }
                     Button({work{
                         status=withContext(Dispatchers.IO){store!!.addLines(lines)}
                         lines="";writing=false
-                    }},enabled=!busy&&lines.isNotBlank()){Text("Sätze speichern")}
+                    }},enabled=!busy&&lines.isNotBlank()){Text("Zeilen im aktuellen Niveau speichern")}
                 }else if(edit){
                     OutlinedTextField(title,{title=it},label={Text("Titel")},singleLine=true)
                     OutlinedTextField(prompt,{prompt=it},label={Text("Aufgabe / Thema (optional)")},maxLines=3)
@@ -131,6 +142,7 @@ private fun readPracticeText(file:File):String{
                     },enabled=!busy){Text(audio?.name?:"PDF / TXT / MP3 auswählen")}
                     Button({work{val saved=withContext(Dispatchers.IO){store!!.save(title,prompt,solution,audio)};current=saved;edit=false}},enabled=!busy){Text("Speichern und üben")}
                 }else{
+                    OutlinedButton({admin=true;status=""},enabled=!busy){Text("Bibliothek veröffentlichen · Admin")}
                     Button({writing=true;status=""},enabled=!busy){Text("✎ Sätze schreiben")}
                     Button({title="";prompt="";solution="";audio=null;edit=true;status=""},enabled=!busy){Text("Text / PDF / TXT / MP3")}
                     TextButton({work{
@@ -140,8 +152,70 @@ private fun readPracticeText(file:File):String{
                     items.forEach{entry->TextButton({current=entry}){Text(entry.toString())}}
                 }
             }
-        },confirmButton={TextButton({job?.cancel();open=false}){Text("Schließen")}},dismissButton={
+        },confirmButton={TextButton({job?.cancel();open=false},enabled=!admin||!busy){Text("Schließen")}},dismissButton={
             if(writing||edit||current!=null)TextButton({writing=false;exported=false;edit=false;current=null;status=""},enabled=!busy){Text("Meine Übungen")}
         })
+    }
+}
+
+@Composable private fun PublisherPanel(busy:Boolean,runTask:(()->String)->Unit,back:()->Unit){
+    var secret by remember { mutableStateOf("") }
+    var preview by remember { mutableStateOf<LibraryPublisher?>(null) }
+    var confirm by remember { mutableStateOf(false) }
+    val plan=preview
+    val selected=remember(plan){mutableStateListOf<LibraryPublisher.Entry>()}
+    var offset by remember(plan){mutableStateOf(0)}
+    val path=JournalFiles.root.resolve("credentials").resolve("library.dpapi")
+    TextButton(back,enabled=!busy){Text("← Meine Übungen")}
+    if(busy)LinearProgressIndicator(Modifier.fillMaxWidth())
+    if(plan==null){
+        Text("DanGont1 · Fine-grained GitHub-Token für DeutschMeister mit Contents: Read and write. Leer lassen für die gespeicherte Anmeldung.")
+        OutlinedTextField(secret,{secret=it},enabled=!busy,singleLine=true,label={Text("GitHub-Token")},
+            visualTransformation=androidx.compose.ui.text.input.PasswordVisualTransformation())
+        Button({
+            val entered=secret.trim()
+            secret=""
+            runTask {
+                val key=entered.ifEmpty {
+                    require(Files.exists(path)){"Bitte zuerst GitHub-Token eingeben."}
+                    GroqCredential.transform(Files.readString(path),false)
+                }
+                val result=LibraryPublisher(JournalFiles.root.resolve("practice-v3").toFile(),key)
+                if(entered.isNotEmpty()){
+                    Files.createDirectories(path.parent)
+                    Files.writeString(path,GroqCredential.transform(key,true))
+                }
+                preview=result
+                result.summary()
+            }
+        },enabled=!busy){Text("Vorschau · nur neue Inhalte")}
+        TextButton({secret="";runTask{Files.deleteIfExists(path);"Anmeldung gelöscht"}},enabled=!busy){
+            Text("Anmeldung auf diesem Gerät löschen")
+        }
+    }else{
+        Text("Nur freigegebene Inhalte auswählen. Titel, Aufgabe, Lösung und ggf. MP3 werden öffentlich.")
+        TextButton({preview=null},enabled=!busy){Text("Zurück zur Anmeldung")}
+        val page=plan.entries.drop(offset).take(40)
+        Row{
+            TextButton({offset-=40},enabled=!busy&&offset>0){Text("←")}
+            TextButton({selected.addAll(page.filterNot { it in selected })},enabled=!busy){Text("Seite auswählen")}
+            TextButton({offset+=40},enabled=!busy&&offset+40<plan.entries.size){Text("→")}
+        }
+        Button({confirm=true},enabled=!busy&&selected.isNotEmpty()){Text("Auswahl veröffentlichen · "+selected.size)}
+        page.forEach { entry ->
+            var details by remember(entry){mutableStateOf(false)}
+            Row{
+                Checkbox(entry in selected,{if(it)selected.add(entry) else selected.remove(entry)},enabled=!busy)
+                TextButton({details=!details}){Text(if(details)entry.details() else entry.toString())}
+            }
+        }
+        if(confirm)AlertDialog(onDismissRequest={confirm=false},title={Text("Öffentlich teilen?")},
+            text={Text("Alle können diese "+selected.size+" Übungen auf GitHub lesen und herunterladen.")},
+            confirmButton={Button({
+                confirm=false
+                val snapshot=selected.toList()
+                runTask{val result=plan.publish(snapshot);preview=null;result}
+            }){Text("Veröffentlichen")}},
+            dismissButton={TextButton({confirm=false}){Text("Abbrechen")}})
     }
 }

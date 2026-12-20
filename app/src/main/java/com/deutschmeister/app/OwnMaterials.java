@@ -6,6 +6,7 @@ import android.widget.*;
 import android.media.MediaPlayer;
 import android.speech.tts.TextToSpeech;
 import com.deutschmeister.core.Practice;
+import com.deutschmeister.core.LibraryPublisher;
 import com.deutschmeister.core.SharedLibrary;
 import java.io.*;
 import java.util.*;
@@ -38,7 +39,10 @@ public class OwnMaterials extends DialogFragment {
   new AlertDialog.Builder(a).setTitle("Material · Lernbereich "+level).setItems(Practice.LABELS,(d,i)->open(a,level,Practice.IDS[i])).show();
  }
  static void open(Activity a,String level,String module){
-  OwnMaterials f=new OwnMaterials();Bundle b=new Bundle();b.putString("level",level);b.putString("module",module);f.setArguments(b);f.show(a.getFragmentManager(),"dm-own");
+  open(a,level,module,false);
+ }
+ static void open(Activity a,String level,String module,boolean showLibrary){
+  OwnMaterials f=new OwnMaterials();Bundle b=new Bundle();b.putString("level",level);b.putString("module",module);b.putBoolean("library",showLibrary);f.setArguments(b);f.show(a.getFragmentManager(),"dm-own");
  }
  static void button(LinearLayout row,Activity a,String level,String module){
   Button b=new Button(a);b.setAllCaps(false);b.setText("+ Material");b.setTextSize(13);b.setPadding(2,0,2,0);b.setOnClickListener(v->open(a,level,module));row.addView(b,new LinearLayout.LayoutParams(0,-2,1));
@@ -75,7 +79,7 @@ public class OwnMaterials extends DialogFragment {
   frame.addView(sc,new LinearLayout.LayoutParams(-1,0,1));
   page.setContentView(frame);
   page.getWindow().setSoftInputMode(android.view.WindowManager.LayoutParams.SOFT_INPUT_ADJUST_RESIZE);
-  form();
+  if(saved==null&&getArguments().getBoolean("library"))library();else form();
   return page;
  }
  private void requestClose(){
@@ -104,6 +108,82 @@ public class OwnMaterials extends DialogFragment {
   catch(Exception e){a.runOnUiThread(()->{if(isAdded()&&generation==token){busy=false;status.setText("Hinweis · "+e.getMessage());}});}}).start();
  }
  private Practice.Item exporting;
+ private void admin(){
+  reset();
+  Activity host=getActivity();
+  action("← Meine Übungen",this::library);
+  text("Administration · DanGont1 · alle Lernbereiche").setTextSize(20);
+  text("Fine-grained GitHub-Token für DeutschMeister mit Contents: Read and write. Leer lassen, um die gespeicherte Anmeldung zu verwenden.");
+  EditText key=field("GitHub-Token",1);
+  key.setInputType(android.text.InputType.TYPE_CLASS_TEXT|android.text.InputType.TYPE_TEXT_VARIATION_PASSWORD);
+  key.setSaveEnabled(false);
+  key.setImportantForAutofill(android.view.View.IMPORTANT_FOR_AUTOFILL_NO);
+  status=text("");
+  action("Vorschau · nur neue Inhalte",()->{
+   String input=key.getText().toString().trim();
+   key.setText("");
+   io(()->{
+    String token=input.isEmpty()?SatzKeyStore.LIBRARY.load(host):input;
+    LibraryPublisher plan=new LibraryPublisher(new File(host.getFilesDir(),"practice-v3"),token);
+    if(!input.isEmpty())SatzKeyStore.LIBRARY.save(host,input);
+    return plan;
+   },this::preview);
+  });
+  action("Anmeldung auf diesem Gerät löschen",()->io(()->{
+   SatzKeyStore.LIBRARY.clear(host);return "Anmeldung gelöscht";
+  },msg->{key.setText("");status.setText(msg);}));
+ }
+ private void preview(LibraryPublisher plan){
+  reset();
+  Activity host=getActivity();
+  action("← Administration",this::admin);
+  text(plan.summary());
+  text("Nur freigegebene Inhalte auswählen. Titel, Aufgabe, Lösung und ggf. MP3 sind danach öffentlich.");
+  status=text("");
+  if(plan.entries.isEmpty())return;
+  Set<LibraryPublisher.Entry> selected=new LinkedHashSet<>();
+  Button send=action("Auswahl veröffentlichen",()->{
+   List<LibraryPublisher.Entry> snapshot=new ArrayList<>(selected);
+   if(snapshot.isEmpty())return;
+   new AlertDialog.Builder(host).setTitle(snapshot.size()+" Übungen öffentlich teilen?")
+    .setMessage("Alle können diese Inhalte auf GitHub lesen und herunterladen.")
+    .setNegativeButton("Abbrechen",null)
+    .setPositiveButton("Veröffentlichen",(dialog,which)->io(()->plan.publish(snapshot),msg->{
+     admin();status.setText(msg);
+    })).show();
+  });
+  send.setEnabled(false);
+  LinearLayout list=new LinearLayout(host);
+  list.setOrientation(LinearLayout.VERTICAL);
+  int[] page={0};
+  Runnable[] render=new Runnable[1];
+  render[0]=()->{
+   list.removeAllViews();
+   for(int i=page[0];i<Math.min(plan.entries.size(),page[0]+40);i++){
+    LibraryPublisher.Entry e=plan.entries.get(i);
+    CheckBox check=new CheckBox(host);
+    check.setTextColor(0xffe2edf8);check.setText(e.toString());check.setChecked(selected.contains(e));
+    check.setOnCheckedChangeListener((v,on)->{
+     if(on)selected.add(e);else selected.remove(e);
+     send.setText("Auswahl veröffentlichen · "+selected.size());
+     send.setEnabled(!selected.isEmpty());
+    });
+    check.setOnLongClickListener(v->{
+     new AlertDialog.Builder(host).setMessage(e.details()).setPositiveButton("OK",null).show();return true;
+    });
+    list.addView(check);
+   }
+  };
+  text("Lange drücken für Details");
+  if(plan.entries.size()>40){
+   action("← 40 zurück",()->{page[0]=Math.max(0,page[0]-40);render[0].run();});
+   action("40 weiter →",()->{if(page[0]+40<plan.entries.size())page[0]+=40;render[0].run();});
+  }
+  action("Ganze Seite auswählen",()->{
+   for(int i=0;i<list.getChildCount();i++)((CheckBox)list.getChildAt(i)).setChecked(true);
+  });
+  box.addView(list);render[0].run();
+ }
  private void library(){
   remember();editing=false;
   reset();action("＋ Material schreiben oder importieren",this::form);status=text("");
@@ -111,10 +191,12 @@ public class OwnMaterials extends DialogFragment {
    File root=new File(getActivity().getFilesDir(),"practice-v3");
    io(()->SharedLibrary.sync(root,true),msg->{Toast.makeText(getActivity(),msg,Toast.LENGTH_LONG).show();library();});
   });
+  action("Bibliothek veröffentlichen · Admin",this::admin);
   io(store::list,items->{if(items.isEmpty())status.setText("Noch keine eigenen Übungen.");for(Practice.Item item:items)action(item.toString(),()->practice(item));});
  }
  private void form(){
   reset();editing=true;
+  action("Meine Übungen · Bibliothek",this::library);
   action("Datei importieren · PDF / TXT / MP3 / MP4",()->{
    new AlertDialog.Builder(getActivity()).setTitle("Importieren")
     .setItems(new String[]{"PDF / TXT · Text anfügen","MP3 · Audio","MP4 · Video"},(dialog,index)->pick(index==2?44:41+index)).show();
@@ -148,7 +230,6 @@ public class OwnMaterials extends DialogFragment {
     status.setText(summary);
    });
   });
-  action("Meine Übungen · Bibliothek",this::library);
   text("Als eine Übung im aktuellen Niveau speichern · Mitschrift bei Audio oder Video optional");
   title=field("Titel (optional)",1);title.setText(draftTitle);
   prompt=field("Aufgabe / Thema (optional)",1);prompt.setText(draftPrompt);
