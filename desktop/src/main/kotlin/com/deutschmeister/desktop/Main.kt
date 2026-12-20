@@ -154,6 +154,13 @@ private fun chooseArchive():Path? {
             if(guide.breakLeft>0)Text("10 Minuten Lernpause · noch ${clock(guide.breakLeft)}",color=MaterialTheme.colors.secondary)
         }
         if(databaseOpen){Column(Modifier.weight(1f).fillMaxWidth().verticalScroll(rememberScrollState()),verticalArrangement=Arrangement.spacedBy(10.dp)){JournalPanel(true,active,library?.archive,guide){databaseOpen=false;labelRevision++}}}else if(trainingOpen){Box(Modifier.weight(1f).fillMaxWidth()){TrainingPanel(voiceList,voice,{voice=it;VoiceRotation.save(it)},route,{guide.leave();route=it},guide,active,library?.archive){l,listen->trainingOpen=false;listening=listen;if(listen){repeats=1;speed=1.0};chooseLevel(l)}}}else Column(Modifier.weight(1f).fillMaxWidth(),verticalArrangement=Arrangement.spacedBy(4.dp)) {
+                var online by remember{mutableStateOf(false)}
+                if(levelFilter==StudyLevel.BERUF&&!listening&&online){
+                    DwPanel(guide){online=false}
+                    return@Column
+                }
+                if(levelFilter==StudyLevel.BERUF&&!listening)
+                    Button({stop();online=true}){Text("DW Online · Nachrichten / Themen / Video")}
                 var manage by remember{mutableStateOf(false)}
                 if(manage) AlertDialog(onDismissRequest={manage=false},title={Text(track?.title?:"Audio-Bibliothek")},text={
                     Column(verticalArrangement=Arrangement.spacedBy(8.dp)){

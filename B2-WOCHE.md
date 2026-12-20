@@ -31,3 +31,13 @@ Pentru MP3 noi alege modulul Diktat sau Hören, deschide + Material și salveaz�
 - [telc Deutsch B2+ Beruf](https://www.telc.net/sprachpruefungen/zertifikatspruefung/deutsch/telc-deutsch-b2-beruf/) oferă un set gratuit cu test și audio. Deschide arhiva și folosește MP3-urile individuale. Testul B2+ Beruf este diferit de DTB B2.
 
 Descărcarea gratuită nu conferă automat drept de republicare. Păstrează materialele terților local dacă nu ai acord pentru distribuire.
+
+## DW Online în B2 Beruf
+
+În Diktat, alege **DW Online**. Pe Android, blocul Diktat din plan oferă și alegerea între DW și piesele locale. Pe Windows intră în DW Online din playerul blocului. Cronometrul existent se activează la redare. Pe telefon, închide blocul online cu **Fertig**. Pe Windows folosește comenzile de timp ale planului.
+
+- Exemplele din 9 decembrie și Im Weihnachtsstress sunt audio. Pentru imagine alege Video-Thema. Listele provin din fluxurile publice DW. Internetul este necesar. Playerul poate folosi memoria temporară a sistemului.
+- Ascultă și scrie. La sfârșitul redării apare manuscrisul DW. Prüfen afișează comparația și permite dezvăluirea anticipată. Pentru știri poți verifica separat câte o Meldung. Derulează manual în înregistrarea comună. Titlurile, introducerile și indicațiile pentru vorbitori pot diferi de vorbire.
+- Folosește Fragen pentru răspunsuri libere și verifică-le singur cu manuscrisul. Întrebările sunt orientative, cu un set separat pentru Im Weihnachtsstress.
+- Android permite marcarea unui fragment din manuscris și salvarea prin Nicht verstanden. Pe Windows copiază fragmentul în câmpul Nicht verstanden și apasă Im Wortschatz speichern. Poți scrie un cuvânt sau o expresie și manual.
+- În Wortschatz → DW refaci termenii în context. Noch einmal îi menține pentru azi. Gewusst îi reprogramează peste 1, 3, 7, apoi 14 zile. Datele se păstrează doar pe dispozitiv. Aplicația nu publică aceste fișe și nu salvează colecții de fișiere media sau manuscrise. Salvează termenii înainte să schimbi lecția. Ciornele sunt temporare.
