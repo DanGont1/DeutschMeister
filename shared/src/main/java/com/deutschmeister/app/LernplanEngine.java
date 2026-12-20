@@ -7,7 +7,7 @@ import java.util.*;
 /** Deterministic weekly rotation; minutes are learning time, excluding breaks. */
 final class LernplanEngine {
     enum Kind {
-        DIKTAT("Diktat · Originalaudio", "Hörtext verborgen. Erst hören, dann Satz für Satz auf Papier schreiben. Am Ende Fehler markieren und drei Sätze neu schreiben."),
+        DIKTAT("Diktat", "Hörtext verborgen. Erst hören, dann Satz für Satz auf Papier schreiben. Am Ende Fehler markieren und drei Sätze neu schreiben."),
         NAME("Namen / Buchstabieren", "Namen ohne Text hören und auf Papier notieren. Fehlerhafte Buchstaben wiederholen."),
         PHONE("Telefonnummern", "Gemischte Zifferngruppen hören. Auf Papier schreiben und erst danach kontrollieren."),
         WORDS("Wortschatz", "Bedeutung aktiv abrufen, Beispiel prüfen und einen eigenen Satz schreiben."),

@@ -42,3 +42,10 @@ Diktat și blocul de dictare din Lernplan oferă doar două activități online.
 Ambele surse sunt audio. După afișarea manuscrisului poți marca o expresie pe Android sau copia textul în câmpul de pe Windows și salva în Wortschatz → DW. Salvează termenii înainte de schimbarea lecției. Ciornele sunt temporare. Fișele rămân pe dispozitiv.
 
 Trackurile B2 Beruf din biblioteca audio sunt accesibile în **Hören** chiar dacă erau atribuite doar la Diktat. Ștergerea cu confirmare le mută în Papierkorb. Pe Windows trebuie să fie deschisă arhiva care le conține.
+
+### Redare și repetare
+
+- ▶ DW redă înregistrarea originală. Trage de bară pentru a alege poziția.
+- Satz folosește o voce germană instalată pentru propoziția aleasă. Selectează 1×–4× și folosește săgețile pentru a trece între propoziții. Poziția acestui exercițiu este independentă de înregistrarea DW, care nu furnizează timpi pentru fiecare propoziție.
+- Scrie în Meine Mitschrift și verifică prin Mitschrift prüfen. Roșu marchează diferențe, iar parantezele drepte arată ce lipsește. Neu schreiben golește răspunsul. La Alltagsdeutsch există și testul. Nicht verstanden permite notarea termenilor chiar în timpul ascultării.
+- În plan, cronometrul pornește odată cu blocul. Timpul alocat este o țintă. După cel puțin 45 de minute de studiu, pauza de 15 minute începe la confirmarea încheierii blocului dacă mai sunt activități. Folosește Fertig pe Android și Fertig – Weiter pe Windows.

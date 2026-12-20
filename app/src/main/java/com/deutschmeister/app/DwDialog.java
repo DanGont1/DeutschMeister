@@ -31,7 +31,7 @@ final class DwDialog extends Dialog {
     }
     private int dp(int x){return Math.round(x*host.getResources().getDisplayMetrics().density);}
     private void clear(){
-        if(plan!=null&&plan.isRunning())plan.pauseClock();
+
         generation++;
         pauseMedia();
         if(player!=null)player.stopPlayback();
@@ -42,8 +42,8 @@ final class DwDialog extends Dialog {
         box.setPadding(dp(14),dp(12),dp(14),dp(40));
         scroll.addView(box);setContentView(scroll);
     }
-    void pauseMedia(){if(player!=null&&player.isPlaying())player.pause();}
-    @Override protected void onStop(){generation++;if(player!=null)player.stopPlayback();super.onStop();}
+    void pauseMedia(){stopSpeech();if(player!=null&&player.isPlaying())player.pause();}
+    @Override protected void onStop(){generation++;stopSpeech();if(speech!=null){speech.shutdown();speech=null;voiceReady=false;}if(player!=null)player.stopPlayback();super.onStop();}
     private TextView text(String s){
         TextView t=new TextView(host);t.setText(s);t.setTextColor(0xffe6eef7);
         t.setTextSize(17);t.setPadding(0,dp(8),0,dp(8));box.addView(t);return t;
@@ -59,7 +59,7 @@ final class DwDialog extends Dialog {
     }
     private void info(String s){Toast.makeText(host,s,Toast.LENGTH_LONG).show();}
     void open(boolean practice){
-        show();
+        show();getWindow().setSoftInputMode(WindowManager.LayoutParams.SOFT_INPUT_ADJUST_RESIZE);
         try{cards=new Dw.Cards(host.getFilesDir());}
         catch(Exception e){info("Wortschatz konnte nicht geladen werden.");dismiss();return;}
         if(practice)review(0);else home();
@@ -88,7 +88,7 @@ final class DwDialog extends Dialog {
     }
     private void lesson(int index){
         clear();btn("← Diktat",this::home);
-        if(plan!=null)plan.attachLabel(text(""));
+        if(plan!=null){plan.attachLabel(text(""));plan.startClock();}
         Dw item=entries.get(index);text(item.title).setTextColor(0xffffca76);
         int token=generation;TextView state=text("Lade …");
         boolean withTest=topic;
@@ -102,30 +102,94 @@ final class DwDialog extends Dialog {
         }).start();
     }
     private void next(int index){
+        if(!topic)btn("Weiter · Alltagsdeutsch →",()->load(1));
         if(index+1<entries.size())btn(topic?"Nächstes Thema →":"Ältere Ausgabe →",()->lesson(index+1));
         if(plan!=null)btn("Fertig · Lernplan",()->{done=true;dismiss();});
+    }
+    private android.speech.tts.TextToSpeech speech;
+    private boolean voiceReady;
+    private int speechToken;
+    private void stopSpeech(){
+        speechToken++;
+        if(speech!=null)speech.stop();
+    }
+    private void speak(String sentence,int count,int token){
+        if(!voiceReady){info("Bitte eine deutsche Stimme aktivieren.");return;}
+        if(token!=speechToken)return;
+        speech.setOnUtteranceProgressListener(new android.speech.tts.UtteranceProgressListener(){
+            public void onStart(String id){}
+            public void onError(String id){host.runOnUiThread(()->info("Stimme nicht verfügbar"));}
+            public void onDone(String id){
+                if(count>1&&id.equals(token+"-"+count))host.runOnUiThread(()->{
+                    if(token==speechToken)box.postDelayed(()->speak(sentence,count-1,token),1700);
+                });
+            }
+        });
+        speech.speak(sentence,android.speech.tts.TextToSpeech.QUEUE_FLUSH,null,token+"-"+count);
+    }
+    private void controls(VideoView media,Button toggle,String script,TextView state){
+        int token=generation;
+        SeekBar seek=new SeekBar(host);box.addView(seek);
+        seek.setOnSeekBarChangeListener(new SeekBar.OnSeekBarChangeListener(){
+            public void onStartTrackingTouch(SeekBar s){stopSpeech();}
+            public void onProgressChanged(SeekBar s,int p,boolean user){}
+            public void onStopTrackingTouch(SeekBar s){media.seekTo(s.getProgress());}
+        });
+        seek.post(new Runnable(){public void run(){
+            if(generation!=token)return;
+            int len=media.getDuration(),at=Math.max(0,media.getCurrentPosition());
+            if(len>0&&!seek.isPressed()){
+                seek.setMax(len);seek.setProgress(at);
+                state.setText("DW  "+Dw.time(at/1000)+" / "+Dw.time(len/1000));
+            }
+            seek.postDelayed(this,450);
+        }});
+        text("Satzweise · deutsche Stimme").setTextSize(13);
+        List<String> lines=Dw.sentences(script);
+        if(lines.isEmpty())return;
+        if(speech==null)speech=new android.speech.tts.TextToSpeech(host,result->host.runOnUiThread(()->{
+            if(speech!=null&&result==0){voiceReady=speech.setLanguage(Locale.GERMANY)>=0;speech.setSpeechRate(0.9f);}
+        }));
+        int[] index={0},repeat={2};
+        LinearLayout row=new LinearLayout(host);box.addView(row);
+        Button play=btn("Satz 1 / "+lines.size(),()->{}),times=btn("2×",()->{}),prev=btn("◀",()->{}),next=btn("▶",()->{});
+        for(Button b:new Button[]{prev,play,times,next}){
+            box.removeView(b);b.setPadding(0,0,0,0);row.addView(b,new LinearLayout.LayoutParams(0,-2,b==play?2.5f:1f));
+        }
+        times.setOnClickListener(v->{repeat[0]=repeat[0]%4+1;times.setText(repeat[0]+"×");});
+        play.setOnClickListener(v->{
+            if(media.isPlaying())media.pause();toggle.setText("▶ DW");
+            stopSpeech();if(plan!=null)plan.startClock();
+            play.setText("Satz "+(index[0]+1)+" / "+lines.size());
+            speak(lines.get(index[0]),repeat[0],speechToken);
+        });
+        prev.setOnClickListener(v->{if(index[0]>0)index[0]--;play.performClick();});
+        next.setOnClickListener(v->{if(index[0]+1<lines.size())index[0]++;play.performClick();});
     }
     private void play(int index,Dw item,Dw.Lesson data,TextView state){
         state.setText("Verbinde mit DW …");
         VideoView media=new VideoView(host);player=media;
         box.addView(media,new LinearLayout.LayoutParams(-1,dp(2)));
         LinearLayout row=new LinearLayout(host);box.addView(row);
-        Button toggle=btn("▶ Start",()->{}),rewind=btn("↶ 5 s",()->media.seekTo(Math.max(0,media.getCurrentPosition()-5000)));
+        Button toggle=btn("▶ DW",()->{}),rewind=btn("↶ 5 s",()->media.seekTo(Math.max(0,media.getCurrentPosition()-5000)));
         for(Button b:new Button[]{toggle,rewind}){
             box.removeView(b);row.addView(b,new LinearLayout.LayoutParams(0,-2,1));b.setEnabled(false);
         }
+        controls(media,toggle,data.script,state);
         toggle.setOnClickListener(v->{
+            stopSpeech();
             if(media.isPlaying()){media.pause();toggle.setText("▶ Weiter");}
             else{media.start();toggle.setText("Ⅱ Pause");if(plan!=null)plan.startClock();}
         });
         String[] parts=Dw.portions(data.script);
-        Spinner scope=new Spinner(host);
+        Spinner scope=new Spinner(getContext());scope.setPopupBackgroundDrawable(new android.graphics.drawable.ColorDrawable(0xff223448));
         if(!topic&&parts.length>1){
             List<String> options=new ArrayList<>();options.add("Ganze Ausgabe");
             for(int i=1;i<=parts.length;i++)options.add("Meldung "+i);
             scope.setAdapter(new ArrayAdapter<>(getContext(),android.R.layout.simple_spinner_dropdown_item,options));box.addView(scope);
         }
-        EditText draft=topic?null:input("Meine Mitschrift",8);
+        EditText draft=input("Meine Mitschrift",4);
+        draft.setInputType(android.text.InputType.TYPE_CLASS_TEXT|android.text.InputType.TYPE_TEXT_FLAG_MULTI_LINE|android.text.InputType.TYPE_TEXT_FLAG_CAP_SENTENCES);
         List<CheckBox> checks=new ArrayList<>();
         List<EditText> blanks=new ArrayList<>();
         if(topic){
@@ -138,9 +202,10 @@ final class DwDialog extends Dialog {
                 }
             }
         }
+        TextView comparison=text("");
+        TextView original=text("");original.setTextIsSelectable(true);original.setTextColor(0xffc7e9d8);
         Button check=btn(topic?"Test prüfen":"Mitschrift prüfen",()->{});
         TextView feedback=text("");
-        TextView original=text("");original.setTextIsSelectable(true);original.setTextColor(0xffc7e9d8);
         Button save=btn("Nicht verstanden · Wort / Satz speichern",()->{
             int a=original.getSelectionStart(),b=original.getSelectionEnd();
             EditText field=new EditText(getContext());field.setHint("Wort oder Wendung");
@@ -150,25 +215,38 @@ final class DwDialog extends Dialog {
                     try{info(cards.add(field.getText().toString(),data.script));}catch(Exception e){info("Speichern fehlgeschlagen");}
                 }).setNegativeButton("Abbrechen",null).show();
         });
-        save.setVisibility(View.GONE);
+        box.removeView(save);box.addView(save,box.indexOfChild(draft)+1);
+        box.removeView(original);box.addView(original);
+        box.removeView(comparison);box.addView(comparison,box.indexOfChild(save)+1);
+        Button retry=btn("↻ Neu schreiben",()->{draft.setText("");comparison.setText("");original.setText("");draft.requestFocus();});
+        box.removeView(retry);box.addView(retry,box.indexOfChild(save)+1);
+        retry.setVisibility(View.GONE);
         Runnable reveal=()->{
+            retry.setVisibility(View.VISIBLE);
             original.setText(data.script);save.setVisibility(View.VISIBLE);state.setText("Manuskript unten · DW");
         };
         check.setOnClickListener(v->{
             reveal.run();
+            int pos=scope.getSelectedItemPosition();
+            if(!draft.getText().toString().trim().isEmpty())DigitalAnswer.paint(comparison,draft.getText().toString(),pos>0?parts[pos-1]:data.script,1);
             if(topic){
                 List<String> values=new ArrayList<>();
                 for(EditText b:blanks)values.add(b.getText().toString());
                 for(CheckBox b:checks)values.add(b.isChecked()?"Ja":"Nein");
                 feedback.setText(data.grade(values));
-            }else{
-                int pos=scope.getSelectedItemPosition();
-                feedback.setText(Dw.check(draft.getText().toString(),pos>0?parts[pos-1]:data.script));
             }
         });
+        if(topic){
+            Button compare=btn("Mitschrift prüfen",()->{
+                reveal.run();
+                DigitalAnswer.paint(comparison,draft.getText().toString(),data.script,1);
+            });
+            box.removeView(compare);box.addView(compare,box.indexOfChild(draft)+1);
+        }
+        else{box.removeView(check);box.addView(check,box.indexOfChild(draft)+1);}
         next(index);
         media.setOnPreparedListener(mp->{toggle.setEnabled(true);rewind.setEnabled(true);state.setText("DW · "+mp.getDuration()/1000+" s");});
-        media.setOnCompletionListener(mp->{if(player==media){toggle.setText("▶ Start");reveal.run();}});
+        media.setOnCompletionListener(mp->{if(player==media){toggle.setText("▶ DW");reveal.run();if(!draft.getText().toString().trim().isEmpty()){int pos=scope.getSelectedItemPosition();DigitalAnswer.paint(comparison,draft.getText().toString(),pos>0?parts[pos-1]:data.script,1);}}});
         media.setOnErrorListener((mp,w,e)->{state.setText("Wiedergabe fehlgeschlagen · Manuskript über Prüfen");return true;});
         media.setVideoPath(item.media);
     }

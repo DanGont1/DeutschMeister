@@ -114,6 +114,19 @@ public final class Dw {
         if(s.length()<100)throw new IOException("Kein Manuskript verfügbar");
         return s;
     }
+    public static List<String> sentences(String script){
+        List<String> result=new ArrayList<>();
+        for(String line:script.split("\\n")){
+            if(line.trim().isEmpty())continue;
+            String[] words=line.trim().split("\\s+");
+            for(int[] bounds:DictationText.chunks(words,0,3200))
+                result.add(String.join(" ",Arrays.copyOfRange(words,bounds[0],bounds[1])));
+        }
+        return result;
+    }
+    public static String time(int seconds){
+        return String.format(Locale.ROOT,"%02d:%02d",seconds/60,seconds%60);
+    }
     public static String[] portions(String script){
         return script.split("\\n{2,}");
     }

@@ -189,7 +189,10 @@ private val lessons=listOf(Lesson("PARAPHRASE","B1–B2 · Umformulierungen"),Le
         "PHONE" -> "Höre zu und notiere die Telefonnummer."
         else -> "Notiere Name, Telefonnummer und Gesprächsinformationen."
     },fontSize=15.sp)
-    else Column(Modifier.heightIn(max=120.dp).verticalScroll(rememberScrollState())){Text(row[0],fontSize=20.sp)}
+    else Column(Modifier.heightIn(max=120.dp).verticalScroll(rememberScrollState())){
+        Text(row[0],fontSize=20.sp)
+        if(module=="WORDS"&&row.size>1)Text(row[1].substringBefore(". "),color=MaterialTheme.colors.primary)
+    }
     if(audioSettings&&canListen)AlertDialog(onDismissRequest={audioSettings=false},title={Text("Audio & Stimmen")},text={
         Column(Modifier.heightIn(max=420.dp).verticalScroll(rememberScrollState()),verticalArrangement=Arrangement.spacedBy(6.dp)){
     if(examOnly&&audioSettings){

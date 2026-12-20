@@ -23,6 +23,10 @@ public class DictationCoreTest {
     yes(cards.add("",line).startsWith("Bitte"));
     yes(Dw.check("Wir arbeiten","Wir arbeiten").contains("Richtig"));
     yes(Dw.check("Wir arbeiten","Wir arbeiten heute").contains("[heute]"));
+    eq(Dw.sentences("Titel\nIch bin hier. Wir gehen jetzt!"),Arrays.asList("Titel","Ich bin hier.","Wir gehen jetzt!"));
+    eq(Dw.time(557),"09:17");
+    eq(Practice.diff("Meine Lösung","Anderes Beispiel",0).stream().anyMatch(m->m.color<0),false);
+    yes(Practice.diff("Fehler","richtig",1).stream().anyMatch(m->m.color<0));
     eq(Dw.sections.length,2);
     eq(Dw.portions("A\n\nB").length,2);
     Dw.Lesson online=new Dw.Lesson("Der Betrieb organisiert eine Fortbildung für neue Mitarbeiter.");

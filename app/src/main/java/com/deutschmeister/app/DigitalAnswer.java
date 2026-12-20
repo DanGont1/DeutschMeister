@@ -54,12 +54,12 @@ final class DigitalAnswer {
         count=new TextView(context);count.setTextSize(12);count.setTextColor(0xffaebdcc);parent.addView(count,new LinearLayout.LayoutParams(-1,-2));
         feedback=new TextView(context);feedback.setTextSize(15);feedback.setVisibility(android.view.View.GONE);
         LinearLayout actions=new LinearLayout(context);actions.setOrientation(LinearLayout.HORIZONTAL);parent.addView(actions,new LinearLayout.LayoutParams(-1,-2));
-        check=new Button(context);check.setAllCaps(false);check.setText("Prüfen");actions.addView(check,new LinearLayout.LayoutParams(0,-2,1));check.setVisibility(android.view.View.GONE);
-        ai=new Button(context);ai.setAllCaps(false);ai.setText("KI-Korrektur");actions.addView(ai,new LinearLayout.LayoutParams(0,-2,1));ai.setVisibility(android.view.View.GONE);
+        check=new Button(context);check.setAllCaps(false);OwnMaterials.tint(check,"prüfen");check.setText("Prüfen");actions.addView(check,new LinearLayout.LayoutParams(0,-2,1));check.setVisibility(android.view.View.GONE);
+        ai=new Button(context);ai.setAllCaps(false);OwnMaterials.tint(ai,"Weiter");ai.setText("KI-Korrektur");actions.addView(ai,new LinearLayout.LayoutParams(0,-2,1));ai.setVisibility(android.view.View.GONE);
 
-        strict=new Button(context);strict.setAllCaps(false);strict.setText("Wortgetreu prüfen");strict.setVisibility(8);parent.addView(strict,new LinearLayout.LayoutParams(-1,-2));
+        strict=new Button(context);strict.setAllCaps(false);OwnMaterials.tint(strict,"Weiter");strict.setText("Wortgetreu prüfen");strict.setVisibility(8);parent.addView(strict,new LinearLayout.LayoutParams(-1,-2));
         strict.setOnClickListener(v->paint(feedback,value(),expected,1));
-        again=new Button(context);again.setAllCaps(false);again.setText("↻ Wiederholen");again.setVisibility(8);parent.addView(again,new LinearLayout.LayoutParams(-1,-2));
+        again=new Button(context);again.setAllCaps(false);OwnMaterials.tint(again,"Weiter");again.setText("↻ Wiederholen");again.setVisibility(8);parent.addView(again,new LinearLayout.LayoutParams(-1,-2));
         parent.addView(feedback,new LinearLayout.LayoutParams(-1,-2));
         again.setOnClickListener(v->{if(prefs!=null)prefs.edit().putString("previous_"+key,value()).apply();input.setText("");input.requestFocus();if(replay!=null)replay.run();});
         check.setOnClickListener(v->showFeedback());ai.setOnClickListener(v->{feedback.setVisibility(android.view.View.VISIBLE);int savedRevision=revision;if(context instanceof Activity)ExerciseTools.review((Activity)context,task,expected,value(),feedback,()->savedRevision==revision?value():"");});

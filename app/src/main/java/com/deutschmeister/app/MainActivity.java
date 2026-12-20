@@ -134,12 +134,12 @@ public class MainActivity extends Activity {
         levelButton(level,"NOTES","Telefonnotizen",v->openDiktat("phone",id));
         levelButton(level,"PRESENT","Präsentation",v->openDiktat("present",id));
         label("Sprache & Schreiben",17,MUTED,true);
-        levelButton(level,"WORDS","Wortschatz",v->{if(level==com.deutschmeister.core.StudyLevel.BERUF)new AlertDialog.Builder(this).setTitle("Übungsart").setItems(new String[]{"Schreiben und wiederholen","Bisheriges Training","DW · Wörter & Sätze wiederholen","+ Material hinzufügen"},(dialog,choice)->{if(choice==2)new DwDialog(this,null).open(true);else if(choice==0)openDiktat("words",id);else if(choice==1)start(2);else OwnMaterials.open(this,id,"WORDS");}).show();else openDiktat("words",id);});
-        levelButton(level,"GRAMMAR","Grammatik",v->{if(level==com.deutschmeister.core.StudyLevel.BERUF)new AlertDialog.Builder(this).setTitle("Übungsart").setItems(new String[]{"Schreiben und wiederholen","Bisheriges Training","+ Material hinzufügen"},(dialog,choice)->{if(choice==0)openDiktat("grammar",id);else if(choice==1)start(7);else OwnMaterials.open(this,id,"GRAMMAR");}).show();else openDiktat("grammar",id);});
+        levelButton(level,"WORDS","Wortschatz",v->{if(level==com.deutschmeister.core.StudyLevel.BERUF)start(2);else openDiktat("words",id);});
+        levelButton(level,"GRAMMAR","Grammatik",v->openDiktat("grammar",id));
         levelButton(level,"SENTENCE","Satzbau",v->openDiktat("sentence",id));
         levelButton(level,"PARAPHRASE","Synonyme & Umformulierungen",v->{if(level==com.deutschmeister.core.StudyLevel.BERUF)new AlertDialog.Builder(this).setTitle("Synonyme & Umformulierungen").setItems(new String[]{"B1–B2","B2 Beruf"},(d,w)->openDiktat(w==0?"para":"pro",id)).show();else openDiktat("para",id);});
-        levelButton(level,"FORUM","Forumsbeitrag",v->new AlertDialog.Builder(this).setTitle("Forumsbeitrag").setItems(new String[]{"Modelltexte","Prüfungsblöcke","Satztraining"},(d,w)->{if(w==0)openDiktat("forum",id);else start(w==1?0:5);}).show());
-        levelButton(level,"COMPLAINT","Beschwerde",v->new AlertDialog.Builder(this).setTitle("Beschwerde").setItems(new String[]{"Modelltexte","Prüfungsblöcke","Satztraining"},(d,w)->{if(w==0)openDiktat("complaint",id);else start(w==1?1:6);}).show());
+        levelButton(level,"FORUM","Forumsbeitrag",v->openDiktat("forum",id));
+        levelButton(level,"COMPLAINT","Beschwerde",v->openDiktat("complaint",id));
         levelButton(level,"DTB","Prüfung & Materialien",v->showB2());
         colorButton("Geprüfte KI-Sätze · Diktat / Nachschreiben",0xff385d68,v->startActivity(new Intent(this,JournalActivity.class).putExtra("route",id)));
     }
@@ -292,8 +292,17 @@ public class MainActivity extends Activity {
     private void begin(List<Card> all){if(all.isEmpty()){Toast.makeText(this,"Keine Karten verfügbar",Toast.LENGTH_SHORT).show();showHome();return;}session=new ArrayList<>(all.subList(0,Math.min(5,all.size())));missed=new boolean[session.size()];adaptiveStages=new int[session.size()];for(int i=0;i<session.size();i++)adaptiveStages[i]=Math.min(stageByKey.getOrDefault(session.get(i).key,0),memory.getInt("stage_"+session.get(i).key,0));round=0;position=0;remembered=0;inSession=true;showCard();}
     private void header(){screen();button("← Start",v->exitSession());label(MODES[mode]+"  ·  "+(round+1)+" / "+totalRounds,18,GOLD,true);ProgressBar p=new ProgressBar(this,null,android.R.attr.progressBarStyleHorizontal);p.setMax(session.size()*totalRounds);p.setProgress(round*session.size()+position);p.setProgressTintList(ColorStateList.valueOf(GREEN));root.addView(p,new LinearLayout.LayoutParams(-1,dp(8)));label("Karte "+(position+1)+" von "+session.size(),14,MUTED,false);}
     private void showCard(){stopVoice();header();Card c=session.get(position);
+        if(mode==2&&activeLearningLevel==com.deutschmeister.core.StudyLevel.BERUF&&round==0){
+            label(c.de,24,GOLD,true);
+            if(!c.ro.isEmpty())label(c.ro,18,GREEN,false);
+            button("DW · Meine Wörter",v->{stopVoice();new DwDialog(this,null).open(true);});
+        }
         if(adaptive){int st=adaptiveStages[position];label("Stufe "+(st+1)+" · "+(c.key.startsWith("b26_")?(st==0?"Kernblock":st==1?"Erweiterter Block":"Situationsvariante"):mode==2?(st==0?"Wort / Ausdruck":st==1?"Beispielsatz":"Komplexer Satz"):(st==0?"Redemittel":st==1?"Vollständiger Satz":"Komplexer B2–C1-Satz")),15,GOLD,true);if(round==0|| (c.ro.isEmpty()&&memory.getString("auto_ro_"+key(c.de),"").isEmpty()))dictation(c);else adaptiveRecall(c);return;}
-        if(round==0)dictation(c);
+        if(mode==2&&activeLearningLevel==com.deutschmeister.core.StudyLevel.BERUF&&round==0){
+            button("🔊 Anhören",v->speak(c.de));
+            button("Üben →",v->{stopVoice();header();dictation(c);});
+        }
+        else if(round==0)dictation(c);
         else if(c.ro.isEmpty()&&memory.getString("auto_ro_"+key(c.de),"").isEmpty())dictation(c);
         else adaptiveRecall(c);
     }

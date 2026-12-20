@@ -45,7 +45,7 @@ private fun cards()=Dw.Cards(File(System.getenv("LOCALAPPDATA")?:System.getPrope
     }
 }
 
-@Composable internal fun DwPanel(guide:DesktopGuide,exit:()->Unit){
+@Composable internal fun DwPanel(guide:DesktopGuide,voice:String,voices:List<String>,exit:()->Unit){
     var section by remember{mutableStateOf(-1)}
     var rows by remember{mutableStateOf(emptyList<Dw>())}
     var index by remember{mutableStateOf(0)}
@@ -60,6 +60,7 @@ private fun cards()=Dw.Cards(File(System.getenv("LOCALAPPDATA")?:System.getPrope
             OutlinedButton({
                 if(section<0)exit() else {section=-1;rows=emptyList();index=0;error=false}
             }){Text(if(section<0)"← Lernbereich" else "← Diktat")}
+            if(section==0&&rows.isNotEmpty())OutlinedButton({rows=emptyList();index=0;section=1}){Text("Weiter · Alltagsdeutsch →")}
             if(index+1<rows.size)OutlinedButton({index++}){Text(if(section==1)"Nächstes Thema →" else "Ältere Ausgabe →")}
         }
         if(section<0){
@@ -71,11 +72,11 @@ private fun cards()=Dw.Cards(File(System.getenv("LOCALAPPDATA")?:System.getPrope
                 }
             }
         }else if(rows.isEmpty())Text(if(error)"DW nicht erreichbar. Bitte Verbindung prüfen." else "Lade aktuelle Ausgabe …")
-        else key(rows[index]){DwPlayer(rows[index],section==1,guide)}
+        else key(rows[index]){DwPlayer(rows[index],section==1,guide,voice,voices)}
     }
 }
 
-@Composable private fun DwPlayer(item:Dw,topic:Boolean,guide:DesktopGuide){
+@Composable private fun DwPlayer(item:Dw,topic:Boolean,guide:DesktopGuide,voice:String,voices:List<String>){
     var lesson by remember{mutableStateOf<Dw.Lesson?>(null)}
     var state by remember{mutableStateOf("Lade …")}
     var revealed by remember{mutableStateOf(false)}
@@ -96,6 +97,39 @@ private fun cards()=Dw.Cards(File(System.getenv("LOCALAPPDATA")?:System.getPrope
     val portions=remember{Dw.portions(data.script)}
     var part by remember{mutableStateOf(0)}
     val answers=remember{mutableStateListOf<String>().apply{repeat(data.test.size){add(if(data.generated)"" else "Nein")}}}
+    val scope=rememberCoroutineScope()
+    var job by remember{mutableStateOf<Job?>(null)}
+    val lines=remember{Dw.sentences(data.script)}
+    var sentence by remember{mutableStateOf(0)}
+    var repeats by remember{mutableStateOf(2)}
+    var duration by remember{mutableStateOf(0f)}
+    var position by remember{mutableStateOf(0f)}
+    var dragging by remember{mutableStateOf(false)}
+    var checked by remember{mutableStateOf(false)}
+    var words by remember{mutableStateOf(false)}
+    var quiz by remember{mutableStateOf(false)}
+    fun speak(n:Int){
+        job?.cancel()
+        Platform.runLater{player?.pause()}
+        sentence=n.coerceIn(lines.indices)
+        val line=lines[sentence]
+        val chosen=VoiceRotation.choose(voice,voices)
+        if(chosen.isBlank()){state="Deutsche Stimme fehlt";return}
+        guide.resume()
+        job=scope.launch{
+            try{
+                val file=java.nio.file.Files.createTempFile("dw-satz-",".wav")
+                try{
+                    runInterruptible(Dispatchers.IO){WindowsSpeech.synthesize(line,chosen,file,0.9)}
+                    repeat(repeats){i->
+                        if(i>0)delay(1700)
+                        Playback.play(file,0,null,1.0)
+                    }
+                }finally{java.nio.file.Files.deleteIfExists(file)}
+            }catch(e:CancellationException){throw e}
+            catch(e:Exception){state="Stimme nicht verfügbar"}
+        }
+    }
     DisposableEffect(item){
         var active=true
         Platform.runLater {
@@ -103,10 +137,11 @@ private fun cards()=Dw.Cards(File(System.getenv("LOCALAPPDATA")?:System.getPrope
                 val p=MediaPlayer(Media(item.media))
                 player=p
                 p.setOnError{state="Medienfehler";playing=false}
-                p.setOnReady{ready=true;state="DW"}
+                p.setOnReady{ready=true;state="DW";duration=p.totalDuration.toSeconds().toFloat().takeIf{it.isFinite()}?:0f}
+                p.currentTimeProperty().addListener{_,_,at->if(!dragging&&at.toSeconds().isFinite())position=at.toSeconds().toFloat()}
                 p.setOnPlaying{playing=true}
                 p.setOnPaused{playing=false}
-                p.setOnEndOfMedia{revealed=true;playing=false;p.stop()}
+                p.setOnEndOfMedia{revealed=true;checked=true;playing=false;p.stop()}
             }catch(e:Exception){state="Wiedergabe nicht verfügbar"}
         }
         onDispose{Platform.runLater{active=false;player?.dispose()}}
@@ -114,9 +149,9 @@ private fun cards()=Dw.Cards(File(System.getenv("LOCALAPPDATA")?:System.getPrope
     Column(Modifier.fillMaxSize(),verticalArrangement=Arrangement.spacedBy(8.dp)){
         Row(horizontalArrangement=Arrangement.spacedBy(10.dp)){
             Button({
-                if(!playing)guide.resume()
+                job?.cancel();if(!playing)guide.resume()
                 Platform.runLater{if(playing)player?.pause() else player?.play()}
-            },enabled=ready){Text(if(playing)"Ⅱ Pause" else "▶ Start")}
+            },enabled=ready){Text(if(playing)"Ⅱ Pause" else "▶ DW")}
             OutlinedButton({Platform.runLater{player?.let{
                 it.seek(Duration.seconds((it.currentTime.toSeconds()-5).coerceAtLeast(0.0)))
             }}},enabled=ready){Text("↶ 5 s")}
@@ -131,8 +166,26 @@ private fun cards()=Dw.Cards(File(System.getenv("LOCALAPPDATA")?:System.getPrope
             }
             Text(state)
         }
+        Row(verticalAlignment=androidx.compose.ui.Alignment.CenterVertically,horizontalArrangement=Arrangement.spacedBy(8.dp)){
+            Text(Dw.time(position.toInt()))
+            Slider(position.coerceIn(0f,duration.coerceAtLeast(1f)),{
+                dragging=true;position=it
+            },modifier=Modifier.weight(1f),enabled=duration>0f,valueRange=0f..duration.coerceAtLeast(1f),onValueChangeFinished={
+                val at=position.toDouble()
+                Platform.runLater{player?.seek(Duration.seconds(at));dragging=false}
+            })
+            Text(Dw.time(duration.toInt()))
+        }
+        Row(horizontalArrangement=Arrangement.spacedBy(6.dp)){
+            OutlinedButton({speak(sentence-1)},enabled=sentence>0){Text("◀")}
+            Button({speak(sentence)}){Text("🔊 Satz "+(sentence+1)+" / "+lines.size)}
+            OutlinedButton({speak(sentence+1)},enabled=sentence<lines.lastIndex){Text("▶")}
+            OutlinedButton({repeats=repeats%4+1}){Text("$repeats×")}
+            if(topic)OutlinedButton({quiz=!quiz}){Text(if(quiz)"Mitschrift" else "Test")}
+            OutlinedButton({words=!words}){Text("Nicht verstanden")}
+        }
         Row(Modifier.weight(1f).fillMaxWidth(),horizontalArrangement=Arrangement.spacedBy(16.dp)){
-            if(!topic)OutlinedTextField(draft,{draft=it},modifier=Modifier.weight(1f).fillMaxHeight(),label={Text("Meine Mitschrift")})
+            if(!quiz)OutlinedTextField(draft,{draft=it;checked=false},modifier=Modifier.weight(1f).fillMaxHeight(),label={Text("Meine Mitschrift")})
             else Column(Modifier.weight(1f).verticalScroll(rememberScrollState())){
                 Text(data.instruction())
                 answers.indices.forEach{i->
@@ -146,7 +199,8 @@ private fun cards()=Dw.Cards(File(System.getenv("LOCALAPPDATA")?:System.getPrope
                 }
             }
             if(revealed)Column(Modifier.weight(1f).verticalScroll(rememberScrollState())){
-                if(feedback.isNotEmpty())Text(feedback,color=MaterialTheme.colors.primary)
+                if(quiz&&feedback.isNotEmpty())Text(feedback,color=MaterialTheme.colors.primary)
+                if(!quiz&&checked&&draft.isNotBlank())PracticeDiff(draft,if(part==0)data.script else portions[part-1],1)
                 Text("Manuskript · Deutsche Welle",style=MaterialTheme.typography.h6)
                 SelectionContainer{Text(data.script)}
             }
@@ -154,9 +208,10 @@ private fun cards()=Dw.Cards(File(System.getenv("LOCALAPPDATA")?:System.getPrope
         Row(horizontalArrangement=Arrangement.spacedBy(10.dp)){
             Button({
                 revealed=true
-                feedback=if(topic)data.grade(answers) else Dw.check(draft,if(part==0)data.script else portions[part-1])
-            }){Text(if(topic)"Test prüfen" else "Mitschrift prüfen")}
-            if(revealed){
+                if(quiz)feedback=data.grade(answers) else checked=true
+            }){Text(if(quiz)"Test prüfen" else "Mitschrift prüfen")}
+            if(revealed&&!quiz)OutlinedButton({draft="";revealed=false;checked=false}){Text("↻ Neu schreiben")}
+            if(words){
                 OutlinedTextField(term,{term=it;saved=""},singleLine=true,label={Text("Nicht verstanden · Wort oder Satz einfügen")},modifier=Modifier.weight(1f))
                 OutlinedButton({saved=runCatching{cards().add(term,data.script)}.getOrDefault("Speichern fehlgeschlagen")},enabled=term.isNotBlank()){Text("Im Wortschatz speichern")}
             }

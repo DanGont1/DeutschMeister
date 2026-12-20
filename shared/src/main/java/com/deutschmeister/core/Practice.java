@@ -54,7 +54,13 @@ public final class Practice {
   }
   if(a.isEmpty()||b.isEmpty()){out.add(new Mark(b.isEmpty()?"Keine Referenz · Selbstkontrolle":"Bitte zuerst schreiben.",0));return out;}
   if(a.equals(b)){out.add(new Mark("😊 Richtig!\n"+typed,1));return out;}
-  out.add(new Mark(mode==0?"Vergleich mit dem Muster · andere Formulierungen sind möglich.\n":"😠 Noch einmal · rot = abweichend, [ ] = fehlt\n",mode==0?0:-1));
+  if(mode==0){
+   out.add(new Mark("💡 Vergleiche deine Formulierung mit dem Beispiel. Auch andere Antworten können richtig sein.\n",0));
+   out.add(new Mark("Dein Text\n"+typed+"\n\n",0));
+   out.add(new Mark("Beispiel\n"+ref,1));
+   return out;
+  }
+  out.add(new Mark("😠 Noch einmal · Rot = Abweichung, [ ] = fehlt\n",-1));
   int n=a.size(),m=b.size();String space=mode>=2?"":" ";
   // Bounded lookahead keeps long transcripts linear in length and memory.
   for(int i=0,j=0;i<n||j<m;){

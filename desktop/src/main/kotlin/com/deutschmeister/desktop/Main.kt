@@ -149,16 +149,17 @@ private fun chooseArchive():Path? {
         if(guide.kind!=null){
             Text("Lernplan · ${guide.title} · ${clock(guide.elapsed)} / ${clock(guide.target)}",color=MaterialTheme.colors.secondary,fontSize=18.sp)
             Row(horizontalArrangement=Arrangement.spacedBy(8.dp)){
-                Button({if(guide.running)guide.pause() else guide.resume()},enabled=guide.breakLeft==0L&&guide.elapsed<guide.target){Text(if(guide.running)"Ⅱ Lernzeit pausieren" else "▶ Lernzeit starten")}
+                Button({if(guide.running)guide.pause() else guide.resume()},enabled=guide.breakLeft==0L){Text(if(guide.running)"Ⅱ Lernzeit pausieren" else "▶ Lernzeit starten")}
                 OutlinedButton({stop();trainingOpen=true;guide.next()},enabled=guide.elapsed>=guide.target&&guide.breakLeft==0L){Text("Fertig – Weiter")}
                 listOf("Schwer","Mittel","Einfach").forEachIndexed{i,label->OutlinedButton({guide.rate(i)}){Text(label)}}
                 OutlinedButton({stop();guide.leave();trainingOpen=true}){Text("Lernplan verlassen")}
             }
-            if(guide.breakLeft>0)Text("10 Minuten Lernpause · noch ${clock(guide.breakLeft)}",color=MaterialTheme.colors.secondary)
+            if(guide.breakLeft>0){Text("15 Minuten Lernpause · noch "+clock(guide.breakLeft));return@Column}
+            if(guide.since>=2700)Text("Nach dieser Aufgabe · 15 Minuten Pause")
         }
         if(databaseOpen){Column(Modifier.weight(1f).fillMaxWidth().verticalScroll(rememberScrollState()),verticalArrangement=Arrangement.spacedBy(10.dp)){JournalPanel(true,active,library?.archive,guide){databaseOpen=false;labelRevision++}}}else if(trainingOpen){Box(Modifier.weight(1f).fillMaxWidth()){TrainingPanel(voiceList,voice,{voice=it;VoiceRotation.save(it)},route,{guide.leave();route=it},guide,active,library?.archive){l,listen->trainingOpen=false;listening=listen;if(listen){if(l==StudyLevel.BERUF){onlyActive=false;filter=""};repeats=1;speed=1.0};chooseLevel(l)}}}else Column(Modifier.weight(1f).fillMaxWidth(),verticalArrangement=Arrangement.spacedBy(4.dp)) {
                 if(dwOnly){
-                    DwPanel(guide){guide.leave();trainingOpen=true}
+                    DwPanel(guide,voice,voiceList){guide.leave();trainingOpen=true}
                     return@Column
                 }
                 var manage by remember{mutableStateOf(false)}

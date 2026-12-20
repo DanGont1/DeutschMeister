@@ -39,7 +39,8 @@ internal class DesktopGuide {
         private set
     private var day=LocalDate.now()
     private var last=0L
-    private var since=0L
+    var since by mutableStateOf(0L)
+        private set
     private var until=0L
     private fun suffix(r:StudyLevel)=if(r==StudyLevel.BERUF)"" else "_${r.name}"
     private fun key(r:StudyLevel,d:LocalDate,k:String)="seconds${suffix(r)}_${d}_$k"
@@ -63,25 +64,37 @@ internal class DesktopGuide {
         val chosenBudget=budget(r,today);route=r;day=today;kind=next[0];title=next[1];target=next[2].toLong()*60;elapsed=prefs.getLong(key(r,day,next[0]),0)
         // Freeze today's budget once learning starts, even if another day's profile is edited.
         prefs.putInt(dayKey(r,day),chosenBudget);prefs.putBoolean("started_${r.name}_$day",true);since=prefs.getLong("since_${r.name}_$day",0);until=prefs.getLong("break_${r.name}_$day",0)
-        breakLeft=((until-System.currentTimeMillis()+999)/1000).coerceAtLeast(0);if(breakLeft==0L&&until>0){since=0;until=0};request=kind;save()
+        breakLeft=((until-System.currentTimeMillis()+999)/1000).coerceAtLeast(0);if(breakLeft==0L&&until>0){since=0;until=0};request=if(breakLeft==0L)kind else null;save();resume()
     }
     fun consume(){request=null}
-    fun resume(){if(kind==null||breakLeft>0||elapsed>=target)return;last=System.nanoTime();running=true}
+    fun resume(){if(kind==null||breakLeft>0||running)return;last=System.nanoTime();running=true}
     fun pause(){if(running){tick();running=false};save()}
     fun leave(){pause();route=null;kind=null;request=null;breakLeft=0}
     fun tick(){
         if(kind==null)return
-        if(until>0){breakLeft=((until-System.currentTimeMillis()+999)/1000).coerceAtLeast(0);if(breakLeft==0L){until=0;since=0;save()}}
+        if(until>0){breakLeft=((until-System.currentTimeMillis()+999)/1000).coerceAtLeast(0);if(breakLeft==0L){until=0;since=0;save();request=kind;resume()}}
         if(!running)return
         if(day!=LocalDate.now()){running=false;save();return}
         val now=System.nanoTime();val delta=((now-last)/1_000_000_000L).coerceAtLeast(0);if(delta==0L)return;last+=delta*1_000_000_000L
         // A sleeping laptop is not learning time.
         if(delta>5){running=false;save();return}
-        val credit=minOf(delta,(target-elapsed).coerceAtLeast(0));elapsed+=credit;since+=credit
-        if(since>=45*60){until=System.currentTimeMillis()+10*60*1000L;breakLeft=600;running=false;save()}
-        else if(elapsed>=target){running=false;save()}else if(elapsed%5L==0L)save()
+        elapsed+=delta;since+=delta
+        if(elapsed%5L==0L)save()
     }
-    fun next(){val r=route?:return;val k=kind?:return;if(elapsed<target||breakLeft>0)return;pause();prefs.putBoolean(doneKey(r,day,k),true);val next=blocks(r,day).firstOrNull{!complete(r,day,it)};if(next==null){leave()}else start(r,next)}
+    fun next(){
+        val r=route?:return
+        val k=kind?:return
+        if(elapsed<target||breakLeft>0)return
+        pause()
+        prefs.putBoolean(doneKey(r,day,k),true)
+        val next=blocks(r,day).firstOrNull{!complete(r,day,it)}
+        if(next==null){leave();return}
+        if(since>=45*60){
+            until=System.currentTimeMillis()+15*60*1000L
+            save()
+        }
+        start(r,next)
+    }
     fun rate(value:Int){val r=route?:return;val k=kind?:return;prefs.putInt("grade_${r.name}_${day}_$k",value)}
 }
 internal fun clock(s:Long)=String.format(Locale.ROOT,"%02d:%02d",s/60,s%60)
