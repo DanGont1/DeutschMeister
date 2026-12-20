@@ -138,6 +138,7 @@ public class DiktatActivity extends Activity {
         LinearLayout top=row();compact(top,"← Lernbereich",()->{if(!importing)finish();});
         if(focusAudioLayout)OwnMaterials.button(top,this,learningRoute.name(),listeningModule?"HOEREN":"DIKTAT");
         Button focusConfig=focusAudioLayout?compact(top,"⚙ Einstellungen",()->{}):null;
+        if(focusAudioLayout)button("Meine Übungen · Bibliothek",()->OwnMaterials.open(this,learningRoute.name(),listeningModule?"HOEREN":"DIKTAT",true));
         if(!focusAudioLayout)importBtn=compact(top,"+ Material importieren",this::pickFile);
         label("manage".equals(getIntent().getStringExtra("dm_module"))?"Audio-Bibliothek · Verwaltung":listeningModule?"Hören · "+learningRoute.shortTitle():focusAudioLayout?"Diktat · "+learningRoute.shortTitle():"Diktat · Audio-Bibliothek",21,GOLD).setTypeface(null,Typeface.BOLD);if(!focusAudioLayout)importStatus=label("PDF / TXT / MP3 / Material-ZIP importieren",12,SUB);
         if(!focusAudioLayout&&!scopedLearning)button("Niveau filtern / alle Tracks",this::chooseLevelFilter);else if(!focusAudioLayout)label(learningRoute.title,15,GOLD);trackNumber=label("Noch keine Tracks",14,GOLD);trackNumber.setMaxLines(2);trackPick=new Spinner(this);root.addView(trackPick,new LinearLayout.LayoutParams(-1,-2));

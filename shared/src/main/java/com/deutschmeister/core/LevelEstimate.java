@@ -14,6 +14,7 @@ public final class LevelEstimate {
     public static String sentence(String raw){
         if(raw==null||raw.length()>3000)return "Offen";
         String s=raw.trim().toLowerCase(Locale.GERMAN);if(s.isEmpty()||!s.matches("(?s).*\\p{L}.*"))return "Offen";
+        if(s.matches("(?:mein name ist|ich heiße|ich heisse) [\\p{L}’-]+(?: [\\p{L}’-]+)?[.!]?"))return "A1";
         java.util.regex.Matcher m=WORD.matcher(s);int n=0,common=0,signal=0,sub=0,adv=0,job=0,longWords=0;
         while(m.find()){String w=m.group();n++;if(BASIC.contains(w))common++;if(GERMAN.contains(w))signal++;if(SUB.contains(w))sub++;if(ADV.contains(w))adv++;if(JOB.contains(w))job++;if(w.length()>=11)longWords++;}
         if(n<3||signal==0||signal*9<n)return "Offen";

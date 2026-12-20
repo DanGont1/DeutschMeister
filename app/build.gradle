@@ -5,7 +5,7 @@ plugins {
 android {
     namespace 'com.deutschmeister.app'
     compileSdk 35
-    sourceSets { main.java.srcDir("../shared/src/main/java") }
+    sourceSets { main.java.srcDirs("../shared/src/main/java","../shared/src/publishing/java") }
 
     defaultConfig {
         applicationId "com.deutschmeister.app"

@@ -12,7 +12,7 @@ import com.sun.jna.platform.win32.Win32Exception
 internal object GroqCredential {
     private val lock=Any()
     private fun path(root:Path)=root.resolve("credentials").resolve("groq.dpapi")
-    private fun transform(value:String,protect:Boolean):String {
+    internal fun transform(value:String,protect:Boolean):String {
         require(System.getProperty("os.name").startsWith("Windows",true)){"Windows DPAPI erforderlich"}
         val input=if(protect) value.toByteArray(Charsets.US_ASCII) else Base64.getDecoder().decode(value)
         try {
