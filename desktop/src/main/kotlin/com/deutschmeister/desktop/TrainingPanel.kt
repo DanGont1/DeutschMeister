@@ -44,7 +44,7 @@ private val lessons=listOf(Lesson("PARAPHRASE","B1–B2 · Umformulierungen"),Le
         }else{
             Row(horizontalArrangement=Arrangement.spacedBy(8.dp)){
                 OutlinedButton({guide.leave();if(module.isNotEmpty())module="" else setCategory(null)}){Text(if(module.isNotEmpty())"← Lernbereich" else "← Start")}
-                MaterialButton(route,if(module=="PLAN")"" else module,VoiceRotation.choose(voice,voices))
+                MaterialButton(route,if(module=="PLAN")"" else module,VoiceRotation.choose(voice,voices),archive=archive)
                 Text(category.title,fontSize=if(focusLesson)16.sp else 24.sp,modifier=Modifier.weight(1f))
 
             }

@@ -56,6 +56,27 @@ public class LibraryPublisherTest {
         check(new Practice(client,"B1_B2","HOEREN").list().get(0).audio.length()==3);
         check(new LibraryPublisher(client,token,remote).entries.isEmpty());
         check(new LibraryPublisher(home,token,remote).entries.size()==1);
+        File second=Files.createTempDirectory("additional").toFile();
+        JournalStore exercises=JournalStore.open(second.toPath().resolve("journal.properties"));
+        exercises.addExercise("BERUF","GRAMMAR","Satz mit weil","Ich bleibe, weil es regnet.","");
+        exercises.text(java.time.LocalDate.now(),"Privater Tagebucheintrag");
+        LibraryPublisher.Extra extra=out->{
+            out.exercises(exercises);
+            out.sentences("Ich heiße Daniel.");
+            out.track("Telefonat","",StudyLevel.B1_B2,true,()->new ByteArrayInputStream(new byte[]{8,9,10}));
+            out.track("Text","Ich heiße Anna.",StudyLevel.UNKNOWN,false,null);
+            out.vocabulary(new JSONArray().put(new JSONObject().put("level","B2").put("term","Frist").put("example","Die Frist läuft ab.")));
+        };
+        LibraryPublisher expanded=new LibraryPublisher(second,token,remote,extra);
+        check(expanded.entries.size()==4 && expanded.existing==1);
+        for(LibraryPublisher.Entry e:expanded.entries)check(!e.details().contains("Tagebucheintrag"));
+        expanded.publish(expanded.entries);
+        check(new Practice(client,"A1_A2","DIKTAT").list().size()==3);
+        check(new Practice(client,"BERUF","GRAMMAR").list().size()==1);
+        check(new Practice(client,"B1_B2","WORDS").list().size()==1);
+        check(new Practice(client,"B1_B2","HOEREN").list().size()==2);
+        check(new LibraryPublisher(second,token,remote,extra).entries.isEmpty());
+        System.out.println("PASS: optional sources, journal exclusion, deduplication, streamed MP3, destination modules");
         System.out.println("PASS: owner, A1/B2 Beruf, preview, ZIP transfer, MP3, private exclusions, incremental sync");
     }
 }
