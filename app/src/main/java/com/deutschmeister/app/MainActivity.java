@@ -127,7 +127,7 @@ public class MainActivity extends Activity {
         PlanProgressView.add(this,root,level,java.time.LocalDate.now(),false);
         PlanProgressView.add(this,root,level,java.time.LocalDate.now().minusDays(1),false);
         label("Hören & Sprechen",17,MUTED,true);
-        levelButton(level,"DIKTAT","Diktat",v->{openDiktat("audio",id);});
+        levelButton(level,"DIKTAT","Diktat",v->{if(level==com.deutschmeister.core.StudyLevel.BERUF){stopVoice();dwLesson=new DwDialog(this,null);dwLesson.open(false);}else openDiktat("audio",id);});
         levelButton(level,"HOEREN","Hören",v->{openDiktat("listen",id);});
         levelButton(level,"NAME","Buchstabieren",v->openDiktat("name",id));
         levelButton(level,"PHONE","Telefonnummern",v->openDiktat("number",id));
@@ -465,6 +465,7 @@ public class MainActivity extends Activity {
     private void showRedemittel(){screen();button("← Bibliothek",v->showLibrary());label("B2-Beruf · Redemittel",25,GOLD,true);try{JSONArray a=asset("library_b2.json").getJSONArray("units");for(int i=0;i<a.length();i++){JSONObject j=a.getJSONObject(i);label(j.optString("title"),20,GOLD,true);label(j.optString("structure"),19,TEXT,true);label(j.optString("example"),17,MUTED,false);}}catch(Exception e){label("Bibliothek konnte nicht gelesen werden.",17,RED,false);}}
     @Override public void onBackPressed(){if(quizActive)exitQuiz();else if(inSession)exitSession();else if(atHome)super.onBackPressed();else if(levelPage)showHome();else returnToLearning();}
     @Override protected void onResume(){super.onResume();if(levelPage&&activeLearningLevel!=null&&!inSession&&!quizActive)showLevel(activeLearningLevel);}
-    @Override protected void onPause(){stopVoice();super.onPause();}
-    @Override protected void onDestroy(){if(tts!=null){tts.stop();tts.shutdown();}if(database!=null)database.close();super.onDestroy();}
+    private DwDialog dwLesson;
+    @Override protected void onPause(){if(dwLesson!=null)dwLesson.pauseMedia();stopVoice();super.onPause();}
+    @Override protected void onDestroy(){if(dwLesson!=null)dwLesson.dismiss();if(tts!=null){tts.stop();tts.shutdown();}if(database!=null)database.close();super.onDestroy();}
 }

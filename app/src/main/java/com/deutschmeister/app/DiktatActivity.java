@@ -138,10 +138,8 @@ public class DiktatActivity extends Activity {
         LinearLayout top=row();compact(top,"← Lernbereich",()->{if(!importing)finish();});
         if(focusAudioLayout)OwnMaterials.button(top,this,learningRoute.name(),listeningModule?"HOEREN":"DIKTAT");
         Button focusConfig=focusAudioLayout?compact(top,"⚙ Einstellungen",()->{}):null;
-        if("audio".equals(getIntent().getStringExtra("dm_module")) && learningRoute==com.deutschmeister.core.StudyLevel.BERUF)
-            button("DW Online · Nachrichten / Themen / Video",()->{stop();openDw(false);});
         if(focusAudioLayout && scopedLearning && isAudioPage())
-            button("Tracks · verschieben / löschen / Papierkorb",this::showTrackMenu);
+            button(learningRoute==com.deutschmeister.core.StudyLevel.BERUF?"Tracks · löschen / Papierkorb":"Tracks · verschieben / löschen / Papierkorb",this::showTrackMenu);
         if(focusAudioLayout)button("Meine Übungen · Bibliothek",()->OwnMaterials.open(this,learningRoute.name(),listeningModule?"HOEREN":"DIKTAT",true));
         if(!focusAudioLayout)importBtn=compact(top,"+ Material importieren",this::pickFile);
         label("manage".equals(getIntent().getStringExtra("dm_module"))?"Audio-Bibliothek · Verwaltung":listeningModule?"Hören · "+learningRoute.shortTitle():focusAudioLayout?"Diktat · "+learningRoute.shortTitle():"Diktat · Audio-Bibliothek",21,GOLD).setTypeface(null,Typeface.BOLD);if(!focusAudioLayout)importStatus=label("PDF / TXT / MP3 / Material-ZIP importieren",12,SUB);
@@ -263,10 +261,7 @@ public class DiktatActivity extends Activity {
     }
     void launchLernplan(LernplanEngine.Kind kind){
         if(kind==LernplanEngine.Kind.DIKTAT && learningRoute==com.deutschmeister.core.StudyLevel.BERUF){
-            new AlertDialog.Builder(this,AlertDialog.THEME_DEVICE_DEFAULT_DARK).setTitle("Diktat · B2 Beruf")
-                .setItems(new String[]{"DW · Nachrichten / Themen / Video","Eigene Tracks"},(d,i)->{
-                    if(i==0)openDw(guided.ownsDiktat());else launchLocal(kind);
-                }).setOnCancelListener(d->guided.returnToPlan()).show();
+            openDw(guided.ownsDiktat());
         }else launchLocal(kind);
     }
     private void launchLocal(LernplanEngine.Kind kind){
@@ -411,6 +406,7 @@ public class DiktatActivity extends Activity {
     private void showTrackMenu(){if(importing||syncing)return;if(running&&!paused)pauseOrContinue();final Track selected=track;
         if(selected==null){showTrash();return;}
         String[] items={"Überspringen · nächster Track",excluded(selected)?"Wieder im Lernplan verwenden":"Zu einfach · aus Lernplan ausschließen","Audio löschen · in Papierkorb","Papierkorb öffnen","Niveau zuordnen","Verschieben · Diktat / Hören"};
+        if(learningRoute==com.deutschmeister.core.StudyLevel.BERUF)items=java.util.Arrays.copyOf(items,5);
         new AlertDialog.Builder(this).setTitle(selected.title).setItems(items,(d,w)->{if(w==0)changeTrack(selected,false,false);else if(w==1){if(excluded(selected)){prefs.edit().remove("easy_"+selected.key).apply();Toast.makeText(this,"Wieder im Lernplan verfügbar",Toast.LENGTH_SHORT).show();if(!sessionOpen&&(guided==null||!guided.ownsDiktat())){loadLibrary();}}else changeTrack(selected,true,false);}else if(w==2)new AlertDialog.Builder(this).setTitle("Audio entfernen?").setMessage("Der Track wird aus der aktiven Bibliothek und dem Lernplan entfernt. Im Papierkorb kann er wiederhergestellt werden. Audio-Datei und Lernhistorie bleiben erhalten.").setPositiveButton("Entfernen",(x,y)->changeTrack(selected,false,true)).setNegativeButton("Abbrechen",null).show();else if(w==3)showTrash();else if(w==4)assignLevel(selected);
         else if(sessionOpen||(guided!=null&&guided.ownsDiktat()))Toast.makeText(this,"Bitte zuerst die Sitzung beenden.",Toast.LENGTH_SHORT).show();
         else assignModule(selected);}).setNegativeButton("Schließen",null).show();}
@@ -420,7 +416,7 @@ public class DiktatActivity extends Activity {
         if(!tracks.isEmpty()){int pos=trash?Math.min(old,tracks.size()-1):(old+1)%tracks.size();trackPick.setSelection(Math.max(0,pos));}homeStatus.setText(trash?"Track im Papierkorb.":easy?"Track aus Lernplan ausgeschlossen.":"Nächster Track ausgewählt.");}
     private void loadLibrary(){stop();track=null;tracks.clear();trashedTracks.clear();File[] dirs=library.listFiles(f->f.isDirectory()&&f.getName().startsWith("pack_"));if(dirs!=null){Arrays.sort(dirs);for(File dir:dirs)try{JSONObject m=readJson(new File(dir,"manifest.json"));JSONArray a=m.getJSONArray("tracks");for(int i=0;i<a.length();i++){Track t=new Track(m.getString("collection"),dir,a.getJSONObject(i));if(t.available()){if(trashed(t))trashedTracks.add(t);else tracks.add(t);}}}catch(Exception e){android.util.Log.e("DiktatImport","Library load failed: "+dir.getName(),e);}}
         indexSentences();
-        if(isAudioPage())tracks.removeIf(t->{
+        if(isAudioPage() && learningRoute!=com.deutschmeister.core.StudyLevel.BERUF)tracks.removeIf(t->{
             String module=prefs.getString("module_"+t.key,"both");
             return !"both".equals(module)&&!module.equals(getIntent().getStringExtra("dm_module"));
         });

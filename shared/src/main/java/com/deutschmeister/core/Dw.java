@@ -9,12 +9,11 @@ import java.util.regex.*;
 
 /** Public DW feeds only. Media and manuscripts are not written to the card store. */
 public final class Dw {
-    public static final String[] sections={"Nachrichten","Alltagsdeutsch","Video-Thema"};
-    private static final String[] feeds={"lgn","alltagsdeutsch","videothema"};
+    public static final String[] sections={"Langsam gesprochene Nachrichten","Alltagsdeutsch · Test"};
+    private static final String[] feeds={"lgn","alltagsdeutsch"};
     public final String title,page,media;
-    public final boolean video;
     private Dw(String title,String page,String media){
-        this.title=title;this.page=page;this.media=media;video=media.endsWith(".mp4");
+        this.title=title;this.page=page;this.media=media;
     }
     private static String read(String address)throws IOException{
         HttpURLConnection c=(HttpURLConnection)new URL(URI.create(address).toASCIIString()).openConnection();
@@ -57,22 +56,66 @@ public final class Dw {
         if(out.isEmpty())throw new IOException("Keine DW-Beiträge gefunden");
         return out;
     }
-    public static Dw sample(boolean topic){
-        return new Dw(topic?"Im Weihnachtsstress":"09.12.2026 · Nachrichten",
-          "https://learngerman.dw.com/de/"+(topic?"im-weihnachtsstress/l-18845472/lm":"09122026-langsam-gesprochene-nachrichten/a-80176823"),
-          "https://radiodownloaddw-a.akamaihd.net/Events/dwelle/dira/mp3/deutschkurse/"+(topic?"alltagsdeutsch/66081A43_2.mp3":"langsamenachrichten/E64D1A06_2.mp3"));
+    public static final class Choice {
+        public final String label;
+        public final boolean correct;
+        Choice(String label, boolean correct){this.label=label;this.correct=correct;}
     }
-    public String transcript()throws IOException{
-        String s=plain(match(read(page),"data-testid=\"richtext-content-container\"[^>]*>(.*?)</div>").replace("<h2>","§DW§<h2>")).replace("§DW§","\n").trim();
+    public static final class Lesson {
+        public final String script;
+        public final List<Choice> test=new ArrayList<>();
+        public boolean generated;
+        public Lesson(String script){this.script=script;}
+        public void parseTest(String html){
+            // Only independent assertions from the DW multiple-selection exercise.
+            if(!html.contains("\"selectionType\":\"MULTIPLE\""))return;
+            Matcher rows=Pattern.compile("\"alternativeText\":\"([^\"\\\\]{10,600})\",\"isCorrect\":(true|false)").matcher(html);
+            while(rows.find())test.add(new Choice(plain(rows.group(1)),Boolean.parseBoolean(rows.group(2))));
+            if(test.size()<2||test.size()>15||test.stream().noneMatch(c->c.correct))test.clear();
+        }
+        public void fallback(){
+            if(!test.isEmpty())return;
+            generated=true;
+            Set<String> seen=new HashSet<>();
+            for(String sentence:script.split("(?<=[.!?])\\s+|\\n")){
+                if(sentence.length()<45||sentence.length()>180)continue;
+                Matcher words=Pattern.compile("\\b\\p{Lu}\\p{L}{5,}\\b").matcher(sentence);
+                if(words.find(3)&&seen.add(words.group())){
+                    test.add(new Choice(sentence.substring(0,words.start())+" […] "+sentence.substring(words.end())+"|"+words.group(),true));
+                    if(test.size()==5)break;
+                }
+            }
+        }
+        public String prompt(int i){return test.get(i).label.split("\\|",2)[0];}
+        public String solution(int i){return generated?test.get(i).label.split("\\|",2)[1]:(test.get(i).correct?"Ja":"Nein");}
+        public String grade(List<String> answers){
+            int score=0;
+            StringBuilder errors=new StringBuilder();
+            for(int i=0;i<test.size();i++){
+                if(i<answers.size()&&solution(i).equalsIgnoreCase(answers.get(i).trim()))score++;
+                else errors.append("\n").append(i+1).append(". ").append(prompt(i)).append(" → ").append(solution(i));
+            }
+            return score+" / "+test.size()+" richtig"+errors;
+        }
+        public String instruction(){return generated?"Lückentest · Ergänze das fehlende Wort.":"DW · Was ist richtig? Markiere alle zutreffenden Aussagen.";}
+    }
+    public Lesson lesson(boolean topic)throws IOException{
+        String html=read(page);
+        Lesson l=new Lesson(transcript(html));
+        if(topic){
+            String href=match(html,"href=\"(/de/[^\"/]+/l-\\d+/e-\\d+)\"");
+            if(!href.isEmpty())try{l.parseTest(read("https://learngerman.dw.com"+href));}catch(IOException ignored){}
+            l.fallback();
+        }
+        return l;
+    }
+    private String transcript(String html)throws IOException{
+        String s=plain(match(html,"data-testid=\"richtext-content-container\"[^>]*>(.*?)</div>").replace("<h2>","§DW§<h2>")).replace("§DW§","\n").trim();
         if(s.length()<100)throw new IOException("Kein Manuskript verfügbar");
         return s;
     }
     public static String[] portions(String script){
         return script.split("\\n{2,}");
-    }
-    public String questions(){
-        if(page.contains("18845472"))return "1. Warum entstehen zu Weihnachten Konflikte?\n2. Welche Erwartungen treffen aufeinander?\n3. Welche Rolle spielen alte Familienmuster?\n4. Was sollte man vorher besprechen?\n5. Wie lassen sich die Aufgaben verteilen?";
-        return "1. Worum geht es konkret?\n2. Wer ist betroffen?\n3. Welche Gründe werden genannt?\n4. Welche Folgen hat das? Nenne ein Detail.\n5. Wie würdest du die Situation im Team zusammenfassen?";
     }
     public static String check(String typed,String ref){
         StringBuilder b=new StringBuilder();

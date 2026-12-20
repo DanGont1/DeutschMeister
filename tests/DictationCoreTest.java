@@ -23,7 +23,20 @@ public class DictationCoreTest {
     yes(cards.add("",line).startsWith("Bitte"));
     yes(Dw.check("Wir arbeiten","Wir arbeiten").contains("Richtig"));
     yes(Dw.check("Wir arbeiten","Wir arbeiten heute").contains("[heute]"));
-    yes(Dw.sample(true).questions().contains("5."));
+    eq(Dw.sections.length,2);
+    eq(Dw.portions("A\n\nB").length,2);
+    Dw.Lesson online=new Dw.Lesson("Der Betrieb organisiert eine Fortbildung für neue Mitarbeiter.");
+    online.parseTest("\"selectionType\":\"MULTIPLE\",\"alternativeText\":\"Der Betrieb bietet eine Fortbildung an.\",\"isCorrect\":true,\"alternativeText\":\"Es findet kein Kurs statt.\",\"isCorrect\":false");
+    online.fallback();
+    eq(online.generated,false);
+    eq(online.test.size(),2);
+    eq(online.grade(Arrays.asList("Ja","Nein")),"2 / 2 richtig");
+    yes(online.grade(Arrays.asList("Nein","Nein")).contains("→ Ja"));
+    Dw.Lesson localQuiz=new Dw.Lesson(online.script);
+    localQuiz.fallback();
+    yes(localQuiz.generated);
+    eq(localQuiz.solution(0),"Betrieb");
+    eq(localQuiz.grade(Collections.singletonList("betrieb")),"1 / 1 richtig");
     java.nio.file.Files.delete(new java.io.File(dir,"dw-beruf.properties").toPath());
     java.nio.file.Files.delete(dir.toPath());
     for(int day=0;day<5;day++){

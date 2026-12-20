@@ -7,13 +7,9 @@ import androidx.compose.foundation.text.selection.SelectionContainer
 import androidx.compose.material.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.awt.SwingPanel
 import androidx.compose.ui.unit.dp
 import com.deutschmeister.core.Dw
 import javafx.application.Platform
-import javafx.embed.swing.JFXPanel
-import javafx.scene.Group
-import javafx.scene.Scene
 import javafx.scene.media.*
 import javafx.util.Duration
 import kotlinx.coroutines.*
@@ -51,110 +47,120 @@ private fun cards()=Dw.Cards(File(System.getenv("LOCALAPPDATA")?:System.getPrope
 
 @Composable internal fun DwPanel(guide:DesktopGuide,exit:()->Unit){
     var section by remember{mutableStateOf(-1)}
-    var rows by remember{mutableStateOf(listOf(Dw.sample(false),Dw.sample(true)))}
-    var index by remember{mutableStateOf(-1)}
-    var status by remember{mutableStateOf("")}
+    var rows by remember{mutableStateOf(emptyList<Dw>())}
+    var index by remember{mutableStateOf(0)}
+    var error by remember{mutableStateOf(false)}
     LaunchedEffect(section){
-        index=-1
-        if(section<0){rows=listOf(Dw.sample(false),Dw.sample(true));status=""}
-        else {
-            rows=emptyList();status="Lade DW …"
-            try{rows=withContext(Dispatchers.IO){Dw.list(section)};status=""}
-            catch(e:java.io.IOException){status="DW nicht erreichbar. Bitte Verbindung prüfen."}
-        }
+        if(section>=0)try{
+            rows=withContext(Dispatchers.IO){Dw.list(section)}
+        }catch(e:Exception){error=true}
     }
-    Column(Modifier.fillMaxSize(),verticalArrangement=Arrangement.spacedBy(6.dp)){
-        Row(horizontalArrangement=Arrangement.spacedBy(8.dp)){
-            OutlinedButton({if(index>=0)index=-1 else exit()}){Text(if(index>=0)"← Beiträge" else "← Tracks")}
-            if(index<0){
-                OutlinedButton({section=-1}){Text("Beispiele")}
-                Dw.sections.forEachIndexed{i,name->Button({section=i}){Text(name)}}
-            }else if(index+1<rows.size)Button({index++}){Text("Nächstes Thema →")}
+    Column(Modifier.fillMaxSize(),verticalArrangement=Arrangement.spacedBy(12.dp)){
+        Row(horizontalArrangement=Arrangement.spacedBy(12.dp)){
+            OutlinedButton({
+                if(section<0)exit() else {section=-1;rows=emptyList();index=0;error=false}
+            }){Text(if(section<0)"← Lernbereich" else "← Diktat")}
+            if(index+1<rows.size)OutlinedButton({index++}){Text(if(section==1)"Nächstes Thema →" else "Ältere Ausgabe →")}
         }
-        if(index<0){
-            Text("Deutsche Welle · Online · Manuskript nach der Wiedergabe. $status")
-            Column(Modifier.weight(1f).verticalScroll(rememberScrollState())){
-                rows.forEachIndexed{i,item->OutlinedButton({index=i},modifier=Modifier.fillMaxWidth()){Text(item.title)}}
+        if(section<0){
+            Text("Diktat · B2 Beruf",style=MaterialTheme.typography.h5)
+            Dw.sections.forEachIndexed{i,name->
+                Button({section=i},modifier=Modifier.fillMaxWidth().height(64.dp),
+                    colors=ButtonDefaults.buttonColors(backgroundColor=androidx.compose.ui.graphics.Color(if(i==0)0xFF205665 else 0xFF255B48),contentColor=androidx.compose.ui.graphics.Color.White)){
+                    Text(name)
+                }
             }
-        }else key(rows[index]){DwPlayer(rows[index],guide)}
+        }else if(rows.isEmpty())Text(if(error)"DW nicht erreichbar. Bitte Verbindung prüfen." else "Lade aktuelle Ausgabe …")
+        else key(rows[index]){DwPlayer(rows[index],section==1,guide)}
     }
 }
 
-@Composable private fun DwPlayer(item:Dw,guide:DesktopGuide){
-    var script by remember{mutableStateOf("")}
-    var state by remember{mutableStateOf("Lade Manuskript …")}
+@Composable private fun DwPlayer(item:Dw,topic:Boolean,guide:DesktopGuide){
+    var lesson by remember{mutableStateOf<Dw.Lesson?>(null)}
+    var state by remember{mutableStateOf("Lade …")}
     var revealed by remember{mutableStateOf(false)}
-    val portions=remember(script){Dw.portions(script)}
-    var part by remember{mutableStateOf(0)}
-    var excerpt by remember{mutableStateOf("")}
     var draft by remember{mutableStateOf("")}
-    var notes by remember{mutableStateOf("")}
     var feedback by remember{mutableStateOf("")}
     var term by remember{mutableStateOf("")}
     var saved by remember{mutableStateOf("")}
-    var showQuestions by remember{mutableStateOf(false)}
-    var slow by remember{mutableStateOf(false)}
     var ready by remember{mutableStateOf(false)}
+    var playing by remember{mutableStateOf(false)}
     var player by remember{mutableStateOf<MediaPlayer?>(null)}
-    val panel=remember{if(item.video)JFXPanel() else null}
     LaunchedEffect(item){
-        try{script=withContext(Dispatchers.IO){item.transcript()};state="Verbinde mit DW …"}
-        catch(e:Exception){state="Kein Manuskript verfügbar. Bitte anderen Beitrag wählen."}
+        try{lesson=withContext(Dispatchers.IO){item.lesson(topic)};state="Verbinde mit DW …"}
+        catch(e:Exception){state="Beitrag nicht verfügbar."}
     }
-    if(script.isNotEmpty())DisposableEffect(item){
+    Text(item.title,style=MaterialTheme.typography.h6)
+    if(lesson==null){Text(state);return}
+    val data=lesson!!
+    val portions=remember{Dw.portions(data.script)}
+    var part by remember{mutableStateOf(0)}
+    val answers=remember{mutableStateListOf<String>().apply{repeat(data.test.size){add(if(data.generated)"" else "Nein")}}}
+    DisposableEffect(item){
         var active=true
         Platform.runLater {
             if(active)try{
                 val p=MediaPlayer(Media(item.media))
                 player=p
-                p.setOnError{state="Medienfehler · bitte anderen Beitrag wählen"}
-                p.setOnReady{ready=true;state="Bereit"}
-                p.setOnEndOfMedia{excerpt="";revealed=true;state="Manuskript verfügbar";p.stop()}
-                if(panel!=null){
-                    val view=MediaView(p);view.fitWidth=384.0;view.fitHeight=216.0
-                    panel.scene=Scene(Group(view),384.0,216.0)
-                }
-            }catch(e:Exception){state="DW-Wiedergabe nicht verfügbar"}
+                p.setOnError{state="Medienfehler";playing=false}
+                p.setOnReady{ready=true;state="DW"}
+                p.setOnPlaying{playing=true}
+                p.setOnPaused{playing=false}
+                p.setOnEndOfMedia{revealed=true;playing=false;p.stop()}
+            }catch(e:Exception){state="Wiedergabe nicht verfügbar"}
         }
-        onDispose{Platform.runLater{active=false;player?.dispose();panel?.scene=null}}
+        onDispose{Platform.runLater{active=false;player?.dispose()}}
     }
-    Text(item.title+" · "+state,color=MaterialTheme.colors.primary)
-    Row(Modifier.fillMaxSize(),horizontalArrangement=Arrangement.spacedBy(14.dp)){
-        Column(Modifier.weight(1f)){
-            if(panel!=null)SwingPanel(factory={panel},modifier=Modifier.size(384.dp,216.dp))
-            Row(horizontalArrangement=Arrangement.spacedBy(6.dp)){
-                Button({guide.resume();Platform.runLater{player?.play()}},enabled=ready){Text("▶ Start")}
-                OutlinedButton({Platform.runLater{player?.pause()}}){Text("Pause")}
-                listOf(-5,5).forEach{seconds->OutlinedButton({Platform.runLater{player?.let{
-                    it.seek(Duration.seconds((it.currentTime.toSeconds()+seconds).coerceAtLeast(0.0)))
-                }}}){Text(if(seconds<0)"−5 s" else "+5 s")}}
-            }
-            TextButton({slow=!slow;Platform.runLater{player?.rate=if(slow)0.75 else 1.0}},enabled=ready){Text(if(slow)"Tempo · 0,75×" else "Tempo · 1×")}
-            OutlinedTextField(draft,{draft=it},modifier=Modifier.fillMaxWidth().weight(1f),label={Text("Meine Mitschrift")})
-            if(portions.size>1) Row{
-                TextButton({part=(part+1)%(portions.size+1)}){Text(if(part==0)"Ganze Ausgabe ▾" else "Meldung $part ▾")}
-            }
+    Column(Modifier.fillMaxSize(),verticalArrangement=Arrangement.spacedBy(8.dp)){
+        Row(horizontalArrangement=Arrangement.spacedBy(10.dp)){
             Button({
-                excerpt=if(part==0)"" else portions[part-1]
-                revealed=true
-                feedback=Dw.check(draft,excerpt.ifEmpty{script})
-            },enabled=script.isNotEmpty()){Text("Prüfen · Manuskript anzeigen")}
-        }
-        Column(Modifier.weight(1f)){
-            OutlinedTextField(term,{term=it},label={Text("Nicht verstanden · Wort oder Satz einfügen")},modifier=Modifier.fillMaxWidth())
-            Button({saved=runCatching{cards().add(term,script)}.getOrDefault("Speichern fehlgeschlagen")},enabled=term.isNotBlank()){
-                Text("Im Wortschatz speichern")
-            }
-            Text(saved)
-            OutlinedButton({showQuestions=!showQuestions}){Text("Fragen · Selbstkontrolle")}
-            Column(Modifier.weight(1f).verticalScroll(rememberScrollState())){
-                if(showQuestions){
-                    Text(item.questions())
-                    OutlinedTextField(notes,{notes=it},label={Text("Meine Antworten")},modifier=Modifier.fillMaxWidth())
+                if(!playing)guide.resume()
+                Platform.runLater{if(playing)player?.pause() else player?.play()}
+            },enabled=ready){Text(if(playing)"Ⅱ Pause" else "▶ Start")}
+            OutlinedButton({Platform.runLater{player?.let{
+                it.seek(Duration.seconds((it.currentTime.toSeconds()-5).coerceAtLeast(0.0)))
+            }}},enabled=ready){Text("↶ 5 s")}
+            if(!topic&&portions.size>1){
+                var expanded by remember{mutableStateOf(false)}
+                Box{
+                    OutlinedButton({expanded=true}){Text(if(part==0)"Ganze Ausgabe ▾" else "Meldung $part ▾")}
+                    DropdownMenu(expanded,{expanded=false}){
+                        for(i in 0..portions.size)DropdownMenuItem({part=i;expanded=false}){Text(if(i==0)"Ganze Ausgabe" else "Meldung $i")}
+                    }
                 }
-                if(revealed)SelectionContainer{Text(feedback+"\n\nManuskript · Deutsche Welle\n"+excerpt.ifEmpty{script})}
-                else Text("Das Manuskript erscheint am Ende automatisch.")
+            }
+            Text(state)
+        }
+        Row(Modifier.weight(1f).fillMaxWidth(),horizontalArrangement=Arrangement.spacedBy(16.dp)){
+            if(!topic)OutlinedTextField(draft,{draft=it},modifier=Modifier.weight(1f).fillMaxHeight(),label={Text("Meine Mitschrift")})
+            else Column(Modifier.weight(1f).verticalScroll(rememberScrollState())){
+                Text(data.instruction())
+                answers.indices.forEach{i->
+                    if(data.generated){
+                        Text(data.prompt(i))
+                        OutlinedTextField(answers[i],{answers[i]=it},label={Text("Antwort")})
+                    }else Row(verticalAlignment=androidx.compose.ui.Alignment.CenterVertically){
+                        Checkbox(answers[i]=="Ja",{answers[i]=if(it)"Ja" else "Nein"})
+                        Text(data.prompt(i))
+                    }
+                }
+            }
+            if(revealed)Column(Modifier.weight(1f).verticalScroll(rememberScrollState())){
+                if(feedback.isNotEmpty())Text(feedback,color=MaterialTheme.colors.primary)
+                Text("Manuskript · Deutsche Welle",style=MaterialTheme.typography.h6)
+                SelectionContainer{Text(data.script)}
             }
         }
+        Row(horizontalArrangement=Arrangement.spacedBy(10.dp)){
+            Button({
+                revealed=true
+                feedback=if(topic)data.grade(answers) else Dw.check(draft,if(part==0)data.script else portions[part-1])
+            }){Text(if(topic)"Test prüfen" else "Mitschrift prüfen")}
+            if(revealed){
+                OutlinedTextField(term,{term=it;saved=""},singleLine=true,label={Text("Nicht verstanden · Wort oder Satz einfügen")},modifier=Modifier.weight(1f))
+                OutlinedButton({saved=runCatching{cards().add(term,data.script)}.getOrDefault("Speichern fehlgeschlagen")},enabled=term.isNotBlank()){Text("Im Wortschatz speichern")}
+            }
+        }
+        if(saved.isNotEmpty())Text(saved)
     }
 }

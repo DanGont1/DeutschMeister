@@ -64,115 +64,114 @@ final class DwDialog extends Dialog {
         catch(Exception e){info("Wortschatz konnte nicht geladen werden.");dismiss();return;}
         if(practice)review(0);else home();
     }
+    private boolean topic;
     private void home(){
         clear();btn("← Zurück",this::dismiss);
-        text("Diktat · DW Deutsch lernen · B2–C1").setTextColor(0xffffca76);
-        text("Online · Wiedergabe über DW. Das Manuskript erscheint am Ende.");
-        for(int i=0;i<3;i++){int index=i;btn(Dw.sections[i]+" · aktuell",()->load(index));}
-        entries=Arrays.asList(Dw.sample(false),Dw.sample(true));
-        btn("09.12.2026 · Nachrichten",()->lesson(0));
-        btn("Im Weihnachtsstress",()->lesson(1));
-        if(plan==null)btn("Wortschatz · Wiederholen ("+cards.due().size()+")",()->review(0));
+        text("Diktat · B2 Beruf").setTextColor(0xffffca76);
+        btn(Dw.sections[0],()->load(0));
+        btn(Dw.sections[1],()->load(1));
     }
     private void load(int section){
-        clear();btn("← DW",this::home);TextView state=text("Lade Beiträge …");
+        topic=section==1;
+        clear();btn("← Diktat",this::home);
+        TextView state=text("Lade aktuelle Ausgabe …");
         int token=generation;
         new Thread(()->{
             try{
                 List<Dw> list=Dw.list(section);
                 host.runOnUiThread(()->{
                     if(token!=generation)return;
-                    entries=list;state.setText(Dw.sections[section]);
-                    for(int i=0;i<list.size();i++){int n=i;btn(list.get(i).title,()->lesson(n));}
+                    entries=list;lesson(0);
                 });
             }catch(Exception e){host.runOnUiThread(()->state.setText("DW nicht erreichbar. Bitte Verbindung prüfen."));}
         }).start();
     }
     private void lesson(int index){
-        clear();btn("← DW",this::home);
+        clear();btn("← Diktat",this::home);
         if(plan!=null)plan.attachLabel(text(""));
         Dw item=entries.get(index);text(item.title).setTextColor(0xffffca76);
-        int token=generation;TextView state=text("Lade Manuskript …");
+        int token=generation;TextView state=text("Lade …");
+        boolean withTest=topic;
         new Thread(()->{
             try{
-                String script=item.transcript();
-                host.runOnUiThread(()->{if(token==generation)play(index,item,script,state);});
-            }catch(Exception e){host.runOnUiThread(()->state.setText("Manuskript fehlt. Bitte anderen Beitrag wählen."));}
+                Dw.Lesson data=item.lesson(withTest);
+                host.runOnUiThread(()->{if(token==generation)play(index,item,data,state);});
+            }catch(Exception e){host.runOnUiThread(()->{
+                if(token==generation){state.setText("DW-Beitrag nicht verfügbar.");next(index);}
+            });}
         }).start();
     }
-    private void play(int index,Dw item,String script,TextView state){
+    private void next(int index){
+        if(index+1<entries.size())btn(topic?"Nächstes Thema →":"Ältere Ausgabe →",()->lesson(index+1));
+        if(plan!=null)btn("Fertig · Lernplan",()->{done=true;dismiss();});
+    }
+    private void play(int index,Dw item,Dw.Lesson data,TextView state){
         state.setText("Verbinde mit DW …");
-        VideoView video=new VideoView(host);player=video;
-        box.addView(video,new LinearLayout.LayoutParams(-1,dp(item.video?210:2)));
-        MediaController controls=new MediaController(host);video.setMediaController(controls);
-        Button toggle=btn("▶ Start / Pause",()->{
-            if(video.isPlaying())video.pause();
-            else{video.start();if(plan!=null)plan.startClock();}
-        });
-        toggle.setEnabled(false);
-        btn("↶ 5 Sekunden",()->video.seekTo(Math.max(0,video.getCurrentPosition()-5000)));
-        EditText draft=input("Meine Mitschrift",5);
-        TextView feedback=text("");
-        TextView original=new TextView(host);
-        original.setTextIsSelectable(true);original.setTextSize(18);original.setTextColor(0xffd0eedc);
-        Runnable reveal=()->{
-            original.setText(script);state.setText("Manuskript unten · Text zum Speichern markieren");
-            if(plan!=null)plan.startClock();
-        };
-        Button speed=btn("Tempo · 1×",()->{});
-        speed.setEnabled(false);
-        video.setOnPreparedListener(mp->{
-            speed.setEnabled(true);
-            speed.setOnClickListener(v->{
-                try{
-                    boolean playing=video.isPlaying();
-                    float next=mp.getPlaybackParams().getSpeed()<1f?1f:0.75f;
-                    mp.setPlaybackParams(mp.getPlaybackParams().setSpeed(next));
-                    if(!playing)video.pause();
-                    speed.setText("Tempo · "+next+"×");
-                }catch(RuntimeException e){info("Tempo nicht verfügbar");}
-            });
-            toggle.setEnabled(true);state.setText("Bereit · "+mp.getDuration()/1000+" s");});
-        video.setOnCompletionListener(mp->{if(player==video)reveal.run();});
-        video.setOnErrorListener((mp,w,e)->{state.setText("Wiedergabe fehlgeschlagen · Manuskript über Prüfen");return true;});
-        btn("Mitschrift prüfen · Manuskript anzeigen",()->{
-            reveal.run();feedback.setText(Dw.check(draft.getText().toString(),script));
-        });
-        String[] parts=Dw.portions(script);
-        if(parts.length>1){
-            String[] labels=new String[parts.length];
-            for(int i=0;i<parts.length;i++)labels[i]="Meldung "+(i+1);
-            btn("Nur eine Meldung prüfen",()->new AlertDialog.Builder(host,AlertDialog.THEME_DEVICE_DEFAULT_DARK)
-                .setItems(labels,(d,i)->{
-                    video.pause();feedback.setText(Dw.check(draft.getText().toString(),parts[i]));
-                    original.setText(parts[i]);
-                }).show());
+        VideoView media=new VideoView(host);player=media;
+        box.addView(media,new LinearLayout.LayoutParams(-1,dp(2)));
+        LinearLayout row=new LinearLayout(host);box.addView(row);
+        Button toggle=btn("▶ Start",()->{}),rewind=btn("↶ 5 s",()->media.seekTo(Math.max(0,media.getCurrentPosition()-5000)));
+        for(Button b:new Button[]{toggle,rewind}){
+            box.removeView(b);row.addView(b,new LinearLayout.LayoutParams(0,-2,1));b.setEnabled(false);
         }
+        toggle.setOnClickListener(v->{
+            if(media.isPlaying()){media.pause();toggle.setText("▶ Weiter");}
+            else{media.start();toggle.setText("Ⅱ Pause");if(plan!=null)plan.startClock();}
+        });
+        String[] parts=Dw.portions(data.script);
+        Spinner scope=new Spinner(host);
+        if(!topic&&parts.length>1){
+            List<String> options=new ArrayList<>();options.add("Ganze Ausgabe");
+            for(int i=1;i<=parts.length;i++)options.add("Meldung "+i);
+            scope.setAdapter(new ArrayAdapter<>(getContext(),android.R.layout.simple_spinner_dropdown_item,options));box.addView(scope);
+        }
+        EditText draft=topic?null:input("Meine Mitschrift",8);
+        List<CheckBox> checks=new ArrayList<>();
+        List<EditText> blanks=new ArrayList<>();
+        if(topic){
+            text(data.instruction());
+            for(int i=0;i<data.test.size();i++){
+                if(data.generated){text(data.prompt(i));blanks.add(input("Antwort",1));}
+                else{
+                    CheckBox b=new CheckBox(getContext());b.setText(data.prompt(i));
+                    b.setTextColor(Color.WHITE);b.setTextSize(16);box.addView(b);checks.add(b);
+                }
+            }
+        }
+        Button check=btn(topic?"Test prüfen":"Mitschrift prüfen",()->{});
+        TextView feedback=text("");
+        TextView original=text("");original.setTextIsSelectable(true);original.setTextColor(0xffc7e9d8);
         Button save=btn("Nicht verstanden · Wort / Satz speichern",()->{
             int a=original.getSelectionStart(),b=original.getSelectionEnd();
-            EditText field=new EditText(host);field.setHint("Wort oder Wendung");
+            EditText field=new EditText(getContext());field.setHint("Wort oder Wendung");
             if(a>=0&&b>a)field.setText(original.getText().subSequence(a,b));
             new AlertDialog.Builder(host,AlertDialog.THEME_DEVICE_DEFAULT_DARK).setTitle("Wortschatz · B2 Beruf")
                 .setView(field).setPositiveButton("Speichern",(d,w)->{
-                    try{info(cards.add(field.getText().toString(),script));}catch(Exception e){info("Speichern fehlgeschlagen");}
+                    try{info(cards.add(field.getText().toString(),data.script));}catch(Exception e){info("Speichern fehlgeschlagen");}
                 }).setNegativeButton("Abbrechen",null).show();
         });
-        btn("Fragen · Selbstkontrolle",()->{
-            EditText response=new EditText(host);response.setMinLines(4);
-            response.setText(answers);response.setHint("1. …");
-            new AlertDialog.Builder(host,AlertDialog.THEME_DEVICE_DEFAULT_DARK).setTitle("Hörverstehen")
-                .setMessage(item.questions()).setView(response).setPositiveButton("Mit Manuskript vergleichen",(d,w)->{
-                    answers=response.getText().toString();reveal.run();feedback.setText(item.questions()+"\n"+answers);
-                }).show();
+        save.setVisibility(View.GONE);
+        Runnable reveal=()->{
+            original.setText(data.script);save.setVisibility(View.VISIBLE);state.setText("Manuskript unten · DW");
+        };
+        check.setOnClickListener(v->{
+            reveal.run();
+            if(topic){
+                List<String> values=new ArrayList<>();
+                for(EditText b:blanks)values.add(b.getText().toString());
+                for(CheckBox b:checks)values.add(b.isChecked()?"Ja":"Nein");
+                feedback.setText(data.grade(values));
+            }else{
+                int pos=scope.getSelectedItemPosition();
+                feedback.setText(Dw.check(draft.getText().toString(),pos>0?parts[pos-1]:data.script));
+            }
         });
-        answers="";
-        if(index+1<entries.size())btn("Nächstes Thema →",()->lesson(index+1));
-        if(plan!=null)btn("Fertig · zurück zum Lernplan",()->{done=true;dismiss();});
-        text("Manuskript · Deutsche Welle");box.addView(original);
-        btn("Markierung im Wortschatz speichern",save::performClick);
-        video.setVideoPath(item.media);
+        next(index);
+        media.setOnPreparedListener(mp->{toggle.setEnabled(true);rewind.setEnabled(true);state.setText("DW · "+mp.getDuration()/1000+" s");});
+        media.setOnCompletionListener(mp->{if(player==media){toggle.setText("▶ Start");reveal.run();}});
+        media.setOnErrorListener((mp,w,e)->{state.setText("Wiedergabe fehlgeschlagen · Manuskript über Prüfen");return true;});
+        media.setVideoPath(item.media);
     }
-    private String answers="";
     private void review(int i){
         clear();btn("← Zurück",this::dismiss);
         List<String> due=cards.due();text("Wortschatz · DW · "+due.size()+" fällig");

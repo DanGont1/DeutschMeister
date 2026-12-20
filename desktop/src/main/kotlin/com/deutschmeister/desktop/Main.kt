@@ -92,7 +92,7 @@ private fun chooseArchive():Path? {
     var filter by remember{mutableStateOf("")};var onlyActive by remember{mutableStateOf(true)}
     var databaseOpen by remember{mutableStateOf(false)};var trainingOpen by remember{mutableStateOf(true)};var route by remember{mutableStateOf<StudyLevel?>(null)};var listening by remember{mutableStateOf(false)};var levelFilter by remember{mutableStateOf(StudyLevel.ALL)};var labelRevision by remember{mutableStateOf(0)}
     fun matchesLevel(t:Track):Boolean=levelFilter.matches(DesktopState.level(t)) &&
-        (levelFilter==StudyLevel.ALL || DesktopState.module(t).let{it==0 || it==(if(listening)2 else 1)})
+        (levelFilter==StudyLevel.ALL || levelFilter==StudyLevel.BERUF || DesktopState.module(t).let{it==0 || it==(if(listening)2 else 1)})
 
     fun refresh(prefer:Track?=selected){val rows=library?.tracks.orEmpty().filter{!DesktopState.trashed(it)};active=rows;val eligible=rows.filter{matchesLevel(it)&&(!onlyActive||!DesktopState.excluded(it))};selected=eligible.firstOrNull{it.key==prefer?.key}?:eligible.firstOrNull()}
     var playbackControl by remember{mutableStateOf<Playback.Control?>(null)}
@@ -141,8 +141,11 @@ private fun chooseArchive():Path? {
     LaunchedEffect(guide.breakLeft>0){if(guide.breakLeft>0&&running)stop()}
     LaunchedEffect(Unit){getVoices();val last=DesktopState.lastArchive();if(last.isNotEmpty()&&Files.isRegularFile(Path.of(last)))load(Path.of(last))}
     Column(Modifier.fillMaxSize().padding(20.dp)) {
+        val dwOnly=!trainingOpen&&!databaseOpen&&levelFilter==StudyLevel.BERUF&&!listening
+        if(!dwOnly){
         Row(verticalAlignment=Alignment.CenterVertically){Column(Modifier.weight(1f)){Text("DeutschMeister",fontSize=29.sp,color=MaterialTheme.colors.primary);Text("Windows · ${DesktopUpdate.version}",color=Color.LightGray)};if(!trainingOpen&&levelFilter==StudyLevel.ALL){Button(onClick={chooseArchive()?.let{load(it)}},enabled=!loading){Text("Backup / ZIP öffnen")};Spacer(Modifier.width(8.dp));OutlinedButton({trashOpen=true}){Text("Papierkorb")};Spacer(Modifier.width(8.dp))};OutlinedButton({checkUpdate(true)},enabled=!updateBusy&&!running){Text(if(updateBusy)"Update …" else "Update prüfen")}}
         Spacer(Modifier.height(8.dp));Row(horizontalArrangement=Arrangement.spacedBy(8.dp)){if(!trainingOpen && levelFilter!=StudyLevel.ALL) MaterialButton(levelFilter,if(listening)"HOEREN" else "DIKTAT",VoiceRotation.choose(voice,voiceList),!running,library?.archive); OutlinedButton({enginesOpen=true},enabled=!running){Text("Audio & Stimmen")};if(!trainingOpen)Button({stop();guide.leave();trainingOpen=true}){Text("← Lernbereich")};OutlinedButton({databaseOpen=false;guide.leave();trainingOpen=false;listening=false;chooseLevel(StudyLevel.ALL)}){Text("Audio-Bibliothek")};OutlinedButton({stop();guide.leave();databaseOpen=true},enabled=!databaseOpen){Text("Meine Datenbank")}};Divider();Spacer(Modifier.height(8.dp))
+        }
         if(guide.kind!=null){
             Text("Lernplan · ${guide.title} · ${clock(guide.elapsed)} / ${clock(guide.target)}",color=MaterialTheme.colors.secondary,fontSize=18.sp)
             Row(horizontalArrangement=Arrangement.spacedBy(8.dp)){
@@ -153,18 +156,16 @@ private fun chooseArchive():Path? {
             }
             if(guide.breakLeft>0)Text("10 Minuten Lernpause · noch ${clock(guide.breakLeft)}",color=MaterialTheme.colors.secondary)
         }
-        if(databaseOpen){Column(Modifier.weight(1f).fillMaxWidth().verticalScroll(rememberScrollState()),verticalArrangement=Arrangement.spacedBy(10.dp)){JournalPanel(true,active,library?.archive,guide){databaseOpen=false;labelRevision++}}}else if(trainingOpen){Box(Modifier.weight(1f).fillMaxWidth()){TrainingPanel(voiceList,voice,{voice=it;VoiceRotation.save(it)},route,{guide.leave();route=it},guide,active,library?.archive){l,listen->trainingOpen=false;listening=listen;if(listen){repeats=1;speed=1.0};chooseLevel(l)}}}else Column(Modifier.weight(1f).fillMaxWidth(),verticalArrangement=Arrangement.spacedBy(4.dp)) {
-                var online by remember{mutableStateOf(false)}
-                if(levelFilter==StudyLevel.BERUF&&!listening&&online){
-                    DwPanel(guide){online=false}
+        if(databaseOpen){Column(Modifier.weight(1f).fillMaxWidth().verticalScroll(rememberScrollState()),verticalArrangement=Arrangement.spacedBy(10.dp)){JournalPanel(true,active,library?.archive,guide){databaseOpen=false;labelRevision++}}}else if(trainingOpen){Box(Modifier.weight(1f).fillMaxWidth()){TrainingPanel(voiceList,voice,{voice=it;VoiceRotation.save(it)},route,{guide.leave();route=it},guide,active,library?.archive){l,listen->trainingOpen=false;listening=listen;if(listen){if(l==StudyLevel.BERUF){onlyActive=false;filter=""};repeats=1;speed=1.0};chooseLevel(l)}}}else Column(Modifier.weight(1f).fillMaxWidth(),verticalArrangement=Arrangement.spacedBy(4.dp)) {
+                if(dwOnly){
+                    DwPanel(guide){guide.leave();trainingOpen=true}
                     return@Column
                 }
-                if(levelFilter==StudyLevel.BERUF&&!listening)
-                    Button({stop();online=true}){Text("DW Online · Nachrichten / Themen / Video")}
                 var manage by remember{mutableStateOf(false)}
                 if(manage) AlertDialog(onDismissRequest={manage=false},title={Text(track?.title?:"Audio-Bibliothek")},text={
                     Column(verticalArrangement=Arrangement.spacedBy(8.dp)){
                         if(track!=null){
+                            if(levelFilter!=StudyLevel.BERUF){
                             val targets=listOf("Beide Module","Diktat","Hören")
                             Choice("Verschieben",targets,targets[DesktopState.module(track)],{it},{target->
                                 DesktopState.setModule(track,targets.indexOf(target))
@@ -172,6 +173,7 @@ private fun chooseArchive():Path? {
                                 chooseLevel(levelFilter)
                                 manage=false
                             },true,Modifier.fillMaxWidth())
+                            }
                             Choice("Niveau",StudyLevel.assignments().toList(),DesktopState.level(track),{it.title},{l->
                                 DesktopState.setLevel(track,l)
                                 labelRevision++
@@ -188,7 +190,7 @@ private fun chooseArchive():Path? {
                 val eligible=remember(active,onlyActive,levelFilter,labelRevision,listening){active.filter{matchesLevel(it)&&(!onlyActive||!DesktopState.excluded(it))}}
                 Row(Modifier.fillMaxWidth(),verticalAlignment=Alignment.CenterVertically,horizontalArrangement=Arrangement.spacedBy(8.dp)){
                     OutlinedButton({trackMenu=true},modifier=Modifier.weight(1f),enabled=!loading){Text((track?.title?:"Track auswählen")+"  ▾",maxLines=2)}
-                    OutlinedButton({manage=true},enabled=!running&&!loading){Text("Verschieben / Löschen")}
+                    OutlinedButton({manage=true},enabled=!running&&!loading){Text(if(levelFilter==StudyLevel.BERUF)"Löschen / Papierkorb" else "Verschieben / Löschen")}
                     OutlinedButton({settingsMenu=true},enabled=!running){Text("Einstellungen ▾")}
                     OutlinedButton({skip()},enabled=track!=null&&!running){Text("Nächster Track →")}
                 }
