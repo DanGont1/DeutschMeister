@@ -19,7 +19,10 @@ final class PublishingSources {
                 while(rows.moveToNext())if(!rows.isNull(col))out.sentences(rows.getString(col));
             }
         }
-        if(!tracks)return;
+        if(tracks)scan(c,(title,text,level,file)->out.track(title,text,level,listen,file==null?null:()->new FileInputStream(file)));
+    }
+    interface Reader { void accept(String title,String text,StudyLevel level,File file)throws Exception; }
+    static void scan(Context c,Reader reader)throws Exception{
         SharedPreferences prefs=c.getSharedPreferences("diktat_v1",0);
         File[] dirs=new File(c.getFilesDir(),"diktat_library").listFiles(f->f.isDirectory()&&f.getName().startsWith("pack_"));
         if(dirs==null)return;
@@ -41,15 +44,15 @@ final class PublishingSources {
                     for(int j=0;j<w.length();j++)b.append(w.getString(j)).append(' ');
                     text=b.toString().trim();
                 }
-                LibrarySources.Audio audio=null;
+                File audio=null;
                 if(!row.optBoolean("textOnly",false)){
                     String name=row.optString("audio");
                     if(!name.matches("[A-Za-z0-9_.-]+\\.mp3"))continue;
                     File file=new File(dir,name);
                     if(!file.isFile()||!file.getCanonicalFile().getParentFile().equals(dir.getCanonicalFile()))continue;
-                    audio=()->new FileInputStream(file);
+                    audio=file;
                 }
-                out.track(title,text,level,listen,audio);
+                reader.accept(title,text,level,audio);
             }
         }
     }
