@@ -32,7 +32,7 @@ private val lessons=listOf(Lesson("PARAPHRASE","B1–B2 · Umformulierungen"),Le
     fun open(id:String){if(id=="DIKTAT"||id=="DTB"||id=="HOEREN")openAudio(route,id!="DIKTAT")else module=id}
     LaunchedEffect(guide.request,category){val id=guide.request;if(id!=null&&category==guide.route){guide.consume();open(id)}}
     if(route==StudyLevel.BERUF&&module.startsWith("WEEK")){
-        WeekPanel(module,voice,voices,tracks,archive){module=""}
+        WeekPanel(module,voice,voices,tracks,archive){module="PLAN"}
         return
     }
     val focusLesson=category!=null&&module.isNotEmpty()&&module!="PLAN"&&(module=="KI_SATZ"||route.supports(module))
@@ -55,22 +55,19 @@ private val lessons=listOf(Lesson("PARAPHRASE","B1–B2 · Umformulierungen"),Le
             if(module.isNotEmpty()){
 
                 key(category,module){if(module=="PLAN"){
+                    if(route==StudyLevel.BERUF) OutlinedButton({module="WEEK"}){Text("Hörtexte & Dialoge · Fragen / TELC")}
                     DesktopPlanPanel(route,guide)
                 }else if(module=="KI_SATZ")LevelSentencePanel(route,voice,voices,setVoice,Modifier.weight(1f)) else if(!route.supports(module))Text("Für diesen Lernbereich sind noch keine geprüften Materialien vorhanden. Andere Niveaus werden nicht beigemischt.")
                 else LessonPanel(module,voice,voices,route,guide,setVoice,Modifier.weight(1f))}
             }else{
-                if(route==StudyLevel.BERUF){
-                    Button({module="WEEK"},modifier=Modifier.fillMaxWidth()){Text("▶ Lernplan B2 Beruf · Woche")}
-                    OutlinedButton({module="WEEK_EXAM"},modifier=Modifier.fillMaxWidth()){Text("Wochenende · TELC / DTB · Originalaudio")}
-                }
                 val hasProgress=guide.hasProgress(route)
-                Button({module="PLAN"},colors=ButtonDefaults.buttonColors(backgroundColor=accent,contentColor=androidx.compose.ui.graphics.Color.White),modifier=Modifier.fillMaxWidth()){Text((if(route==StudyLevel.BERUF)"Zeitplan · " else "")+if(hasProgress)"▶ Lernplan fortsetzen" else "▶ Lernplan starten")}
+                Button({module="PLAN"},colors=ButtonDefaults.buttonColors(backgroundColor=accent,contentColor=androidx.compose.ui.graphics.Color.White),modifier=Modifier.fillMaxWidth()){Text(if(hasProgress)"▶ Lernplan fortsetzen" else "▶ Lernplan starten")}
                 DailyProgress(route,LocalDate.now(),guide)
                 DailyProgress(route,LocalDate.now().minusDays(1),guide)
                 Text("Hören & Sprechen",fontSize=20.sp)
                 Row(Modifier.fillMaxWidth(),horizontalArrangement=Arrangement.spacedBy(8.dp)){
-                    Button({if(route==StudyLevel.BERUF)module="WEEK_DICT" else openAudio(category,false)},modifier=Modifier.weight(1f),colors=ButtonDefaults.buttonColors(backgroundColor=androidx.compose.ui.graphics.Color(StudyLevel.moduleAccent("DIKTAT")),contentColor=androidx.compose.ui.graphics.Color.White)){Text("Diktat")}
-                    Button({if(route==StudyLevel.BERUF)module="WEEK_LISTEN" else openAudio(category,true)},modifier=Modifier.weight(1f),colors=ButtonDefaults.buttonColors(backgroundColor=androidx.compose.ui.graphics.Color(StudyLevel.moduleAccent("HOEREN")),contentColor=androidx.compose.ui.graphics.Color.White)){Text("Hören")}
+                    Button({openAudio(category,false)},modifier=Modifier.weight(1f),colors=ButtonDefaults.buttonColors(backgroundColor=androidx.compose.ui.graphics.Color(StudyLevel.moduleAccent("DIKTAT")),contentColor=androidx.compose.ui.graphics.Color.White)){Text("Diktat")}
+                    Button({openAudio(category,true)},modifier=Modifier.weight(1f),colors=ButtonDefaults.buttonColors(backgroundColor=androidx.compose.ui.graphics.Color(StudyLevel.moduleAccent("HOEREN")),contentColor=androidx.compose.ui.graphics.Color.White)){Text("Hören")}
                 }
                 listOf(listOf("NAME","PHONE","NOTES","PRESENT"),listOf("WORDS","GRAMMAR","SENTENCE",if(route==StudyLevel.BERUF)"PROFESSIONAL" else "PARAPHRASE","FORUM","COMPLAINT")).forEachIndexed{section,ids->
                     if(section==1)Text("Sprache & Schreiben",fontSize=20.sp)

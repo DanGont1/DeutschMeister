@@ -1,6 +1,6 @@
 # Săptămâna de probă B2 Beruf
 
-În **B2 Beruf–C1**, deschide **Lernplan B2 Beruf · Woche**. Poți începe cu oricare dintre cele cinci teme. Durata de 45 de minute este orientativă. Timpul din planul anterior, **Zeitplan**, rămâne separat. Punctul de reluare este păstrat local pe fiecare dispozitiv pentru săptămâna calendaristică, de luni până duminică. Răspunsurile neterminate se pot pierde când ieși din lecție.
+În **B2 Beruf–C1**, deschide **Lernplan starten / fortsetzen → Hörtexte & Dialoge · Fragen / TELC**. Poți începe cu oricare dintre cele cinci teme. Durata de 45 de minute este orientativă. Exercițiile suplimentare nu modifică bugetul de timp al planului. Diktat și Hören deschid playerul original. Din Tracks pe Android sau Verschieben / Löschen pe Windows poți schimba nivelul, alege modulul sau recupera o piesă din Papierkorb. Piesele vechi rămân în ambele module până le atribui manual. Punctul de reluare este păstrat local pe fiecare dispozitiv pentru săptămâna calendaristică, de luni până duminică. Răspunsurile neterminate se pot pierde când ieși din lecție.
 
 | Zi | Temă | Obiectiv |
 | --- | --- | --- |
@@ -22,7 +22,7 @@
 
 ## Materiale proprii
 
-Pistele vechi din Audio-Bibliothek rămân disponibile în Wochenende · TELC / DTB. Lista include și alte importuri. Selectează înregistrarea potrivită. Cele cinci întrebări de orientare pentru importuri sunt generale. Pentru punctajul oficial folosește cerințele și cheia testului original.
+Pistele vechi din Audio-Bibliothek rămân disponibile în Hörübungen → TELC / DTB. Lista include și alte importuri. Selectează înregistrarea potrivită. Cele cinci întrebări de orientare pentru importuri sunt generale. Pentru punctajul oficial folosește cerințele și cheia testului original.
 
 Pentru MP3 noi alege modulul Diktat sau Hören, deschide + Material și salvează ca un singur exercițiu în Beruf cu transcrierea în câmpul de text. Citește materialul în **Eigene Diktate** sau **Eigene Dialoge**. Fără transcriere, comparația cu textul original nu este posibilă.
 

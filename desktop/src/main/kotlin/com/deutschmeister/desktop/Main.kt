@@ -91,7 +91,8 @@ private fun chooseArchive():Path? {
     var job by remember{mutableStateOf<Job?>(null)};var running by remember{mutableStateOf(false)};var trashOpen by remember{mutableStateOf(false)};var confirmTrash by remember{mutableStateOf(false)}
     var filter by remember{mutableStateOf("")};var onlyActive by remember{mutableStateOf(true)}
     var databaseOpen by remember{mutableStateOf(false)};var trainingOpen by remember{mutableStateOf(true)};var route by remember{mutableStateOf<StudyLevel?>(null)};var listening by remember{mutableStateOf(false)};var levelFilter by remember{mutableStateOf(StudyLevel.ALL)};var labelRevision by remember{mutableStateOf(0)}
-    fun matchesLevel(t:Track):Boolean=levelFilter.matches(DesktopState.level(t))
+    fun matchesLevel(t:Track):Boolean=levelFilter.matches(DesktopState.level(t)) &&
+        (levelFilter==StudyLevel.ALL || DesktopState.module(t).let{it==0 || it==(if(listening)2 else 1)})
 
     fun refresh(prefer:Track?=selected){val rows=library?.tracks.orEmpty().filter{!DesktopState.trashed(it)};active=rows;val eligible=rows.filter{matchesLevel(it)&&(!onlyActive||!DesktopState.excluded(it))};selected=eligible.firstOrNull{it.key==prefer?.key}?:eligible.firstOrNull()}
     var playbackControl by remember{mutableStateOf<Playback.Control?>(null)}
@@ -153,11 +154,34 @@ private fun chooseArchive():Path? {
             if(guide.breakLeft>0)Text("10 Minuten Lernpause · noch ${clock(guide.breakLeft)}",color=MaterialTheme.colors.secondary)
         }
         if(databaseOpen){Column(Modifier.weight(1f).fillMaxWidth().verticalScroll(rememberScrollState()),verticalArrangement=Arrangement.spacedBy(10.dp)){JournalPanel(true,active,library?.archive,guide){databaseOpen=false;labelRevision++}}}else if(trainingOpen){Box(Modifier.weight(1f).fillMaxWidth()){TrainingPanel(voiceList,voice,{voice=it;VoiceRotation.save(it)},route,{guide.leave();route=it},guide,active,library?.archive){l,listen->trainingOpen=false;listening=listen;if(listen){repeats=1;speed=1.0};chooseLevel(l)}}}else Column(Modifier.weight(1f).fillMaxWidth(),verticalArrangement=Arrangement.spacedBy(4.dp)) {
+                var manage by remember{mutableStateOf(false)}
+                if(manage) AlertDialog(onDismissRequest={manage=false},title={Text(track?.title?:"Audio-Bibliothek")},text={
+                    Column(verticalArrangement=Arrangement.spacedBy(8.dp)){
+                        if(track!=null){
+                            val targets=listOf("Beide Module","Diktat","Hören")
+                            Choice("Verschieben",targets,targets[DesktopState.module(track)],{it},{target->
+                                DesktopState.setModule(track,targets.indexOf(target))
+                                labelRevision++
+                                chooseLevel(levelFilter)
+                                manage=false
+                            },true,Modifier.fillMaxWidth())
+                            Choice("Niveau",StudyLevel.assignments().toList(),DesktopState.level(track),{it.title},{l->
+                                DesktopState.setLevel(track,l)
+                                labelRevision++
+                                chooseLevel(levelFilter)
+                                manage=false
+                            },true,Modifier.fillMaxWidth())
+                            OutlinedButton({manage=false;confirmTrash=true}){Text("Audio löschen · Papierkorb")}
+                        }
+                        OutlinedButton({manage=false;trashOpen=true}){Text("Papierkorb öffnen")}
+                    }
+                },confirmButton={TextButton({manage=false}){Text("Schließen")}})
                 var trackMenu by remember{mutableStateOf(false)}
                 var settingsMenu by remember{mutableStateOf(false)}
-                val eligible=remember(active,onlyActive,levelFilter,labelRevision){active.filter{matchesLevel(it)&&(!onlyActive||!DesktopState.excluded(it))}}
+                val eligible=remember(active,onlyActive,levelFilter,labelRevision,listening){active.filter{matchesLevel(it)&&(!onlyActive||!DesktopState.excluded(it))}}
                 Row(Modifier.fillMaxWidth(),verticalAlignment=Alignment.CenterVertically,horizontalArrangement=Arrangement.spacedBy(8.dp)){
                     OutlinedButton({trackMenu=true},modifier=Modifier.weight(1f),enabled=!loading){Text((track?.title?:"Track auswählen")+"  ▾",maxLines=2)}
+                    OutlinedButton({manage=true},enabled=!running&&!loading){Text("Verschieben / Löschen")}
                     OutlinedButton({settingsMenu=true},enabled=!running){Text("Einstellungen ▾")}
                     OutlinedButton({skip()},enabled=track!=null&&!running){Text("Nächster Track →")}
                 }

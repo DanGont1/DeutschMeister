@@ -56,6 +56,8 @@ final class LernplanTraining {
         LinearLayout budgetActions=row(body);btn(budgetActions,"Eigene Lernzeit",()->customTime(false),true,BLUE).setEnabled(editable(day));btn(budgetActions,"7 Tage planen",()->customTime(true),true,BLUE).setEnabled(editable(day));
         text(body,"Automatische Aufgabenrotation · Lernzeit ohne Pausen · Diktat täglich. Laufende Tage bleiben unverändert.",13,SUB);
         if(day.equals(LocalDate.now())){btn(body,host.guided().hasPlan()?"▶ Weiterlernen":"▶ Lernen starten",()->host.guided().startOrContinue(hours(day)),false,GREEN);}
+        if(host.learningRoute()==com.deutschmeister.core.StudyLevel.BERUF)
+            btn(body,"Hörtexte & Dialoge · Fragen / TELC",()->host.startActivity(new android.content.Intent(host,BerufWeekActivity.class)),false,0xff215c65);
         if(future())text(body,"Geplanter Tag · Training am gewählten Datum möglich.",14,GOLD);
         if(day.isBefore(anchor))text(body,"Vor dem Start des Lernplans.",13,SUB);
         if(!future()){

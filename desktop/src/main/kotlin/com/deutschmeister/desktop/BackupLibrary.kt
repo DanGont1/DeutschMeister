@@ -91,6 +91,8 @@ internal class BackupLibrary(val archive: Path, val tracks: List<Track>) {
 internal object DesktopState {
     private val p=Preferences.userRoot().node("DeutschMeister/Desktop")
     private fun key(track: Track, prefix:String):String=prefix+MessageDigest.getInstance("SHA-256").digest(track.key.toByteArray()).joinToString(""){"%02x".format(it)}
+    fun module(t:Track)=p.getInt(key(t,"m"),0)
+    fun setModule(t:Track,v:Int){p.putInt(key(t,"m"),v);p.flush()}
     fun excluded(t:Track)=p.getBoolean(key(t,"e"),t.excluded)
     fun trashed(t:Track)=p.getBoolean(key(t,"t"),t.trashed)
     fun setExcluded(t:Track,v:Boolean){p.putBoolean(key(t,"e"),v);p.flush()}

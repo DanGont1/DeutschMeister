@@ -37,7 +37,7 @@ public final class BerufWeekActivity extends Activity {
     }
     private void title(String s){TextView v=label(s);v.setTextColor(0xffffca76);v.setTextSize(23);}
     private Button btn(String s,Runnable action){
-        Button b=new Button(this);b.setAllCaps(false);b.setText(s);b.setOnClickListener(v->action.run());box.addView(b,new LinearLayout.LayoutParams(-1,-2));return b;
+        Button b=new Button(this);b.setAllCaps(false);b.setText(s);OwnMaterials.tint(b,s);b.setOnClickListener(v->action.run());box.addView(b,new LinearLayout.LayoutParams(-1,-2));return b;
     }
     @Override public void onCreate(Bundle b){
         super.onCreate(b);
@@ -57,8 +57,8 @@ public final class BerufWeekActivity extends Activity {
     @Override public void onBackPressed(){if(session==null)finish();else menu();}
     private void menu(){
         session=null;screen();
-        btn("← Lernbereich",this::finish);
-        title("Lernplan · B2 Beruf");
+        btn("← Lernplan",this::finish);
+        title("Hörübungen · B2 Beruf");
         label("Mo–Fr · 45 Min. als Richtwert\n10 Min. Diktat · 10 Min. Dialog · 10 Min. Sprache · 15 Min. Schreiben und Sprechen");
         for(int i=0;i<5;i++){
             int day=i,step=progress.getInt(BerufWeek.key(i),0);
@@ -72,7 +72,7 @@ public final class BerufWeekActivity extends Activity {
         btn("Audio-Bibliothek · verwalten",()->startActivity(new Intent(this,DiktatActivity.class).putExtra("dm_module","manage").putExtra("dm_level","ALL")));
     }
     private void imports(boolean exam,boolean listen){
-        session=null;screen();btn("← Wochenplan",this::menu);
+        session=null;screen();btn("← Hörübungen",this::menu);
         title(exam?"TELC / DTB · Importe":listen?"Hören · Meine Übungen":"Diktat · Meine Übungen");
         if(!exam)btn("+ Material",()->OwnMaterials.open(this,"BERUF",listen?"HOEREN":"DIKTAT"));
         else btn("Audio-Bibliothek · Import / Player",()->startActivity(new Intent(this,DiktatActivity.class).putExtra("dm_module","manage").putExtra("dm_level","ALL")));
@@ -97,7 +97,7 @@ public final class BerufWeekActivity extends Activity {
     private void lesson(){
         screen();
         BerufWeek w=session;
-        btn("← Wochenplan",this::menu);
+        btn("← Hörübungen",this::menu);
         title(w.heading());
         label(w.prompt());
         if(w.complete()){

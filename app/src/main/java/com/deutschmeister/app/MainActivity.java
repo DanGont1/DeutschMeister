@@ -119,25 +119,16 @@ public class MainActivity extends Activity {
         label("Verwaltung",17,MUTED,true);colorButton("Bibliothek & Einstellungen",0xff36465d,v->showLibrary());colorButton("App-Update prüfen",0xff3d5965,v->{if(appUpdate!=null)appUpdate.check(true);});
     }
     private void levelButton(com.deutschmeister.core.StudyLevel level,String id,String title,View.OnClickListener action){colorButton(title,com.deutschmeister.core.StudyLevel.moduleAccent(id),v->{if(level.supports(id))action.onClick(v);else if(java.util.Arrays.asList(com.deutschmeister.core.Practice.IDS).contains(id))OwnMaterials.open(this,level.name(),id);else new AlertDialog.Builder(this).setTitle(title).setMessage("Für diesen Lernbereich sind noch keine geprüften Materialien vorhanden. Sie werden bei der Bibliotheksanalyse ergänzt. Andere Niveaus werden nicht beigemischt.").setPositiveButton("OK",null).show();});}
-    private void week(int mode){
-        stopVoice();
-        startActivity(new Intent(this,BerufWeekActivity.class).putExtra("mode",mode));
-    }
     private void showLevel(com.deutschmeister.core.StudyLevel level){inSession=false;quizActive=false;adaptive=false;b2Menu=false;stopVoice();screen();activeLearningLevel=level;levelPage=true;button("← Start",v->showHome());label(level.title,26,GOLD,true);
         // DM_PRACTICE_V3
         button("+ Material hinzufügen",v->OwnMaterials.choose(this,level.name()));
         android.content.SharedPreferences lp=getSharedPreferences(level.planStore(),MODE_PRIVATE);String stage=lp.getString("guided2_stage","idle");boolean resume=java.time.LocalDate.now().toString().equals(lp.getString("guided2_date",""))&&!stage.equals("idle")&&!stage.equals("done");String id=level.name();
-        boolean beruf=level==com.deutschmeister.core.StudyLevel.BERUF;
-        if(beruf){
-            colorButton("▶ Lernplan B2 Beruf · Woche",0xff22694f,v->week(-1));
-            button("Wochenende · TELC / DTB · Originalaudio",v->week(2));
-        }
-        colorButton((beruf?"Zeitplan · ":"")+(resume?"▶ Lernplan fortsetzen":"▶ Lernplan starten"),level.accent(),v->openDiktat("plan",id));
+        colorButton((resume?"▶ Lernplan fortsetzen":"▶ Lernplan starten"),level.accent(),v->openDiktat("plan",id));
         PlanProgressView.add(this,root,level,java.time.LocalDate.now(),false);
         PlanProgressView.add(this,root,level,java.time.LocalDate.now().minusDays(1),false);
         label("Hören & Sprechen",17,MUTED,true);
-        levelButton(level,"DIKTAT","Diktat",v->{if(beruf)week(0);else openDiktat("audio",id);});
-        levelButton(level,"HOEREN","Hören",v->{if(beruf)week(1);else openDiktat("listen",id);});
+        levelButton(level,"DIKTAT","Diktat",v->{openDiktat("audio",id);});
+        levelButton(level,"HOEREN","Hören",v->{openDiktat("listen",id);});
         levelButton(level,"NAME","Buchstabieren",v->openDiktat("name",id));
         levelButton(level,"PHONE","Telefonnummern",v->openDiktat("number",id));
         levelButton(level,"NOTES","Telefonnotizen",v->openDiktat("phone",id));

@@ -44,10 +44,10 @@ private val weekProgress=Preferences.userRoot().node("DeutschMeister/BerufWeek")
         }
     }
     Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()),verticalArrangement=Arrangement.spacedBy(8.dp)){
-        OutlinedButton({if(list.isEmpty())exit()else list=""}){Text(if(list.isEmpty())"← Lernbereich" else "← Wochenplan")}
+        OutlinedButton({if(list.isEmpty())exit()else list=""}){Text(if(list.isEmpty())"← Lernplan" else "← Hörübungen")}
         when(list){
             ""->{
-                Text("Lernplan · B2 Beruf",fontSize=24.sp)
+                Text("Hörübungen · B2 Beruf",fontSize=24.sp)
                 Text("Mo–Fr · 45 Min. als Richtwert · 10 Min. Diktat · 10 Min. Dialog · 10 Min. Sprache · 15 Min. Schreiben und Sprechen")
                 for(i in 0..4){
                     val step=weekProgress.getInt(BerufWeek.key(i),0)
@@ -134,7 +134,7 @@ private val weekProgress=Preferences.userRoot().node("DeutschMeister/BerufWeek")
         val checkScope=rememberCoroutineScope()
         Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()),verticalArrangement=Arrangement.spacedBy(8.dp)){
             Row{
-                OutlinedButton({stop();back()}){Text(if(w.track==null)"← Wochenplan" else "← Aufnahmen")}
+                OutlinedButton({stop();back()}){Text(if(w.track==null)"← Hörübungen" else "← Aufnahmen")}
                 if(w.track==null&&step<12)MaterialButton(StudyLevel.BERUF,if(w.listening())"HOEREN" else "DIKTAT",primary,archive=archive)
             }
             Text(w.heading(),fontSize=23.sp,color=MaterialTheme.colors.primary)

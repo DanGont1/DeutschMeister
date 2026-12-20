@@ -15,6 +15,13 @@ import com.tom_roush.pdfbox.pdmodel.PDDocument;
 import com.tom_roush.pdfbox.text.PDFTextStripper;
 
 public class OwnMaterials extends DialogFragment {
+ static void tint(Button b,String text){
+  int bg=text.startsWith("←")?0xff293951:text.contains("löschen")?0xff803d48:
+   text.startsWith("▶")||text.contains("Speichern")||text.contains("prüfen")?0xff20604f:
+   text.contains("TELC")||text.contains("Admin")?0xff59437c:0xff205665;
+  b.setBackgroundTintList(android.content.res.ColorStateList.valueOf(bg));
+  b.setTextColor(new android.content.res.ColorStateList(new int[][]{{android.R.attr.state_enabled},{}},new int[]{0xffedf6ff,0xffafbfcc}));
+ }
  private Practice store;private String module;private LinearLayout box;private EditText title,prompt,answer;
  private VideoView video;
  private String draft="",draftTitle="",draftPrompt="";
@@ -45,7 +52,7 @@ public class OwnMaterials extends DialogFragment {
   OwnMaterials f=new OwnMaterials();Bundle b=new Bundle();b.putString("level",level);b.putString("module",module);b.putBoolean("library",showLibrary);f.setArguments(b);f.show(a.getFragmentManager(),"dm-own");
  }
  static void button(LinearLayout row,Activity a,String level,String module){
-  Button b=new Button(a);b.setAllCaps(false);b.setText("+ Material");b.setTextSize(13);b.setPadding(2,0,2,0);b.setOnClickListener(v->open(a,level,module));row.addView(b,new LinearLayout.LayoutParams(0,-2,1));
+  Button b=new Button(a);b.setAllCaps(false);b.setText("+ Material");tint(b,"+ Material");b.setTextSize(13);b.setPadding(2,0,2,0);b.setOnClickListener(v->open(a,level,module));row.addView(b,new LinearLayout.LayoutParams(0,-2,1));
  }
  public Dialog onCreateDialog(Bundle saved){
   Activity a=getActivity();module=getArguments().getString("module");String level=getArguments().getString("level");
@@ -66,7 +73,7 @@ public class OwnMaterials extends DialogFragment {
   frame.setFitsSystemWindows(true);
   frame.setBackgroundColor(0xff121923);
   Button back=new Button(a);
-  back.setAllCaps(false);
+  back.setAllCaps(false);tint(back,"←");
   back.setText("←  "+Practice.label(module)+" · "+level.replace('_','–'));
   back.setOnClickListener(v->requestClose());
   page.setCanceledOnTouchOutside(false);
@@ -98,7 +105,7 @@ public class OwnMaterials extends DialogFragment {
   getDialog().getWindow().setLayout(-1,-1);
  }
  private void reset(){stop();video=null;generation++;box.removeAllViews();box.post(()->{if(box.getParent() instanceof ScrollView)((ScrollView)box.getParent()).scrollTo(0,0);});}
- private Button action(String s,Runnable run){Button b=new Button(getActivity());b.setAllCaps(false);b.setText(s);b.setOnClickListener(v->{if(!busy)run.run();});box.addView(b);return b;}
+ private Button action(String s,Runnable run){Button b=new Button(getActivity());b.setAllCaps(false);b.setText(s);tint(b,s);b.setOnClickListener(v->{if(!busy)run.run();});box.addView(b);return b;}
  private TextView text(String s){TextView v=new TextView(getActivity());v.setTextColor(0xffe2edf8);v.setText(s);box.addView(v);return v;}
  private EditText field(String s,int lines){EditText e=new EditText(getActivity());e.setHint(s);e.setHintTextColor(0xffb4c6de);e.setTextColor(0xffffffff);e.setInputType(1|android.text.InputType.TYPE_TEXT_FLAG_MULTI_LINE);FocusOptions.editor(e,lines);box.addView(e);return e;}
  interface Work<T>{T run()throws Exception;}
