@@ -114,6 +114,23 @@ public final class Dw {
         if(s.length()<100)throw new IOException("Kein Manuskript verfügbar");
         return s;
     }
+    /** Advance only after successful audio completion, never on a failed voice. */
+    public static final class Sequence {
+        private final int size;
+        public int index,played;
+        public Sequence(int size,int start){
+            if(start<0||start>=size)throw new IllegalArgumentException();
+            this.size=size;index=start;
+        }
+        // Returns the writing pause in milliseconds, or -1 at the end.
+        public int completed(int repeats){
+            if(++played<repeats)return 1700;
+            played=0;
+            if(index==size-1)return -1;
+            index++;
+            return 5000;
+        }
+    }
     public static List<String> sentences(String script){
         List<String> result=new ArrayList<>();
         for(String line:script.split("\\n")){
