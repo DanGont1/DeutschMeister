@@ -416,6 +416,8 @@ def main(image):
         (root/"sha256-manifest.json").write_text(json.dumps(manifest,indent=2),encoding="utf-8")
         if target.exists(): shutil.rmtree(target)
         shutil.copytree(root,target)
+        java=Path(os.environ["JAVA_HOME"])/"bin/java.exe"
+        run([java,"-cp",str(image/"app"/"*"),TOOLS.parent.parent/"tests/WindowsLessonVoiceSmoke.java"],timeout=600)
     print("Windows audio tools, voices, notices and sources packaged:", target)
 
 if __name__ == "__main__":

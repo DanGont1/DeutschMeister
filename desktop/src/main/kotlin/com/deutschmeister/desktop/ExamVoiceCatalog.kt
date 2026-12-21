@@ -6,7 +6,7 @@ import java.util.concurrent.TimeUnit
 import java.util.prefs.Preferences
 import javax.sound.sampled.AudioSystem
 
-/** Dedicated Windows-only catalog. It never feeds the global TTS selector. */
+/** Windows offline voices for exam prompts and ordinary German text. */
 internal object ExamVoiceCatalog {
     data class Voice(val family:String,val speaker:String,val label:String){val id get()="$family-$speaker"}
     const val AUTO="AUTO"
@@ -76,12 +76,18 @@ internal object ExamVoiceCatalog {
         if(spelling)out.append('.')
         return out.toString().also{require(it.isNotBlank())}
     }
-    fun render(v:Voice,rows:Array<Array<String>>,wav:Path){
+    // Distinguish the packaged engine from older, separately installed Pocket models.
+    const val PREFIX="Offline · "
+    fun key(v:Voice)=PREFIX+v.label
+    fun available()=list().filter(::usable).map(::key)
+    fun render(v:Voice,rows:Array<Array<String>>,wav:Path)=renderText(v,text(rows),wav)
+    fun renderText(v:Voice,phrase:String,wav:Path){
+        require(phrase.isNotBlank()&&phrase.length<=5000){"Text muss 1 bis 5000 Zeichen enthalten."}
         val r=root()?:error("Stimmenpaket fehlt");require(v in list()&&usable(v)){"Stimme nicht verfügbar oder Lizenz noch nicht akzeptiert"}
         val input=Files.createTempFile("dm-exam-text-",".txt");val log=Files.createTempFile("dm-exam-engine-",".log");val raw=Files.createTempFile("dm-exam-raw-",".wav")
         try{
-            Files.writeString(input,text(rows),Charsets.UTF_8)
-            val cmd=if(v.family=="pocket")listOf(r.resolve("pocket/pocket-tts.exe").toString(),"generate","--config",r.resolve("pocket/german-local.yaml").toString(),"--voice",r.resolve("pocket/${v.speaker}.safetensors").toString(),"--text",text(rows),"--output-path",raw.toString()) else listOf(r.resolve("py/python.exe").toString(),r.resolve("runner.py").toString(),v.family,v.speaker,input.toString(),raw.toString())
+            Files.writeString(input,phrase,Charsets.UTF_8)
+            val cmd=if(v.family=="pocket")listOf(r.resolve("pocket/pocket-tts.exe").toString(),"generate","--config",r.resolve("pocket/german-local.yaml").toString(),"--voice",r.resolve("pocket/${v.speaker}.safetensors").toString(),"--text",phrase,"--output-path",raw.toString()) else listOf(r.resolve("py/python.exe").toString(),r.resolve("runner.py").toString(),v.family,v.speaker,input.toString(),raw.toString())
             run(cmd,r.resolve(v.family),log)
             val ff=NativeAudio.ffmpeg()?:error("FFmpeg fehlt")
             run(listOf(ff.toString(),"-nostdin","-y","-loglevel","error","-i",raw.toString(),"-ac","1","-ar","24000","-c:a","pcm_s16le",wav.toString()),r,log)

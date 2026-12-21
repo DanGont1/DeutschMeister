@@ -10,8 +10,8 @@ internal object VoiceRotation {
     private var last=""
     private val role=Regex("^(Sprecher(?:in)?\\s*[A-Z0-9]+|Person\\s*[A-Z0-9]+|[AB]|Kunde|Kundin|Mitarbeiter|Mitarbeiterin|Verkäufer|Verkäuferin|Interviewer|Interviewerin|Herr\\s+[\\p{L}-]+|Frau\\s+[\\p{L}-]+):\\s*",RegexOption.IGNORE_CASE)
     fun saved()=prefs.get("voice_choice_legacy_v3",prefs.get("voice_choice",AUTO)).let{if(!legacy(it))AUTO else it}
-    fun save(v:String){if(legacy(v))prefs.put("voice_choice_legacy_v3",v)}
-    fun display(v:String)=v
+    fun save(v:String){if(legacy(v)){prefs.put("voice_choice_legacy_v3",v);prefs.flush()}}
+    fun display(v:String)=v.removePrefix(ExamVoiceCatalog.PREFIX)
     private fun legacy(v:String)=!v.startsWith("Pocket DE · ")&&!v.contains("de_DE-mls-medium")
     fun options(voices:List<String>):List<String>{val old=voices.filter{legacy(it)&&it!=AUTO}.distinct();return if(old.isEmpty())emptyList() else listOf(AUTO)+old}
     fun selected(voices:List<String>):Set<String>{

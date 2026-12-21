@@ -45,7 +45,7 @@ private fun cards()=Dw.Cards(File(System.getenv("LOCALAPPDATA")?:System.getPrope
     }
 }
 
-@Composable internal fun DwPanel(guide:DesktopGuide,voice:String,voices:List<String>,exit:()->Unit){
+@Composable internal fun DwPanel(guide:DesktopGuide,voice:String,voices:List<String>,selectVoice:(String)->Unit,exit:()->Unit){
     var section by remember{mutableStateOf(-1)}
     var rows by remember{mutableStateOf(emptyList<Dw>())}
     var index by remember{mutableStateOf(0)}
@@ -72,11 +72,11 @@ private fun cards()=Dw.Cards(File(System.getenv("LOCALAPPDATA")?:System.getPrope
                 }
             }
         }else if(rows.isEmpty())Text(if(error)"DW nicht erreichbar. Bitte Verbindung prüfen." else "Lade aktuelle Ausgabe …")
-        else key(rows[index]){DwPlayer(rows[index],section==1,guide,voice,voices)}
+        else key(rows[index]){DwPlayer(rows[index],section==1,guide,voice,voices,selectVoice)}
     }
 }
 
-@Composable private fun DwPlayer(item:Dw,topic:Boolean,guide:DesktopGuide,voice:String,voices:List<String>){
+@Composable private fun DwPlayer(item:Dw,topic:Boolean,guide:DesktopGuide,voice:String,voices:List<String>,selectVoice:(String)->Unit){
     var lesson by remember{mutableStateOf<Dw.Lesson?>(null)}
     var state by remember{mutableStateOf("Lade …")}
     var revealed by remember{mutableStateOf(false)}
@@ -110,7 +110,7 @@ private fun cards()=Dw.Cards(File(System.getenv("LOCALAPPDATA")?:System.getPrope
     var quiz by remember{mutableStateOf(false)}
     var speaking by remember{mutableStateOf(false)}
     var finished by remember{mutableStateOf(false)}
-    var preferred by remember{mutableStateOf("")}
+    var preferred by remember(voice){mutableStateOf("")}
     fun stopSentences(){
         job?.cancel();job=null
         speaking=false
@@ -132,7 +132,9 @@ private fun cards()=Dw.Cards(File(System.getenv("LOCALAPPDATA")?:System.getPrope
                     WindowsSpeech.voices()
                 }else voices
                 val first=preferred.ifBlank{VoiceRotation.choose(voice,available)}
-                val options=(listOf(first)+available.sortedBy{it.startsWith("Piper")})
+                // An explicit voice must never silently become another speaker.
+                val options=(if(voice.isNotBlank()&&voice!=VoiceRotation.AUTO)listOf(voice)
+                    else listOf(first)+available.sortedBy{it.startsWith("Piper")})
                     .filter{it.isNotBlank()&&it!=VoiceRotation.AUTO}.distinct()
                 if(options.isEmpty()){state="Keine deutsche Stimme · Audio & Stimmen";return@launch}
                 val sequence=Dw.Sequence(lines.size,sentence)
@@ -217,7 +219,11 @@ private fun cards()=Dw.Cards(File(System.getenv("LOCALAPPDATA")?:System.getPrope
                     }
                 }
             }
-            Text(state)
+            GermanVoicePicker(voice,voices,true,selectVoice){
+                stopSentences()
+                Platform.runLater{player?.pause()}
+            }
+            Text(state,maxLines=2)
         }
         Row(verticalAlignment=androidx.compose.ui.Alignment.CenterVertically,horizontalArrangement=Arrangement.spacedBy(8.dp)){
             Text(Dw.time(position.toInt()))
@@ -274,7 +280,7 @@ private fun cards()=Dw.Cards(File(System.getenv("LOCALAPPDATA")?:System.getPrope
 }
 
 // Play PCM from memory so Windows can release the temporary WAV before the next sentence.
-private suspend fun playSentenceAudio(file:java.nio.file.Path){
+internal suspend fun playSentenceAudio(file:java.nio.file.Path){
     try{
         withContext(Dispatchers.IO){
             val clip=javax.sound.sampled.AudioSystem.getClip()

@@ -85,6 +85,11 @@ private fun chooseArchive():Path? {
     var selected by remember{mutableStateOf<Track?>(null)};var loading by remember{mutableStateOf(false)}
     var status by remember{mutableStateOf("Android-Vollbackup oder Material-ZIP vom Laptop öffnen.")}
     var voiceList by remember{mutableStateOf<List<String>>(emptyList())};var voice by remember{mutableStateOf(VoiceRotation.saved())}
+    fun selectVoice(v:String){
+        voiceList=VoiceRotation.options(voiceList.filterNot{it.startsWith(ExamVoiceCatalog.PREFIX)}+ExamVoiceCatalog.available())
+        voice=v
+        VoiceRotation.save(v)
+    }
     var mode by remember{mutableStateOf("Original · Satzdiktat")};var speed by remember{mutableStateOf(1.0)};var repeats by remember{mutableStateOf(3)}
     var pause by remember{mutableStateOf(5)};var between by remember{mutableStateOf(2)};var padding by remember{mutableStateOf(500)};var spell by remember{mutableStateOf(true)}
     var index by remember{mutableStateOf(0)};var rep by remember{mutableStateOf(0)};var show by remember{mutableStateOf(false)};var finished by remember{mutableStateOf(false)}
@@ -159,7 +164,7 @@ private fun chooseArchive():Path? {
         }
         if(databaseOpen){Column(Modifier.weight(1f).fillMaxWidth().verticalScroll(rememberScrollState()),verticalArrangement=Arrangement.spacedBy(10.dp)){JournalPanel(true,active,library?.archive,guide){databaseOpen=false;labelRevision++}}}else if(trainingOpen){Box(Modifier.weight(1f).fillMaxWidth()){TrainingPanel(voiceList,voice,{voice=it;VoiceRotation.save(it)},route,{guide.leave();route=it},guide,active,library?.archive){l,listen->trainingOpen=false;listening=listen;if(listen){if(l==StudyLevel.BERUF){onlyActive=false;filter=""};repeats=1;speed=1.0};chooseLevel(l)}}}else Column(Modifier.weight(1f).fillMaxWidth(),verticalArrangement=Arrangement.spacedBy(4.dp)) {
                 if(dwOnly){
-                    DwPanel(guide,voice,voiceList){guide.leave();trainingOpen=true}
+                    DwPanel(guide,voice,voiceList,::selectVoice){guide.leave();trainingOpen=true}
                     return@Column
                 }
                 var manage by remember{mutableStateOf(false)}
@@ -262,8 +267,8 @@ private fun chooseArchive():Path? {
     if(enginesOpen)AlertDialog(onDismissRequest={if(!previewBusy)enginesOpen=false},title={Text("Audio & Stimmen")},text={Column(Modifier.heightIn(max=480.dp).verticalScroll(rememberScrollState()),verticalArrangement=Arrangement.spacedBy(8.dp)){
         Text(if(NativeAudio.ffmpeg()!=null)"FFmpeg integriert · Tonhöhe bleibt beim Tempo erhalten." else "FFmpeg im Paket fehlt. Bitte DeutschMeister aktualisieren. Ohne FFmpeg ist Tempo 1,00× verfügbar.")
         if(NativeAudio.ffmpeg()==null)OutlinedButton({chooseEngineFile("FFmpeg auswählen","ffmpeg.exe")?.let{p->runCatching{NativeAudio.setFfmpeg(p)}.onSuccess{enginesOpen=false;status="FFmpeg ausgewählt."}.onFailure{enginesOpen=false;updateMessage=it.message}}}){Text("ffmpeg.exe auswählen")}
-        Text("Normale TTS-Lernmodule: bisherige deutsche Stimmen. Neue Prüfungsstimmen nur in Namen buchstabieren und Telefonnummern. Originalaudio bleibt unverändert.")
-        Choice("Stimme",voiceList,voice,{it},{voice=it;VoiceRotation.save(it)},!previewBusy&&voiceList.isNotEmpty(),Modifier.fillMaxWidth())
+        Text("Die gewählte Stimme liest Lerntexte und DW-Sätze. Originalaufnahmen bleiben unverändert.")
+        GermanVoicePicker(voice,voiceList,!previewBusy,::selectVoice)
         VoiceSelection(voiceList,!previewBusy){voice=VoiceRotation.AUTO}
         OutlinedButton({previewBusy=true;scope.launch{var wav:Path?=null;try{val chosen=VoiceRotation.choose(voice,voiceList);previewStatus=VoiceRotation.display(chosen);val target=withContext(Dispatchers.IO){Files.createTempFile("dm-voice-test-",".wav")};wav=target;runInterruptible(Dispatchers.IO){WindowsSpeech.synthesize("Guten Tag, hier spricht Frau Schneider von der Personalabteilung. Ich rufe wegen Ihres Bewerbungsgesprächs an. Ich freue mich auf Ihren Rückruf.",chosen,target)};Playback.play(target,0,null,1.0)}catch(e:CancellationException){throw e}catch(e:Exception){previewStatus="Audio: ${e.message}"}finally{wav?.let{runCatching{Files.deleteIfExists(it)}};previewBusy=false}}},enabled=!previewBusy&&voiceList.isNotEmpty()){Text(if(previewBusy)"Stimme läuft …" else "Stimme testen")};Text(previewStatus)
         OutlinedButton({val model=chooseEngineFile("Deutsches Piper-Modell auswählen","*.onnx");if(model!=null)runCatching{NativeAudio.registerModel(model)}.onSuccess{enginesOpen=false;getVoices()}.onFailure{enginesOpen=false;updateMessage=it.message}}){Text("Eigene Piper-Stimme hinzufügen")}

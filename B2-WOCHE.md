@@ -51,3 +51,7 @@ Trackurile B2 Beruf din biblioteca audio sunt accesibile în **Hören** chiar da
 - În plan, cronometrul pornește odată cu blocul. Timpul alocat este o țintă. După cel puțin 45 de minute de studiu, pauza de 15 minute începe la confirmarea încheierii blocului dacă mai sunt activități. Folosește Fertig pe Android și Fertig – Weiter pe Windows.
 
 **Redare continuă**. Alege 1×–4× și apasă Satz o dată. După ultima repetare a fiecărei propoziții urmează 5 secunde pentru scris și apoi propoziția următoare. Apasă din nou pentru pauză. Reluarea începe de la începutul propoziției curente. Săgețile schimbă propoziția și continuă redarea. La final apare manuscrisul. Vocea germană citește textul lecției, independent de poziția playerului DW.
+
+### Alegerea vocii pe Windows
+
+Din lecția DW sau din Audio & Stimmen, apasă Stimme. Folosește ▶ Probe pentru a asculta o mostră și apasă numele vocii pentru a o selecta. Preferința se păstrează pe acest calculator. Pentru Supertonic citește condițiile din Lizenz și acceptă doar dacă ești de acord. În modul automat aplicația poate încerca alte voci disponibile când o voce nu funcționează. În Diktat, alegerea manuală păstrează aceeași voce pentru Satz. ▶ DW redă înregistrarea originală. La prima propoziție, încărcarea modelului local poate dura.
