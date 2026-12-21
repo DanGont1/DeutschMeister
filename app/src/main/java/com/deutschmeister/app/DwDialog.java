@@ -33,7 +33,7 @@ final class DwDialog extends Dialog {
     private void clear(){
 
         generation++;
-        pauseMedia();
+        pauseMedia();finishSpeech=null;
         if(player!=null)player.stopPlayback();
         player=null;
         ScrollView scroll=new ScrollView(host);
@@ -109,23 +109,39 @@ final class DwDialog extends Dialog {
     private android.speech.tts.TextToSpeech speech;
     private boolean voiceReady;
     private int speechToken;
+    private Runnable resetButton,finishSpeech;
     private void stopSpeech(){
         speechToken++;
         if(speech!=null)speech.stop();
+        if(resetButton!=null){resetButton.run();resetButton=null;}
     }
-    private void speak(String sentence,int count,int token){
-        if(!voiceReady){info("Bitte eine deutsche Stimme aktivieren.");return;}
-        if(token!=speechToken)return;
+    private void say(List<String> lines,Dw.Sequence cursor,int[] index,int[] repeat,Button play,int token){
+        if(token!=speechToken||speech==null)return;
+        index[0]=cursor.index;
+        play.setText("Ⅱ Satz "+(index[0]+1)+" / "+lines.size());
+        String current=token+"-"+index[0]+"-"+cursor.played;
         speech.setOnUtteranceProgressListener(new android.speech.tts.UtteranceProgressListener(){
             public void onStart(String id){}
-            public void onError(String id){host.runOnUiThread(()->info("Stimme nicht verfügbar"));}
+            public void onError(String id){
+                if(current.equals(id))host.runOnUiThread(()->{
+                    if(token==speechToken){stopSpeech();info("Sprachausgabe fehlgeschlagen · deutsche Stimme prüfen");}
+                });
+            }
             public void onDone(String id){
-                if(count>1&&id.equals(token+"-"+count))host.runOnUiThread(()->{
-                    if(token==speechToken)box.postDelayed(()->speak(sentence,count-1,token),1700);
+                if(!current.equals(id))return;
+                host.runOnUiThread(()->{
+                    if(token!=speechToken)return;
+                    int wait=cursor.completed(repeat[0]);
+                    if(wait<0){
+                        index[0]=0;stopSpeech();
+                        if(finishSpeech!=null)finishSpeech.run();
+                    }else box.postDelayed(()->say(lines,cursor,index,repeat,play,token),wait);
                 });
             }
         });
-        speech.speak(sentence,android.speech.tts.TextToSpeech.QUEUE_FLUSH,null,token+"-"+count);
+        if(speech.speak(lines.get(cursor.index),android.speech.tts.TextToSpeech.QUEUE_FLUSH,null,current)==android.speech.tts.TextToSpeech.ERROR){
+            stopSpeech();info("Deutsche Stimme nicht verfügbar");
+        }
     }
     private void controls(VideoView media,Button toggle,String script,TextView state){
         int token=generation;
@@ -158,13 +174,16 @@ final class DwDialog extends Dialog {
         }
         times.setOnClickListener(v->{repeat[0]=repeat[0]%4+1;times.setText(repeat[0]+"×");});
         play.setOnClickListener(v->{
+            if(resetButton!=null){stopSpeech();return;}
+            if(!voiceReady){info("Bitte deutsche Sprachausgabe prüfen.");return;}
             if(media.isPlaying())media.pause();toggle.setText("▶ DW");
             stopSpeech();if(plan!=null)plan.startClock();
             play.setText("Satz "+(index[0]+1)+" / "+lines.size());
-            speak(lines.get(index[0]),repeat[0],speechToken);
+            resetButton=()->play.setText("▶ Satz "+(index[0]+1)+" / "+lines.size());
+            say(lines,new Dw.Sequence(lines.size(),index[0]),index,repeat,play,speechToken);
         });
-        prev.setOnClickListener(v->{if(index[0]>0)index[0]--;play.performClick();});
-        next.setOnClickListener(v->{if(index[0]+1<lines.size())index[0]++;play.performClick();});
+        prev.setOnClickListener(v->{stopSpeech();if(index[0]>0)index[0]--;play.performClick();});
+        next.setOnClickListener(v->{stopSpeech();if(index[0]+1<lines.size())index[0]++;play.performClick();});
     }
     private void play(int index,Dw item,Dw.Lesson data,TextView state){
         state.setText("Verbinde mit DW …");
@@ -246,7 +265,8 @@ final class DwDialog extends Dialog {
         else{box.removeView(check);box.addView(check,box.indexOfChild(draft)+1);}
         next(index);
         media.setOnPreparedListener(mp->{toggle.setEnabled(true);rewind.setEnabled(true);state.setText("DW · "+mp.getDuration()/1000+" s");});
-        media.setOnCompletionListener(mp->{if(player==media){toggle.setText("▶ DW");reveal.run();if(!draft.getText().toString().trim().isEmpty()){int pos=scope.getSelectedItemPosition();DigitalAnswer.paint(comparison,draft.getText().toString(),pos>0?parts[pos-1]:data.script,1);}}});
+        finishSpeech=()->{if(player==media){toggle.setText("▶ DW");reveal.run();if(!draft.getText().toString().trim().isEmpty()){int pos=scope.getSelectedItemPosition();DigitalAnswer.paint(comparison,draft.getText().toString(),pos>0?parts[pos-1]:data.script,1);}}};
+        media.setOnCompletionListener(mp->{if(player==media)finishSpeech.run();});
         media.setOnErrorListener((mp,w,e)->{state.setText("Wiedergabe fehlgeschlagen · Manuskript über Prüfen");return true;});
         media.setVideoPath(item.media);
     }

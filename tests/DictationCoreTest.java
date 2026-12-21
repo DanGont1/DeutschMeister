@@ -24,6 +24,17 @@ public class DictationCoreTest {
     yes(Dw.check("Wir arbeiten","Wir arbeiten").contains("Richtig"));
     yes(Dw.check("Wir arbeiten","Wir arbeiten heute").contains("[heute]"));
     eq(Dw.sentences("Titel\nIch bin hier. Wir gehen jetzt!"),Arrays.asList("Titel","Ich bin hier.","Wir gehen jetzt!"));
+    for(int count=1;count<=4;count++){
+        Dw.Sequence seq=new Dw.Sequence(47,0);
+        for(int i=0;i<47;i++)for(int pass=0;pass<count;pass++){
+            eq(seq.index,i);
+            eq(seq.completed(count),pass+1<count?1700:i<46?5000:-1);
+        }
+    }
+    Dw.Sequence resume=new Dw.Sequence(8,6);
+    eq(resume.completed(2),1700);
+    eq(resume.completed(2),5000);
+    eq(resume.index,7);
     eq(Dw.time(557),"09:17");
     eq(Practice.diff("Meine Lösung","Anderes Beispiel",0).stream().anyMatch(m->m.color<0),false);
     yes(Practice.diff("Fehler","richtig",1).stream().anyMatch(m->m.color<0));

@@ -108,26 +108,79 @@ private fun cards()=Dw.Cards(File(System.getenv("LOCALAPPDATA")?:System.getPrope
     var checked by remember{mutableStateOf(false)}
     var words by remember{mutableStateOf(false)}
     var quiz by remember{mutableStateOf(false)}
+    var speaking by remember{mutableStateOf(false)}
+    var finished by remember{mutableStateOf(false)}
+    var preferred by remember{mutableStateOf("")}
+    fun stopSentences(){
+        job?.cancel();job=null
+        speaking=false
+        state="DW"
+    }
     fun speak(n:Int){
-        job?.cancel()
+        val old=job
+        stopSentences()
         Platform.runLater{player?.pause()}
         sentence=n.coerceIn(lines.indices)
-        val line=lines[sentence]
-        val chosen=VoiceRotation.choose(voice,voices)
-        if(chosen.isBlank()){state="Deutsche Stimme fehlt";return}
+        finished=false
+        speaking=true
         guide.resume()
+        state="Stimme wird vorbereitet …"
         job=scope.launch{
             try{
-                val file=java.nio.file.Files.createTempFile("dw-satz-",".wav")
-                try{
-                    runInterruptible(Dispatchers.IO){WindowsSpeech.synthesize(line,chosen,file,0.9)}
-                    repeat(repeats){i->
-                        if(i>0)delay(1700)
-                        Playback.play(file,0,null,1.0)
+                old?.join()
+                val available=if(voices.isEmpty())runInterruptible(Dispatchers.IO){
+                    WindowsSpeech.voices()
+                }else voices
+                val first=preferred.ifBlank{VoiceRotation.choose(voice,available)}
+                val options=(listOf(first)+available.sortedBy{it.startsWith("Piper")})
+                    .filter{it.isNotBlank()&&it!=VoiceRotation.AUTO}.distinct()
+                if(options.isEmpty()){state="Keine deutsche Stimme · Audio & Stimmen";return@launch}
+                val sequence=Dw.Sequence(lines.size,sentence)
+                while(isActive){
+                    sentence=sequence.index
+                    val line=lines[sentence]
+                    val number=sentence+1
+                    state="Satz $number · Vorbereitung …"
+                    var success=false
+                    var failure=""
+                    for(candidate in options.sortedBy{it!=preferred}){
+                        ensureActive()
+                        val file=java.nio.file.Files.createTempFile("dw-satz-",".wav")
+                        try{
+                            runInterruptible(Dispatchers.IO){
+                                WindowsSpeech.synthesize(line,candidate,file,0.9)
+                                check(java.nio.file.Files.size(file)>44){"Leere Sprachdatei"}
+                            }
+                            while(true){
+                                ensureActive()
+                                state="Satz $number · "+(sequence.played+1)+" / "+repeats
+                                playSentenceAudio(file)
+                                preferred=candidate
+                                val wait=sequence.completed(repeats)
+                                if(wait<0){
+                                    finished=true;revealed=true;checked=true
+                                    state="Diktat beendet"
+                                    return@launch
+                                }
+                                val advance=sequence.index!=sentence
+                                if(advance)state="Schreibpause · 5 s"
+                                delay(wait.toLong())
+                                if(advance){success=true;break}
+                            }
+                        }catch(e:CancellationException){throw e}
+                        catch(e:Exception){
+                            failure=e.message.orEmpty().lineSequence().first().take(85)
+                            state="Andere Stimme wird geladen …"
+                        }finally{
+                            runCatching{java.nio.file.Files.deleteIfExists(file)}.onFailure{file.toFile().deleteOnExit()}
+                        }
+                        if(success)break
                     }
-                }finally{java.nio.file.Files.deleteIfExists(file)}
+                    if(!success){state="Satz $number · "+failure.ifBlank{"Audiofehler"};break}
+                }
             }catch(e:CancellationException){throw e}
-            catch(e:Exception){state="Stimme nicht verfügbar"}
+            catch(e:Exception){state="Audiofehler · "+e.message.orEmpty().take(80)}
+            finally{if(isActive)speaking=false}
         }
     }
     DisposableEffect(item){
@@ -149,10 +202,10 @@ private fun cards()=Dw.Cards(File(System.getenv("LOCALAPPDATA")?:System.getPrope
     Column(Modifier.fillMaxSize(),verticalArrangement=Arrangement.spacedBy(8.dp)){
         Row(horizontalArrangement=Arrangement.spacedBy(10.dp)){
             Button({
-                job?.cancel();if(!playing)guide.resume()
+                stopSentences();if(!playing)guide.resume()
                 Platform.runLater{if(playing)player?.pause() else player?.play()}
             },enabled=ready){Text(if(playing)"Ⅱ Pause" else "▶ DW")}
-            OutlinedButton({Platform.runLater{player?.let{
+            OutlinedButton({stopSentences();Platform.runLater{player?.let{
                 it.seek(Duration.seconds((it.currentTime.toSeconds()-5).coerceAtLeast(0.0)))
             }}},enabled=ready){Text("↶ 5 s")}
             if(!topic&&portions.size>1){
@@ -169,7 +222,7 @@ private fun cards()=Dw.Cards(File(System.getenv("LOCALAPPDATA")?:System.getPrope
         Row(verticalAlignment=androidx.compose.ui.Alignment.CenterVertically,horizontalArrangement=Arrangement.spacedBy(8.dp)){
             Text(Dw.time(position.toInt()))
             Slider(position.coerceIn(0f,duration.coerceAtLeast(1f)),{
-                dragging=true;position=it
+                if(!dragging&&speaking)stopSentences();dragging=true;position=it
             },modifier=Modifier.weight(1f),enabled=duration>0f,valueRange=0f..duration.coerceAtLeast(1f),onValueChangeFinished={
                 val at=position.toDouble()
                 Platform.runLater{player?.seek(Duration.seconds(at));dragging=false}
@@ -178,7 +231,7 @@ private fun cards()=Dw.Cards(File(System.getenv("LOCALAPPDATA")?:System.getPrope
         }
         Row(horizontalArrangement=Arrangement.spacedBy(6.dp)){
             OutlinedButton({speak(sentence-1)},enabled=sentence>0){Text("◀")}
-            Button({speak(sentence)}){Text("🔊 Satz "+(sentence+1)+" / "+lines.size)}
+            Button({if(speaking)stopSentences() else speak(if(finished)0 else sentence)}){Text((if(speaking)"Ⅱ Satz " else "▶ Satz ")+(sentence+1)+" / "+lines.size)}
             OutlinedButton({speak(sentence+1)},enabled=sentence<lines.lastIndex){Text("▶")}
             OutlinedButton({repeats=repeats%4+1}){Text("$repeats×")}
             if(topic)OutlinedButton({quiz=!quiz}){Text(if(quiz)"Mitschrift" else "Test")}
@@ -218,4 +271,25 @@ private fun cards()=Dw.Cards(File(System.getenv("LOCALAPPDATA")?:System.getPrope
         }
         if(saved.isNotEmpty())Text(saved)
     }
+}
+
+// Play PCM from memory so Windows can release the temporary WAV before the next sentence.
+private suspend fun playSentenceAudio(file:java.nio.file.Path){
+    try{
+        withContext(Dispatchers.IO){
+            val clip=javax.sound.sampled.AudioSystem.getClip()
+            try{
+                javax.sound.sampled.AudioSystem.getAudioInputStream(file.toFile()).use{clip.open(it)}
+                check(clip.frameLength>0)
+                clip.start()
+                val deadline=System.nanoTime()+clip.microsecondLength*1000L+3_000_000_000L
+                while(clip.framePosition<clip.frameLength){
+                    delay(30)
+                    if(!clip.isRunning&&clip.framePosition>0)break
+                    check(System.nanoTime()<deadline){"Wiedergabe blockiert"}
+                }
+            }finally{clip.close()}
+        }
+    }catch(e:CancellationException){throw e}
+    catch(e:Exception){Playback.play(file,0,null,1.0)}
 }
