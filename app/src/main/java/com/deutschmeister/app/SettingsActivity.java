@@ -77,6 +77,12 @@ public class SettingsActivity extends Activity {
         text(pane,"Tonhöhe",15,WHITE,false);
         pitchBar=new android.widget.SeekBar(this);pitchBar.setMax(80);pitchBar.setProgress(prefs.getInt("voice_pitch",105)-70);
         pitchBar.setProgressTintList(ColorStateList.valueOf(GOLD));pane.addView(pitchBar);
+        Button manage=action("Stimmen verwalten · alle Übungen");pane.addView(manage);
+        manage.setOnClickListener(v->Listening.manage(this,previewTts,()->{
+            previewTts.shutdown();loadOfflineVoices();
+        }));
+        Button tempo=action("Sprechtempo · Lernmaterial und DW");pane.addView(tempo);
+        tempo.setOnClickListener(v->Listening.tempo(this));
         Button testVoice=action("▶ Stimme testen");pane.addView(testVoice);
         testVoice.setOnClickListener(v->{saveVoicePreferences();playVoiceSample();});
         loadOfflineVoices();
@@ -283,7 +289,7 @@ public class SettingsActivity extends Activity {
             voiceIds.add("");voiceLabels.add("Standardstimme (Deutsch)");
             ArrayList<Voice> available=new ArrayList<>();
             if(previewTts.getVoices()!=null)for(Voice v:previewTts.getVoices()){
-                if(v.getLocale()!=null && "de".equals(v.getLocale().getLanguage()) && !v.isNetworkConnectionRequired())available.add(v);
+                if(Listening.visible(this,v)&&v.getLocale()!=null && "de".equals(v.getLocale().getLanguage()) && !v.isNetworkConnectionRequired())available.add(v);
             }
             Collections.sort(available,(a,b)->a.getName().compareToIgnoreCase(b.getName()));
             for(Voice v:available){voiceIds.add(v.getName());voiceLabels.add(v.getName()+" · "+v.getLocale().toLanguageTag());}

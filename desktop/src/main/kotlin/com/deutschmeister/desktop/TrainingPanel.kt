@@ -104,19 +104,15 @@ private val lessons=listOf(Lesson("PARAPHRASE","B1–B2 · Umformulierungen"),Le
     var phoneRows by remember { mutableStateOf(if(phone)generateExercise() else emptyArray<Array<String>>()) }
     var reveal by remember{mutableStateOf(false)};var translation by remember{mutableStateOf(false)};val draftKey="draft_"+route.name+"_"+module
     fun draftId(i:Int)=if(i<baseRows.size)draftKey+"_"+i else draftKey+"_"+com.deutschmeister.core.JournalStore.hash(rows[i].joinToString("|"))
-    var typed by remember{mutableStateOf(if(phone)"" else Drafts.read(draftId(index)))};var job by remember{mutableStateOf<Job?>(null)};var busy by remember{mutableStateOf(false)};var generation by remember{mutableStateOf(0)};var status by remember{mutableStateOf("")};var repeats by remember{mutableStateOf(if(phone)1 else 2)};var speed by remember{mutableStateOf(1.0)};var step by remember{mutableStateOf(0)}
+    var typed by remember{mutableStateOf(if(phone)"" else Drafts.read(draftId(index)))};var job by remember{mutableStateOf<Job?>(null)};var busy by remember{mutableStateOf(false)};var generation by remember{mutableStateOf(0)};var status by remember{mutableStateOf("")};var repeats by remember{mutableStateOf(if(phone)1 else 2)};val speed=Listening.speed;var step by remember{mutableStateOf(0)}
     val row=if(phone)phoneRows[0] else rows[index.coerceIn(0,rows.lastIndex)]
-    val canListen=writing||para||phone
-    val sessionVoice=remember(module,index,phoneRows,voice,voices){VoiceRotation.choose(voice,voices)}
-    val examOnly=module=="NAME"||module=="PHONE"
-    var examVoices by remember{mutableStateOf(emptyList<ExamVoiceCatalog.Voice>())}
-    var examSelected by remember{mutableStateOf(emptySet<String>())}
-    var examMenu by remember{mutableStateOf(false)};var termsOpen by remember{mutableStateOf(false)};var termsOk by remember{mutableStateOf(ExamVoiceCatalog.termsAccepted())};var removeVoice by remember{mutableStateOf<ExamVoiceCatalog.Voice?>(null)}
-    LaunchedEffect(examOnly){if(examOnly){val warning=withContext(Dispatchers.IO){ExamVoiceCatalog.cleanup()};examVoices=withContext(Dispatchers.IO){ExamVoiceCatalog.list()};examSelected=ExamVoiceCatalog.selectedIds(examVoices);if(warning.isNotBlank())status=warning}}
-    val chosenExam=remember(examOnly,phoneRows,examVoices,examSelected,termsOk){if(examOnly)ExamVoiceCatalog.rotation(examVoices,examSelected)else null}
-    val audioReady=chosenExam!=null||sessionVoice.isNotBlank()
-    fun testVoice(v:ExamVoiceCatalog.Voice){if(busy)return;if(!ExamVoiceCatalog.usable(v)){examMenu=false;termsOpen=true;return};busy=true;val token=++generation;job=scope.launch{try{status="Stimmprobe · ${v.label}";Playback.play(ExamVoiceCatalog.demo(v),0,null,1.0);status="Stimmprobe beendet · ${v.label}"}catch(e:CancellationException){throw e}catch(e:Exception){status="Stimmprobe: ${e.message}"}finally{if(generation==token)busy=false}}}
-
+    val canListen=row.size>1
+    val sessionVoice=remember(module,index,phoneRows,voice,voices,Listening.revision){VoiceRotation.choose(voice,voices)}
+    val chosenExam=remember(phone,sessionVoice){
+        if(phone&&sessionVoice.startsWith(ExamVoiceCatalog.PREFIX))
+            ExamVoiceCatalog.list().firstOrNull{ExamVoiceCatalog.key(it)==sessionVoice} else null
+    }
+    val audioReady=sessionVoice.isNotBlank()
     val spoken=when{phone->phoneRows.drop(1).map{it[0]};writing->listOf(row[2]);para->listOf(row[1]);else->listOf(row[1])}
     fun stop(){generation++;job?.cancel();job=null;busy=false;if(guide.kind==module)guide.pause()}
     LaunchedEffect(guide.breakLeft>0){if(guide.breakLeft>0)stop()}
@@ -166,7 +162,7 @@ private val lessons=listOf(Lesson("PARAPHRASE","B1–B2 · Umformulierungen"),Le
         Text(lessons.first{it.id==module}.title,fontSize=21.sp,modifier=Modifier.weight(1f))
         if(phone)Text("Aufgabe $exerciseNumber",color=MaterialTheme.colors.secondary)
         if(!phone){TextButton({taskMenu=true},enabled=!busy){Text("${index+1} / ${rows.size} ▾")};TextButton({ownOpen=true},enabled=!busy){Text("+ Eigene Aufgabe")}}
-        if(canListen)OutlinedButton({audioSettings=true}){Text("Einstellungen ▾")}
+        if(canListen)OutlinedButton({audioSettings=true}){Text(String.format(java.util.Locale.GERMANY,"Tempo %.2f× · Stimme ▾",speed))}
         if(!phone)OutlinedButton({next(-1)},enabled=index>0){Text("←")}
         Button({next(1)},enabled=phone||index<rows.lastIndex){Text(if(phone)"Neue Aufgabe" else "Weiter →")}
     }
@@ -193,51 +189,14 @@ private val lessons=listOf(Lesson("PARAPHRASE","B1–B2 · Umformulierungen"),Le
         Text(row[0],fontSize=20.sp)
         if(module=="WORDS"&&row.size>1)Text(row[1].substringBefore(". "),color=MaterialTheme.colors.primary)
     }
+    if(module=="WORDS")WordExamples(row[0])
     if(audioSettings&&canListen)AlertDialog(onDismissRequest={audioSettings=false},title={Text("Audio & Stimmen")},text={
         Column(Modifier.heightIn(max=420.dp).verticalScroll(rememberScrollState()),verticalArrangement=Arrangement.spacedBy(6.dp)){
-    if(examOnly&&audioSettings){
-        Text("Prüfungsstimmen · Windows offline",fontSize=18.sp,color=MaterialTheme.colors.secondary)
-        Row(horizontalArrangement=Arrangement.spacedBy(8.dp)){
-            OutlinedButton({examMenu=true},enabled=!busy){Text("Stimmen auswählen · "+examSelected.size)}
-            OutlinedButton({chosenExam?.let{testVoice(it)}},enabled=!busy&&chosenExam!=null){Text("▶ Stimmprobe")}
-        }
-        Text("${examVoices.size} Stimmen im Katalog",fontSize=13.sp)
-        if(!termsOk&&examVoices.any{it.family=="supertonic"})TextButton({termsOpen=true},enabled=!busy){Text("Supertonic-Lizenz einmalig akzeptieren") }
-        if(chosenExam==null)Text("Keine neue freigegebene Prüfungsstimme verfügbar. Bisherige Stimme als Reserve.",color=MaterialTheme.colors.secondary)
-        else Text("Aktiv: ${chosenExam.label}",color=MaterialTheme.colors.secondary)
-        if(examMenu)AlertDialog(onDismissRequest={if(!busy)examMenu=false},title={Text("Prüfungsstimmen auswählen")},text={
-            Column(Modifier.fillMaxWidth().height(360.dp),verticalArrangement=Arrangement.spacedBy(4.dp)){
-                Text("Mehrere Stimmen wählen. Pro neuer Aufgabe wechselt die Stimme; Wiederholungen bleiben gleich.",fontSize=13.sp)
-                Row{TextButton({val ids=examVoices.filter{ExamVoiceCatalog.usable(it)}.map{it.id}.toSet();if(ids.isNotEmpty()){examSelected=ids;ExamVoiceCatalog.saveSelected(ids)}},enabled=!busy){Text("Alle auswählen")}
-                    if(!termsOk&&examVoices.any{it.family=="supertonic"})TextButton({examMenu=false;termsOpen=true},enabled=!busy){Text("Lizenz")}}
-                val listState=androidx.compose.foundation.lazy.rememberLazyListState()
-                Row(Modifier.weight(1f).fillMaxWidth()){
-                    LazyColumn(Modifier.weight(1f).fillMaxHeight(),state=listState){
-                        items(examVoices,key={it.id}){v->Row(Modifier.fillMaxWidth(),verticalAlignment=androidx.compose.ui.Alignment.CenterVertically){
-                            Checkbox(v.id in examSelected,{checked->if(!ExamVoiceCatalog.usable(v)){examMenu=false;termsOpen=true}else{val ids=if(checked)examSelected+v.id else examSelected-v.id;if(ids.isNotEmpty()){examSelected=ids;ExamVoiceCatalog.saveSelected(ids)}}},enabled=!busy)
-                            Text(v.label,modifier=Modifier.weight(1f),fontSize=13.sp)
-                            TextButton({testVoice(v)},enabled=!busy){Text("▶")}
-                            TextButton({examMenu=false;removeVoice=v},enabled=!busy){Text("X",color=Color(0xFFFF7979))}
-                        }}
-                    }
-                    androidx.compose.foundation.VerticalScrollbar(androidx.compose.foundation.rememberScrollbarAdapter(listState),modifier=Modifier.fillMaxHeight())
-                }
-                Text("${examSelected.size} ausgewählt · X entfernt eine Stimme dauerhaft",fontSize=12.sp)
-                if(busy){Text(status,fontSize=12.sp);TextButton({stop()}){Text("Stop")}}
-            }
-        },confirmButton={TextButton({examMenu=false},enabled=!busy){Text("Schließen")}})
-        if(termsOpen)AlertDialog(onDismissRequest={termsOpen=false},title={Text("Supertonic · OpenRAIL-M-Lizenz")},text={Column(Modifier.heightIn(max=450.dp).verticalScroll(rememberScrollState())){Text("Für Supertonic gelten die beigefügten Nutzungsbeschränkungen, insbesondere Abschnitt 5 und Attachment A. Die anderen Motoren bleiben ohne diese Zustimmung verfügbar.");Text(ExamVoiceCatalog.terms().ifBlank{"Lizenzdatei fehlt."},fontSize=12.sp)}},confirmButton={TextButton({ExamVoiceCatalog.acceptTerms();termsOk=true;examSelected=ExamVoiceCatalog.selectedIds(examVoices);termsOpen=false;examMenu=true},enabled=ExamVoiceCatalog.terms().isNotBlank()){Text("Akzeptieren")}},dismissButton={TextButton({termsOpen=false;examMenu=true}){Text("Abbrechen")}})
-        removeVoice?.let{v->AlertDialog(onDismissRequest={removeVoice=null},title={Text("Stimme entfernen?")},text={Text("${v.label} dauerhaft aus der Auswahl entfernen? Gemeinsam genutzte Gewichte bleiben bis zur letzten Stimme erhalten.")},confirmButton={TextButton({removeVoice=null;busy=true;scope.launch{try{val warning=withContext(Dispatchers.IO){ExamVoiceCatalog.remove(v)};examVoices=withContext(Dispatchers.IO){ExamVoiceCatalog.list()};examSelected=ExamVoiceCatalog.selectedIds(examVoices);status=warning.ifBlank{"Stimme entfernt"}}catch(e:CancellationException){throw e}catch(e:Exception){status="Löschen: ${e.message}"}finally{busy=false;examMenu=true}}}){Text("Entfernen")}},dismissButton={TextButton({removeVoice=null;examMenu=true}){Text("Abbrechen")}})}
-    }
-    if(!examOnly || chosenExam==null){
-        var normalVoiceMenu by remember{mutableStateOf(false)}
-        Text("Stimme: ${VoiceRotation.display(sessionVoice)}",color=MaterialTheme.colors.secondary)
-        Box{OutlinedButton({normalVoiceMenu=true},enabled=voices.isNotEmpty()&&!busy){Text("Stimme auswählen ▾")};DropdownMenu(normalVoiceMenu,{normalVoiceMenu=false}){voices.forEach{v->DropdownMenuItem({setVoice(v);normalVoiceMenu=false}){Text(VoiceRotation.display(v))}}}}
-        VoiceSelection(voices,enabled=!busy){setVoice(VoiceRotation.AUTO)}
-    }
+    GermanVoicePicker(voice,voices,!busy,setVoice)
+    Tempo(!busy)
     Row(horizontalArrangement=Arrangement.spacedBy(8.dp)){
         OutlinedButton({repeats=if(repeats>=5)1 else repeats+1},enabled=!busy){Text("$repeats×")}
-        Column(Modifier.weight(1f)){Text(String.format(java.util.Locale.ROOT,"Tempo %.2f×",speed));Slider(value=speed.toFloat(),onValueChange={speed=(kotlin.math.round(it*20)/20).toDouble()},valueRange=0.5f..2f,steps=29,enabled=!busy)}
+
     }
         }
     },confirmButton={TextButton({audioSettings=false}){Text("Schließen")}})
@@ -249,14 +208,14 @@ private val lessons=listOf(Lesson("PARAPHRASE","B1–B2 · Umformulierungen"),Le
     }
     if(canListen&&!audioReady)Text("Keine deutsche Stimme verfügbar · schriftliches Training möglich.",fontSize=13.sp)
     if(status.isNotBlank())Text(status,color=MaterialTheme.colors.secondary,fontSize=13.sp,maxLines=2)
-    OutlinedTextField(typed,{typed=it;if(!phone)Drafts.write(draftId(index),it)},label={Text("Eigene Antwort / Notizen")},modifier=if(module=="NAME"||module=="PHONE")Modifier.widthIn(max=400.dp).fillMaxWidth() else Modifier.fillMaxWidth(),minLines=if(writing)3 else if(module=="NOTES")2 else 1,maxLines=8)
+    OutlinedTextField(typed,{typed=it;if(!phone)Drafts.write(draftId(index),it)},label={Text("Eigene Antwort / Notizen")},modifier=if(module=="NAME"||module=="PHONE")Modifier.widthIn(max=400.dp).fillMaxWidth() else Modifier.fillMaxWidth(),minLines=1,maxLines=8)
     Text("${typed.trim().split(Regex("\\s+")).count{it.isNotBlank()}} Wörter"+if(phone)"" else " · Entwurf lokal gespeichert",fontSize=12.sp)
     val answerTask=when{phone->lessons.first{it.id==module}.title;writing->row[1];para->"Formuliere um: "+row[0];else->row[0]}
     val answerReference=when{module=="NAME"->row[1];module=="PHONE"->row[2];module=="NOTES"->row.drop(1).joinToString("\n");writing->row[2];else->row[1]}
     AnswerFeedback(answerTask,answerReference,typed,when(module){"NAME"->2;"PHONE"->3;else->0},!busy,compact=true,onRetry={
         if(!phone){Drafts.write(draftId(index)+"_previous",typed);Drafts.write(draftId(index),"")}
         typed="";reveal=false;translation=false;step=0
-        if(canListen)play(writing)
+        if(writing||para||phone)play(writing)
     },moreActions={
         OutlinedButton({reveal=!reveal}){Text(if(reveal)"Lösung verbergen" else "Lösung anzeigen")}
     },details={

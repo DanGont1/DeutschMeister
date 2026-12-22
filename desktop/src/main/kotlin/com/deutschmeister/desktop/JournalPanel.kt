@@ -167,7 +167,7 @@ internal object JournalFiles {
         Row(horizontalArrangement=Arrangement.spacedBy(8.dp)){OutlinedButton({day(date.minusDays(1))},enabled=!busy&&diaryReady){Text("◀")};OutlinedButton({day(LocalDate.now())},enabled=!busy&&diaryReady){Text("Heute")};OutlinedButton({day(date.plusDays(1))},enabled=!busy&&diaryReady){Text("▶")};OutlinedTextField(dateInput,{dateInput=it},label={Text("Datum (JJJJ-MM-TT)")},enabled=!busy,singleLine=true,modifier=Modifier.width(180.dp));OutlinedButton({runCatching{LocalDate.parse(dateInput)}.onSuccess{day(it)}.onFailure{status="Datum ungültig"}},enabled=!busy){Text("Öffnen")}}
         Text(date.format(DateTimeFormatter.ofPattern("EEEE, dd.MM.yyyy",Locale.GERMANY)),fontSize=20.sp)
         StudyLevel.categories().forEach{l->Text(l.shortTitle(),color=MaterialTheme.colors.secondary);DailyProgress(l,date,guide,true)}
-        OutlinedTextField(text,{if(it.length<=100000){text=it;save()}},label={Text("Was hast du heute gemacht? Freie Notizen auf Deutsch")},modifier=Modifier.fillMaxWidth(),minLines=3,maxLines=9,enabled=!busy&&diaryReady)
+        OutlinedTextField(text,{if(it.length<=100000){text=it;save()}},label={Text("Was hast du heute gemacht? Freie Notizen auf Deutsch")},modifier=Modifier.fillMaxWidth(),minLines=1,maxLines=9,enabled=!busy&&diaryReady)
         Row(horizontalArrangement=Arrangement.spacedBy(8.dp)){Button({save();status="Tag gespeichert"},enabled=!busy&&diaryReady){Text("Speichern")};Button({save();request("check")},enabled=!busy&&diaryReady&&keyReady){Text("Gesamten Text prüfen · KI")}}
         Text("GESAMTTEXT · Original, Korrektur und Grammatik",fontSize=16.sp,color=MaterialTheme.colors.primary)
         Text(if(busy)progress else status,color=MaterialTheme.colors.secondary)
@@ -180,7 +180,7 @@ internal object JournalFiles {
             if(v.approved){Text("✓ Vollständiger Text · doppelt geprüft",color=Color(0xFF76DC93));var typed by remember{mutableStateOf(v.typed)};val n=JournalStore.prefix(v.corrected,typed)
                 Text("Gesamter korrigierter Text · Nachschreiben",fontSize=19.sp)
                 Text(buildAnnotatedString{withStyle(SpanStyle(color=Color(0xFF76DC93))){append(v.corrected.take(n))};if(n<v.corrected.length&&typed.length>n){withStyle(SpanStyle(color=Color(0xFFFF7979))){append(v.corrected[n])};append(v.corrected.drop(n+1))}else append(v.corrected.drop(n))},fontSize=21.sp)
-                OutlinedTextField(typed,{if(it.length<=32000){typed=it;runCatching{store.practiceFull(date,v.original,it)}.onFailure{status=it.message.orEmpty()}}},label={Text("Gesamten Text nachschreiben")},modifier=Modifier.fillMaxWidth(),minLines=6,enabled=!busy)
+                OutlinedTextField(typed,{if(it.length<=32000){typed=it;runCatching{store.practiceFull(date,v.original,it)}.onFailure{status=it.message.orEmpty()}}},label={Text("Gesamten Text nachschreiben")},modifier=Modifier.fillMaxWidth(),minLines=1,enabled=!busy)
                 Text(if(typed.trimEnd()==v.corrected)"✓ Genau nachgeschrieben · gespeichert" else "$n / ${v.corrected.length} Zeichen richtig",color=Color(0xFF76DC93))
             }
         }}
@@ -205,7 +205,7 @@ internal object JournalFiles {
     var index by remember(route,includeEstimated){mutableStateOf(0)}
     var typed by remember(index,route,includeEstimated){mutableStateOf("")}
     var dictation by remember{mutableStateOf(false)};var reveal by remember(index,dictation){mutableStateOf(false)}
-    var speed by remember{mutableStateOf(1f)};var job by remember{mutableStateOf<Job?>(null)};var busy by remember{mutableStateOf(false)};var status by remember{mutableStateOf("")}
+    val speed=Listening.speed;var job by remember{mutableStateOf<Job?>(null)};var busy by remember{mutableStateOf(false)};var status by remember{mutableStateOf("")}
     var settings by remember{mutableStateOf(false)};var menu by remember{mutableStateOf(false)}
     val scope=rememberCoroutineScope()
     DisposableEffect(Unit){onDispose{job?.cancel()}}
@@ -223,15 +223,14 @@ internal object JournalFiles {
             Column(Modifier.heightIn(max=400.dp).verticalScroll(rememberScrollState()),verticalArrangement=Arrangement.spacedBy(5.dp)){
                 TextButton({includeEstimated=!includeEstimated;settings=false},enabled=!busy){Text(if(includeEstimated)"Nur KI-geprüfte Sätze" else "Auch lokal geschätzte Sätze üben")}
                 Text("Lokale Niveauschätzungen sind keine sprachliche Prüfung.",fontSize=13.sp)
-                Text(String.format(Locale.ROOT,"Tempo %.2f×",speed));Slider(speed,{speed=it},valueRange=0.5f..2f,enabled=!busy)
-                Box{OutlinedButton({menu=true},enabled=!busy&&voices.isNotEmpty()){Text("Stimme auswählen ▾")};DropdownMenu(menu,{menu=false}){voices.forEach{v->DropdownMenuItem({setVoice(v);menu=false}){Text(VoiceRotation.display(v))}}}}
-                VoiceSelection(voices,enabled=!busy){setVoice(VoiceRotation.AUTO)}
+                Tempo(!busy)
+                GermanVoicePicker(voice,voices,!busy,setVoice)
             }
         },confirmButton={TextButton({settings=false}){Text("Schließen")}})
         if(includeEstimated)Text("Auch lokal geschätzte, ungeprüfte Sätze.",color=MaterialTheme.colors.secondary,fontSize=13.sp)
         if(rows.isEmpty())Text("Keine Sätze in dieser Auswahl. In der Datenbank lokal einstufen oder online prüfen lassen.") else {
             val expected=rows[index];val n=JournalStore.prefix(expected,typed)
-            val sessionVoice=remember(index,voice,voices){VoiceRotation.choose(voice,voices)}
+            val sessionVoice=remember(index,voice,voices,Listening.revision){VoiceRotation.choose(voice,voices)}
             val replaySentence:()->Unit={busy=true;status="Audio vorbereiten …";job=scope.launch{var wav:Path?=null;try{
                         val file=withContext(Dispatchers.IO){Files.createTempFile("dm-indexed-satz-",".wav")};wav=file
                         runInterruptible(Dispatchers.IO){WindowsSpeech.synthesize(expected,sessionVoice,file,speed.toDouble())}

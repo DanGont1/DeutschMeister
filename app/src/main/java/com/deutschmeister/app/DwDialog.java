@@ -49,7 +49,7 @@ final class DwDialog extends Dialog {
         t.setTextSize(17);t.setPadding(0,dp(8),0,dp(8));box.addView(t);return t;
     }
     private EditText input(String hint,int lines){
-        EditText e=new EditText(host);e.setHint(hint);e.setMinLines(lines);
+        EditText e=new EditText(host);e.setHint(hint);e.setSingleLine(false);FocusOptions.editor(e,1);
         e.setGravity(Gravity.TOP);e.setTextColor(Color.WHITE);e.setHintTextColor(0xffaec2d5);
         box.addView(e);return e;
     }
@@ -164,8 +164,10 @@ final class DwDialog extends Dialog {
         List<String> lines=Dw.sentences(script);
         if(lines.isEmpty())return;
         if(speech==null)speech=new android.speech.tts.TextToSpeech(host,result->host.runOnUiThread(()->{
-            if(speech!=null&&result==0){voiceReady=speech.setLanguage(Locale.GERMANY)>=0;speech.setSpeechRate(0.9f);}
+            if(speech!=null&&result==0){voiceReady=speech.setLanguage(Locale.GERMANY)>=0;}
         }));
+        btn("Stimmen verwalten",()->{stopSpeech();Listening.manage(host,speech,()->{});});
+        btn("Sprechtempo",()->{stopSpeech();if(media.isPlaying()){media.pause();toggle.setText("▶ Weiter");}Listening.tempo(host);});
         int[] index={0},repeat={2};
         LinearLayout row=new LinearLayout(host);box.addView(row);
         Button play=btn("Satz 1 / "+lines.size(),()->{}),times=btn("2×",()->{}),prev=btn("◀",()->{}),next=btn("▶",()->{});
@@ -175,7 +177,7 @@ final class DwDialog extends Dialog {
         times.setOnClickListener(v->{repeat[0]=repeat[0]%4+1;times.setText(repeat[0]+"×");});
         play.setOnClickListener(v->{
             if(resetButton!=null){stopSpeech();return;}
-            if(!voiceReady){info("Bitte deutsche Sprachausgabe prüfen.");return;}
+            if(!voiceReady||!Listening.apply(host,speech)){info("Bitte deutsche Sprachausgabe prüfen.");return;}
             if(media.isPlaying())media.pause();toggle.setText("▶ DW");
             stopSpeech();if(plan!=null)plan.startClock();
             play.setText("Satz "+(index[0]+1)+" / "+lines.size());
@@ -194,11 +196,12 @@ final class DwDialog extends Dialog {
         for(Button b:new Button[]{toggle,rewind}){
             box.removeView(b);row.addView(b,new LinearLayout.LayoutParams(0,-2,1));b.setEnabled(false);
         }
+        android.media.MediaPlayer[] prepared={null};
         controls(media,toggle,data.script,state);
         toggle.setOnClickListener(v->{
             stopSpeech();
             if(media.isPlaying()){media.pause();toggle.setText("▶ Weiter");}
-            else{media.start();toggle.setText("Ⅱ Pause");if(plan!=null)plan.startClock();}
+            else{media.start();try{prepared[0].setPlaybackParams(new android.media.PlaybackParams().setSpeed(Listening.speed(host)));}catch(Exception e){state.setText("Tempo nicht verfügbar");}toggle.setText("Ⅱ Pause");if(plan!=null)plan.startClock();}
         });
         String[] parts=Dw.portions(data.script);
         Spinner scope=new Spinner(getContext());scope.setPopupBackgroundDrawable(new android.graphics.drawable.ColorDrawable(0xff223448));
@@ -264,7 +267,7 @@ final class DwDialog extends Dialog {
         }
         else{box.removeView(check);box.addView(check,box.indexOfChild(draft)+1);}
         next(index);
-        media.setOnPreparedListener(mp->{toggle.setEnabled(true);rewind.setEnabled(true);state.setText("DW · "+mp.getDuration()/1000+" s");});
+        media.setOnPreparedListener(mp->{prepared[0]=mp;toggle.setEnabled(true);rewind.setEnabled(true);state.setText("DW · "+mp.getDuration()/1000+" s");});
         finishSpeech=()->{if(player==media){toggle.setText("▶ DW");reveal.run();if(!draft.getText().toString().trim().isEmpty()){int pos=scope.getSelectedItemPosition();DigitalAnswer.paint(comparison,draft.getText().toString(),pos>0?parts[pos-1]:data.script,1);}}};
         media.setOnCompletionListener(mp->{if(player==media)finishSpeech.run();});
         media.setOnErrorListener((mp,w,e)->{state.setText("Wiedergabe fehlgeschlagen · Manuskript über Prüfen");return true;});
@@ -280,6 +283,7 @@ final class DwDialog extends Dialog {
         btn("Antwort prüfen",()->{
             response.setText(Dw.check(answer.getText().toString(),term)+"\nLösung · "+term);
             if(box.findViewWithTag("again")!=null)return;
+            Listening.examples(box,term);
             btn("Noch einmal",()->rate(term,false,i+1)).setTag("again");
             btn("Gewusst · später wiederholen",()->rate(term,true,i));
         });

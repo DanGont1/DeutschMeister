@@ -68,13 +68,13 @@ private fun readPracticeText(file:File):String{
         }
         LaunchedEffect(store,edit,current,writing){if(store!=null&&!edit&&current==null)try{items=withContext(Dispatchers.IO){store.list()}}catch(e:Exception){status=e.message.orEmpty()}}
         fun play(item:Practice.Item)=work{
-            if(item.audio!=null)Playback.play(item.audio.toPath(),0,null,1.0)
+            if(item.audio!=null)Playback.play(item.audio.toPath(),0,null,Listening.speed)
             else{
                 require(voice.isNotBlank()){"Bitte deutsche Stimme auswählen"}
                 val wav=Files.createTempFile("dm-own-",".wav")
                 try{for(piece in Practice.spoken(module,item.answer).chunked(2500)){
                     runInterruptible(Dispatchers.IO){WindowsSpeech.synthesize(piece,voice,wav,1.0)}
-                    Playback.play(wav,0,null,1.0)
+                    Playback.play(wav,0,null,Listening.speed)
                 }}finally{Files.deleteIfExists(wav)}
             }
         }
@@ -90,8 +90,9 @@ private fun readPracticeText(file:File):String{
                     Text(item.toString());if(item.prompt.isNotBlank())Text(item.prompt)
                     val key="own_"+level.name+"_"+module+"_"+item.id
                     var typed by remember(key){mutableStateOf(Drafts.read(key))}
+                    Tempo(!busy)
                     Row{Button({play(item)},enabled=!busy){Text("▶ Hören")};OutlinedButton({job?.cancel()},enabled=busy){Text("Stop")}}
-                    OutlinedTextField(typed,{typed=it;Drafts.write(key,it)},label={Text("Deine Antwort")},modifier=Modifier.fillMaxWidth(),minLines=if(Practice.mode(module)>=2)1 else 2,maxLines=8)
+                    OutlinedTextField(typed,{typed=it;Drafts.write(key,it)},label={Text("Deine Antwort")},modifier=Modifier.fillMaxWidth(),minLines=1,maxLines=8)
                     var checked by remember(typed){mutableStateOf(false)}
                     var strict by remember(key){mutableStateOf(false)}
                     if(Practice.mode(module)==0&&item.answer.isNotBlank())Row{Checkbox(strict,{strict=it});Text("Wortgetreu prüfen")}
@@ -117,7 +118,7 @@ private fun readPracticeText(file:File):String{
                         TextButton({runCatching{java.awt.Desktop.getDesktop().browse(java.net.URI(SharedLibrary.UPLOAD))}.onFailure{status=SharedLibrary.UPLOAD}}){Text("GitHub öffnen")}
                     }
                 }else if(writing){
-                    OutlinedTextField(lines,{lines=it},label={Text("Ein Satz pro Zeile")},modifier=Modifier.fillMaxWidth(),minLines=7,maxLines=14,enabled=!busy)
+                    OutlinedTextField(lines,{lines=it},label={Text("Ein Satz pro Zeile")},modifier=Modifier.fillMaxWidth(),minLines=1,maxLines=14,enabled=!busy)
                     if(module!="PHONE"&&module!="NAME"){
                         Text("Offline nach Niveau sortieren · Modul bleibt erhalten. Unklare Sätze bleiben im aktuellen Bereich.")
                         Button({work{

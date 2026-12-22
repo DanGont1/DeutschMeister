@@ -37,6 +37,7 @@ private fun cards()=Dw.Cards(File(System.getenv("LOCALAPPDATA")?:System.getPrope
         Button({result=Dw.check(answer,term)+"\nLösung · "+term}){Text("Antwort prüfen")}
         if(result.isNotEmpty()){
             Text(result)
+            WordExamples(term)
             Row{
                 OutlinedButton({rate(false)}){Text("Noch einmal")}
                 Button({rate(true)}){Text("Gewusst · später wiederholen")}
@@ -110,7 +111,7 @@ private fun cards()=Dw.Cards(File(System.getenv("LOCALAPPDATA")?:System.getPrope
     var quiz by remember{mutableStateOf(false)}
     var speaking by remember{mutableStateOf(false)}
     var finished by remember{mutableStateOf(false)}
-    var preferred by remember(voice){mutableStateOf("")}
+    var preferred by remember(voice,Listening.revision){mutableStateOf("")}
     fun stopSentences(){
         job?.cancel();job=null
         speaking=false
@@ -122,6 +123,7 @@ private fun cards()=Dw.Cards(File(System.getenv("LOCALAPPDATA")?:System.getPrope
         Platform.runLater{player?.pause()}
         sentence=n.coerceIn(lines.indices)
         finished=false
+        val speed=Listening.speed
         speaking=true
         guide.resume()
         state="Stimme wird vorbereitet …"
@@ -129,12 +131,12 @@ private fun cards()=Dw.Cards(File(System.getenv("LOCALAPPDATA")?:System.getPrope
             try{
                 old?.join()
                 val available=if(voices.isEmpty())runInterruptible(Dispatchers.IO){
-                    WindowsSpeech.voices()
+                    WindowsSpeech.voices().filterNot(Listening::hidden)
                 }else voices
                 val first=preferred.ifBlank{VoiceRotation.choose(voice,available)}
                 // An explicit voice must never silently become another speaker.
                 val options=(if(voice.isNotBlank()&&voice!=VoiceRotation.AUTO)listOf(voice)
-                    else listOf(first)+available.sortedBy{it.startsWith("Piper")})
+                    else listOf(first)+VoiceRotation.selected(available).sortedBy{it.startsWith("Piper")})
                     .filter{it.isNotBlank()&&it!=VoiceRotation.AUTO}.distinct()
                 if(options.isEmpty()){state="Keine deutsche Stimme · Audio & Stimmen";return@launch}
                 val sequence=Dw.Sequence(lines.size,sentence)
@@ -150,13 +152,13 @@ private fun cards()=Dw.Cards(File(System.getenv("LOCALAPPDATA")?:System.getPrope
                         val file=java.nio.file.Files.createTempFile("dw-satz-",".wav")
                         try{
                             runInterruptible(Dispatchers.IO){
-                                WindowsSpeech.synthesize(line,candidate,file,0.9)
+                                WindowsSpeech.synthesize(line,candidate,file,1.0)
                                 check(java.nio.file.Files.size(file)>44){"Leere Sprachdatei"}
                             }
                             while(true){
                                 ensureActive()
                                 state="Satz $number · "+(sequence.played+1)+" / "+repeats
-                                playSentenceAudio(file)
+                                if(speed==1.0)playSentenceAudio(file) else Playback.play(file,0,null,speed)
                                 preferred=candidate
                                 val wait=sequence.completed(repeats)
                                 if(wait<0){
@@ -205,7 +207,7 @@ private fun cards()=Dw.Cards(File(System.getenv("LOCALAPPDATA")?:System.getPrope
         Row(horizontalArrangement=Arrangement.spacedBy(10.dp)){
             Button({
                 stopSentences();if(!playing)guide.resume()
-                Platform.runLater{if(playing)player?.pause() else player?.play()}
+                Platform.runLater{if(playing)player?.pause() else player?.apply{rate=Listening.speed;play()}}
             },enabled=ready){Text(if(playing)"Ⅱ Pause" else "▶ DW")}
             OutlinedButton({stopSentences();Platform.runLater{player?.let{
                 it.seek(Duration.seconds((it.currentTime.toSeconds()-5).coerceAtLeast(0.0)))
@@ -225,6 +227,7 @@ private fun cards()=Dw.Cards(File(System.getenv("LOCALAPPDATA")?:System.getPrope
             }
             Text(state,maxLines=2)
         }
+        Tempo(!speaking&&!playing)
         Row(verticalAlignment=androidx.compose.ui.Alignment.CenterVertically,horizontalArrangement=Arrangement.spacedBy(8.dp)){
             Text(Dw.time(position.toInt()))
             Slider(position.coerceIn(0f,duration.coerceAtLeast(1f)),{
@@ -244,7 +247,7 @@ private fun cards()=Dw.Cards(File(System.getenv("LOCALAPPDATA")?:System.getPrope
             OutlinedButton({words=!words}){Text("Nicht verstanden")}
         }
         Row(Modifier.weight(1f).fillMaxWidth(),horizontalArrangement=Arrangement.spacedBy(16.dp)){
-            if(!quiz)OutlinedTextField(draft,{draft=it;checked=false},modifier=Modifier.weight(1f).fillMaxHeight(),label={Text("Meine Mitschrift")})
+            if(!quiz)OutlinedTextField(draft,{draft=it;checked=false},modifier=Modifier.weight(1f),minLines=1,maxLines=8,label={Text("Meine Mitschrift")})
             else Column(Modifier.weight(1f).verticalScroll(rememberScrollState())){
                 Text(data.instruction())
                 answers.indices.forEach{i->

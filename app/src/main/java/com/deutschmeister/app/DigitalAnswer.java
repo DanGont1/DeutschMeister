@@ -72,7 +72,7 @@ final class DigitalAnswer {
     void onChange(java.util.function.Consumer<String> listener){changeListener=listener;}
     String value(){return input.getText().toString();}
     /** mode 0 open answer, 1 exact dictation, 2 spelled name, 3 phone digits. */
-    void configure(String prompt,String reference,int evaluationMode){if(!task.equals(prompt)||!expected.equals(reference)||mode!=evaluationMode){again.setVisibility(8);strict.setVisibility(8);feedback.setText("");feedback.setVisibility(android.view.View.GONE);revision++;}task=prompt;expected=reference;mode=evaluationMode;input.setMinLines(mode>=2?1:mode==1?2:Math.min(3,Math.max(2,input.getMinLines())));check.setVisibility(android.view.View.VISIBLE);ai.setVisibility(mode==0?android.view.View.VISIBLE:android.view.View.GONE);}
+    void configure(String prompt,String reference,int evaluationMode){if(!task.equals(prompt)||!expected.equals(reference)||mode!=evaluationMode){again.setVisibility(8);strict.setVisibility(8);feedback.setText("");feedback.setVisibility(android.view.View.GONE);revision++;}task=prompt;expected=reference;mode=evaluationMode;input.setMinLines(1);check.setVisibility(android.view.View.VISIBLE);ai.setVisibility(mode==0?android.view.View.VISIBLE:android.view.View.GONE);}
     void showFeedback(){
         String typed=value();
         feedback.setVisibility(android.view.View.VISIBLE);

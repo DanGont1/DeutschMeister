@@ -84,7 +84,7 @@ private val weekProgress=Preferences.userRoot().node("DeutschMeister/BerufWeek")
     var audio by remember{mutableStateOf<Job?>(null)}
     var status by remember{mutableStateOf("")}
     var part by remember(step){mutableStateOf(0)}
-    val primary=remember(w,voice,voices){VoiceRotation.choose(voice,voices)}
+    val primary=remember(w,voice,voices,Listening.revision){VoiceRotation.choose(voice,voices)}
     fun stop(){audio?.cancel();audio=null;status=""}
     fun advance(){
         stop();w.next();step=w.step
@@ -98,13 +98,13 @@ private val weekProgress=Preferences.userRoot().node("DeutschMeister/BerufWeek")
         audio=scope.launch{
             try{
                 val item=w.track
-                if(item?.file!=null)Playback.play(item.file.toPath(),0,null,1.0)
+                if(item?.file!=null)Playback.play(item.file.toPath(),0,null,Listening.speed)
                 else if(item?.archiveKey!=null){
                     val track=tracks.first{it.key==item.archiveKey}
                     val file=Files.createTempFile("dm-week-",".mp3")
                     try{
                         runInterruptible(Dispatchers.IO){BackupLibrary(requireNotNull(archive),tracks).extractAudio(track,file)}
-                        Playback.play(file,0,null,1.0)
+                        Playback.play(file,0,null,Listening.speed)
                     }finally{Files.deleteIfExists(file)}
                 }else{
                     require(primary.isNotBlank()){"Bitte eine deutsche Stimme auswählen."}
@@ -117,13 +117,13 @@ private val weekProgress=Preferences.userRoot().node("DeutschMeister/BerufWeek")
                             val file=Files.createTempFile("dm-week-",".wav")
                             try{
                                 runInterruptible(Dispatchers.IO){WindowsSpeech.synthesize(piece,chosen[i],file,1.0)}
-                                Playback.play(file,0,null,1.0)
+                                Playback.play(file,0,null,Listening.speed)
                             }finally{Files.deleteIfExists(file)}
                         }
                     }
                 }
                 status="Fertig"
-            }catch(e:CancellationException){throw e}catch(e:Exception){status="Audio: "+e.message}
+            }catch(e:CancellationException){throw e}catch(e:Exception){status="Audio: "+e.message}finally{if(isActive)audio=null}
         }
     }
     key(step){
@@ -144,6 +144,7 @@ private val weekProgress=Preferences.userRoot().node("DeutschMeister/BerufWeek")
                 return@Column
             }
             if(step<12){
+                Tempo(audio?.isActive!=true)
                 w.track?.let{Text(it.title)}
                 Row(horizontalArrangement=Arrangement.spacedBy(6.dp)){
                     Button({play(false)}){Text("▶ Anhören")}
@@ -160,7 +161,7 @@ private val weekProgress=Preferences.userRoot().node("DeutschMeister/BerufWeek")
                 return@Column
             }
             OutlinedTextField(input,{input=it;w.edit();feedback=""},enabled=!checking,modifier=Modifier.fillMaxWidth(),
-                minLines=if(step==0||step==16)6 else 2,maxLines=10,label={Text("Deine Antwort")})
+                minLines=1,maxLines=10,label={Text("Deine Antwort")})
             Row(horizontalArrangement=Arrangement.spacedBy(6.dp)){
                 Button({w.check(input);feedback=w.feedback},enabled=!checking){Text("Antwort prüfen · Vergleich")}
                 if(w.aiAllowed())OutlinedButton({confirm=true},enabled=!checking&&input.isNotBlank()){Text("KI-Korrektur · Groq")}
