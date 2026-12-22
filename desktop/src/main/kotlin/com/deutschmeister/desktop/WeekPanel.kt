@@ -112,6 +112,7 @@ private val weekProgress=Preferences.userRoot().node("DeutschMeister/BerufWeek")
                     val chosen=VoiceRotation.roleVoices(lines,primary,voices)
                     for(i in lines.indices){
                         if(single&&i!=part)continue
+                        ensureActive();part=i
                         status=if(single)"Satz ${i+1} / ${lines.size}" else "Wiedergabe …"
                         for(piece in VoiceRotation.spoken(lines[i]).chunked(2500)){
                             val file=Files.createTempFile("dm-week-",".wav")
@@ -149,9 +150,10 @@ private val weekProgress=Preferences.userRoot().node("DeutschMeister/BerufWeek")
                 Row(horizontalArrangement=Arrangement.spacedBy(6.dp)){
                     Button({play(false)}){Text("▶ Anhören")}
                     OutlinedButton({stop()}){Text("Stopp")}
-                    if(step==0&&!w.original()&&w.parts().isNotEmpty()){
+                    if(!w.original()&&w.parts().isNotEmpty()){
+                        OutlinedButton({part=(part-1).coerceAtLeast(0);play(true)},enabled=part>0){Text("◀")}
                         OutlinedButton({play(true)}){Text("Satz wiederholen")}
-                        OutlinedButton({part=(part+1)%w.parts().size;play(true)}){Text("Nächster Satz →")}
+                        OutlinedButton({part++;play(true)},enabled=part < w.parts().lastIndex){Text("Nächster Satz →")}
                     }
                 }
                 Text(status)

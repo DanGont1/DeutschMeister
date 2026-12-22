@@ -31,6 +31,19 @@ public class DictationCoreTest {
             eq(seq.completed(count),pass+1<count?1700:i<46?5000:-1);
         }
     }
+    for(int position:new int[]{0,1,2,7}){
+        Dw.Sequence manual=new Dw.Sequence(8,position);
+        for(int pass=1;pass<4;pass++)eq(manual.afterPlayback(4,false,false),1700);
+        eq(manual.afterPlayback(4,false,false),position==7?-1:Dw.Sequence.HOLD);
+        eq(manual.index,position);
+        for(int extra=0;extra<10;extra++){
+            eq(manual.afterPlayback(4,true,true),Dw.Sequence.HOLD);
+            eq(manual.index,position);
+            eq(manual.played,0);
+        }
+        eq(manual.afterPlayback(1,true,false),position==7?-1:5000);
+        eq(manual.index,Math.min(position+1,7));
+    }
     Dw.Sequence resume=new Dw.Sequence(8,6);
     eq(resume.completed(2),1700);
     eq(resume.completed(2),5000);

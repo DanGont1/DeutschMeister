@@ -102,6 +102,11 @@ final class ParaphraseTraining {
         text(body,"Höre den "+targetLabel()+"-Satz und formuliere ihn um.",15,FG);
         LinearLayout playback=col();playback.setOrientation(LinearLayout.HORIZONTAL);body.addView(playback,new LinearLayout.LayoutParams(-1,-2));
         play=button(playback,"▶ Anhören",()->startAudio(false));play.setLayoutParams(new LinearLayout.LayoutParams(0,-2,1));
+        Button again=button(playback,"↻ Noch einmal",()->{
+            if(!ready||closed)return;
+            halt();remaining=1;startAudio(b1Audio);
+        });
+        again.setLayoutParams(new LinearLayout.LayoutParams(0,-2,1));
         stop=button(playback,"Ⅱ Stop / Pause",this::pauseAudio);stop.setLayoutParams(new LinearLayout.LayoutParams(0,-2,1));
         digitalAnswer=new DigitalAnswer(body,host,"Eigene Mitschrift / Umformulierung …",4);
         digitalAnswer.retry(()->{halt();phase=0;heard=false;remaining=0;render();startAudio(false);});

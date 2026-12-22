@@ -106,7 +106,7 @@ private fun chooseArchive():Path? {
     var playbackDuration by remember{mutableStateOf(0L)}
     var dragging by remember{mutableStateOf(false)}
     LaunchedEffect(playbackControl,running){while(running){val pos=playbackControl?.snapshot();if(pos!=null&&pos.totalMs>0){playbackDuration=pos.totalMs.toLong();if(!dragging)playhead=pos.fraction};delay(120)}}
-    fun stop(){if(listening&&mode=="Original · ganzer Track"){playbackControl?.snapshot()?.let{if(it.totalMs>0&&!dragging)playhead=it.fraction};status="Pausiert · Weiter ab aktueller Position."}else status="Pausiert · Satz wird bei Weiter vollständig wiederholt.";job?.cancel();job=null;playbackControl=null;running=false;dragging=false}
+    fun stop(){if(mode=="Original · ganzer Track"){playbackControl?.snapshot()?.let{if(it.totalMs>0&&!dragging)playhead=it.fraction};status="Pausiert · Weiter ab aktueller Position."}else status="Pausiert · Satz wird bei Weiter vollständig wiederholt.";job?.cancel();job=null;playbackControl=null;running=false;dragging=false}
     fun reset(){stop();index=0;rep=0;show=false;finished=false;playhead=0f;playbackDuration=0L}
     fun select(t:Track){reset();selected=t;if(t.audioEntry==null)mode="Lehrer · Stimme";else if(listening||t.timing==null)mode="Original · ganzer Track";else mode="Original · Satzdiktat";status="Bereit · ${t.words.size} Wörter"}
     fun chooseLevel(l:StudyLevel){reset();levelFilter=l;val first=active.firstOrNull{matchesLevel(it)&&(!onlyActive||!DesktopState.excluded(it))};if(first!=null)select(first)else{selected=null;status="Keine Tracks dieses Niveaus. Alle Materialien öffnen und Niveau zuordnen."}}
@@ -117,7 +117,8 @@ private fun chooseArchive():Path? {
     val track=selected
     val chunks=remember(track,mode){if(track==null)emptyList()else if(mode==modes[1])listOf(intArrayOf(0,track.words.size))else DictationText.chunks(track.words,0,if(mode==modes[2])900 else 0)}
     val teacherVoice=remember(track,mode,voice,voiceList,Listening.revision){if(mode==modes[2])VoiceRotation.choose(voice,voiceList) else ""}
-    fun start(){
+    var automatic by remember{mutableStateOf(false)}
+    fun start(once:Boolean=false){
         val t=selected?:return;val l=library?:return
         if(running||loading||guide.breakLeft>0)return
         if(!matchesLevel(t)){status="Bitte einen Track des ausgewählten Niveaus wählen.";return}
@@ -126,7 +127,8 @@ private fun chooseArchive():Path? {
         if(mode==modes[2]&&teacherVoice.isEmpty()){status="Deutsche Stimme auswählen.";return}
         if(chunks.isEmpty()){status="Kein Hörtext verfügbar.";return}
         if(finished){index=0;rep=0;show=false;finished=false;playhead=0f}
-        val sessionMode=mode;val seekable=listening&&sessionMode==modes[1];val sessionSpeed=speed;val sessionVoice=teacherVoice;val sessionRepeats=repeats;val sessionPause=pause;val sessionBetween=between;val sessionPadding=padding
+        val sessionMode=mode;val seekable=sessionMode==modes[1];val sessionSpeed=speed;val sessionVoice=teacherVoice;val sessionRepeats=if(once)1 else repeats;val sessionPause=pause;val sessionBetween=between;val sessionPadding=padding
+        if(rep>=sessionRepeats){rep=0;playhead=0f}
         running=true
         if(seekable)playbackControl=Playback.Control(playhead)
         job=scope.launch {
@@ -138,11 +140,26 @@ private fun chooseArchive():Path? {
                     val limits=if(sessionMode==modes[0])AudioBounds.segment(t.timing!!,c[0],c[1],t.duration,sessionPadding)else intArrayOf(0,t.duration)
                     if(sessionMode==modes[2]){speech=withContext(Dispatchers.IO){Files.createTempFile("dm-voice-",".wav")};val wav=speech!!;wav.toFile().deleteOnExit();status="Stimme wird vorbereitet …";runInterruptible(Dispatchers.IO){WindowsSpeech.synthesize(spoken,sessionVoice,wav,sessionSpeed)}}
                     while(rep<sessionRepeats){status="Satz ${index+1}/${chunks.size} · Wiederholung ${rep+1}/$sessionRepeats";withTimeout(60_000L+((when(sessionMode){modes[0]->(limits[1]-limits[0]).toDouble();modes[1]->t.duration.toDouble();else->spoken.length*200.0})/sessionSpeed).toLong().coerceAtLeast(0L)){Playback.play(if(sessionMode==modes[2])speech!! else temp!!,limits[0],if(sessionMode==modes[0])limits[1] else null,if(sessionMode==modes[2]&&sessionVoice.startsWith("Piper · "))1.0 else sessionSpeed,if(seekable)playbackControl else null)};if(seekable){playhead=1f};rep++;if(rep<sessionRepeats){status="Wiederholung folgt";delay(sessionBetween*1000L);if(seekable){playhead=0f;playbackControl=Playback.Control()}}}
-                    speech?.let{Files.deleteIfExists(it)};speech=null;status="Schreibpause";delay(sessionPause*1000L);index++;rep=0
+                    speech?.let{Files.deleteIfExists(it)};speech=null
+                    if(once || (!automatic && index<chunks.lastIndex)){
+                        rep=0;playhead=0f;playbackControl=null;running=false
+                        status=if(sessionMode==modes[1])"Track wiederholt" else "Satz ${index+1} · ↻ oder weiter →"
+                        return@launch
+                    }
+                    status="Schreibpause";delay(sessionPause*1000L)
+                    if(index==chunks.lastIndex)break
+                    index++;rep=0
                 }
                 DesktopState.done(t);finished=true;show=true;status=if(listening)"Hören abgeschlossen · Hörtext zur Korrektur" else "Diktat abgeschlossen · Hörtext zur Korrektur";running=false
             }catch(e:TimeoutCancellationException){status="Wiedergabe antwortet nicht. Bitte Satz erneut starten.";running=false}catch(e:CancellationException){throw e}catch(e:Exception){status="Wiedergabe: ${e.message}";running=false}finally{runCatching{temp?.let{Files.deleteIfExists(it)}};runCatching{speech?.let{Files.deleteIfExists(it)}}}
         }
+    }
+    fun playAt(target:Int,once:Boolean=false){
+        if(target !in chunks.indices || guide.breakLeft>0 || loading)return
+        stop()
+        index=target;rep=0;finished=false;playhead=0f
+        start(once)
+        if(running)guide.resume()
     }
     LaunchedEffect(guide.breakLeft>0){if(guide.breakLeft>0&&running)stop()}
     LaunchedEffect(Unit){getVoices();val last=DesktopState.lastArchive();if(last.isNotEmpty()&&Files.isRegularFile(Path.of(last)))load(Path.of(last))}
@@ -225,14 +242,31 @@ private fun chooseArchive():Path? {
                 Row(verticalAlignment=Alignment.CenterVertically){Checkbox(spell,{spell=it});Text("Zahlen ausschreiben")}
                 if(track!=null){OutlinedButton({val v=!DesktopState.excluded(track);DesktopState.setExcluded(track,v);labelRevision++;if(v)skip()else status="Wieder aktiv.";refresh(selected);settingsMenu=false}){Text(if(DesktopState.excluded(track))"Aktivieren" else "Zu einfach")};OutlinedButton({stop();settingsMenu=false;confirmTrash=true}){Text("Audio löschen · Papierkorb")}}
                 }},confirmButton={TextButton({settingsMenu=false}){Text("Fertig")}})
-                Row(horizontalArrangement=Arrangement.spacedBy(8.dp)){Button({if(running){stop();guide.pause()}else{start();if(running)guide.resume()}},enabled=track!=null&&matchesLevel(track)&&!loading&&guide.breakLeft==0L){Text(if(running)"Ⅱ Pause" else "▶ Start / Weiter")};OutlinedButton({reset();status="Sitzung zurückgesetzt."},enabled=track!=null){Text("Stop")};OutlinedButton({stop();index=(index-1).coerceAtLeast(0);rep=0;finished=false;start()},enabled=track!=null&&chunks.isNotEmpty()){Text("← Satz")};OutlinedButton({stop();index=index.coerceAtMost((chunks.size-1).coerceAtLeast(0));rep=0;finished=false;start()},enabled=track!=null&&chunks.isNotEmpty()){Text("↻ Satz")}}
-                if(listening&&mode==modes[1]&&track!=null){
+                Row(horizontalArrangement=Arrangement.spacedBy(8.dp)){Button({if(running){stop();guide.pause()}else{start();if(running)guide.resume()}},enabled=track!=null&&matchesLevel(track)&&!loading&&guide.breakLeft==0L){Text(if(running)"Ⅱ Pause" else "▶ Start / Weiter")};OutlinedButton({reset();status="Sitzung zurückgesetzt."},enabled=track!=null){Text("Stop")}
+                    if(mode!=modes[1])OutlinedButton({playAt(index-1)},enabled=index>0){Text("◀")}
+                    OutlinedButton({playAt(index,true)},enabled=track!=null&&chunks.isNotEmpty()){
+                        Text(if(mode==modes[1])"↻ Track" else "↻ Noch einmal")
+                    }
+                    if(mode!=modes[1]){
+                        OutlinedButton({playAt(index+1)},enabled=index < chunks.lastIndex){Text("Weiter ▶")}
+                        OutlinedButton({automatic=!automatic},enabled=!running){Text(if(automatic)"Auto" else "Manuell")}
+                    }
+                }
+                if(mode==modes[1]&&track!=null){
                     val sourceMs=if(track.duration>0)track.duration.toLong() else (playbackDuration*speed).toLong()
                     fun audioClock(ms:Long)=clock((ms.coerceAtLeast(0)+999)/1000)
                     Text("Audio verbleibend  ${audioClock((sourceMs*(1f-playhead)).toLong())} / ${audioClock(sourceMs)}",fontSize=20.sp,color=MaterialTheme.colors.secondary)
                     Slider(value=playhead,onValueChange={dragging=true;playhead=it.coerceIn(0f,0.999f)},onValueChangeFinished={playbackControl?.seek(playhead);dragging=false;if(!running&&finished){finished=false;index=0;rep=0}},enabled=sourceMs>0,modifier=Modifier.fillMaxWidth())
                     Row(horizontalArrangement=Arrangement.spacedBy(8.dp)){Text(audioClock((sourceMs*playhead).toLong()),color=Color.LightGray,modifier=Modifier.weight(1f));listOf(-10,10).forEach{delta->OutlinedButton({playhead=(playhead+delta*1000f/sourceMs).coerceIn(0f,0.999f);playbackControl?.seek(playhead);if(!running&&finished){finished=false;index=0;rep=0}},enabled=sourceMs>0){Text(if(delta<0)"↶ 10 s" else "10 s ↷")}}}
-                }else LinearProgressIndicator(progress=if(chunks.isEmpty())0f else (index.toFloat()/chunks.size).coerceIn(0f,1f),modifier=Modifier.fillMaxWidth().padding(vertical=10.dp))
+                }else if(chunks.isNotEmpty()){
+                    Row(verticalAlignment=Alignment.CenterVertically){
+                        Text("Satz ${index+1} / ${chunks.size}")
+                        if(chunks.size>1)Slider(index.toFloat(),{value->
+                            stop();index=kotlin.math.round(value).toInt().coerceIn(chunks.indices)
+                            rep=0;finished=false;status="▶ Start oder ↻ Noch einmal"
+                        },valueRange=0f..chunks.lastIndex.toFloat(),steps=chunks.size-2,modifier=Modifier.weight(1f))
+                    }
+                }
                 Text(status,color=MaterialTheme.colors.secondary)
                 var digital by remember(track,listening){mutableStateOf(levelFilter!=StudyLevel.ALL)}
                 val draftKey=track?.let{(if(listening)"hoeren_" else "diktat_")+it.key}.orEmpty()

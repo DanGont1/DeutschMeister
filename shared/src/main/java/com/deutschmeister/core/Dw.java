@@ -122,6 +122,15 @@ public final class Dw {
             if(start<0||start>=size)throw new IllegalArgumentException();
             this.size=size;index=start;
         }
+        public static final int HOLD = -2;
+        // A replay never consumes the next sentence, including at the end.
+        public int afterPlayback(int repeats,boolean automatic,boolean once){
+            if(once || (!automatic && played+1>=repeats && index<size-1)){
+                played=0;
+                return HOLD;
+            }
+            return completed(repeats);
+        }
         // Returns the writing pause in milliseconds, or -1 at the end.
         public int completed(int repeats){
             if(++played<repeats)return 1700;

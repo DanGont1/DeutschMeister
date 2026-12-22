@@ -45,7 +45,8 @@ final class SchreibenTraining {
     private TextToSpeech tts;
     private boolean ready, closed, active, paused, pending, complete;
     private int selected, modeIndex, rateIndex, repeatIndex, pauseIndex, repeatGapIndex;
-    private int serial;
+    private int serial,displayed;
+    private boolean replay;
     private String currentId="",voiceName="";
     private long waitUntil, remainingWait, startedAt, pausedAt, pausedTotal;
     private SchreibenMaterial.Sequence seq;
@@ -118,6 +119,10 @@ final class SchreibenTraining {
         sessionTitle=label(session,"",17,GOLD);sessionTitle.setTypeface(null,Typeface.BOLD);
         progress=label(session,"",13,FG);bar=new ProgressBar(host,null,android.R.attr.progressBarStyleHorizontal);session.addView(bar,new LinearLayout.LayoutParams(-1,dp(6)));
         LinearLayout controls=row(session);pause=button(controls,"Ⅱ Pause",this::togglePause,true);stop=button(controls,"■ Stop / Zurück",()->{if(guidedMode()){if(active)togglePause();else host.guided().returnToPlan();}else backToSetup();},true);
+        LinearLayout transport=row(session);
+        button(transport,"◀",()->listenAgain(-1),true);
+        button(transport,"↻ Noch einmal",()->listenAgain(0),true);
+        button(transport,"Weiter ▶",()->listenAgain(1),true);
         sessionStatus=label(session,"",12,SUB);sessionStatus.setMaxLines(2);
         if(guidedMode()){planTimer=label(session,"",14,GOLD);host.guided().attachLabel(planTimer);button(session,"← Lernplan",()->{if(active&&!paused)togglePause();host.guided().returnToPlan();},false);}
         LinearLayout transcript=vertical();resultScroll=scroll(session,transcript);
@@ -156,9 +161,41 @@ final class SchreibenTraining {
     }
     private void chooseVoice(){if(!ready)return;String[] labels=new String[voices.size()+1];labels[0]="Automatisch · markierte Stimmen";int checked=0;for(int i=0;i<voices.size();i++){labels[i+1]=voiceLabel(voices.get(i));if(voices.get(i).getName().equals(voiceName))checked=i+1;}choose("Deutsche Stimme",labels,checked,i->{voiceName=i==0?"":voices.get(i-1).getName();saveSettings();setupStatus.setText(selectedVoice()==null?"Keine Offline-Stimme installiert.":"Stimme ausgewählt.");refreshSetup();});}
     private void start(){if(closed||active||!ready||tts==null)return;Voice chosen=voiceName.isEmpty()?Listening.next(host,voices):selectedVoice();if(chosen==null)return;if(tts.setVoice(chosen)!=TextToSpeech.SUCCESS){setupStatus.setText("Stimme konnte nicht aktiviert werden.");return;}if(tts.setSpeechRate(RATES[rateIndex])!=TextToSpeech.SUCCESS){setupStatus.setText("Geschwindigkeit nicht unterstützt.");return;}tts.setPitch(1f);entry=entries[selected];seq=new SchreibenMaterial.Sequence(SchreibenMaterial.split(entry.text,modeIndex),repeatIndex+1);
-        active=true;paused=false;pending=false;complete=false;remainingWait=0;pausedTotal=0;startedAt=SystemClock.elapsedRealtime();setup.setVisibility(View.GONE);session.setVisibility(View.VISIBLE);sessionAnswer.bind(prefs,answerKey(),true);sessionAnswer.configure(entry.task,entry.text,1);next.setVisibility(View.GONE);sessionTitle.setText(SchreibenMaterial.TITLES[category]+" · "+entry.title);body.setText("✎ Auf Papier oder digital schreiben\n\n"+entry.task+"\n\nDer Mustertext erscheint automatisch nach der letzten Schreibpause.");resultScroll.scrollTo(0,0);pause.setEnabled(true);pause.setText("Ⅱ Pause");stop.setText("■ Stop / Zurück");bar.setMax(seq.total());bar.setProgress(0);if(guidedMode()){stop.setText("■ Pause");host.guided().startClock();captureGuided();}speak();}
-    private void speak(){if(!active||paused||closed)return;if(seq.finished()){finishSession();return;}pending=false;currentId="schreiben_"+(++serial);progress.setText((modeIndex==0?"Ganzer Text":"Abschnitt "+(seq.index+1)+" / "+seq.parts.size())+" · Wiederholung "+(seq.repeat+1)+" / "+seq.repeats);sessionStatus.setText("Audio läuft …");bar.setProgress(seq.done);if(tts.speak(seq.current(),TextToSpeech.QUEUE_FLUSH,(Bundle)null,currentId)==TextToSpeech.ERROR)error("Audio konnte nicht gestartet werden.");}
-    private void speechDone(String id){if(closed||!active||paused||!id.equals(currentId))return;currentId="";boolean repeat=seq.advance();bar.setProgress(seq.done);scheduleWait((repeat?REPEAT_PAUSES[repeatGapIndex]:WRITING_PAUSES[pauseIndex])*1000L);}
+        replay=false;displayed=0;active=true;paused=false;pending=false;complete=false;remainingWait=0;pausedTotal=0;startedAt=SystemClock.elapsedRealtime();setup.setVisibility(View.GONE);session.setVisibility(View.VISIBLE);sessionAnswer.bind(prefs,answerKey(),true);sessionAnswer.configure(entry.task,entry.text,1);next.setVisibility(View.GONE);sessionTitle.setText(SchreibenMaterial.TITLES[category]+" · "+entry.title);body.setText("✎ Auf Papier oder digital schreiben\n\n"+entry.task+"\n\nDer Mustertext erscheint automatisch nach der letzten Schreibpause.");resultScroll.scrollTo(0,0);pause.setEnabled(true);pause.setText("Ⅱ Pause");stop.setText("■ Stop / Zurück");bar.setMax(seq.total());bar.setProgress(0);if(guidedMode()){stop.setText("■ Pause");host.guided().startClock();captureGuided();}speak();}
+    private void listenAgain(int delta){
+        if(closed||seq==null||!ready||tts==null||(!active&&!complete))return;
+        int target=displayed+delta;
+        if(target<0)return;
+        if(target>=seq.parts.size()){if(active&&seq.finished())finishSession();return;}
+        ++serial;currentId="";tts.stop();
+        if(active&&paused)pausedTotal+=Math.max(0,SystemClock.elapsedRealtime()-pausedAt);
+        paused=false;pending=false;displayed=target;
+        if(active){
+            seq.index=target;seq.repeat=0;seq.done=target*seq.repeats;
+            pause.setText("Ⅱ Pause");
+            if(guidedMode())host.guided().startClock();
+        }
+        replay=delta==0||complete;
+        if(!replay){speak();return;}
+        if(active)seq.repeat=seq.repeats-1;
+        currentId="extra_"+serial;
+        progress.setText("↻ Abschnitt "+(target+1)+" / "+seq.parts.size());
+        sessionStatus.setText("Noch einmal …");
+        if(tts.speak(seq.parts.get(target),TextToSpeech.QUEUE_FLUSH,null,currentId)==TextToSpeech.ERROR)
+            sessionStatus.setText("Audio nicht verfügbar");
+    }
+    private void speak(){if(!active||paused||closed)return;if(seq.finished()){finishSession();return;}replay=false;displayed=seq.index;pending=false;currentId="schreiben_"+(++serial);progress.setText((modeIndex==0?"Ganzer Text":"Abschnitt "+(seq.index+1)+" / "+seq.parts.size())+" · Wiederholung "+(seq.repeat+1)+" / "+seq.repeats);sessionStatus.setText("Audio läuft …");bar.setProgress(seq.done);if(tts.speak(seq.current(),TextToSpeech.QUEUE_FLUSH,(Bundle)null,currentId)==TextToSpeech.ERROR)error("Audio konnte nicht gestartet werden.");}
+    private void speechDone(String id){
+        if(replay&&id.equals(currentId)&&!closed&&!paused){
+            currentId="";replay=false;
+            if(active){
+                seq.done=displayed*seq.repeats+seq.repeats-1;
+                seq.advance();bar.setProgress(seq.done);
+                togglePause();
+            }
+            sessionStatus.setText("↻ Noch einmal oder Weiter ▶");return;
+        }
+        if(closed||!active||paused||!id.equals(currentId))return;currentId="";boolean repeat=seq.advance();bar.setProgress(seq.done);scheduleWait((repeat?REPEAT_PAUSES[repeatGapIndex]:WRITING_PAUSES[pauseIndex])*1000L);}
     private void scheduleWait(long duration){if(!active||paused)return;pending=true;waitUntil=SystemClock.elapsedRealtime()+duration;int gen=++serial;waitTick(gen);}
     private void waitTick(int gen){if(closed||!active||paused||gen!=serial||!pending)return;long left=Math.max(0,waitUntil-SystemClock.elapsedRealtime());if(left==0){pending=false;if(seq.finished())finishSession();else speak();return;}sessionStatus.setText((seq.finished()?"Letzte Schreibpause":seq.repeat>0?"Nächste Wiederholung":"Schreibpause")+" · "+((left+999)/1000)+" s");h.postDelayed(()->waitTick(gen),Math.min(250,left));}
     private void togglePause(){if(!active||closed)return;if(paused&&(!ready||tts==null||selectedVoice()==null)){sessionStatus.setText("Deutsche Stimme wird vorbereitet. Bitte erneut versuchen.");return;}if(!paused){paused=true;pausedAt=SystemClock.elapsedRealtime();remainingWait=pending?Math.max(0,waitUntil-pausedAt):0;++serial;currentId="";tts.stop();pause.setText("▶ Weiter");sessionStatus.setText(pending?"Pausiert · Schreibpause wird fortgesetzt":"Pausiert · aktueller Abschnitt wird wiederholt");if(guidedMode()){host.guided().pauseClock();captureGuided();}}else{pausedTotal+=Math.max(0,SystemClock.elapsedRealtime()-pausedAt);paused=false;pause.setText("Ⅱ Pause");if(guidedMode()){tts.setVoice(selectedVoice());tts.setSpeechRate(RATES[rateIndex]);tts.setPitch(1f);host.guided().startClock();}if(pending)scheduleWait(remainingWait);else speak();}}
@@ -166,11 +203,11 @@ final class SchreibenTraining {
     private void cancel(){active=false;paused=false;pending=false;++serial;currentId="";h.removeCallbacksAndMessages(null);if(tts!=null)tts.stop();}
     private void error(String msg){if(guidedMode()){if(active&&!paused)togglePause();sessionStatus.setText(msg);return;}backToSetup();setupStatus.setText(msg);}
     private void backToSetup(){cancel();session.setVisibility(View.GONE);setup.setVisibility(View.VISIBLE);refreshSetup();}
-    void onHostPause(){if(active&&!paused)togglePause();}
+    void onHostPause(){if(active&&!paused)togglePause();else if(complete&&replay)cancel();}
     void close(){if(!closed)dialog.dismiss();}
     private void dispose(){if(closed)return;closed=true;cancel();if(tts!=null){tts.shutdown();tts=null;}}
 
-    void captureGuided(){if(!guidedMode())return;try{org.json.JSONObject j=new org.json.JSONObject();j.put("selected",selected);j.put("started",entry!=null&&(active||complete));j.put("complete",complete);j.put("mode",modeIndex);j.put("rate",rateIndex);j.put("repeat",repeatIndex);j.put("pause",pauseIndex);j.put("gap",repeatGapIndex);j.put("voice",voiceName);if(seq!=null){j.put("index",seq.index);j.put("rep",seq.repeat);j.put("done",seq.done);}j.put("pending",pending);j.put("remaining",pending?(paused?remainingWait:Math.max(0,waitUntil-SystemClock.elapsedRealtime())):0);j.put("activeMs",active?Math.max(0,(paused?pausedAt:SystemClock.elapsedRealtime())-startedAt-pausedTotal):0);j.put("scroll",resultScroll.getScrollY());host.guided().saveSnapshot(j);}catch(Exception ignored){}}
-    private void restoreGuided(){org.json.JSONObject j=host.guided().snapshot();if(!j.optBoolean("started"))return;selected=clamp(j.optInt("selected",selected),entries.length);modeIndex=clamp(j.optInt("mode",modeIndex),MODES.length);rateIndex=clamp(j.optInt("rate",rateIndex),RATES.length);repeatIndex=clamp(j.optInt("repeat",repeatIndex),5);pauseIndex=clamp(j.optInt("pause",pauseIndex),WRITING_PAUSES.length);repeatGapIndex=clamp(j.optInt("gap",repeatGapIndex),REPEAT_PAUSES.length);voiceName=j.optString("voice",voiceName);entry=entries[selected];seq=new SchreibenMaterial.Sequence(SchreibenMaterial.split(entry.text,modeIndex),repeatIndex+1);seq.index=Math.max(0,Math.min(seq.parts.size(),j.optInt("index")));seq.repeat=Math.max(0,Math.min(seq.repeats-1,j.optInt("rep")));seq.done=Math.max(0,Math.min(seq.total(),j.optInt("done")));complete=j.optBoolean("complete");active=!complete;paused=active;pending=j.optBoolean("pending",false)&&active;remainingWait=j.optLong("remaining",0);pausedAt=SystemClock.elapsedRealtime();startedAt=pausedAt-j.optLong("activeMs",0);pausedTotal=0;setup.setVisibility(View.GONE);session.setVisibility(View.VISIBLE);sessionAnswer.bind(prefs,answerKey(),true);sessionAnswer.configure(entry.task,entry.text,1);sessionTitle.setText(SchreibenMaterial.TITLES[category]+" · "+entry.title);bar.setMax(seq.total());bar.setProgress(seq.done);if(complete){progress.setText("✓ Diktat abgeschlossen");body.setText("MUSTERLÖSUNG\n\n"+entry.text);pause.setEnabled(false);next.setVisibility(View.VISIBLE);stop.setText("← Lernplan");sessionStatus.setText("Korrektur fortsetzen · Fertig bestätigen");}else{body.setText("✎ Auf Papier oder digital schreiben\n\n"+entry.task+"\n\nDer Mustertext erscheint am Ende.");progress.setText("Abschnitt "+Math.min(seq.index+1,seq.parts.size())+" / "+seq.parts.size()+" · Wiederholung "+(seq.repeat+1));pause.setEnabled(true);pause.setText("▶ Weiter");stop.setText("■ Pause");sessionStatus.setText("Gespeicherte Aufgabe · Weiter zum Fortsetzen");}int y=j.optInt("scroll",0);resultScroll.post(()->resultScroll.scrollTo(0,y));}
+    void captureGuided(){if(!guidedMode())return;try{org.json.JSONObject j=new org.json.JSONObject();j.put("selected",selected);j.put("started",entry!=null&&(active||complete));j.put("complete",complete);j.put("mode",modeIndex);j.put("rate",rateIndex);j.put("repeat",repeatIndex);j.put("pause",pauseIndex);j.put("gap",repeatGapIndex);j.put("voice",voiceName);if(seq!=null){j.put("displayed",displayed);j.put("index",seq.index);j.put("rep",seq.repeat);j.put("done",seq.done);}j.put("pending",pending);j.put("remaining",pending?(paused?remainingWait:Math.max(0,waitUntil-SystemClock.elapsedRealtime())):0);j.put("activeMs",active?Math.max(0,(paused?pausedAt:SystemClock.elapsedRealtime())-startedAt-pausedTotal):0);j.put("scroll",resultScroll.getScrollY());host.guided().saveSnapshot(j);}catch(Exception ignored){}}
+    private void restoreGuided(){org.json.JSONObject j=host.guided().snapshot();if(!j.optBoolean("started"))return;selected=clamp(j.optInt("selected",selected),entries.length);modeIndex=clamp(j.optInt("mode",modeIndex),MODES.length);rateIndex=clamp(j.optInt("rate",rateIndex),RATES.length);repeatIndex=clamp(j.optInt("repeat",repeatIndex),5);pauseIndex=clamp(j.optInt("pause",pauseIndex),WRITING_PAUSES.length);repeatGapIndex=clamp(j.optInt("gap",repeatGapIndex),REPEAT_PAUSES.length);voiceName=j.optString("voice",voiceName);entry=entries[selected];seq=new SchreibenMaterial.Sequence(SchreibenMaterial.split(entry.text,modeIndex),repeatIndex+1);seq.index=Math.max(0,Math.min(seq.parts.size(),j.optInt("index")));displayed=clamp(j.optInt("displayed",seq.index),seq.parts.size());seq.repeat=Math.max(0,Math.min(seq.repeats-1,j.optInt("rep")));seq.done=Math.max(0,Math.min(seq.total(),j.optInt("done")));complete=j.optBoolean("complete");active=!complete;paused=active;pending=j.optBoolean("pending",false)&&active;remainingWait=j.optLong("remaining",0);pausedAt=SystemClock.elapsedRealtime();startedAt=pausedAt-j.optLong("activeMs",0);pausedTotal=0;setup.setVisibility(View.GONE);session.setVisibility(View.VISIBLE);sessionAnswer.bind(prefs,answerKey(),true);sessionAnswer.configure(entry.task,entry.text,1);sessionTitle.setText(SchreibenMaterial.TITLES[category]+" · "+entry.title);bar.setMax(seq.total());bar.setProgress(seq.done);if(complete){progress.setText("✓ Diktat abgeschlossen");body.setText("MUSTERLÖSUNG\n\n"+entry.text);pause.setEnabled(false);next.setVisibility(View.VISIBLE);stop.setText("← Lernplan");sessionStatus.setText("Korrektur fortsetzen · Fertig bestätigen");}else{body.setText("✎ Auf Papier oder digital schreiben\n\n"+entry.task+"\n\nDer Mustertext erscheint am Ende.");progress.setText("Abschnitt "+(displayed+1)+" / "+seq.parts.size()+" · Wiederholung "+(seq.repeat+1));pause.setEnabled(true);pause.setText("▶ Weiter");stop.setText("■ Pause");sessionStatus.setText("Gespeicherte Aufgabe · Weiter zum Fortsetzen");}int y=j.optInt("scroll",0);resultScroll.post(()->resultScroll.scrollTo(0,y));}
 
 }
