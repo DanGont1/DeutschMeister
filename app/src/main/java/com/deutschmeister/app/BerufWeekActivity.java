@@ -110,6 +110,7 @@ public final class BerufWeekActivity extends Activity {
                 btn("+ Material · Meine Übungen · Admin",()->OwnMaterials.open(this,"BERUF",w.listening()?"HOEREN":"DIKTAT"));
                 btn("Eigene Aufnahmen öffnen",()->imports(false,w.listening()));
             }else label(w.track.title);
+            btn("Stimmen verwalten",()->{stop();Listening.manage(this,tts,()->{});});btn("Sprechtempo",()->Listening.tempo(this));
             btn("▶ Anhören",()->play(false));btn("Stopp",this::stop);
             if(w.step==0&&!w.original()&&!w.parts().isEmpty()){
                 btn("Satz wiederholen",()->play(true));
@@ -124,7 +125,7 @@ public final class BerufWeekActivity extends Activity {
         }
         answer=new EditText(this);answer.setHint("Deine Antwort");answer.setHintTextColor(0xffa7bacc);
         answer.setTextColor(0xffffffff);answer.setBackgroundColor(0xff203044);answer.setPadding(dp(12),dp(12),dp(12),dp(12));
-        answer.setGravity(Gravity.TOP|Gravity.START);answer.setMinLines(w.step==0||w.step==16?6:3);
+        answer.setGravity(Gravity.TOP|Gravity.START);FocusOptions.editor(answer,1);
         box.addView(answer);
         TextView feedback=label("");
         btn("Antwort prüfen · Vergleich",()->{w.check(answer.getText().toString());feedback.setText(w.feedback);});
@@ -166,19 +167,24 @@ public final class BerufWeekActivity extends Activity {
         if(session.original()){
             try{
                 player=new MediaPlayer();player.setDataSource(session.track.file.getAbsolutePath());
-                player.setOnPreparedListener(p->{if(player==p)p.start();});
+                player.setOnPreparedListener(p->{if(player==p){p.start();try{p.setPlaybackParams(new android.media.PlaybackParams().setSpeed(Listening.speed(this)));}catch(Exception e){status.setText("Tempo nicht verfügbar");}}});
                 player.setOnErrorListener((p,a,b)->{status.setText("Audio nicht abspielbar");return true;});
                 player.prepareAsync();
             }catch(Exception e){stop();status.setText("Audio nicht verfügbar");}
             return;
         }
         if(!ready){status.setText("Deutsche Stimme fehlt oder lädt noch.");return;}
+        Voice primary=Listening.next(this,voices);
+        Voice secondary=Listening.next(this,voices);
+        if(primary==null&&!Listening.apply(this,tts))return;
+        tts.setSpeechRate(Listening.speed(this));
         List<String> parts=session.parts();
         if(single)status.setText("Satz "+(session.part+1)+" / "+parts.size());
         for(int i=0;i<parts.size();i++){
             if(single&&i!=session.part)continue;
             String line=parts.get(i);
-            if(!voices.isEmpty())tts.setVoice(voices.get(line.startsWith("B:")&&voices.size()>1?1:0));
+            if(primary!=null)tts.setVoice(line.startsWith("B:")&&secondary!=null?secondary:primary);
+
             line=line.replaceFirst("^[AB]: *","");
             for(int j=0;j<line.length();j+=3000)tts.speak(line.substring(j,Math.min(j+3000,line.length())),TextToSpeech.QUEUE_ADD,null,"week"+i+"_"+j);
         }

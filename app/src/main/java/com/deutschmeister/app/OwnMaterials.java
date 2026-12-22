@@ -224,7 +224,7 @@ public class OwnMaterials extends DialogFragment {
   });
   answer=field("Deutsche Sätze schreiben oder einfügen …",1);
   answer.setText(draft);
-  answer.setMinLines(10);
+  answer.setMinLines(1);
   answer.setMaxLines(Integer.MAX_VALUE);
   answer.setTextSize(18);
   answer.setBackgroundColor(0xff202f41);
@@ -298,9 +298,13 @@ public class OwnMaterials extends DialogFragment {
   if(item.isVideo()){
    video=new VideoView(getActivity());
    box.addView(video,new LinearLayout.LayoutParams(-1,(int)(224*getResources().getDisplayMetrics().density)));
+   video.setOnPreparedListener(mp->{try{mp.setPlaybackParams(new android.media.PlaybackParams().setSpeed(Listening.speed(getActivity())));}catch(Exception e){status.setText("Tempo nicht verfügbar");}});
    video.setMediaController(new MediaController(getActivity()));
    video.setOnErrorListener((player,what,extra)->{status.setText("Video nicht abspielbar · MP4 mit H.264 verwenden.");return true;});
   }
+  action("Stimmen verwalten",()->{stop();Listening.manage(getActivity(),voice,()->{});});
+  action("Sprechtempo",()->Listening.tempo(getActivity()));
+  if(module.equals("WORDS"))Listening.examples(box,item.prompt);
   action(item.isVideo()?"▶ Video":"▶ Hören",()->play(item));action("Stop",this::stop);status=text("");
   DigitalAnswer d=new DigitalAnswer(box,getActivity(),"Deine Antwort",Practice.mode(module)>=2?1:2);
   d.bind(getActivity().getSharedPreferences("own-v3",0),getArguments().getString("level")+module+item.id,true);
@@ -313,8 +317,8 @@ public class OwnMaterials extends DialogFragment {
   });
  }
  private void play(Practice.Item item){
-  stop();try{if(item.isVideo()){video.setVideoPath(item.audio.getAbsolutePath());video.start();return;}if(item.audio!=null){player=new MediaPlayer();player.setDataSource(item.audio.getAbsolutePath());player.setOnPreparedListener(p->{if(player==p)p.start();});player.setOnErrorListener((p,w,e)->{status.setText("MP3 nicht abspielbar");return true;});player.prepareAsync();}
-   else if(ready){String s=Practice.spoken(module,item.answer);for(int i=0;i<s.length();i+=3000)voice.speak(s.substring(i,Math.min(i+3000,s.length())),TextToSpeech.QUEUE_ADD,null,"own"+i);}
+  stop();try{if(item.isVideo()){video.setVideoPath(item.audio.getAbsolutePath());video.start();return;}if(item.audio!=null){player=new MediaPlayer();player.setDataSource(item.audio.getAbsolutePath());player.setOnPreparedListener(p->{if(player==p){p.start();try{p.setPlaybackParams(new android.media.PlaybackParams().setSpeed(Listening.speed(getActivity())));}catch(Exception e){status.setText("Tempo nicht verfügbar");}}});player.setOnErrorListener((p,w,e)->{status.setText("MP3 nicht abspielbar");return true;});player.prepareAsync();}
+   else if(ready&&Listening.apply(getActivity(),voice)){String s=Practice.spoken(module,item.answer);for(int i=0;i<s.length();i+=3000)voice.speak(s.substring(i,Math.min(i+3000,s.length())),TextToSpeech.QUEUE_ADD,null,"own"+i);}
    else status.setText("Deutsche Stimme fehlt oder lädt noch.");}catch(Exception e){status.setText(e.getMessage());}
  }
  private void stop(){if(video!=null)video.stopPlayback();if(player!=null){player.release();player=null;}if(voice!=null)voice.stop();}

@@ -160,7 +160,7 @@ public final class VerifiedSentenceTrainingActivity extends Activity {
       label(withModel?"Lies die Vorlage und schreibe sie ab.":"Schreibe den gelernten Satz aus dem Gedächtnis. Du kannst Hilfe anfordern.",16,MUTED,false);
       if(withModel)label(current.sentence,22,WHITE,true);
       else label("Anfang: "+current.sentence.split("\\s+")[0]+"   ·   "+current.sentence.trim().split("\\s+").length+" Wörter",16,GOLD,false);
-      input=new EditText(this);input.setSingleLine(false);input.setMinLines(2);input.setTextSize(21);input.setTextColor(WHITE);
+      input=new EditText(this);input.setSingleLine(false);input.setMinLines(1);input.setTextSize(21);input.setTextColor(WHITE);
       input.setHint("Dein vollständiger Satz …");input.setHintTextColor(MUTED);
       input.setInputType(InputType.TYPE_CLASS_TEXT|InputType.TYPE_TEXT_FLAG_MULTI_LINE|InputType.TYPE_TEXT_FLAG_NO_SUGGESTIONS);
       input.setBackgroundTintList(ColorStateList.valueOf(GOLD));panel.addView(input,new LinearLayout.LayoutParams(-1,-2));

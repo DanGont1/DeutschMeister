@@ -36,7 +36,7 @@ final class FocusOptions {
     /** A finite editor height prevents long answers from expanding the entire screen. */
     static void editor(EditText view,int lines){
         view.setGravity(Gravity.TOP|Gravity.START);
-        view.setMinLines(Math.max(1,Math.min(lines,3)));
+        view.setMinLines(1);
         view.setMaxLines(9);
         view.setVerticalScrollBarEnabled(true);
         view.setHorizontallyScrolling(false);

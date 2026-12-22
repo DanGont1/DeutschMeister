@@ -259,7 +259,7 @@ public class LearningActivity extends Activity {
         input.setTextSize(21);input.setTypeface(Typeface.DEFAULT);
         input.setTextColor(Color.TRANSPARENT);
         input.setHint("");
-        input.setSingleLine(false);input.setMinLines(3);
+        input.setSingleLine(false);input.setMinLines(1);
         input.setGravity(Gravity.TOP|Gravity.START);
         input.setPadding(0,12,0,14);
         input.setIncludeFontPadding(true);

@@ -108,7 +108,7 @@ public class MainActivity extends Activity {
     private TextView label(String t,int size,int color,boolean bold){TextView v=new TextView(this);v.setText(t);v.setTextSize(size);v.setTextColor(color);v.setPadding(0,dp(8),0,dp(8));if(bold)v.setTypeface(null,Typeface.BOLD);root.addView(v,new LinearLayout.LayoutParams(-1,-2));return v;}
     private Button makeButton(String title,int color){Button b=new Button(this);b.setText(title);b.setAllCaps(false);b.setTextSize(17);b.setTextColor(TEXT);b.setMinHeight(dp(52));b.setPadding(dp(12),dp(10),dp(12),dp(10));b.setBackgroundTintList(null);b.setBackground(shape(color));return b;}
     private Button button(String t,View.OnClickListener action){Button b=makeButton(t,PANEL);LinearLayout.LayoutParams p=new LinearLayout.LayoutParams(-1,-2);p.setMargins(0,dp(6),0,dp(6));root.addView(b,p);b.setOnClickListener(action);return b;}
-    private void speak(String t){if(voiceReady){tts.speak(t,TextToSpeech.QUEUE_FLUSH,null,"dm2");}else{Toast.makeText(this,"Deutsche Offline-Stimme fehlt. Bitte in Android die Sprachausgabe installieren.",Toast.LENGTH_LONG).show();}}
+    private void speak(String t){if(voiceReady&&Listening.apply(this,tts)){tts.speak(t,TextToSpeech.QUEUE_FLUSH,null,"dm2");}else{Toast.makeText(this,"Deutsche Offline-Stimme fehlt. Bitte in Android die Sprachausgabe installieren.",Toast.LENGTH_LONG).show();}}
     private void stopVoice(){if(tts!=null)tts.stop();}
     private void openDiktat(String module,String level){stopVoice();Intent i=new Intent(this,DiktatActivity.class);i.putExtra("dm_module",module);i.putExtra("dm_level",level);startActivity(i);}
     private Button colorButton(String title,int color,View.OnClickListener action){Button b=button(title,action);b.setBackground(shape(color));return b;}
@@ -295,6 +295,9 @@ public class MainActivity extends Activity {
         if(mode==2&&activeLearningLevel==com.deutschmeister.core.StudyLevel.BERUF&&round==0){
             label(c.de,24,GOLD,true);
             if(!c.ro.isEmpty())label(c.ro,18,GREEN,false);
+            Listening.examples(root,c.de);
+            button("Stimmen verwalten",v->Listening.manage(this,tts,()->{}));
+            button("Sprechtempo",v->Listening.tempo(this));
             button("DW · Meine Wörter",v->{stopVoice();new DwDialog(this,null).open(true);});
         }
         if(adaptive){int st=adaptiveStages[position];label("Stufe "+(st+1)+" · "+(c.key.startsWith("b26_")?(st==0?"Kernblock":st==1?"Erweiterter Block":"Situationsvariante"):mode==2?(st==0?"Wort / Ausdruck":st==1?"Beispielsatz":"Komplexer Satz"):(st==0?"Redemittel":st==1?"Vollständiger Satz":"Komplexer B2–C1-Satz")),15,GOLD,true);if(round==0|| (c.ro.isEmpty()&&memory.getString("auto_ro_"+key(c.de),"").isEmpty()))dictation(c);else adaptiveRecall(c);return;}
@@ -318,7 +321,7 @@ public class MainActivity extends Activity {
         if(mode!=2&&!c.cue.isEmpty()&&!c.ro.isEmpty())label(c.cue,15,MUTED,false);
         if(mode==2&&c.ro.isEmpty()&&automatic.isEmpty()){
             if(voiceReady){button("🔊 Anhören",v->speak(c.de));speak(c.de);}else{label("Ohne Übersetzung und Offline-Stimme nicht prüfbar.",17,RED,false);button("Bedeutung ergänzen",v->addWord(c));button("Später wiederholen",v->advance(false));return;}}
-        EditText field=new EditText(this);field.setTextColor(TEXT);field.setHintTextColor(MUTED);field.setHint("Auf Deutsch …");field.setTextSize(21);field.setInputType(android.text.InputType.TYPE_CLASS_TEXT|android.text.InputType.TYPE_TEXT_FLAG_NO_SUGGESTIONS|android.text.InputType.TYPE_TEXT_FLAG_MULTI_LINE);field.setMinLines(2);root.addView(field,new LinearLayout.LayoutParams(-1,-2));
+        EditText field=new EditText(this);field.setTextColor(TEXT);field.setHintTextColor(MUTED);field.setHint("Auf Deutsch …");field.setTextSize(21);field.setInputType(android.text.InputType.TYPE_CLASS_TEXT|android.text.InputType.TYPE_TEXT_FLAG_NO_SUGGESTIONS|android.text.InputType.TYPE_TEXT_FLAG_MULTI_LINE);FocusOptions.editor(field,1);root.addView(field,new LinearLayout.LayoutParams(-1,-2));
         button("Prüfen",v->{String value=field.getText().toString();if(value.trim().isEmpty()){Toast.makeText(this,"Bitte zuerst schreiben.",Toast.LENGTH_SHORT).show();return;}((InputMethodManager)getSystemService(INPUT_METHOD_SERVICE)).hideSoftInputFromWindow(field.getWindowToken(),0);feedback(c,value);});button("Lösung anzeigen",v->{((InputMethodManager)getSystemService(INPUT_METHOD_SERVICE)).hideSoftInputFromWindow(field.getWindowToken(),0);feedback(c,field.getText().toString());});
     }
     private void dictation(Card c){
@@ -327,12 +330,12 @@ public class MainActivity extends Activity {
         button("🔊 Anhören / wiederholen",v->speak(c.de));
         if(!voiceReady){label("Falls keine Stimme hörbar ist, installiere eine deutsche Offline-Stimme in Android. Der Text bleibt verborgen.",15,MUTED,false);}
         else speak(c.de);
-        EditText field=new EditText(this);field.setTextColor(TEXT);field.setHintTextColor(MUTED);field.setHint("Was hörst du?");field.setTextSize(21);field.setInputType(android.text.InputType.TYPE_CLASS_TEXT|android.text.InputType.TYPE_TEXT_FLAG_NO_SUGGESTIONS|android.text.InputType.TYPE_TEXT_FLAG_MULTI_LINE);field.setMinLines(c.key.startsWith("b26_")?4:2);root.addView(field,new LinearLayout.LayoutParams(-1,-2));
+        EditText field=new EditText(this);field.setTextColor(TEXT);field.setHintTextColor(MUTED);field.setHint("Was hörst du?");field.setTextSize(21);field.setInputType(android.text.InputType.TYPE_CLASS_TEXT|android.text.InputType.TYPE_TEXT_FLAG_NO_SUGGESTIONS|android.text.InputType.TYPE_TEXT_FLAG_MULTI_LINE);FocusOptions.editor(field,1);root.addView(field,new LinearLayout.LayoutParams(-1,-2));
         button("Prüfen",v->{String value=field.getText().toString();if(value.trim().isEmpty()){Toast.makeText(this,"Bitte zuerst schreiben.",Toast.LENGTH_SHORT).show();return;}hideKeyboard(field);stopVoice();feedback(c,value);});
         button("Lösung anzeigen",v->{hideKeyboard(field);stopVoice();feedback(c,field.getText().toString());});
     }
     private void adaptiveRecall(Card c){label("Aus dem Gedächtnis schreiben",22,TEXT,true);String ro=c.ro.isEmpty()?memory.getString("auto_ro_"+key(c.de),""):c.ro;label(c.ro.isEmpty()?"RO · automatisch: "+ro:ro,19,GREEN,false);label("Schreibe die geübte deutsche Form. Hilfe: Du kannst sie erneut anhören.",15,MUTED,false);
-        button("🔊 Anhören",v->speak(c.de));EditText field=new EditText(this);field.setTextColor(TEXT);field.setHintTextColor(MUTED);field.setHint("Auf Deutsch …");field.setTextSize(21);field.setInputType(android.text.InputType.TYPE_CLASS_TEXT|android.text.InputType.TYPE_TEXT_FLAG_NO_SUGGESTIONS|android.text.InputType.TYPE_TEXT_FLAG_MULTI_LINE);field.setMinLines(2);root.addView(field,new LinearLayout.LayoutParams(-1,-2));button("Prüfen",v->{if(field.getText().toString().trim().isEmpty()){field.setError("Bitte schreiben");return;}hideKeyboard(field);stopVoice();feedback(c,field.getText().toString());});button("Ich weiß es nicht",v->{hideKeyboard(field);stopVoice();feedback(c,field.getText().toString());});}
+        button("🔊 Anhören",v->speak(c.de));EditText field=new EditText(this);field.setTextColor(TEXT);field.setHintTextColor(MUTED);field.setHint("Auf Deutsch …");field.setTextSize(21);field.setInputType(android.text.InputType.TYPE_CLASS_TEXT|android.text.InputType.TYPE_TEXT_FLAG_NO_SUGGESTIONS|android.text.InputType.TYPE_TEXT_FLAG_MULTI_LINE);FocusOptions.editor(field,1);root.addView(field,new LinearLayout.LayoutParams(-1,-2));button("Prüfen",v->{if(field.getText().toString().trim().isEmpty()){field.setError("Bitte schreiben");return;}hideKeyboard(field);stopVoice();feedback(c,field.getText().toString());});button("Ich weiß es nicht",v->{hideKeyboard(field);stopVoice();feedback(c,field.getText().toString());});}
     private void hideKeyboard(EditText field){InputMethodManager im=(InputMethodManager)getSystemService(INPUT_METHOD_SERVICE);if(im!=null)im.hideSoftInputFromWindow(field.getWindowToken(),0);}
     private String errorHint(String a,String b){
         if(a.equalsIgnoreCase(b)&&!a.equals(b))return "Groß- und Kleinschreibung beachten.";

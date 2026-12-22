@@ -41,7 +41,10 @@ import androidx.compose.ui.unit.sp
     }
     if(!open)return
     val catalog=remember{ExamVoiceCatalog.list().associateBy(ExamVoiceCatalog::key)}
-    val choices=remember(voices){(catalog.keys+voices.filterNot{it.startsWith(ExamVoiceCatalog.PREFIX)}).toList()}
+    val all=remember(voices){(catalog.keys+voices+Listening.removedNames()+VoiceRotation.AUTO).distinct()}
+    var removed by remember{mutableStateOf(false)}
+    val choices=remember(all,removed,Listening.revision){all.filter{Listening.hidden(it)==removed}}
+    var checked by remember{mutableStateOf(VoiceRotation.selected(voices.filterNot(Listening::hidden)))}
     var license by remember{mutableStateOf(false)}
     var accepted by remember{mutableStateOf(ExamVoiceCatalog.termsAccepted())}
     var playing by remember{mutableStateOf("")}
@@ -58,14 +61,14 @@ import androidx.compose.ui.unit.sp
             try{
                 old?.join()
                 val v=catalog[name]
-                if(v!=null)playSentenceAudio(ExamVoiceCatalog.demo(v))
+                if(v!=null)Playback.play(ExamVoiceCatalog.demo(v),0,null,Listening.speed)
                 else{
                     val file=java.nio.file.Files.createTempFile("dm-probe-",".wav")
                     try{
                         kotlinx.coroutines.runInterruptible(kotlinx.coroutines.Dispatchers.IO){
                             WindowsSpeech.synthesize("Wegen der Lieferverzögerung müssen wir den Termin verschieben.",name,file)
                         }
-                        playSentenceAudio(file)
+                        Playback.play(file,0,null,Listening.speed)
                     }finally{runCatching{java.nio.file.Files.deleteIfExists(file)}}
                 }
             }catch(e:kotlinx.coroutines.CancellationException){throw e}
@@ -76,7 +79,15 @@ import androidx.compose.ui.unit.sp
     AlertDialog(onDismissRequest={close()},title={Text("Deutsche Stimmen · "+choices.count{it!=VoiceRotation.AUTO})},
         text={
             Column(Modifier.fillMaxWidth().heightIn(max=440.dp)){
-                Text("Hörprobe abspielen und mit einem Klick auf den Namen auswählen.",fontSize=14.sp)
+                Row{
+                    TextButton({removed=!removed}){Text(if(removed)"Zurück" else "Entfernte Stimmen")}
+                    if(!removed)TextButton({
+                        VoiceRotation.savePool(checked)
+                        Listening.revision++
+                        close();select(VoiceRotation.AUTO)
+                    },enabled=checked.isNotEmpty()){Text("Markierte verwenden ("+checked.size+")")}
+                }
+                Text("Name = Einzelstimme · Häkchen = Wechsel · × = ausblenden",fontSize=13.sp)
                 if(message.isNotEmpty())Text(message,color=MaterialTheme.colors.error)
                 val state=rememberLazyListState()
                 Row(Modifier.weight(1f)){
@@ -84,10 +95,24 @@ import androidx.compose.ui.unit.sp
                         items(choices){name->
                             val locked=catalog[name]?.family=="supertonic"&&!accepted
                             Row(verticalAlignment=Alignment.CenterVertically){
-                                TextButton({if(locked)license=true else{close();select(name)}},modifier=Modifier.weight(1f)){
+                                if(!removed&&name!=VoiceRotation.AUTO)Checkbox(name in checked,{on->
+                                    if(locked)license=true else checked=if(on)checked+name else checked-name
+                                })
+                                TextButton({if(locked)license=true else{close();select(name)}},enabled=!removed,modifier=Modifier.weight(1f)){
                                     Text((if(current==name)"✓ " else "")+VoiceRotation.display(name))
                                 }
-                                if(name!=VoiceRotation.AUTO)OutlinedButton({if(locked)license=true else listen(name)}){
+                                if(name!=VoiceRotation.AUTO)TextButton({
+                                    preview?.cancel();playing=""
+                                    if(!removed&&choices.count{it!=VoiceRotation.AUTO&&catalog[it]?.let(ExamVoiceCatalog::usable)!=false}<=1){
+                                        message="Eine verfügbare Stimme muss bleiben."
+                                        return@TextButton
+                                    }
+                                    message=""
+                                    Listening.hide(name,!removed)
+                                    checked=checked-name
+                                    if(current==name)select(VoiceRotation.AUTO)
+                                }){Text(if(removed)"Wiederherstellen" else "×")}
+                                if(!removed&&name!=VoiceRotation.AUTO)OutlinedButton({if(locked)license=true else listen(name)}){
                                     Text(if(locked)"Lizenz" else if(playing==name)"Stop" else "▶ Probe")
                                 }
                             }
@@ -104,4 +129,44 @@ import androidx.compose.ui.unit.sp
             confirmButton={TextButton({ExamVoiceCatalog.acceptTerms();accepted=true;license=false},enabled=terms.isNotBlank()){Text("Akzeptieren")}},
             dismissButton={TextButton({license=false}){Text("Abbrechen")}})
     }
+}
+
+internal object Listening {
+    private val prefs=java.util.prefs.Preferences.userRoot().node("DeutschMeister/Desktop/Listening")
+    var speed by mutableStateOf(prefs.getDouble("speed",1.0).coerceIn(0.5,2.0))
+        private set
+    fun update(value:Double){
+        speed=(kotlin.math.round(value*20)/20).coerceIn(0.5,2.0)
+        prefs.putDouble("speed",speed)
+    }
+    var revision by mutableStateOf(0)
+    private fun key(name:String)=java.util.UUID.nameUUIDFromBytes(name.toByteArray()).toString()
+    fun hidden(name:String)=prefs.get(key(name),null)!=null
+    fun removedNames()=prefs.keys().filter{it.length==36}.mapNotNull{prefs.get(it,null)}
+    fun hide(name:String,hide:Boolean){
+        if(hide)prefs.put(key(name),name) else prefs.remove(key(name))
+        revision++
+    }
+}
+
+@Composable internal fun Tempo(enabled:Boolean=true){
+    Row(Modifier.fillMaxWidth(),verticalAlignment=Alignment.CenterVertically){
+        Text(String.format(java.util.Locale.GERMANY,"Tempo %.2f×",Listening.speed))
+        Slider(Listening.speed.toFloat(),{Listening.update(it.toDouble())},modifier=Modifier.weight(1f),
+            valueRange=0.5f..2f,steps=29,enabled=enabled)
+        TextButton({Listening.update(0.75)},enabled=enabled){Text("Langsam")}
+        TextButton({Listening.update(1.0)},enabled=enabled){Text("1×")}
+    }
+}
+
+@Composable internal fun WordExamples(word:String){
+    val key=remember(word){"examples_"+java.util.UUID.nameUUIDFromBytes(word.trim().toByteArray())}
+    var value by remember(key){mutableStateOf(Drafts.read(key))}
+    var failed by remember(key){mutableStateOf(false)}
+    OutlinedTextField(value,{text->
+        value=text
+        failed=runCatching{Drafts.write(key,text)}.isFailure
+    },isError=failed,
+        modifier=Modifier.fillMaxWidth(),minLines=1,maxLines=6,
+        label={Text(if(failed)"Speichern fehlgeschlagen" else "Meine Beispielsätze · ein Satz pro Zeile · lokal gespeichert")})
 }

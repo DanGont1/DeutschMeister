@@ -472,12 +472,12 @@ public class QuickTrainingActivity extends Activity {
         LinearLayout.LayoutParams fp=new LinearLayout.LayoutParams(-1,-2);fp.setMargins(6,6,6,12);root.addView(frame,fp);answerFrame=frame;
         painted=new TextView(this);painted.setTextSize(22);painted.setTypeface(Typeface.DEFAULT);
         painted.setGravity(Gravity.TOP|Gravity.START);painted.setPadding(0,12,0,16);
-        painted.setMinLines(3);painted.setTextColor(MUTED);
+        painted.setMinLines(1);painted.setTextColor(MUTED);
         frame.addView(painted,new FrameLayout.LayoutParams(-1,-2));
         if(freeMode)painted.setVisibility(View.GONE);
         input=new EditText(this);input.setTextSize(22);input.setTypeface(Typeface.DEFAULT);
         input.setTextColor(freeMode?WHITE:Color.TRANSPARENT);
-        input.setHint(freeMode?"Schreibe deinen eigenen Satz …":"");input.setMinLines(3);input.setSingleLine(false);
+        input.setHint(freeMode?"Schreibe deinen eigenen Satz …":"");input.setMinLines(1);input.setSingleLine(false);
         input.setGravity(Gravity.TOP|Gravity.START);input.setPadding(0,12,0,16);
         input.setInputType(android.text.InputType.TYPE_CLASS_TEXT|android.text.InputType.TYPE_TEXT_FLAG_MULTI_LINE|
                 android.text.InputType.TYPE_TEXT_FLAG_NO_SUGGESTIONS);
@@ -619,9 +619,10 @@ public class QuickTrainingActivity extends Activity {
     private void applyVoiceSettings(){
         if(speech==null||!ttsReady)return;
         String choice=settings.getString("voice_name","");
+        Listening.apply(this,speech);
         if(!choice.isEmpty() && speech.getVoices()!=null){
             for(Voice voice:speech.getVoices()){
-                if(choice.equals(voice.getName()) && !voice.isNetworkConnectionRequired()
+                if(Listening.visible(this,voice)&&choice.equals(voice.getName()) && !voice.isNetworkConnectionRequired()
                     && "de".equals(voice.getLocale().getLanguage())){
                     speech.setVoice(voice);break;
                 }
