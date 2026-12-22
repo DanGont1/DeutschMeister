@@ -310,17 +310,38 @@ def bundle_exam_catalog(root,tmp,crt):
                 if (p/name).is_file():shutil.copy2(p/name,root/'licenses'/f'{p.name}-{name}')
     return len(catalog)
 
-def verify_application(image,tmp):
-    marker=b"GESAMTTEXT"
-    hits=False;credential=False;exam_catalog=False;exam_ui=False
-    for jar in (image/"app").rglob("*.jar"):
+def verify_application_classes(image):
+    # Inspect JVM references, not translated button labels. Compose can put
+    # callbacks in separate classes, so check the whole Kotlin file family.
+    package = "com/deutschmeister/desktop/"
+    required = {
+        "GroqCredential.class", "ExamVoiceCatalog.class", "VoiceRotation.class",
+        "Listening.class", "VoiceSelectionKt.class", "TrainingPanelKt.class",
+    }
+    references = {
+        "TrainingPanelKt": {b"GermanVoicePicker", b"VoiceSelectionKt"},
+        "VoiceSelectionKt": {b"GermanVoicePicker", b"ExamVoiceCatalog", b"savePool", b"hide"},
+        "JournalPanel": {b"GESAMTTEXT"},
+    }
+    for jar in (image / "app").rglob("*.jar"):
         with zipfile.ZipFile(jar) as z:
             for name in z.namelist():
-                if name.startswith("com/deutschmeister/desktop/JournalPanel") and name.endswith(".class") and marker in z.read(name):hits=True
-                if name=="com/deutschmeister/desktop/GroqCredential.class":credential=True
-                if name=="com/deutschmeister/desktop/ExamVoiceCatalog.class":exam_catalog=True
-                if name.startswith("com/deutschmeister/desktop/TrainingPanel") and name.endswith(".class") and b"Windows offline" in z.read(name):exam_ui=True
-    require(hits and credential and exam_catalog and exam_ui,"Stale Windows application: journal, credential or new exam catalog UI missing")
+                if not name.startswith(package) or not name.endswith(".class"):
+                    continue
+                local = name[len(package):]
+                required.discard(local)
+                for prefix, missing in references.items():
+                    if missing and local.startswith(prefix):
+                        data = z.read(name)
+                        missing.difference_update([token for token in missing if token in data])
+    failures = sorted(required)
+    for prefix, missing in references.items():
+        failures.extend(f"{prefix} -> {token.decode()}" for token in sorted(missing))
+    require(not failures, "Missing Windows application components: " + ", ".join(failures))
+
+
+def verify_application(image,tmp):
+    verify_application_classes(image)
     test=TOOLS.parent.parent/"tests/WindowsCredentialSmoke.java"
     require(test.is_file(),"Missing DPAPI test")
     java=Path(os.environ["JAVA_HOME"])/"bin/java.exe"
