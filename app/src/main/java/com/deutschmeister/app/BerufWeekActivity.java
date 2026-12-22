@@ -112,9 +112,10 @@ public final class BerufWeekActivity extends Activity {
             }else label(w.track.title);
             btn("Stimmen verwalten",()->{stop();Listening.manage(this,tts,()->{});});btn("Sprechtempo",()->Listening.tempo(this));
             btn("▶ Anhören",()->play(false));btn("Stopp",this::stop);
-            if(w.step==0&&!w.original()&&!w.parts().isEmpty()){
+            if(!w.original()&&!w.parts().isEmpty()){
+                btn("◀ Vorheriger Satz",()->{if(w.part>0){w.part--;play(true);}});
                 btn("Satz wiederholen",()->play(true));
-                btn("Nächster Satz →",()->{w.part=(w.part+1)%w.parts().size();play(true);});
+                btn("Nächster Satz →",()->{if(w.part+1<w.parts().size()){w.part++;play(true);}});
             }
         }
         status=label("");
@@ -179,6 +180,20 @@ public final class BerufWeekActivity extends Activity {
         if(primary==null&&!Listening.apply(this,tts))return;
         tts.setSpeechRate(Listening.speed(this));
         List<String> parts=session.parts();
+        int run=audioRun;
+        tts.setOnUtteranceProgressListener(new UtteranceProgressListener(){
+            public void onStart(String id){
+                if(!id.startsWith("week"+run+"_"))return;
+                int current=Integer.parseInt(id.split("_")[1]);
+                runOnUiThread(()->{
+                    if(audioRun!=run)return;
+                    session.part=current;
+                    status.setText("Satz "+(current+1)+" / "+parts.size());
+                });
+            }
+            public void onDone(String id){}
+            public void onError(String id){}
+        });
         if(single)status.setText("Satz "+(session.part+1)+" / "+parts.size());
         for(int i=0;i<parts.size();i++){
             if(single&&i!=session.part)continue;
@@ -186,10 +201,11 @@ public final class BerufWeekActivity extends Activity {
             if(primary!=null)tts.setVoice(line.startsWith("B:")&&secondary!=null?secondary:primary);
 
             line=line.replaceFirst("^[AB]: *","");
-            for(int j=0;j<line.length();j+=3000)tts.speak(line.substring(j,Math.min(j+3000,line.length())),TextToSpeech.QUEUE_ADD,null,"week"+i+"_"+j);
+            for(int j=0;j<line.length();j+=3000)tts.speak(line.substring(j,Math.min(j+3000,line.length())),TextToSpeech.QUEUE_ADD,null,"week"+run+"_"+i+"_"+j);
         }
     }
-    private void stop(){if(tts!=null)tts.stop();if(player!=null){player.release();player=null;}}
+    private int audioRun;
+    private void stop(){audioRun++;if(tts!=null)tts.stop();if(player!=null){player.release();player=null;}}
     @Override protected void onPause(){stop();super.onPause();}
     @Override protected void onDestroy(){generation++;stop();if(tts!=null)tts.shutdown();tts=null;super.onDestroy();}
 }

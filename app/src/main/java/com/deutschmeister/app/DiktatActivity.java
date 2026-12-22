@@ -77,7 +77,8 @@ public class DiktatActivity extends Activity {
     private Runnable waitAction;
     private int mode=0, reveal=2, chunkSize=4, repeats=2, pauseMs=5000, betweenMs=2000;
     private float speed=.75f, pitch=1f;
-    private boolean auto=true;
+    private boolean auto=true,onceOnly,reviewOnly,draggingPlayer;
+    private SeekBar playerBar;
     private static final float[] SPEEDS={.5f,.6f,.75f,.85f,1f,1.15f,1.25f,1.5f,1.7f,1.85f,2f};
     private static final int[] SIZES={2,3,4,5,8,0}, PAUSES={3,5,8,10,15,20,30}, BETWEEN={0,1,2,3,5};
     private static final float[] PITCHES={.85f,1f,1.15f};
@@ -196,7 +197,7 @@ public class DiktatActivity extends Activity {
         paddingPick=spinner("Original-Audio · Sicherheitspuffer",new String[]{"200 ms · kurz","500 ms · normal","900 ms · mehr Kontext"},"audio_padding",1);
         numbersPick=spinner("Zahlen in der Korrektur",new String[]{"Ausschreiben, wenn eindeutig","Originalschreibweise"},"spell_numbers",0);
         pitchPick=spinner("Tonhöhe (nur Lehrer-Stimme)",new String[]{"Tiefer","Normal","Höher"},"pitch",1);
-        continuePick=spinner("Fortsetzung",new String[]{"Automatisch","Manuell · Weiter drücken"},"auto",0);
+        continuePick=spinner("Fortsetzung",new String[]{"Automatisch","Manuell · Weiter drücken"},"auto",1);
         root=outer;
         config.setOnClickListener(v->{if(syncing)return;if(running&&!paused)togglePause();FocusOptions.show(this,"Audio · Einstellungen",settings);});
         if(!focusAudioLayout)startBtn=button("▶ Diktat starten",this::startSession);
@@ -207,14 +208,31 @@ public class DiktatActivity extends Activity {
         homeStatus=label("Bitte Lernpaket importieren.",13,SUB);status=homeStatus;homeStatus.setMaxLines(3);
         LinearLayout homeContent=root;
         sessionPanel=new LinearLayout(this);sessionPanel.setOrientation(LinearLayout.VERTICAL);shell.addView(sessionPanel,new LinearLayout.LayoutParams(-1,0,1));
-        ScrollView sessionScroll=new ScrollView(this);sessionScroll.setFillViewport(true);sessionPanel.addView(sessionScroll,new LinearLayout.LayoutParams(-1,-1));
+        ScrollView sessionScroll=new ScrollView(this);sessionScroll.setFillViewport(true);sessionPanel.addView(sessionScroll,new LinearLayout.LayoutParams(-1,0,1));
         sessionContent=new LinearLayout(this);sessionContent.setOrientation(LinearLayout.VERTICAL);sessionScroll.addView(sessionContent,new ScrollView.LayoutParams(-1,-2));root=sessionContent;
         sessionTitle=label("Diktat",18,GOLD);sessionTitle.setTypeface(null,Typeface.BOLD);sessionTitle.setMaxLines(2);
         LinearLayout timing=row();timer=new TextView(this);timer.setTextSize(13);timer.setTextColor(FG);timing.addView(timer,new LinearLayout.LayoutParams(0,-2,1));
         progress=new TextView(this);progress.setTextSize(13);progress.setTextColor(GOLD);progress.setMaxLines(2);timing.addView(progress,new LinearLayout.LayoutParams(0,-2,1));
         bar=new ProgressBar(this,null,android.R.attr.progressBarStyleHorizontal);root.addView(bar,new LinearLayout.LayoutParams(-1,dp(6)));
+        playerBar=new SeekBar(this);
+        root.addView(playerBar,new LinearLayout.LayoutParams(-1,-2));
+        playerBar.setOnSeekBarChangeListener(new SeekBar.OnSeekBarChangeListener(){
+            public void onStartTrackingTouch(SeekBar s){draggingPlayer=true;if(running&&!paused)togglePause();}
+            public void onStopTrackingTouch(SeekBar s){draggingPlayer=false;seekPlayer(s.getProgress());}
+            public void onProgressChanged(SeekBar s,int pos,boolean user){
+                if(user&&!draggingPlayer)seekPlayer(pos);
+            }
+        });
         LinearLayout play=row();pauseBtn=compact(play,"Ⅱ Pause",this::pauseOrContinue);diktatStop=compact(play,"■ Stop / Zurück",()->{if(guided!=null&&guided.ownsDiktat()&&running)pauseOrContinue();else exitSessionScreen();});
-        LinearLayout tools=row();compact(tools,"↶ Satz",()->jump(-1));compact(tools,"↻ Wiederholen",()->jump(0));digitalToggle=compact(tools,"Hörtext ▾",this::digitalDictation);
+        LinearLayout tools=row();compact(tools,"↶ Satz",()->jump(-1));repeatBtn=compact(tools,"↻ Noch einmal",()->jump(0));nextBtn=compact(tools,"Weiter ▶",()->jump(1));digitalToggle=compact(row(),"Hörtext ▾",this::digitalDictation);
+        // Keep the transport above the scrolling editor when the keyboard opens.
+        if(getResources().getConfiguration().orientation!=android.content.res.Configuration.ORIENTATION_LANDSCAPE){
+            int slot=0;
+            for(View control:new View[]{timing,playerBar,play,tools}){
+                sessionContent.removeView(control);
+                sessionPanel.addView(control,slot++,new LinearLayout.LayoutParams(-1,-2));
+            }
+        }
         sessionStatus=label("",12,SUB);sessionStatus.setMaxLines(2);
         guidedTimer=label("",14,GOLD);guidedTimer.setVisibility(View.GONE);
         transcriptHeading=label("Eigene Mitschrift",15,GOLD);transcriptHeading.setTypeface(null,Typeface.BOLD);
@@ -257,12 +275,19 @@ public class DiktatActivity extends Activity {
     private void showDigitalFeedback(){if(track==null||track.words.length==0)return;if(!track.textReviewed){digitalResult.setTextColor(GOLD);digitalResult.setText("Ungeprüftes Transkript · keine sichere Bewertung.");return;}String expected=DictationText.format(track.words,spellNumbers,false);DigitalAnswer.paint(digitalResult,digitalInput.getText().toString(),expected,isListening()?0:1);}
     private void setDigitalVisible(boolean visible){updateDigitalChecks();digitalVisible=visible;digitalPanel.setVisibility(View.VISIBLE);transcriptScroll.setVisibility(visible?View.GONE:View.VISIBLE);transcriptHeading.setText(isListening()?"Eigene Antwort / Notizen":"Eigene Mitschrift");digitalToggle.setText(visible?"Text ▾":"Text ▴");}
     private void digitalDictation(){if(track!=null)setDigitalVisible(!digitalVisible);}
-    private void openSessionScreen(){boolean g=guided!=null&&guided.ownsDiktat();guidedTimer.setVisibility(g?View.VISIBLE:View.GONE);guidedBack.setVisibility(g?View.VISIBLE:View.GONE);guidedNext.setVisibility(View.GONE);diktatStop.setText(g?"■ Pause":"■ Stop / Zurück");if(g)guided.attachLabel(guidedTimer);sessionOpen=true;placeDraftInSession();homePanel.setVisibility(View.GONE);sessionPanel.setVisibility(View.VISIBLE);status=sessionStatus;sessionTitle.setText("Track "+(tracks.indexOf(track)+1)+" / "+tracks.size()+" · "+(isListening()?"Hören":"Diktat"));sessionStatus.setText("");if(track.textOnly)sessionTitle.setText("Track "+(tracks.indexOf(track)+1)+" / "+tracks.size()+" · Lehrer-Stimme (TTS)"+(track.textReviewed?"":" · Text ungeprüft"));else if(!track.textReviewed&&track.words.length>0)sessionTitle.setText("Track "+(tracks.indexOf(track)+1)+" / "+tracks.size()+" · Text ungeprüft");pauseBtn.setText("Ⅱ Pause");followText=true;transcript.setTextIsSelectable(false);transcriptScroll.scrollTo(0,0);loadDraft();setDigitalVisible(true);sessionPanel.requestFocus();}
+    private void openSessionScreen(){
+        onceOnly=false;reviewOnly=false;draggingPlayer=false;
+        playerBar.setMax(mode==0?Math.max(1,track.duration):chunks.size()-1);
+        playerBar.setProgress(0);
+        playerBar.setContentDescription(mode==0?"Audioposition":"Satz auswählen");
+        repeatBtn.setText(mode==0?"↻ Track":"↻ Noch einmal");
+        nextBtn.setVisibility(mode==0?View.GONE:View.VISIBLE);
+        boolean g=guided!=null&&guided.ownsDiktat();guidedTimer.setVisibility(g?View.VISIBLE:View.GONE);guidedBack.setVisibility(g?View.VISIBLE:View.GONE);guidedNext.setVisibility(View.GONE);diktatStop.setText(g?"■ Pause":"■ Stop / Zurück");if(g)guided.attachLabel(guidedTimer);sessionOpen=true;placeDraftInSession();homePanel.setVisibility(View.GONE);sessionPanel.setVisibility(View.VISIBLE);status=sessionStatus;sessionTitle.setText("Track "+(tracks.indexOf(track)+1)+" / "+tracks.size()+" · "+(isListening()?"Hören":"Diktat"));sessionStatus.setText("");if(track.textOnly)sessionTitle.setText("Track "+(tracks.indexOf(track)+1)+" / "+tracks.size()+" · Lehrer-Stimme (TTS)"+(track.textReviewed?"":" · Text ungeprüft"));else if(!track.textReviewed&&track.words.length>0)sessionTitle.setText("Track "+(tracks.indexOf(track)+1)+" / "+tracks.size()+" · Text ungeprüft");pauseBtn.setText("Ⅱ Pause");followText=true;transcript.setTextIsSelectable(false);transcriptScroll.scrollTo(0,0);loadDraft();setDigitalVisible(true);sessionPanel.requestFocus();}
     private void exitSessionScreen(){if(guided!=null&&guided.ownsDiktat()){if(running&&!paused)togglePause();guided.returnToPlan();return;}stop();sessionOpen=false;sessionPanel.setVisibility(View.GONE);homePanel.setVisibility(View.VISIBLE);status=homeStatus;placeDraftAtHome();status.setText("Bereit · Start oder nächsten Track wählen.");}
-    private void pauseOrContinue(){if(!running)return;if(paused&&mode==2&&!ttsReady){status.setText("Deutsche Stimme wird vorbereitet. Bitte erneut versuchen.");return;}if(waiting&&waitAction==null){paused=false;waiting=false;advance();return;}togglePause();pauseBtn.setText(paused?"▶ Weiter":"Ⅱ Pause");if(guided!=null&&guided.ownsDiktat()){if(paused)guided.pauseClock();else guided.startClock();captureGuided();}}
+    private void pauseOrContinue(){if(!running)return;if(paused&&mode==2&&!ttsReady){status.setText("Deutsche Stimme wird vorbereitet. Bitte erneut versuchen.");return;}if(waiting&&waitAction==null){paused=false;waiting=false;if(index==chunks.size()-1)complete();else advance();return;}togglePause();pauseBtn.setText(paused?"▶ Weiter":"Ⅱ Pause");if(guided!=null&&guided.ownsDiktat()){if(paused)guided.pauseClock();else guided.startClock();captureGuided();}}
     @Override public void onBackPressed(){if(importing){Toast.makeText(this,"Import läuft.",Toast.LENGTH_SHORT).show();return;}if(sessionOpen){exitSessionScreen();return;}if(guided!=null&&guided.ownsDiktat()){guided.returnToPlan();return;}super.onBackPressed();}
     private static String clock(int ms){int seconds=(int)Math.ceil(Math.max(0,ms)/1000.0);return String.format(Locale.ROOT,"%02d:%02d",seconds/60,seconds%60);}
-    private void updateTimer(int position){audioPosition=Math.max(0,Math.min(track.duration,position));String value=track.textOnly?"Lehrer-Stimme · kein Original-Audio":(mode==2?"Original-Audio (Referenz)":"Audio verbleibend")+"  "+clock(track.duration-audioPosition)+" / "+clock(track.duration);if(!value.contentEquals(timer.getText()))timer.setText(value);}
+    private void updateTimer(int position){if(mode==0&&!draggingPlayer)playerBar.setProgress(position);audioPosition=Math.max(0,Math.min(track.duration,position));String value=track.textOnly?"Lehrer-Stimme · kein Original-Audio":(mode==2?"Original-Audio (Referenz)":"Audio verbleibend")+"  "+clock(track.duration-audioPosition)+" / "+clock(track.duration);if(!value.contentEquals(timer.getText()))timer.setText(value);}
     private void openLernplan(){if(importing||syncing){homeStatus.setText("Bitte Import / Synchronisierung beenden.");return;}if(guided!=null)guided.leave();guidedShowPlan();}
     private DwDialog dw;
     private void openDw(boolean timed){
@@ -433,7 +458,7 @@ public class DiktatActivity extends Activity {
         if(levelFilter!=com.deutschmeister.core.StudyLevel.ALL)tracks.removeIf(t->!levelFilter.matches(level(t)));
         ArrayList<String> names=new ArrayList<>();for(Track t:tracks){String shortTitle=t.title;names.add((prefs.getBoolean("done_"+t.key,false)?"✓ ":"")+(t.textOnly?"[TTS] ":"")+(excluded(t)?"[Zu einfach] ":"")+"["+level(t).shortTitle()+"] "+shortTitle);}if(names.isEmpty())names.add("Noch keine Tracks");ArrayAdapter<String> adapter=new ArrayAdapter<String>(this,android.R.layout.simple_spinner_item,names){@Override public View getView(int p,View v,android.view.ViewGroup g){TextView t=(TextView)super.getView(p,v,g);t.setTextColor(FG);t.setMaxLines(2);return t;}@Override public View getDropDownView(int p,View v,android.view.ViewGroup g){TextView t=(TextView)super.getDropDownView(p,v,g);t.setSingleLine(false);t.setMaxLines(4);return t;}};adapter.setDropDownViewResource(android.R.layout.simple_spinner_dropdown_item);trackPick.setAdapter(adapter);if(!tracks.isEmpty()){int pos=0;String last=prefs.getString(lastTrackKey(),"");for(int i=0;i<tracks.size();i++)if(tracks.get(i).key.equals(last))pos=i;track=tracks.get(pos);trackPick.setSelection(pos);resetText();}else{trackNumber.setText("Keine aktiven Tracks · "+levelFilter.title);warning.setText(scopedLearning?"Unter Bibliothek Materialien diesem Niveau zuordnen.":"PDF, TXT, MP3 oder Material-ZIP importieren oder Papierkorb öffnen.");syncBtn.setEnabled(false);status.setText("Keine Tracks vorhanden.");progress.setText("");transcript.setText("");currentDraftKey="";if(focusAudioLayout&&!sessionOpen)placeDraftAtHome();}}
     private void resetText(){visible=0;finished=false;fullTextShown=false;trackNumber.setText("Track "+(tracks.indexOf(track)+1)+" / "+tracks.size()+" · "+levelFilter.title);chunks.clear();index=0;bar.setProgress(0);transcript.setText("Hörtext verborgen");progress.setText("Bereit");updateAlignmentLabel();status.setText("Bereit · "+track.words.length+" Wörter · "+(track.textOnly?"TTS":(track.duration/1000)+" s")+" · "+prefs.getInt("sessions_"+track.key,0)+" abgeschlossen");if(focusAudioLayout&&!sessionOpen){placeDraftAtHome();loadDraft();}}
-    private void readSettings(){mode=modePick.getSelectedItemPosition();speed=SPEEDS[speedPick.getSelectedItemPosition()];repeats=repeatPick.getSelectedItemPosition()+1;chunkSize=SIZES[chunkPick.getSelectedItemPosition()];pauseMs=PAUSES[pausePick.getSelectedItemPosition()]*1000;betweenMs=BETWEEN[betweenPick.getSelectedItemPosition()]*1000;reveal=textPick.getSelectedItemPosition();pitch=PITCHES[pitchPick.getSelectedItemPosition()];audioPadding=new int[]{200,500,900}[paddingPick.getSelectedItemPosition()];spellNumbers=numbersPick.getSelectedItemPosition()==0;auto=continuePick.getSelectedItemPosition()==0;if(guided!=null&&guided.ownsDiktat())auto=true;}
+    private void readSettings(){mode=modePick.getSelectedItemPosition();speed=SPEEDS[speedPick.getSelectedItemPosition()];repeats=repeatPick.getSelectedItemPosition()+1;chunkSize=SIZES[chunkPick.getSelectedItemPosition()];pauseMs=PAUSES[pausePick.getSelectedItemPosition()]*1000;betweenMs=BETWEEN[betweenPick.getSelectedItemPosition()]*1000;reveal=textPick.getSelectedItemPosition();pitch=PITCHES[pitchPick.getSelectedItemPosition()];audioPadding=new int[]{200,500,900}[paddingPick.getSelectedItemPosition()];spellNumbers=numbersPick.getSelectedItemPosition()==0;auto=continuePick.getSelectedItemPosition()==0;}
     private void startSession(){if(importing||syncing)return;if(track==null){status.setText("Zuerst ein Lernpaket importieren.");return;}stop();readSettings();if(mode==2)chooseOfflineVoice();
         if(track.textOnly)mode=2;
         if(mode==2&&!ttsReady){status.setText("Deutsche Offline-Stimme fehlt. Deutsche Android-Sprachausgabe installieren."+(track.textOnly?"":" Oder Original wählen."));return;}
@@ -479,7 +504,7 @@ public class DiktatActivity extends Activity {
         transcript.setText(out,TextView.BufferType.SPANNABLE);
         if(followText)transcriptScroll.post(()->{if(followText&&sessionOpen)transcriptScroll.scrollTo(0,Math.max(0,transcript.getHeight()-transcriptScroll.getHeight()));});
     }
-    private void progress(){progress.setText((mode==0?"Ganzer Track":(chunkSize==0?"Satz ":"Fragment ")+(index+1)+" / "+chunks.size())+" · Wiederholung "+(repetitions+1)+" / "+repeats);bar.setProgress(index);}
+    private void progress(){if(mode!=0&&!draggingPlayer)playerBar.setProgress(index);progress.setText((mode==0?"Ganzer Track":(chunkSize==0?"Satz ":"Fragment ")+(index+1)+" / "+chunks.size())+(onceOnly?" · ↻": " · Wiederholung "+Math.min(repeats,repetitions+1)+" / "+repeats));bar.setProgress(index);}
     private int[] bounds(){if(mode==0)return new int[]{0,track.duration};int[] c=chunks.get(index);return AudioBounds.segment(track.times,c[0],c[1],track.duration,audioPadding);}
     private int from(){return bounds()[0];}
     private int to(){return bounds()[1];}
@@ -493,14 +518,55 @@ public class DiktatActivity extends Activity {
     private void onPartEnd(){if(!running||paused||waiting)return;++token;utterance="";releasePlayer();ttsSpeaking=false;int[] c=chunks.get(index);
         if(mode!=2)updateTimer(to());else if(track.hasTiming()&&c[1]>0)updateTimer(track.times[c[1]-1][1]);
         repeatCursor=c[1];if(reveal==0){visible=Math.max(visible,c[1]);renderText();}
+        if(onceOnly){
+            onceOnly=false;
+            repetitions=repeats;
+            if(reveal==1){visible=Math.max(visible,c[1]);renderText();}
+            if(reviewOnly){
+                running=false;finished=true;pauseBtn.setText("✓ Fertig");
+            }else{
+                waiting=true;waitAction=null;pauseBtn.setText(index==chunks.size()-1?"✓ Fertig":"Weiter ▶");
+            }
+            status.setText("↻ Noch einmal · Weiter nur auf Tastendruck");
+            return;
+        }
         repetitions++;if(repetitions<repeats){waitFor(betweenMs,"Wiederholung folgt",this::playPart);return;}
         if(reveal==1){visible=Math.max(visible,c[1]);renderText();}
         if(index==chunks.size()-1){waitFor(pauseMs,"Letzte Schreibpause",this::complete);return;}
         if(auto)waitFor(pauseMs,"Schreibpause",this::advance);else{waiting=true;waitAction=null;pauseBtn.setText("▶ Weiter");status.setText("Schreibpause · Weiter drücken");}}
     private void waitFor(int ms,String s,Runnable r){waiting=true;waitAction=r;waitUntil=android.os.SystemClock.elapsedRealtime()+ms;status.setText(s+" · "+ms/1000+" s");final int current=token;h.postDelayed(()->{if(current==token&&running&&!paused&&waiting){waiting=false;waitAction=null;r.run();}},ms);}
-    private void advance(){index++;repetitions=0;playPart();}
+    private void advance(){if(index>=chunks.size()-1){if(!reviewOnly)complete();return;}index++;repetitions=0;playPart();}
     private void complete(){if(finished)return;StudyDayStats.record(this,guided!=null&&guided.ownsDiktat()?guided.kind():LernplanEngine.Kind.DIKTAT,DictationText.chunks(track.words,0,0).size(),-1);running=false;waiting=false;paused=false;finished=true;visible=track.words.length;updateTimer(track.duration);pauseBtn.setText("✓ Fertig");setDigitalVisible(true);if(!digitalInput.getText().toString().trim().isEmpty())showDigitalFeedback();renderText();transcript.setTextIsSelectable(true);bar.setProgress(chunks.size());progress.setText("✓ Diktat abgeschlossen");status.setText("Fertig · Hörtext zur Korrektur");prefs.edit().putBoolean("done_"+track.key,true).putInt("sessions_"+track.key,prefs.getInt("sessions_"+track.key,0)+1).apply();if(guided!=null&&guided.ownsDiktat()){guidedNext.setVisibility(View.VISIBLE);diktatStop.setText("← Lernplan");guided.review();captureGuided();}}
-    private void jump(int delta){if(track==null||chunks.isEmpty()||!running||finished)return;int dest=index+delta;if(dest<0)dest=0;if(dest>=chunks.size()){if(running)complete();return;}++token;resumeAt=-1;h.removeCallbacksAndMessages(null);releasePlayer();utterance="";if(tts!=null)tts.stop();ttsSpeaking=false;running=true;paused=false;waiting=false;waitAction=null;finished=false;fullTextShown=false;index=dest;repetitions=0;visible=reveal==2?0:chunks.get(index)[0];renderText();if(guided!=null&&guided.ownsDiktat())guided.startClock();playPart();}
+    private void seekPlayer(int pos){
+        if(!running&&!finished)return;
+        if(mode==0)restartAt(0,Math.min(pos,Math.max(0,track.duration-1)),true);
+        else restartAt(pos,-1,true);
+    }
+    private void jump(int delta){
+        if(track==null||chunks.isEmpty()||(!running&&!finished))return;
+        int target=index+delta;
+        if(target<0)return;
+        if(target>=chunks.size()){
+            if(running&&!reviewOnly&&waiting&&repetitions>=repeats)complete();
+            return;
+        }
+        restartAt(target,-1,delta==0);
+    }
+    private void restartAt(int target,int position,boolean once){
+        if(target<0||target>=chunks.size())return;
+        if(mode==2&&!ttsReady){status.setText("Stimme wird vorbereitet");return;}
+        reviewOnly=reviewOnly||finished;
+        stop();
+        onceOnly=once||reviewOnly;
+        resumeAt=position;index=target;repetitions=0;
+        running=true;finished=false;paused=false;
+        if(reviewOnly)fullTextShown=true;
+        if(!reviewOnly){
+            fullTextShown=false;visible=reveal==2?0:chunks.get(index)[0];
+            if(guided!=null&&guided.ownsDiktat())guided.startClock();
+        }
+        renderText();playPart();
+    }
     private void togglePause(){if(!running)return;if(!paused){paused=true;if(!waiting&&mode!=2&&mp!=null)try{resumeAt=mp.getCurrentPosition();}catch(Exception ignored){resumeAt=-1;}++token;remainingWait=waiting?Math.max(0,waitUntil-android.os.SystemClock.elapsedRealtime()):0;h.removeCallbacksAndMessages(null);releasePlayer();utterance="";if(tts!=null)tts.stop();ttsSpeaking=false;status.setText(mode==2?"Pausiert · Lehrer wiederholt das aktuelle Fragment":"Pausiert · Weiter zum Fortsetzen");}else{paused=false;if(waiting){if(waitAction==null){status.setText("Nächstes Fragment drücken");return;}Runnable r=waitAction;waitFor((int)remainingWait,"Schreibpause",r);}else playPart();}}
     private void releasePlayer(){if(mp!=null){try{mp.release();}catch(Exception ignored){}mp=null;}}
     private void stop(){++token;resumeAt=-1;running=false;paused=false;waiting=false;waitAction=null;utterance="";ttsSpeaking=false;h.removeCallbacksAndMessages(null);releasePlayer();if(tts!=null)tts.stop();}
@@ -525,11 +591,11 @@ public class DiktatActivity extends Activity {
     private void showGuidedTrackStatus(){boolean dtb=guided!=null&&guided.owns(LernplanEngine.Kind.DTB);if(guided==null||!guided.ownsDiktat())dtb=track!=null&&track.title.startsWith("Prüfungstraining");ArrayList<Track> list=new ArrayList<>();int min=Integer.MAX_VALUE;for(Track t:tracks){if((dtb&&!t.title.startsWith("Prüfungstraining"))||(dtb&&t.textOnly)||!t.textReviewed||t.words.length<(learningRoute==com.deutschmeister.core.StudyLevel.A1_A2?3:15)||excluded(t)||!planEligible(t))continue;list.add(t);min=Math.min(min,prefs.getInt("sessions_"+t.key,0));}String[] names=new String[list.size()];for(int i=0;i<names.length;i++){Track t=list.get(i);names[i]=(prefs.getInt("sessions_"+t.key,0)>min?"🔴 ":t==track?"🟢 ":"⚪ ")+t.title;}new AlertDialog.Builder(this).setTitle("Audio · Themenstatus im aktuellen Durchlauf").setItems(names,null).setPositiveButton("OK",null).show();}
     private JSONObject diktatCheckpoint(){JSONObject j=new JSONObject();if(track==null)return j;try{
         j.put("track",track.key);j.put("started",sessionOpen);if(!sessionOpen)return j;
-        j.put("chunkVersion",2);j.put("chunkStart",chunks.isEmpty()?0:chunks.get(Math.min(index,chunks.size()-1))[0]);j.put("audioPadding",audioPadding);j.put("spellNumbers",spellNumbers);j.put("finished",finished);j.put("mode",mode);j.put("speed",(double)speed);j.put("pitch",(double)pitch);j.put("reveal",reveal);j.put("repeats",repeats);j.put("chunkSize",chunkSize);j.put("pauseMs",pauseMs);j.put("betweenMs",betweenMs);j.put("index",index);j.put("repetitions",repetitions);j.put("visible",visible);j.put("repeatCursor",repeatCursor);j.put("paintedRepeat",paintedRepeat);j.put("position",resumeAt>=0?resumeAt:audioPosition);j.put("waiting",waiting);j.put("manualWait",waiting&&waitAction==null);j.put("remainingWait",waiting?(paused?remainingWait:Math.max(0,waitUntil-android.os.SystemClock.elapsedRealtime())):0);j.put("scroll",transcriptScroll.getScrollY());
+        j.put("chunkVersion",2);j.put("chunkStart",chunks.isEmpty()?0:chunks.get(Math.min(index,chunks.size()-1))[0]);j.put("audioPadding",audioPadding);j.put("spellNumbers",spellNumbers);j.put("finished",finished||reviewOnly);j.put("onceOnly",onceOnly);j.put("automatic",auto);j.put("mode",mode);j.put("speed",(double)speed);j.put("pitch",(double)pitch);j.put("reveal",reveal);j.put("repeats",repeats);j.put("chunkSize",chunkSize);j.put("pauseMs",pauseMs);j.put("betweenMs",betweenMs);j.put("index",index);j.put("repetitions",repetitions);j.put("visible",visible);j.put("repeatCursor",repeatCursor);j.put("paintedRepeat",paintedRepeat);j.put("position",resumeAt>=0?resumeAt:audioPosition);j.put("waiting",waiting);j.put("manualWait",waiting&&waitAction==null);j.put("remainingWait",waiting?(paused?remainingWait:Math.max(0,waitUntil-android.os.SystemClock.elapsedRealtime())):0);j.put("scroll",transcriptScroll.getScrollY());
     }catch(Exception ignored){}return j;}
     private boolean restoreGuidedDiktat(){JSONObject j=guided.snapshot();if(track==null||!track.key.equals(j.optString("track"))||!j.optBoolean("started"))return false;
-        mode=j.optInt("mode",track.textOnly?2:1);speed=(float)j.optDouble("speed",.75);pitch=(float)j.optDouble("pitch",1);reveal=j.optInt("reveal",2);repeats=j.optInt("repeats",2);chunkSize=j.optInt("chunkSize",0);pauseMs=j.optInt("pauseMs",5000);betweenMs=j.optInt("betweenMs",2000);auto=true;audioPadding=j.optInt("audioPadding",500);spellNumbers=j.optBoolean("spellNumbers",true);buildChunks();if(chunks.isEmpty())return false;
-        openSessionScreen();finished=j.optBoolean("finished");running=!finished;paused=running;index=Math.max(0,Math.min(chunks.size()-1,j.optInt("index")));repetitions=j.optInt("repetitions",0);visible=j.optInt("visible",0);repeatCursor=j.optInt("repeatCursor",0);paintedRepeat=j.optInt("paintedRepeat",0);resumeAt=mode==2?-1:j.optInt("position",0);waiting=j.optBoolean("waiting",false)&&running;if(waiting)resumeAt=-1;remainingWait=j.optLong("remainingWait",0);waitAction=null;if(waiting&&!j.optBoolean("manualWait")){waitAction=repetitions<repeats?this::playPart:index==chunks.size()-1?this::complete:this::advance;}
+        mode=j.optInt("mode",track.textOnly?2:1);speed=(float)j.optDouble("speed",.75);pitch=(float)j.optDouble("pitch",1);reveal=j.optInt("reveal",2);repeats=j.optInt("repeats",2);chunkSize=j.optInt("chunkSize",0);pauseMs=j.optInt("pauseMs",5000);betweenMs=j.optInt("betweenMs",2000);auto=j.optBoolean("automatic",continuePick.getSelectedItemPosition()==0);audioPadding=j.optInt("audioPadding",500);spellNumbers=j.optBoolean("spellNumbers",true);buildChunks();if(chunks.isEmpty())return false;
+        openSessionScreen();finished=j.optBoolean("finished");onceOnly=!finished&&j.optBoolean("onceOnly");running=!finished;paused=running;index=Math.max(0,Math.min(chunks.size()-1,j.optInt("index")));repetitions=j.optInt("repetitions",0);visible=j.optInt("visible",0);repeatCursor=j.optInt("repeatCursor",0);paintedRepeat=j.optInt("paintedRepeat",0);resumeAt=mode==2?-1:j.optInt("position",0);waiting=j.optBoolean("waiting",false)&&running;if(waiting)resumeAt=-1;remainingWait=j.optLong("remainingWait",0);waitAction=null;if(waiting&&!j.optBoolean("manualWait")){waitAction=repetitions<repeats?this::playPart:index==chunks.size()-1?this::complete:this::advance;}
         if(finished){setDigitalVisible(true);if(!digitalInput.getText().toString().trim().isEmpty())showDigitalFeedback();}if(!finished&&mode!=0&&j.optInt("chunkVersion",0)!=2){int anchor=j.optInt("visible",0);if(mode==1&&track.hasTiming()){int position=j.optInt("position",0);anchor=0;while(anchor+1<track.words.length&&track.times[anchor][1]<position)anchor++;}for(int k=0;k<chunks.size();k++){int[] c=chunks.get(k);if(anchor>=c[0]&&anchor<c[1]){index=k;break;}}repetitions=0;repeatCursor=chunks.get(index)[0];paintedRepeat=0;resumeAt=-1;waiting=false;waitAction=null;remainingWait=0;visible=reveal==2?0:repeatCursor;}bar.setMax(chunks.size());updateTimer(j.optInt("position",0));renderText();if(finished){pauseBtn.setText("✓ Fertig");guidedNext.setVisibility(View.VISIBLE);bar.setProgress(chunks.size());progress.setText("✓ Diktat abgeschlossen");status.setText("Hörtext zur Korrektur · Fertig bestätigen");transcript.setTextIsSelectable(true);}else{progress();pauseBtn.setText("▶ Weiter");status.setText("Gespeicherte Aufgabe · Weiter zum Fortsetzen");}int y=j.optInt("scroll",0);transcriptScroll.post(()->transcriptScroll.scrollTo(0,y));return true;
     }
 

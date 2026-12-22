@@ -110,19 +110,20 @@ private fun cards()=Dw.Cards(File(System.getenv("LOCALAPPDATA")?:System.getPrope
     var words by remember{mutableStateOf(false)}
     var quiz by remember{mutableStateOf(false)}
     var speaking by remember{mutableStateOf(false)}
-    var finished by remember{mutableStateOf(false)}
+    var automatic by remember{mutableStateOf(false)}
     var preferred by remember(voice,Listening.revision){mutableStateOf("")}
     fun stopSentences(){
         job?.cancel();job=null
         speaking=false
         state="DW"
     }
-    fun speak(n:Int){
+    fun speak(n:Int,once:Boolean=false){
+        if(lines.isEmpty())return
         val old=job
         stopSentences()
         Platform.runLater{player?.pause()}
         sentence=n.coerceIn(lines.indices)
-        finished=false
+        val count=if(once)1 else repeats
         val speed=Listening.speed
         speaking=true
         guide.resume()
@@ -157,12 +158,16 @@ private fun cards()=Dw.Cards(File(System.getenv("LOCALAPPDATA")?:System.getPrope
                             }
                             while(true){
                                 ensureActive()
-                                state="Satz $number · "+(sequence.played+1)+" / "+repeats
+                                state="Satz $number · "+(sequence.played+1)+" / "+count
                                 if(speed==1.0)playSentenceAudio(file) else Playback.play(file,0,null,speed)
                                 preferred=candidate
-                                val wait=sequence.completed(repeats)
+                                val wait=sequence.afterPlayback(count,automatic,once)
+                                if(wait==Dw.Sequence.HOLD){
+                                    state="Satz $number · ↻ oder weiter →"
+                                    return@launch
+                                }
                                 if(wait<0){
-                                    finished=true;revealed=true;checked=true
+                                    revealed=true;checked=true
                                     state="Diktat beendet"
                                     return@launch
                                 }
@@ -203,7 +208,7 @@ private fun cards()=Dw.Cards(File(System.getenv("LOCALAPPDATA")?:System.getPrope
         }
         onDispose{Platform.runLater{active=false;player?.dispose()}}
     }
-    Column(Modifier.fillMaxSize(),verticalArrangement=Arrangement.spacedBy(8.dp)){
+    Column(Modifier.fillMaxSize(),verticalArrangement=Arrangement.spacedBy(3.dp)){
         Row(horizontalArrangement=Arrangement.spacedBy(10.dp)){
             Button({
                 stopSentences();if(!playing)guide.resume()
@@ -221,15 +226,21 @@ private fun cards()=Dw.Cards(File(System.getenv("LOCALAPPDATA")?:System.getPrope
                     }
                 }
             }
+        }
+        Row(horizontalArrangement=Arrangement.spacedBy(8.dp)){
             GermanVoicePicker(voice,voices,true,selectVoice){
                 stopSentences()
                 Platform.runLater{player?.pause()}
             }
-            Text(state,maxLines=2)
+            Text(state,maxLines=2,modifier=Modifier.weight(1f))
         }
-        Tempo(!speaking&&!playing)
+        Row(verticalAlignment=androidx.compose.ui.Alignment.CenterVertically){
+            Box(Modifier.weight(1f)){Tempo(!speaking&&!playing)}
+            if(topic)OutlinedButton({quiz=!quiz}){Text(if(quiz)"Mitschrift" else "Test")}
+            OutlinedButton({words=!words}){Text("Nicht verstanden")}
+        }
         Row(verticalAlignment=androidx.compose.ui.Alignment.CenterVertically,horizontalArrangement=Arrangement.spacedBy(8.dp)){
-            Text(Dw.time(position.toInt()))
+            Text("DW · "+Dw.time(position.toInt()))
             Slider(position.coerceIn(0f,duration.coerceAtLeast(1f)),{
                 if(!dragging&&speaking)stopSentences();dragging=true;position=it
             },modifier=Modifier.weight(1f),enabled=duration>0f,valueRange=0f..duration.coerceAtLeast(1f),onValueChangeFinished={
@@ -240,11 +251,18 @@ private fun cards()=Dw.Cards(File(System.getenv("LOCALAPPDATA")?:System.getPrope
         }
         Row(horizontalArrangement=Arrangement.spacedBy(6.dp)){
             OutlinedButton({speak(sentence-1)},enabled=sentence>0){Text("◀")}
-            Button({if(speaking)stopSentences() else speak(if(finished)0 else sentence)}){Text((if(speaking)"Ⅱ Satz " else "▶ Satz ")+(sentence+1)+" / "+lines.size)}
-            OutlinedButton({speak(sentence+1)},enabled=sentence<lines.lastIndex){Text("▶")}
-            OutlinedButton({repeats=repeats%4+1}){Text("$repeats×")}
-            if(topic)OutlinedButton({quiz=!quiz}){Text(if(quiz)"Mitschrift" else "Test")}
-            OutlinedButton({words=!words}){Text("Nicht verstanden")}
+            Button({if(speaking)stopSentences() else speak(sentence)}){Text((if(speaking)"Ⅱ Satz " else "▶ Satz ")+(sentence+1)+" / "+lines.size)}
+            OutlinedButton({speak(sentence,true)}){Text("↻ Noch einmal")}
+            OutlinedButton({speak(sentence+1)},enabled=sentence<lines.lastIndex){Text("Weiter ▶")}
+            OutlinedButton({repeats=repeats%4+1},enabled=!speaking){Text("$repeats×")}
+            OutlinedButton({automatic=!automatic},enabled=!speaking){Text(if(automatic)"Auto" else "Manuell")}
+        }
+        if(lines.size>1)Row(verticalAlignment=androidx.compose.ui.Alignment.CenterVertically){
+            Text("Satz ${sentence+1} / ${lines.size}")
+            Slider(sentence.toFloat(),{
+            stopSentences()
+            sentence=kotlin.math.round(it).toInt().coerceIn(lines.indices)
+            },modifier=Modifier.weight(1f),valueRange=0f..lines.lastIndex.toFloat(),steps=lines.size-2)
         }
         Row(Modifier.weight(1f).fillMaxWidth(),horizontalArrangement=Arrangement.spacedBy(16.dp)){
             if(!quiz)OutlinedTextField(draft,{draft=it;checked=false},modifier=Modifier.weight(1f),minLines=1,maxLines=8,label={Text("Meine Mitschrift")})
