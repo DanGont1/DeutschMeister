@@ -119,7 +119,6 @@ private fun cards()=Dw.Cards(File(System.getenv("LOCALAPPDATA")?:System.getPrope
     var quiz by remember{mutableStateOf(false)}
     var speaking by remember{mutableStateOf(false)}
     var automatic by remember{mutableStateOf(false)}
-    var preferred by remember(voice,Listening.revision){mutableStateOf("")}
     fun stopSentences(){
         job?.cancel();job=null
         speaking=false
@@ -142,11 +141,7 @@ private fun cards()=Dw.Cards(File(System.getenv("LOCALAPPDATA")?:System.getPrope
                 val available=if(voices.isEmpty())runInterruptible(Dispatchers.IO){
                     WindowsSpeech.voices().filterNot(Listening::hidden)
                 }else voices
-                val first=preferred.ifBlank{VoiceRotation.choose(voice,available)}
-                // An explicit voice must never silently become another speaker.
-                val options=(if(voice.isNotBlank()&&voice!=VoiceRotation.AUTO)listOf(voice)
-                    else listOf(first)+VoiceRotation.selected(available).sortedBy{it.startsWith("Piper")})
-                    .filter{it.isNotBlank()&&it!=VoiceRotation.AUTO}.distinct()
+                val options=VoiceRotation.plan(voice,available)
                 if(options.isEmpty()){state="Keine deutsche Stimme · Audio & Stimmen";return@launch}
                 val sequence=Dw.Sequence(lines.size,sentence)
                 while(isActive){
@@ -154,47 +149,42 @@ private fun cards()=Dw.Cards(File(System.getenv("LOCALAPPDATA")?:System.getPrope
                     val line=lines[sentence]
                     val number=sentence+1
                     state="Satz $number · Vorbereitung …"
-                    var success=false
-                    var failure=""
-                    for(candidate in options.sortedBy{it!=preferred}){
-                        ensureActive()
-                        val file=java.nio.file.Files.createTempFile("dw-satz-",".wav")
-                        try{
-                            if(!TeacherAudio.enabled)runInterruptible(Dispatchers.IO){
-                                WindowsSpeech.synthesize(line,candidate,file,1.0)
-                                check(java.nio.file.Files.size(file)>44){"Leere Sprachdatei"}
-                            }
-                            while(true){
-                                ensureActive()
-                                state="Satz $number · "+(sequence.played+1)+" / "+count
-                                if(TeacherAudio.enabled)TeacherAudio.read(line,candidate,speed){state="Satz $number · $it"}
-                                else if(speed==1.0)playSentenceAudio(file) else Playback.play(file,0,null,speed)
-                                preferred=candidate
-                                val wait=sequence.afterPlayback(count,automatic,once)
-                                if(wait==Dw.Sequence.HOLD){
-                                    state="Satz $number · ↻ oder weiter →"
-                                    return@launch
-                                }
-                                if(wait<0){
-                                    state="Audio beendet"
-                                    state="Diktat beendet"
-                                    return@launch
-                                }
-                                val advance=sequence.index!=sentence
-                                if(advance)state="Schreibpause · 5 s"
-                                delay(wait.toLong())
-                                if(advance){success=true;break}
-                            }
-                        }catch(e:CancellationException){throw e}
-                        catch(e:Exception){
-                            failure=e.message.orEmpty().lineSequence().first().take(85)
-                            state="Andere Stimme wird geladen …"
-                        }finally{
-                            runCatching{java.nio.file.Files.deleteIfExists(file)}.onFailure{file.toFile().deleteOnExit()}
+                    val candidate=GermanSpeech.at(options,sentence)
+                    val rate=AzureSpeech.playback(candidate,speed)
+                    ensureActive()
+                    val file=java.nio.file.Files.createTempFile("dw-satz-",".wav")
+                    try{
+                        if(!TeacherAudio.enabled)runInterruptible(Dispatchers.IO){
+                            WindowsSpeech.synthesize(line,candidate,file,if(AzureSpeech.nativeRate(candidate))speed else 1.0)
+                            check(java.nio.file.Files.size(file)>44){"Leere Sprachdatei"}
                         }
-                        if(success)break
+                        while(true){
+                            ensureActive()
+                            state="Satz $number · "+(sequence.played+1)+" / "+count+" · "+VoiceRotation.display(candidate)
+                            if(TeacherAudio.enabled)TeacherAudio.read(line,candidate,speed){state="Satz $number · $it"}
+                            else if(rate==1.0)playSentenceAudio(file) else Playback.play(file,0,null,rate)
+                            val wait=sequence.afterPlayback(count,automatic,once)
+                            if(wait==Dw.Sequence.HOLD){
+                                state="Satz $number · ↻ oder weiter →"
+                                return@launch
+                            }
+                            if(wait<0){
+                                state="Audio beendet"
+                                state="Diktat beendet"
+                                return@launch
+                            }
+                            val advance=sequence.index!=sentence
+                            if(advance)state="Schreibpause · 5 s"
+                            delay(wait.toLong())
+                            if(advance)break
+                        }
+                    }catch(e:CancellationException){throw e}
+                    catch(e:Exception){
+                        state="Satz $number · "+VoiceRotation.display(candidate)+" · "+e.message.orEmpty().take(85)
+                        break
+                    }finally{
+                        runCatching{java.nio.file.Files.deleteIfExists(file)}.onFailure{file.toFile().deleteOnExit()}
                     }
-                    if(!success){state="Satz $number · "+failure.ifBlank{"Audiofehler"};break}
                 }
             }catch(e:CancellationException){throw e}
             catch(e:Exception){state="Audiofehler · "+e.message.orEmpty().take(80)}

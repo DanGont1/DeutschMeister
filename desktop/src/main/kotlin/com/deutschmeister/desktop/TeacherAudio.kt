@@ -40,13 +40,14 @@ internal object TeacherAudio {
                 report(if(i==0)progress else "Schreibpause · $pause s")
                 val start=System.nanoTime()
                 runInterruptible(Dispatchers.IO){
-                    WindowsSpeech.synthesize(phrase,voice,file,1.0)
+                    WindowsSpeech.synthesize(phrase,voice,file,if(AzureSpeech.nativeRate(voice))speed else 1.0)
                     check(Files.size(file)>44){"Leere Sprachdatei"}
                 }
                 if(i>0)delay((pause*1000L-(System.nanoTime()-start)/1_000_000L).coerceAtLeast(0L))
                 currentCoroutineContext().ensureActive()
                 report(progress)
-                if(speed==1.0)playSentenceAudio(file) else Playback.play(file,0,null,speed)
+                val rate=AzureSpeech.playback(voice,speed)
+                if(rate==1.0)playSentenceAudio(file) else Playback.play(file,0,null,rate)
             }
         }finally{
             runCatching{Files.deleteIfExists(file)}.onFailure{file.toFile().deleteOnExit()}

@@ -232,7 +232,7 @@ internal object JournalFiles {
         if(includeEstimated)Text("Auch lokal geschätzte, ungeprüfte Sätze.",color=MaterialTheme.colors.secondary,fontSize=13.sp)
         if(rows.isEmpty())Text("Keine Sätze in dieser Auswahl. In der Datenbank lokal einstufen oder online prüfen lassen.") else {
             val expected=rows[index];val n=JournalStore.prefix(expected,typed)
-            val sessionVoice=remember(index,voice,voices,Listening.revision){VoiceRotation.choose(voice,voices)}
+            val sessionVoice=remember(index,voice,voices,Listening.revision){VoiceRotation.at(voice,voices,index)}
             val replaySentence:()->Unit={busy=true;status="Audio vorbereiten …";job=scope.launch{var wav:Path?=null;try{
                         if(TeacherAudio.enabled){
                             TeacherAudio.read(expected,sessionVoice,speed.toDouble()){status=it}
@@ -241,7 +241,7 @@ internal object JournalFiles {
                         }
                         val file=withContext(Dispatchers.IO){Files.createTempFile("dm-indexed-satz-",".wav")};wav=file
                         runInterruptible(Dispatchers.IO){WindowsSpeech.synthesize(expected,sessionVoice,file,speed.toDouble())}
-                        Playback.play(file,0,null,if(sessionVoice.startsWith("Piper · "))1.0 else speed.toDouble());status="Bereit"
+                        Playback.play(file,0,null,if(sessionVoice.startsWith("Piper · "))1.0 else AzureSpeech.playback(sessionVoice,speed.toDouble()));status="Bereit"
                     }catch(e:CancellationException){throw e}catch(e:Exception){status="Audio: ${e.message}"}finally{wav?.let{runCatching{Files.deleteIfExists(it)}};busy=false}}}
             Row(verticalAlignment=androidx.compose.ui.Alignment.CenterVertically,horizontalArrangement=Arrangement.spacedBy(6.dp)){
                 OutlinedButton({dictation=false},enabled=!busy){Text("Nachschreiben")}

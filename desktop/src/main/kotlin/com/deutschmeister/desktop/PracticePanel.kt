@@ -40,7 +40,7 @@ private fun readPracticeText(file:File):String{
         org.apache.pdfbox.text.PDFTextStripper().getText(doc).also{require(it.isNotBlank()){"Keine Textebene · OCR erforderlich"}}
     }
 }
-@Composable internal fun MaterialButton(level:StudyLevel,initial:String,voice:String,enabled:Boolean=true,archive:java.nio.file.Path?=null){
+@Composable internal fun MaterialButton(level:StudyLevel,initial:String,voice:String,enabled:Boolean=true,archive:java.nio.file.Path?=null,voices:List<String> = listOf(voice)){
     var open by remember(level,initial){mutableStateOf(false)}
     TextButton({open=true},enabled=enabled){Text("+ Material · Übungen")}
     if(open)key(level,initial){
@@ -70,17 +70,24 @@ private fun readPracticeText(file:File):String{
         fun play(item:Practice.Item)=work{
             if(item.audio!=null)Playback.play(item.audio.toPath(),0,null,Listening.speed)
             else{
-                require(voice.isNotBlank()){"Bitte deutsche Stimme auswählen"}
-                if(TeacherAudio.enabled){
-                    TeacherAudio.read(Practice.spoken(module,item.answer),voice,Listening.speed){status=it}
-                    status="Bereit"
-                    return@work
+                val plan=VoiceRotation.plan(voice,voices)
+                require(plan.isNotEmpty()){"Bitte deutsche Stimme auswählen"}
+                val text=Practice.spoken(module,item.answer)
+                val sentences=if(plan.size>1)VoiceRotation.sentences(text) else listOf(text)
+                val start=items.indexOf(item).coerceAtLeast(0)
+                for((n,sentence) in sentences.withIndex()){
+                    val speaker=GermanSpeech.at(plan,start+n)
+                    if(TeacherAudio.enabled){
+                        TeacherAudio.read(sentence,speaker,Listening.speed){status=it}
+                        status="Bereit"
+                        continue
+                    }
+                    val wav=Files.createTempFile("dm-own-",".wav")
+                    try{for(piece in sentence.chunked(2500)){
+                        runInterruptible(Dispatchers.IO){WindowsSpeech.synthesize(piece,speaker,wav,if(AzureSpeech.nativeRate(speaker))Listening.speed else 1.0)}
+                        Playback.play(wav,0,null,AzureSpeech.playback(speaker,Listening.speed))
+                    }}finally{Files.deleteIfExists(wav)}
                 }
-                val wav=Files.createTempFile("dm-own-",".wav")
-                try{for(piece in Practice.spoken(module,item.answer).chunked(2500)){
-                    runInterruptible(Dispatchers.IO){WindowsSpeech.synthesize(piece,voice,wav,1.0)}
-                    Playback.play(wav,0,null,Listening.speed)
-                }}finally{Files.deleteIfExists(wav)}
             }
         }
         AlertDialog(onDismissRequest={if(!busy)open=false},title={Text(level.title+" · "+if(module.isEmpty())"Material" else Practice.label(module))},text={
