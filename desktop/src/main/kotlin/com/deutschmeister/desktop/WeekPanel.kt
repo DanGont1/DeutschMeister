@@ -69,7 +69,7 @@ private val weekProgress=Preferences.userRoot().node("DeutschMeister/BerufWeek")
                 }
             }
             else->{
-                MaterialButton(StudyLevel.BERUF,list,VoiceRotation.choose(voice,voices),archive=archive)
+                MaterialButton(StudyLevel.BERUF,list,voice,archive=archive,voices=voices)
                 TextButton({refresh++}){Text("Aktualisieren")}
                 Text(message)
                 own.forEach { item->TextButton({current=BerufWeek(today%5,if(list=="HOEREN")6 else 0,item)}){Text(item.title)} }
@@ -84,7 +84,7 @@ private val weekProgress=Preferences.userRoot().node("DeutschMeister/BerufWeek")
     var audio by remember{mutableStateOf<Job?>(null)}
     var status by remember{mutableStateOf("")}
     var part by remember(step){mutableStateOf(0)}
-    val primary=remember(w,voice,voices,Listening.revision){VoiceRotation.choose(voice,voices)}
+    val plan=remember(voice,voices,Listening.revision){VoiceRotation.plan(voice,voices)}
     fun stop(){audio?.cancel();audio=null;status=""}
     fun advance(){
         stop();w.next();step=w.step
@@ -107,23 +107,32 @@ private val weekProgress=Preferences.userRoot().node("DeutschMeister/BerufWeek")
                         Playback.play(file,0,null,Listening.speed)
                     }finally{Files.deleteIfExists(file)}
                 }else{
-                    require(primary.isNotBlank()){"Bitte eine deutsche Stimme auswählen."}
+                    require(plan.isNotEmpty()){"Bitte eine deutsche Stimme auswählen."}
                     val lines=w.parts()
-                    val chosen=VoiceRotation.roleVoices(lines,primary,voices)
+                    val sentences=lines.map{line->
+                        val spoken=VoiceRotation.spoken(line)
+                        if(plan.size>1)VoiceRotation.sentences(spoken) else listOf(spoken)
+                    }
+                    var offset=0
                     for(i in lines.indices){
+                        val first=offset
+                        offset+=sentences[i].size
                         if(single&&i!=part)continue
                         ensureActive();part=i
                         status=if(single)"Satz ${i+1} / ${lines.size}" else "Wiedergabe …"
-                        if(TeacherAudio.enabled){
-                            TeacherAudio.read(VoiceRotation.spoken(lines[i]),chosen[i],Listening.speed){status="Satz ${i+1} · $it"}
-                            continue
-                        }
-                        for(piece in VoiceRotation.spoken(lines[i]).chunked(2500)){
-                            val file=Files.createTempFile("dm-week-",".wav")
-                            try{
-                                runInterruptible(Dispatchers.IO){WindowsSpeech.synthesize(piece,chosen[i],file,1.0)}
-                                Playback.play(file,0,null,Listening.speed)
-                            }finally{Files.deleteIfExists(file)}
+                        for((n,sentence) in sentences[i].withIndex()){
+                            val speaker=GermanSpeech.at(plan,first+n)
+                            if(TeacherAudio.enabled){
+                                TeacherAudio.read(sentence,speaker,Listening.speed){status="Satz ${i+1} · $it"}
+                                continue
+                            }
+                            for(piece in sentence.chunked(2500)){
+                                val file=Files.createTempFile("dm-week-",".wav")
+                                try{
+                                    runInterruptible(Dispatchers.IO){WindowsSpeech.synthesize(piece,speaker,file,if(AzureSpeech.nativeRate(speaker))Listening.speed else 1.0)}
+                                    Playback.play(file,0,null,AzureSpeech.playback(speaker,Listening.speed))
+                                }finally{Files.deleteIfExists(file)}
+                            }
                         }
                     }
                 }
@@ -140,7 +149,7 @@ private val weekProgress=Preferences.userRoot().node("DeutschMeister/BerufWeek")
         Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()),verticalArrangement=Arrangement.spacedBy(8.dp)){
             Row{
                 OutlinedButton({stop();back()}){Text(if(w.track==null)"← Hörübungen" else "← Aufnahmen")}
-                if(w.track==null&&step<12)MaterialButton(StudyLevel.BERUF,if(w.listening())"HOEREN" else "DIKTAT",primary,archive=archive)
+                if(w.track==null&&step<12)MaterialButton(StudyLevel.BERUF,if(w.listening())"HOEREN" else "DIKTAT",voice,archive=archive,voices=voices)
             }
             Text(w.heading(),fontSize=23.sp,color=MaterialTheme.colors.primary)
             Text(w.prompt())

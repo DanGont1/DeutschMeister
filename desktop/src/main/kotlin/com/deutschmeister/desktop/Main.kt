@@ -87,7 +87,7 @@ private fun chooseArchive():Path? {
     var allVoices by remember{mutableStateOf<List<String>>(emptyList())};var voice by remember{mutableStateOf(VoiceRotation.saved())}
     val voiceList=remember(allVoices,Listening.revision){allVoices.filterNot(Listening::hidden)}
     fun selectVoice(v:String){
-        allVoices=VoiceRotation.options(allVoices.filterNot{it.startsWith(ExamVoiceCatalog.PREFIX)}+ExamVoiceCatalog.available())
+        allVoices=VoiceRotation.options(AzureSpeech.names()+allVoices.filterNot{it.startsWith(ExamVoiceCatalog.PREFIX)||GermanSpeech.online(it)}+ExamVoiceCatalog.available())
         voice=v
         VoiceRotation.save(v)
     }
@@ -111,12 +111,12 @@ private fun chooseArchive():Path? {
     fun select(t:Track){reset();selected=t;if(t.audioEntry==null)mode="Lehrer · Stimme";else if(listening||t.timing==null)mode="Original · ganzer Track";else mode="Original · Satzdiktat";status="Bereit · ${t.words.size} Wörter"}
     fun chooseLevel(l:StudyLevel){reset();levelFilter=l;val first=active.firstOrNull{matchesLevel(it)&&(!onlyActive||!DesktopState.excluded(it))};if(first!=null)select(first)else{selected=null;status="Keine Tracks dieses Niveaus. Alle Materialien öffnen und Niveau zuordnen."}}
     fun load(path:Path){if(loading)return;reset();loading=true;status="Bibliothek wird gelesen …";scope.launch{try{val l=withContext(Dispatchers.IO){BackupLibrary.open(path).also{runCatching{JournalFiles.restoreLevels(it.tracks)}}};library=l;DesktopState.saveArchive(path);refresh(null);selected?.let{select(it)};status="${active.size} aktive Tracks · Quelle bleibt unverändert."}catch(e:Exception){status="Import fehlgeschlagen: ${e.message}"}finally{loading=false}}}
-    fun getVoices(){scope.launch{try{val found=runInterruptible(Dispatchers.IO){WindowsSpeech.voices()};allVoices=VoiceRotation.options(found);voice=voice.takeIf{it in allVoices&&!Listening.hidden(it)}?:VoiceRotation.AUTO;status=if(found.isEmpty())"Keine deutsche Stimme gefunden. Bitte DeutschMeister aktualisieren. Originalaudio bleibt verfügbar." else "${found.size} deutsche Stimme(n) gefunden."}catch(e:CancellationException){throw e}catch(e:Exception){allVoices=emptyList();voice="";status="Windows-Stimmen: ${e.message}"}}}
+    fun getVoices(){scope.launch{try{val found=runInterruptible(Dispatchers.IO){WindowsSpeech.voices()};allVoices=VoiceRotation.options(found);status=if(found.isEmpty())"Keine deutsche Stimme gefunden. Bitte DeutschMeister aktualisieren. Originalaudio bleibt verfügbar." else "${found.size} deutsche Stimme(n) gefunden."}catch(e:CancellationException){throw e}catch(e:Exception){allVoices=VoiceRotation.options(AzureSpeech.names());status="Windows-Stimmen: ${e.message}"}}}
     fun skip(){val t=selected?:return;val candidates=active.filter{matchesLevel(it)&&(!onlyActive||!DesktopState.excluded(it))};val pos=candidates.indexOfFirst{it.key==t.key};val next=if(candidates.isEmpty())null else candidates[(pos+1)%candidates.size];if(next==null||next.key==t.key){reset();status="Kein weiterer aktiver Track."}else select(next)}
     val modes=listOf("Original · Satzdiktat","Original · ganzer Track","Lehrer · Stimme")
     val track=selected
     val chunks=remember(track,mode){if(track==null)emptyList()else if(mode==modes[1])listOf(intArrayOf(0,track.words.size))else DictationText.chunks(track.words,0,if(mode==modes[2])900 else 0)}
-    val teacherVoice=remember(track,mode,voice,voiceList,Listening.revision){if(mode==modes[2])VoiceRotation.choose(voice,voiceList) else ""}
+    val teacherPlan=remember(voice,voiceList,Listening.revision){VoiceRotation.plan(voice,voiceList)}
     var automatic by remember{mutableStateOf(false)}
     fun start(once:Boolean=false){
         val t=selected?:return;val l=library?:return
@@ -124,10 +124,10 @@ private fun chooseArchive():Path? {
         if(!matchesLevel(t)){status="Bitte einen Track des ausgewählten Niveaus wählen.";return}
         if(mode!=modes[2]&&t.audioEntry==null){status="Kein Original-Audio. Lehrer-Stimme wählen.";return}
         if(mode==modes[0]&&t.timing==null){status="Keine geprüften/gespeicherten Zeitmarken. Ganzen Track hören oder Lehrer-Stimme verwenden.";return}
-        if(mode==modes[2]&&teacherVoice.isEmpty()){status="Deutsche Stimme auswählen.";return}
+        if(mode==modes[2]&&teacherPlan.isEmpty()){status="Deutsche Stimme auswählen.";return}
         if(chunks.isEmpty()){status="Kein Hörtext verfügbar.";return}
         if(finished){index=0;rep=0;show=false;finished=false;playhead=0f}
-        val sessionMode=mode;val seekable=sessionMode==modes[1];val sessionSpeed=speed;val sessionVoice=teacherVoice;val sessionRepeats=if(once)1 else repeats;val sessionPause=pause;val sessionBetween=between;val sessionPadding=padding
+        val sessionMode=mode;val seekable=sessionMode==modes[1];val sessionSpeed=speed;val sessionRepeats=if(once)1 else repeats;val sessionPause=pause;val sessionBetween=between;val sessionPadding=padding
         if(rep>=sessionRepeats){rep=0;playhead=0f}
         running=true
         if(seekable)playbackControl=Playback.Control(playhead)
@@ -136,12 +136,13 @@ private fun chooseArchive():Path? {
             try{
                 if(sessionMode!=modes[2]){temp=withContext(Dispatchers.IO){Files.createTempFile("dm-original-",".mp3")};val destination=temp!!;destination.toFile().deleteOnExit();runInterruptible(Dispatchers.IO){l.extractAudio(t,destination)}}
                 while(index<chunks.size){
+                    val sessionVoice=GermanSpeech.at(teacherPlan,index)
                     val c=chunks[index];val spoken=t.words.copyOfRange(c[0],c[1]).joinToString(" ")
                     val limits=if(sessionMode==modes[0])AudioBounds.segment(t.timing!!,c[0],c[1],t.duration,sessionPadding)else intArrayOf(0,t.duration)
                     if(sessionMode==modes[2]&&!TeacherAudio.enabled){speech=withContext(Dispatchers.IO){Files.createTempFile("dm-voice-",".wav")};val wav=speech!!;wav.toFile().deleteOnExit();status="Stimme wird vorbereitet …";runInterruptible(Dispatchers.IO){WindowsSpeech.synthesize(spoken,sessionVoice,wav,sessionSpeed)}}
                     while(rep<sessionRepeats){status="Satz ${index+1}/${chunks.size} · Wiederholung ${rep+1}/$sessionRepeats";if(sessionMode==modes[2]&&TeacherAudio.enabled){
                             TeacherAudio.read(spoken,sessionVoice,sessionSpeed){status="Satz ${index+1}/${chunks.size} · $it"}
-                        }else withTimeout(60_000L+((when(sessionMode){modes[0]->(limits[1]-limits[0]).toDouble();modes[1]->t.duration.toDouble();else->spoken.length*200.0})/sessionSpeed).toLong().coerceAtLeast(0L)){Playback.play(if(sessionMode==modes[2])speech!! else temp!!,limits[0],if(sessionMode==modes[0])limits[1] else null,if(sessionMode==modes[2]&&sessionVoice.startsWith("Piper · "))1.0 else sessionSpeed,if(seekable)playbackControl else null)};if(seekable){playhead=1f};rep++;if(rep<sessionRepeats){status="Wiederholung folgt";delay(sessionBetween*1000L);if(seekable){playhead=0f;playbackControl=Playback.Control()}}}
+                        }else withTimeout(60_000L+((when(sessionMode){modes[0]->(limits[1]-limits[0]).toDouble();modes[1]->t.duration.toDouble();else->spoken.length*200.0})/sessionSpeed).toLong().coerceAtLeast(0L)){Playback.play(if(sessionMode==modes[2])speech!! else temp!!,limits[0],if(sessionMode==modes[0])limits[1] else null,if(sessionMode==modes[2]&&(sessionVoice.startsWith("Piper · ")||AzureSpeech.nativeRate(sessionVoice)))1.0 else sessionSpeed,if(seekable)playbackControl else null)};if(seekable){playhead=1f};rep++;if(rep<sessionRepeats){status="Wiederholung folgt";delay(sessionBetween*1000L);if(seekable){playhead=0f;playbackControl=Playback.Control()}}}
                     speech?.let{Files.deleteIfExists(it)};speech=null
                     if(once || (!automatic && index<chunks.lastIndex)){
                         rep=0;playhead=0f;playbackControl=null;running=false
@@ -169,7 +170,7 @@ private fun chooseArchive():Path? {
         val dwOnly=!trainingOpen&&!databaseOpen&&levelFilter==StudyLevel.BERUF&&!listening
         if(!dwOnly){
         Row(verticalAlignment=Alignment.CenterVertically){Column(Modifier.weight(1f)){Text("DeutschMeister",fontSize=29.sp,color=MaterialTheme.colors.primary);Text("Windows · ${DesktopUpdate.version}",color=Color.LightGray)};if(!trainingOpen&&levelFilter==StudyLevel.ALL){Button(onClick={chooseArchive()?.let{load(it)}},enabled=!loading){Text("Backup / ZIP öffnen")};Spacer(Modifier.width(8.dp));OutlinedButton({trashOpen=true}){Text("Papierkorb")};Spacer(Modifier.width(8.dp))};OutlinedButton({checkUpdate(true)},enabled=!updateBusy&&!running){Text(if(updateBusy)"Update …" else "Update prüfen")}}
-        Spacer(Modifier.height(8.dp));Row(horizontalArrangement=Arrangement.spacedBy(8.dp)){if(!trainingOpen && levelFilter!=StudyLevel.ALL) MaterialButton(levelFilter,if(listening)"HOEREN" else "DIKTAT",VoiceRotation.choose(voice,voiceList),!running,library?.archive); OutlinedButton({enginesOpen=true},enabled=!running){Text("Audio & Stimmen")};if(!trainingOpen)Button({stop();guide.leave();trainingOpen=true}){Text("← Lernbereich")};OutlinedButton({databaseOpen=false;guide.leave();trainingOpen=false;listening=false;chooseLevel(StudyLevel.ALL)}){Text("Audio-Bibliothek")};OutlinedButton({stop();guide.leave();databaseOpen=true},enabled=!databaseOpen){Text("Meine Datenbank")}};Divider();Spacer(Modifier.height(8.dp))
+        Spacer(Modifier.height(8.dp));Row(horizontalArrangement=Arrangement.spacedBy(8.dp)){if(!trainingOpen && levelFilter!=StudyLevel.ALL) MaterialButton(levelFilter,if(listening)"HOEREN" else "DIKTAT",voice,!running,library?.archive,voiceList); OutlinedButton({enginesOpen=true},enabled=!running){Text("Audio & Stimmen")};if(!trainingOpen)Button({stop();guide.leave();trainingOpen=true}){Text("← Lernbereich")};OutlinedButton({databaseOpen=false;guide.leave();trainingOpen=false;listening=false;chooseLevel(StudyLevel.ALL)}){Text("Audio-Bibliothek")};OutlinedButton({stop();guide.leave();databaseOpen=true},enabled=!databaseOpen){Text("Meine Datenbank")}};Divider();Spacer(Modifier.height(8.dp))
         }
         if(guide.kind!=null){
             Text("Lernplan · ${guide.title} · ${clock(guide.elapsed)} / ${clock(guide.target)}",color=MaterialTheme.colors.secondary,fontSize=18.sp)
@@ -310,7 +311,7 @@ private fun chooseArchive():Path? {
         Tempo(!previewBusy&&!running)
         GermanVoicePicker(voice,allVoices,!previewBusy&&!running,::selectVoice)
 
-        OutlinedButton({previewBusy=true;scope.launch{var wav:Path?=null;try{val chosen=VoiceRotation.choose(voice,voiceList);previewStatus=VoiceRotation.display(chosen);val target=withContext(Dispatchers.IO){Files.createTempFile("dm-voice-test-",".wav")};wav=target;runInterruptible(Dispatchers.IO){WindowsSpeech.synthesize("Guten Tag, hier spricht Frau Schneider von der Personalabteilung. Ich rufe wegen Ihres Bewerbungsgesprächs an. Ich freue mich auf Ihren Rückruf.",chosen,target)};Playback.play(target,0,null,speed)}catch(e:CancellationException){throw e}catch(e:Exception){previewStatus="Audio: ${e.message}"}finally{wav?.let{runCatching{Files.deleteIfExists(it)}};previewBusy=false}}},enabled=!previewBusy&&voiceList.isNotEmpty()){Text(if(previewBusy)"Stimme läuft …" else "Stimme testen")};Text(previewStatus)
+        OutlinedButton({previewBusy=true;scope.launch{var wav:Path?=null;try{val chosen=VoiceRotation.choose(voice,voiceList);previewStatus=VoiceRotation.display(chosen);val target=withContext(Dispatchers.IO){Files.createTempFile("dm-voice-test-",".wav")};wav=target;runInterruptible(Dispatchers.IO){WindowsSpeech.synthesize("Guten Tag, hier spricht Frau Schneider von der Personalabteilung. Ich rufe wegen Ihres Bewerbungsgesprächs an. Ich freue mich auf Ihren Rückruf.",chosen,target,if(AzureSpeech.nativeRate(chosen))speed else 1.0)};Playback.play(target,0,null,AzureSpeech.playback(chosen,speed))}catch(e:CancellationException){throw e}catch(e:Exception){previewStatus="Audio: ${e.message}"}finally{wav?.let{runCatching{Files.deleteIfExists(it)}};previewBusy=false}}},enabled=!previewBusy&&voiceList.isNotEmpty()){Text(if(previewBusy)"Stimme läuft …" else "Stimme testen")};Text(previewStatus)
         OutlinedButton({val model=chooseEngineFile("Deutsches Piper-Modell auswählen","*.onnx");if(model!=null)runCatching{NativeAudio.registerModel(model)}.onSuccess{enginesOpen=false;getVoices()}.onFailure{enginesOpen=false;updateMessage=it.message}}){Text("Eigene Piper-Stimme hinzufügen")}
     }},confirmButton={TextButton({enginesOpen=false},enabled=!previewBusy){Text("Schließen")}})
     if(availableUpdate!=null){

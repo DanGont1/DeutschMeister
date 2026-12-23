@@ -40,7 +40,7 @@ internal object SpeechSequence {
     }
     fun render(rows:Array<Array<String>>,voice:String,speed:Double,wav:Path,progress:(Int,Int)->Unit){
         if(voice.startsWith("Pocket DE · ")){progress(1,1);WindowsSpeech.synthesize(pocketText(rows),voice,wav);return}
-        require(rows.size>1&&voice.isNotBlank());val actual=if(voice.startsWith("Piper · "))speed else 1.0;val out=ByteArrayOutputStream();var rate=0f;var pendingGap=0
+        require(rows.size>1&&voice.isNotBlank());val actual=if(voice.startsWith("Piper · ")||AzureSpeech.nativeRate(voice))speed else 1.0;val out=ByteArrayOutputStream();var rate=0f;var pendingGap=0
         for(i in 1 until rows.size){if(Thread.currentThread().isInterrupted)throw InterruptedException();val row=rows[i];val text=row[0];val letter=row[2]=="true";progress(i,rows.size-1)
             if(text.isBlank()){pendingGap+=row[1].toInt();continue}
             // Single-letter sound is cached after first generation. Preserve the actual requested letter.

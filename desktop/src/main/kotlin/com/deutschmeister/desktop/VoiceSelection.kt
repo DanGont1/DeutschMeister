@@ -19,7 +19,7 @@ import androidx.compose.ui.unit.sp
     OutlinedButton({selected=VoiceRotation.selected(voices);open=true},enabled=enabled&&voices.any{it!=VoiceRotation.AUTO}){Text("Stimmenrotation · Auswahl")}
     if(open)AlertDialog(onDismissRequest={open=false},title={Text("Stimmen für normale TTS-Übungen")},text={
         Column(Modifier.fillMaxWidth().height(330.dp)){
-            Text("Nur künstliche Sprachausgabe; Originalaudio bleibt unverändert. Eine Stimme je Aufgabe.",fontSize=13.sp)
+            Text("Nur künstliche Sprachausgabe; Originalaudio bleibt unverändert. Wechsel nur beim nächsten Satz.",fontSize=13.sp)
             val state=rememberLazyListState()
             Row(Modifier.weight(1f)){
                 LazyColumn(Modifier.weight(1f),state=state){items(voices.filter{it!=VoiceRotation.AUTO}){v->
@@ -37,14 +37,24 @@ import androidx.compose.ui.unit.sp
 ){
     var open by remember{mutableStateOf(false)}
     OutlinedButton({beforeOpen();open=true},enabled=enabled){
-        Text("Stimme · "+if(current.isBlank()||current==VoiceRotation.AUTO)"Automatisch ▾" else VoiceRotation.display(current)+" ▾",maxLines=1)
+        val revision=Listening.revision
+        val active=remember(current,voices,revision){VoiceRotation.plan(current,voices)}
+        Text("Stimme · "+when{
+            active.isEmpty()->"Bitte auswählen ▾"
+            current==VoiceRotation.AUTO->"Wechsel (${active.size}) ▾"
+            else->VoiceRotation.display(current)+" ▾"
+        },maxLines=1)
     }
     if(!open)return
     val catalog=remember{ExamVoiceCatalog.list().associateBy(ExamVoiceCatalog::key)}
-    val all=remember(voices){(catalog.keys+voices+Listening.removedNames()+VoiceRotation.AUTO).distinct()}
+    var azure by remember{mutableStateOf(false)}
+    val all=remember(voices,Listening.revision){
+        (AzureSpeech.names()+catalog.keys+voices+Listening.removedNames()).distinct()
+            .filter{it!=VoiceRotation.AUTO&&(!GermanSpeech.online(it)||it in AzureSpeech.names())}
+    }
     var removed by remember{mutableStateOf(false)}
     val choices=remember(all,removed,Listening.revision){all.filter{Listening.hidden(it)==removed}}
-    var checked by remember{mutableStateOf(VoiceRotation.selected(voices.filterNot(Listening::hidden)))}
+    var checked by remember{mutableStateOf(VoiceRotation.plan(current,voices).toSet())}
     var license by remember{mutableStateOf(false)}
     var accepted by remember{mutableStateOf(ExamVoiceCatalog.termsAccepted())}
     var playing by remember{mutableStateOf("")}
@@ -52,6 +62,12 @@ import androidx.compose.ui.unit.sp
     var preview by remember{mutableStateOf<kotlinx.coroutines.Job?>(null)}
     val scope=rememberCoroutineScope()
     fun close(){preview?.cancel();open=false}
+    if(azure)AzureDialog({azure=false}){
+        azure=false
+        Listening.revision++
+        select(current)
+        checked=checked.filterTo(linkedSetOf<String>()){!GermanSpeech.online(it)||it in AzureSpeech.names()}
+    }
     fun listen(name:String){
         val old=preview
         old?.cancel()
@@ -66,9 +82,9 @@ import androidx.compose.ui.unit.sp
                     val file=java.nio.file.Files.createTempFile("dm-probe-",".wav")
                     try{
                         kotlinx.coroutines.runInterruptible(kotlinx.coroutines.Dispatchers.IO){
-                            WindowsSpeech.synthesize("Wegen der Lieferverzögerung müssen wir den Termin verschieben.",name,file)
+                            WindowsSpeech.synthesize("Wegen der Lieferverzögerung müssen wir den Termin verschieben.",name,file,if(AzureSpeech.nativeRate(name))Listening.speed else 1.0)
                         }
-                        Playback.play(file,0,null,Listening.speed)
+                        Playback.play(file,0,null,AzureSpeech.playback(name,Listening.speed))
                     }finally{runCatching{java.nio.file.Files.deleteIfExists(file)}}
                 }
             }catch(e:kotlinx.coroutines.CancellationException){throw e}
@@ -80,14 +96,21 @@ import androidx.compose.ui.unit.sp
         text={
             Column(Modifier.fillMaxWidth().heightIn(max=440.dp)){
                 Row{
+                    TextButton({preview?.cancel();playing="";azure=true}){Text("Microsoft Azure")}
                     TextButton({removed=!removed}){Text(if(removed)"Zurück" else "Entfernte Stimmen")}
-                    if(!removed)TextButton({
-                        VoiceRotation.savePool(checked)
-                        Listening.revision++
-                        close();select(VoiceRotation.AUTO)
-                    },enabled=checked.isNotEmpty()){Text("Markierte verwenden ("+checked.size+")")}
                 }
-                Text("Name = Einzelstimme · Häkchen = Wechsel · × = ausblenden",fontSize=13.sp)
+                if(!removed)Row{
+                    TextButton({
+                        checked=choices.filter{catalog[it]?.let(ExamVoiceCatalog::usable)!=false}.toSet()
+                    }){Text("Alle auswählen")}
+                    TextButton({checked=emptySet()}){Text("Alle abwählen")}
+                }
+                if(!removed&&choices.any{GermanSpeech.online(it)}){
+                    TextButton({checked=choices.filter{GermanSpeech.online(it)}.toSet()}){Text("Nur alle Azure-Stimmen")}
+                }
+                Text("Name = Einzelstimme · Häkchen = Auswahl · Wechsel nur beim nächsten Satz",fontSize=13.sp)
+                if(VoiceRotation.plan(current,voices).isEmpty()&&!removed)
+                    Text("Gespeicherte Stimme nicht verfügbar. Bitte neu auswählen.",color=MaterialTheme.colors.error)
                 if(message.isNotEmpty())Text(message,color=MaterialTheme.colors.error)
                 val state=rememberLazyListState()
                 Row(Modifier.weight(1f)){
@@ -98,8 +121,8 @@ import androidx.compose.ui.unit.sp
                                 if(!removed&&name!=VoiceRotation.AUTO)Checkbox(name in checked,{on->
                                     if(locked)license=true else checked=if(on)checked+name else checked-name
                                 })
-                                TextButton({if(locked)license=true else{close();select(name)}},enabled=!removed,modifier=Modifier.weight(1f)){
-                                    Text((if(current==name)"✓ " else "")+VoiceRotation.display(name))
+                                TextButton({if(locked)license=true else checked=setOf(name)},enabled=!removed,modifier=Modifier.weight(1f)){
+                                    Text((if(checked==setOf(name))"✓ " else "")+VoiceRotation.display(name))
                                 }
                                 if(name!=VoiceRotation.AUTO)TextButton({
                                     preview?.cancel();playing=""
@@ -110,7 +133,7 @@ import androidx.compose.ui.unit.sp
                                     message=""
                                     Listening.hide(name,!removed)
                                     checked=checked-name
-                                    if(current==name)select(VoiceRotation.AUTO)
+                                    if(current==name)message="Bitte neue Stimme auswählen und speichern."
                                 }){Text(if(removed)"Wiederherstellen" else "×")}
                                 if(!removed&&name!=VoiceRotation.AUTO)OutlinedButton({if(locked)license=true else listen(name)}){
                                     Text(if(locked)"Lizenz" else if(playing==name)"Stop" else "▶ Probe")
@@ -121,12 +144,19 @@ import androidx.compose.ui.unit.sp
                     VerticalScrollbar(rememberScrollbarAdapter(state),modifier=Modifier.fillMaxHeight())
                 }
             }
-        },confirmButton={TextButton({close()}){Text("Schließen")}})
+        },confirmButton={
+            TextButton({
+                VoiceRotation.savePool(checked)
+                Listening.revision++
+                close()
+                select(VoiceRotation.saved())
+            },enabled=!removed&&checked.isNotEmpty()){Text("Auswahl speichern (${checked.size})")}
+        },dismissButton={TextButton({close()}){Text("Schließen")}})
     if(license){
         val terms=remember{ExamVoiceCatalog.terms()}
         AlertDialog(onDismissRequest={license=false},title={Text("Supertonic · OpenRAIL-M")},
             text={Column(Modifier.heightIn(max=390.dp).verticalScroll(rememberScrollState())){Text(terms.ifBlank{"Lizenzdatei fehlt."})}},
-            confirmButton={TextButton({ExamVoiceCatalog.acceptTerms();accepted=true;license=false},enabled=terms.isNotBlank()){Text("Akzeptieren")}},
+            confirmButton={TextButton({ExamVoiceCatalog.acceptTerms();accepted=true;license=false;Listening.revision++;select(current)},enabled=terms.isNotBlank()){Text("Akzeptieren")}},
             dismissButton={TextButton({license=false}){Text("Abbrechen")}})
     }
 }
