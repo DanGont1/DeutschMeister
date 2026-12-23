@@ -150,7 +150,7 @@ private fun chooseArchive():Path? {
                     if(index==chunks.lastIndex)break
                     index++;rep=0
                 }
-                DesktopState.done(t);finished=true;show=true;status=if(listening)"Hören abgeschlossen · Hörtext zur Korrektur" else "Diktat abgeschlossen · Hörtext zur Korrektur";running=false
+                DesktopState.done(t);finished=true;show=false;status=if(listening)"Hören abgeschlossen · Hörtext zur Korrektur" else "Diktat abgeschlossen · Hörtext zur Korrektur";running=false
             }catch(e:TimeoutCancellationException){status="Wiedergabe antwortet nicht. Bitte Satz erneut starten.";running=false}catch(e:CancellationException){throw e}catch(e:Exception){status="Wiedergabe: ${e.message}";running=false}finally{runCatching{temp?.let{Files.deleteIfExists(it)}};runCatching{speech?.let{Files.deleteIfExists(it)}}}
         }
     }
@@ -276,7 +276,13 @@ private fun chooseArchive():Path? {
                     TextButton({show=!show},enabled=track?.words?.isNotEmpty()==true){Text(if(show)"Korrektur verbergen" else "Hörtext / Korrektur anzeigen")}
                 }
                 if(digital&&track!=null){
-                    OutlinedTextField(answer,{answer=it;Drafts.write(draftKey,it)},label={Text(if(listening)"Eigene Antwort / Notizen" else "Eigene Mitschrift")},modifier=Modifier.fillMaxWidth(),minLines=1,maxLines=6); /* DM_PRACTICE_V3 */
+                    val reference=remember(track,spell){DictationText.format(track.words,spell,false)}
+                    val editor=rememberReview(draftKey,answer,reference,if(listening)0 else 1)
+                    ReviewField(editor,{answer=it;Drafts.write(draftKey,it)},if(listening)"Eigene Antwort / Notizen" else "Eigene Mitschrift")
+                    ReviewStatus(editor)
+                    if(track.reviewed&&reference.isNotBlank())Button({show=false;editor.check()},enabled=answer.isNotBlank()){
+                        Text(if(listening)"Wortgetreu prüfen" else "Mitschrift prüfen")
+                    }
                         if(!running && answer.isNotBlank()){
                             OutlinedButton({Drafts.write(draftKey+"_previous",answer);answer="";Drafts.write(draftKey,"");reset();start()}){Text("↻ Wiederholen")}
                         }
@@ -287,12 +293,8 @@ private fun chooseArchive():Path? {
                     val textScroll=rememberScrollState()
                     Column((if(digital)Modifier.heightIn(max=190.dp) else Modifier.weight(1f)).fillMaxWidth().verticalScroll(textScroll),verticalArrangement=Arrangement.spacedBy(6.dp)){
                         if(!track.reviewed)Text("Ungeprüftes Transkript · keine sichere Bewertung",color=MaterialTheme.colors.secondary)
-                        if(digital&&track.reviewed&&!listening){val result=com.deutschmeister.core.ExerciseFeedback.compare(answer,expected,true);Text(com.deutschmeister.core.ExerciseFeedback.label(result),color=feedbackColor(result))}
                         if(digital&&listening&&track.reviewed)AnswerFeedback("Notiere die relevanten Informationen aus dem Hörtext.",expected,answer,0,!running,false)
-                        SelectionContainer{if(digital&&track.reviewed&&!listening&&answer.isNotBlank()){
-                            val marked=remember(answer,expected){com.deutschmeister.core.ExerciseFeedback.tokens(expected) to com.deutschmeister.core.ExerciseFeedback.matchedWords(answer,expected)}
-                            Text(androidx.compose.ui.text.buildAnnotatedString{marked.first.forEachIndexed{i,w->if(i>0)append(" ");pushStyle(androidx.compose.ui.text.SpanStyle(color=if(marked.second[i])Color(0xFF76DC93) else Color(0xFFFF7979)));append(w);pop()}},fontSize=18.sp,lineHeight=24.sp)
-                        }else Text(expected,fontSize=18.sp,lineHeight=24.sp)}
+                        SelectionContainer{Text(expected,fontSize=18.sp,lineHeight=24.sp)}
                     }
                 }else if(!digital){Text("Hörtext verborgen · zuerst zuhören und schreiben.",color=Color.LightGray);Spacer(Modifier.weight(1f))}
         }

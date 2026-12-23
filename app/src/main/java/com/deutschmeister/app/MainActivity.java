@@ -322,7 +322,7 @@ public class MainActivity extends Activity {
         if(mode==2&&c.ro.isEmpty()&&automatic.isEmpty()){
             if(voiceReady){button("🔊 Anhören",v->speak(c.de));speak(c.de);}else{label("Ohne Übersetzung und Offline-Stimme nicht prüfbar.",17,RED,false);button("Bedeutung ergänzen",v->addWord(c));button("Später wiederholen",v->advance(false));return;}}
         EditText field=new EditText(this);field.setTextColor(TEXT);field.setHintTextColor(MUTED);field.setHint("Auf Deutsch …");field.setTextSize(21);field.setInputType(android.text.InputType.TYPE_CLASS_TEXT|android.text.InputType.TYPE_TEXT_FLAG_NO_SUGGESTIONS|android.text.InputType.TYPE_TEXT_FLAG_MULTI_LINE);FocusOptions.editor(field,1);root.addView(field,new LinearLayout.LayoutParams(-1,-2));
-        button("Prüfen",v->{String value=field.getText().toString();if(value.trim().isEmpty()){Toast.makeText(this,"Bitte zuerst schreiben.",Toast.LENGTH_SHORT).show();return;}((InputMethodManager)getSystemService(INPUT_METHOD_SERVICE)).hideSoftInputFromWindow(field.getWindowToken(),0);feedback(c,value);});button("Lösung anzeigen",v->{((InputMethodManager)getSystemService(INPUT_METHOD_SERVICE)).hideSoftInputFromWindow(field.getWindowToken(),0);feedback(c,field.getText().toString());});
+        checkCard(c,field);button("Lösung anzeigen",v->{((InputMethodManager)getSystemService(INPUT_METHOD_SERVICE)).hideSoftInputFromWindow(field.getWindowToken(),0);feedback(c,field.getText().toString());});
     }
     private void dictation(Card c){
         label("Diktat · Hören und schreiben",22,TEXT,true);
@@ -331,11 +331,24 @@ public class MainActivity extends Activity {
         if(!voiceReady){label("Falls keine Stimme hörbar ist, installiere eine deutsche Offline-Stimme in Android. Der Text bleibt verborgen.",15,MUTED,false);}
         else speak(c.de);
         EditText field=new EditText(this);field.setTextColor(TEXT);field.setHintTextColor(MUTED);field.setHint("Was hörst du?");field.setTextSize(21);field.setInputType(android.text.InputType.TYPE_CLASS_TEXT|android.text.InputType.TYPE_TEXT_FLAG_NO_SUGGESTIONS|android.text.InputType.TYPE_TEXT_FLAG_MULTI_LINE);FocusOptions.editor(field,1);root.addView(field,new LinearLayout.LayoutParams(-1,-2));
-        button("Prüfen",v->{String value=field.getText().toString();if(value.trim().isEmpty()){Toast.makeText(this,"Bitte zuerst schreiben.",Toast.LENGTH_SHORT).show();return;}hideKeyboard(field);stopVoice();feedback(c,value);});
+        checkCard(c,field);
         button("Lösung anzeigen",v->{hideKeyboard(field);stopVoice();feedback(c,field.getText().toString());});
     }
     private void adaptiveRecall(Card c){label("Aus dem Gedächtnis schreiben",22,TEXT,true);String ro=c.ro.isEmpty()?memory.getString("auto_ro_"+key(c.de),""):c.ro;label(c.ro.isEmpty()?"RO · automatisch: "+ro:ro,19,GREEN,false);label("Schreibe die geübte deutsche Form. Hilfe: Du kannst sie erneut anhören.",15,MUTED,false);
-        button("🔊 Anhören",v->speak(c.de));EditText field=new EditText(this);field.setTextColor(TEXT);field.setHintTextColor(MUTED);field.setHint("Auf Deutsch …");field.setTextSize(21);field.setInputType(android.text.InputType.TYPE_CLASS_TEXT|android.text.InputType.TYPE_TEXT_FLAG_NO_SUGGESTIONS|android.text.InputType.TYPE_TEXT_FLAG_MULTI_LINE);FocusOptions.editor(field,1);root.addView(field,new LinearLayout.LayoutParams(-1,-2));button("Prüfen",v->{if(field.getText().toString().trim().isEmpty()){field.setError("Bitte schreiben");return;}hideKeyboard(field);stopVoice();feedback(c,field.getText().toString());});button("Ich weiß es nicht",v->{hideKeyboard(field);stopVoice();feedback(c,field.getText().toString());});}
+        button("🔊 Anhören",v->speak(c.de));EditText field=new EditText(this);field.setTextColor(TEXT);field.setHintTextColor(MUTED);field.setHint("Auf Deutsch …");field.setTextSize(21);field.setInputType(android.text.InputType.TYPE_CLASS_TEXT|android.text.InputType.TYPE_TEXT_FLAG_NO_SUGGESTIONS|android.text.InputType.TYPE_TEXT_FLAG_MULTI_LINE);FocusOptions.editor(field,1);root.addView(field,new LinearLayout.LayoutParams(-1,-2));checkCard(c,field);button("Ich weiß es nicht",v->{hideKeyboard(field);stopVoice();feedback(c,field.getText().toString());});}
+    private void checkCard(Card c,EditText field){
+        boolean[] first={false},graded={false};
+        button("Prüfen",v->{
+            if(field.getText().toString().trim().isEmpty()){field.setError("Bitte schreiben");return;}
+            stopVoice();
+            if(!graded[0]){
+                first[0]=normal(field.getText().toString()).equals(normal(c.de));
+                graded[0]=true;
+                button("Weiter →",b->{hideKeyboard(field);advance(first[0]);});
+            }
+            InlineEditor.check(field,c.de,1);
+        });
+    }
     private void hideKeyboard(EditText field){InputMethodManager im=(InputMethodManager)getSystemService(INPUT_METHOD_SERVICE);if(im!=null)im.hideSoftInputFromWindow(field.getWindowToken(),0);}
     private String errorHint(String a,String b){
         if(a.equalsIgnoreCase(b)&&!a.equals(b))return "Groß- und Kleinschreibung beachten.";

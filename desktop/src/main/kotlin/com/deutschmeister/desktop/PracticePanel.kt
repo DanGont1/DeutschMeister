@@ -92,13 +92,15 @@ private fun readPracticeText(file:File):String{
                     var typed by remember(key){mutableStateOf(Drafts.read(key))}
                     Tempo(!busy)
                     Row{Button({play(item)},enabled=!busy){Text("▶ Hören")};OutlinedButton({job?.cancel()},enabled=busy){Text("Stop")}}
-                    OutlinedTextField(typed,{typed=it;Drafts.write(key,it)},label={Text("Deine Antwort")},modifier=Modifier.fillMaxWidth(),minLines=1,maxLines=8)
-                    var checked by remember(typed){mutableStateOf(false)}
-                    var strict by remember(key){mutableStateOf(false)}
-                    if(Practice.mode(module)==0&&item.answer.isNotBlank())Row{Checkbox(strict,{strict=it});Text("Wortgetreu prüfen")}
-                    Row{Button({checked=true},enabled=typed.isNotBlank()){Text("Prüfen")}
-                        if(checked)TextButton({Drafts.write(key+"_previous",typed);typed="";Drafts.write(key,"");play(item)},enabled=!busy){Text("↻ Wiederholen")}}
-                    if(checked)PracticeDiff(typed,item.answer,if(strict)1 else Practice.mode(module))
+                    val editor=rememberReview(key,typed,item.answer,Practice.mode(module))
+                    ReviewField(editor,{typed=it;Drafts.write(key,it)},"Deine Antwort")
+                    ReviewStatus(editor)
+                    if(item.answer.isBlank())Text("Keine Referenz · Selbstkontrolle")
+                    else Row{
+                        Button({editor.check()},enabled=typed.isNotBlank()){Text("Prüfen")}
+                        if(editor.review!=null)TextButton({editor.check()}){Text("↻ Ab Anfang")}
+                    }
+                    if(editor.review!=null&&Practice.mode(module)==0)Text("Wortvergleich mit dem Beispiel · Alternativen möglich")
                     TextButton({
                         val dlg=FileDialog(null as Frame?,"Bibliothek exportieren",FileDialog.SAVE)
                         dlg.file=SharedLibrary.filename(level.name,module,item)

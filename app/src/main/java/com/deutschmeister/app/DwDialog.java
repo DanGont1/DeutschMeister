@@ -267,7 +267,7 @@ final class DwDialog extends Dialog {
                 }
             }
         }
-        TextView comparison=text("");
+
         TextView original=text("");original.setTextIsSelectable(true);original.setTextColor(0xffc7e9d8);
         Button check=btn(topic?"Test prüfen":"Mitschrift prüfen",()->{});
         TextView feedback=text("");
@@ -282,36 +282,42 @@ final class DwDialog extends Dialog {
         });
         box.removeView(save);box.addView(save,box.indexOfChild(draft)+1);
         box.removeView(original);box.addView(original);
-        box.removeView(comparison);box.addView(comparison,box.indexOfChild(save)+1);
-        Button retry=btn("↻ Neu schreiben",()->{draft.setText("");comparison.setText("");original.setText("");draft.requestFocus();});
-        box.removeView(retry);box.addView(retry,box.indexOfChild(save)+1);
-        retry.setVisibility(View.GONE);
-        Runnable reveal=()->{
-            retry.setVisibility(View.VISIBLE);
-            original.setText(data.script);save.setVisibility(View.VISIBLE);state.setText("Manuskript unten · DW");
-        };
-        check.setOnClickListener(v->{
-            reveal.run();
+        btn("Manuskript anzeigen / verbergen",()->{
             int pos=scope.getSelectedItemPosition();
-            if(!draft.getText().toString().trim().isEmpty())DigitalAnswer.paint(comparison,draft.getText().toString(),pos>0?parts[pos-1]:data.script,1);
-            if(topic){
+            original.setText(original.length()==0?(pos>0?parts[pos-1]:data.script):"");
+        });
+        scope.setOnItemSelectedListener(new AdapterView.OnItemSelectedListener(){
+            public void onNothingSelected(AdapterView<?> parent){}
+            public void onItemSelected(AdapterView<?> parent,View view,int position,long id){
+                InlineEditor.reset(draft);original.setText("");
+            }
+        });
+        check.setOnClickListener(v->{
+            original.setText("");
+            if(!topic){
+                int pos=scope.getSelectedItemPosition();
+                InlineEditor.check(draft,pos>0?parts[pos-1]:data.script,1);
+            }else{
                 List<String> values=new ArrayList<>();
-                for(EditText b:blanks)values.add(b.getText().toString());
+                for(int i=0;i<blanks.size();i++){
+                    EditText b=blanks.get(i);values.add(b.getText().toString());
+                    InlineEditor.check(b,data.solution(i),2,false);
+                }
                 for(CheckBox b:checks)values.add(b.isChecked()?"Ja":"Nein");
-                feedback.setText(data.grade(values));
+                String grade=data.grade(values);
+                feedback.setText(data.generated?grade.split("\n",2)[0]:grade);
             }
         });
         if(topic){
             Button compare=btn("Mitschrift prüfen",()->{
-                reveal.run();
-                DigitalAnswer.paint(comparison,draft.getText().toString(),data.script,1);
+                original.setText("");InlineEditor.check(draft,data.script,1);
             });
             box.removeView(compare);box.addView(compare,box.indexOfChild(draft)+1);
         }
         else{box.removeView(check);box.addView(check,box.indexOfChild(draft)+1);}
         next(index);
         media.setOnPreparedListener(mp->{prepared[0]=mp;toggle.setEnabled(true);rewind.setEnabled(true);state.setText("DW · "+mp.getDuration()/1000+" s");});
-        finishSpeech=()->{if(player==media){toggle.setText("▶ DW");reveal.run();if(!draft.getText().toString().trim().isEmpty()){int pos=scope.getSelectedItemPosition();DigitalAnswer.paint(comparison,draft.getText().toString(),pos>0?parts[pos-1]:data.script,1);}}};
+        finishSpeech=()->{if(player==media)toggle.setText("▶ DW");};
         media.setOnCompletionListener(mp->{if(player==media)finishSpeech.run();});
         media.setOnErrorListener((mp,w,e)->{state.setText("Wiedergabe fehlgeschlagen · Manuskript über Prüfen");return true;});
         media.setVideoPath(item.media);
@@ -322,9 +328,8 @@ final class DwDialog extends Dialog {
         if(due.isEmpty()){text("Heute ist alles erledigt.");return;}
         String term=due.get(i%due.size());
         text(cards.prompt(term));EditText answer=input("Wort oder Wendung",1);
-        TextView response=text("");
         btn("Antwort prüfen",()->{
-            response.setText(Dw.check(answer.getText().toString(),term)+"\nLösung · "+term);
+            InlineEditor.check(answer,term,1);
             if(box.findViewWithTag("again")!=null)return;
             Listening.examples(box,term);
             btn("Noch einmal",()->rate(term,false,i+1)).setTag("again");

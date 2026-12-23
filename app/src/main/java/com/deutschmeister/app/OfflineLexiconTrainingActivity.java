@@ -168,6 +168,7 @@ public final class OfflineLexiconTrainingActivity extends Activity {
         message.setText(info);message.setTextColor(ok?GREEN:GOLD);message.setVisibility(View.VISIBLE);
         if(current.translation.trim().isEmpty())OfflineRomanianTranslator.afterAnswer(this,current.example,"",message);
         button("Weiter →",v->next());
-        if(sc!=null)sc.post(()->sc.smoothScrollTo(0,message.getBottom()));
+        if(!helped){answer.setEnabled(true);InlineEditor.check(answer,current.term,1);}
+        else if(sc!=null)sc.post(()->sc.smoothScrollTo(0,message.getBottom()));
     }
 }

@@ -213,11 +213,14 @@ private val lessons=listOf(Lesson("PARAPHRASE","B1–B2 · Umformulierungen"),Le
     }
     if(canListen&&!audioReady)Text("Keine deutsche Stimme verfügbar · schriftliches Training möglich.",fontSize=13.sp)
     if(status.isNotBlank())Text(status,color=MaterialTheme.colors.secondary,fontSize=13.sp,maxLines=2)
-    OutlinedTextField(typed,{typed=it;if(!phone)Drafts.write(draftId(index),it)},label={Text("Eigene Antwort / Notizen")},modifier=if(module=="NAME"||module=="PHONE")Modifier.widthIn(max=400.dp).fillMaxWidth() else Modifier.fillMaxWidth(),minLines=1,maxLines=8)
-    Text("${typed.trim().split(Regex("\\s+")).count{it.isNotBlank()}} Wörter"+if(phone)"" else " · Entwurf lokal gespeichert",fontSize=12.sp)
     val answerTask=when{phone->lessons.first{it.id==module}.title;writing->row[1];para->"Formuliere um: "+row[0];else->row[0]}
     val answerReference=when{module=="NAME"->row[1];module=="PHONE"->row[2];module=="NOTES"->row.drop(1).joinToString("\n");writing->row[2];else->row[1]}
-    AnswerFeedback(answerTask,answerReference,typed,when(module){"NAME"->2;"PHONE"->3;else->0},!busy,compact=true,onRetry={
+    val comparisonMode=when(module){"NAME"->2;"PHONE"->3;else->0}
+    val editor=rememberReview(if(phone)exerciseNumber else draftId(index),typed,answerReference,comparisonMode)
+    ReviewField(editor,{typed=it;if(!phone)Drafts.write(draftId(index),it)},"Eigene Antwort / Notizen",
+        if(module=="NAME"||module=="PHONE")Modifier.widthIn(max=400.dp).fillMaxWidth() else Modifier.fillMaxWidth())
+    ReviewStatus(editor)
+    AnswerFeedback(answerTask,answerReference,typed,comparisonMode,!busy,compact=true,editor=editor,onRetry={
         if(!phone){Drafts.write(draftId(index)+"_previous",typed);Drafts.write(draftId(index),"")}
         typed="";reveal=false;translation=false;step=0
         if(writing||para||phone)play(writing)
