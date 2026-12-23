@@ -155,14 +155,15 @@ private fun cards()=Dw.Cards(File(System.getenv("LOCALAPPDATA")?:System.getPrope
                         ensureActive()
                         val file=java.nio.file.Files.createTempFile("dw-satz-",".wav")
                         try{
-                            runInterruptible(Dispatchers.IO){
+                            if(!TeacherAudio.enabled)runInterruptible(Dispatchers.IO){
                                 WindowsSpeech.synthesize(line,candidate,file,1.0)
                                 check(java.nio.file.Files.size(file)>44){"Leere Sprachdatei"}
                             }
                             while(true){
                                 ensureActive()
                                 state="Satz $number · "+(sequence.played+1)+" / "+count
-                                if(speed==1.0)playSentenceAudio(file) else Playback.play(file,0,null,speed)
+                                if(TeacherAudio.enabled)TeacherAudio.read(line,candidate,speed){state="Satz $number · $it"}
+                                else if(speed==1.0)playSentenceAudio(file) else Playback.play(file,0,null,speed)
                                 preferred=candidate
                                 val wait=sequence.afterPlayback(count,automatic,once)
                                 if(wait==Dw.Sequence.HOLD){

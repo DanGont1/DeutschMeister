@@ -149,12 +149,23 @@ internal object Listening {
     }
 }
 
-@Composable internal fun Tempo(enabled:Boolean=true){
+@Composable internal fun Tempo(enabled:Boolean=true,teacherAvailable:Boolean=true){
+    BoxWithConstraints(Modifier.fillMaxWidth()){
+        val narrow=maxWidth<530.dp
+        Column{
+            TempoRow(enabled,teacherAvailable&&!narrow)
+            if(teacherAvailable&&narrow)TeacherButton(enabled)
+        }
+    }
+}
+
+@Composable private fun TempoRow(enabled:Boolean,teacherAvailable:Boolean){
     Row(Modifier.fillMaxWidth(),verticalAlignment=Alignment.CenterVertically){
         Text(String.format(java.util.Locale.GERMANY,"Tempo %.2f×",Listening.speed))
         Slider(Listening.speed.toFloat(),{Listening.update(it.toDouble())},modifier=Modifier.weight(1f),
             valueRange=0.5f..2f,steps=29,enabled=enabled)
         TextButton({Listening.update(0.75)},enabled=enabled){Text("Langsam")}
+        if(teacherAvailable)TeacherButton(enabled)
         TextButton({Listening.update(1.0)},enabled=enabled){Text("1×")}
     }
 }

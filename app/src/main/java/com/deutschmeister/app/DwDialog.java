@@ -133,7 +133,7 @@ final class DwDialog extends Dialog {
         speech.setOnUtteranceProgressListener(new android.speech.tts.UtteranceProgressListener(){
             public void onStart(String id){}
             public void onError(String id){
-                if(current.equals(id))host.runOnUiThread(()->{
+                if(Listening.belongs(id,current))host.runOnUiThread(()->{
                     if(token==speechToken){stopSpeech();info("Sprachausgabe fehlgeschlagen · deutsche Stimme prüfen");}
                 });
             }
@@ -153,7 +153,7 @@ final class DwDialog extends Dialog {
                 });
             }
         });
-        if(speech.speak(lines.get(cursor.index),android.speech.tts.TextToSpeech.QUEUE_FLUSH,null,current)==android.speech.tts.TextToSpeech.ERROR){
+        if(Listening.dictate(host,speech,lines.get(cursor.index),android.speech.tts.TextToSpeech.QUEUE_FLUSH,current)==android.speech.tts.TextToSpeech.ERROR){
             stopSpeech();info("Deutsche Stimme nicht verfügbar");
         }
     }
@@ -181,6 +181,7 @@ final class DwDialog extends Dialog {
             if(speech!=null&&result==0){voiceReady=speech.setLanguage(Locale.GERMANY)>=0;}
         }));
         btn("Stimmen verwalten",()->{stopSpeech();Listening.manage(host,speech,()->hasVoice=false);});
+        btn("Lehrer · Schreibpausen",()->{stopSpeech();if(media.isPlaying()){media.pause();toggle.setText("▶ Weiter");}Listening.teacherDialog(host,null);});
         btn("Sprechtempo",()->{stopSpeech();if(media.isPlaying()){media.pause();toggle.setText("▶ Weiter");}Listening.tempo(host);});
         hasVoice=false;
         int[] index={0},repeat={2};

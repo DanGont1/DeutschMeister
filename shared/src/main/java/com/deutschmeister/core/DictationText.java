@@ -8,10 +8,10 @@ import java.util.regex.*;
 public final class DictationText {
     private DictationText() {}
     private static final Set<String> ABBR = new HashSet<>(Arrays.asList("dr.","prof.","hr.","fr.","bzw.","usw.","ca.","nr.","z.b.","d.h.","u.a.","u.u.","vgl.","ggf.","evtl.","inkl.","mio.","mrd.","abs.","str.","tel.","sog.","etc."));
-    private static final Pattern END = Pattern.compile(".*[.!?…][\\\"”’»)]*$");
+    private static final Pattern END = Pattern.compile(".*[.!?…][\\\"“”’»)]*$");
     private static final Pattern SPEAKER = Pattern.compile("(?iu)^(?:[AB]|Person\\s+[AB]|Sprecher(?:in)?\\s*\\d+|Dialog\\s*\\d+|Mann|Frau):$");
     private static final Pattern SPEAKER_PREFIX = Pattern.compile("(?iu)^(?:Person|Sprecher(?:in)?|Dialog)$");
-    private static String bare(String w){return w.replaceAll("^[\\\"„«(]+|[\\\"”’»)]$","");}
+    private static String bare(String w){return w.replaceAll("^[\\\"„«(]+|[\\\"“”’»)]$","");}
     public static boolean endsSentence(String[] words,int i){
         if(i<0||i>=words.length)return false;if(i==words.length-1)return true;
         String w=bare(words[i]); if(!END.matcher(w).matches())return false;
@@ -22,6 +22,33 @@ public final class DictationText {
         if(w.matches("(?iu)[a-zäöü]\\.")&&i>0&&words[i-1].matches("(?iu)[a-zäöü]\\."))return false;
         return true;
     }
+    /** Speech only. Never change manuscript text, answer keys or sentence indices. */
+    public static List<String> teacherGroups(String text,int size){
+        if(size!=2&&size!=3)throw new IllegalArgumentException("Group size");
+        List<String> result=new ArrayList<>();
+        for(String line:text.split("[\\r\\n]+")){
+            if(line.trim().isEmpty())continue;
+            // Keep multi-part abbreviations and separated full stops with their word.
+            String compact=line.trim().replaceAll("(?iu)\\b([zdu])\\.\\s+([hbua])\\.","$1.$2.")
+                    .replaceAll("(?<=\\S)\\s+\\.(?=\\s|$)",".");
+            String[] words=compact.split("[\\s\\p{Z}]+");
+            for(int[] sentence:chunks(words,0,0)){
+                int end=sentence[1];
+                for(int i=sentence[0];i<end;i+=size){
+                    int next=Math.min(i+size,end);
+                    String phrase=String.join(" ",Arrays.copyOfRange(words,i,next));
+                    String last=bare(words[next-1]);
+                    if(next==end&&last.endsWith(".")&&!last.endsWith("..")
+                            &&!ABBR.contains(last.toLowerCase(Locale.GERMAN))){
+                        phrase+=" Punkt.";
+                    }
+                    result.add(phrase);
+                }
+            }
+        }
+        return result;
+    }
+    public static int teacherPause(int seconds){return Math.max(5,Math.min(20,seconds));}
     public static boolean speakerAt(String[] words,int i){
         if(i<0||i>=words.length)return false;
         if(i>0&&SPEAKER_PREFIX.matcher(words[i-1]).matches()&&words[i].matches("(?iu)(?:[AB]:|[0-9]+:?)"))return false;

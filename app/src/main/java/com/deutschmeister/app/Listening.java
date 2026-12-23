@@ -45,11 +45,75 @@ final class Listening {
         return v!=null&&t.setVoice(v)==TextToSpeech.SUCCESS&&t.setSpeechRate(speed(c))==TextToSpeech.SUCCESS;
     }
     static float speed(Context c){return prefs(c).getFloat("speed",.9f);}
+    static boolean teacher(Context c){return prefs(c).getBoolean("teacher",false);}
+    static void teacherDialog(Context c,Runnable onEnable){
+        SharedPreferences p=prefs(c);
+        LinearLayout box=new LinearLayout(c);
+        box.setOrientation(LinearLayout.VERTICAL);
+        int pad=(int)(18*c.getResources().getDisplayMetrics().density);
+        box.setPadding(pad,0,pad,0);
+        CheckBox active=new CheckBox(c);
+        active.setText("Schreibpausen aktiv");
+        active.setChecked(teacher(c));box.addView(active);
+        RadioGroup sizes=new RadioGroup(c);
+        for(int n=2;n<=3;n++){
+            RadioButton b=new RadioButton(c);
+            b.setId(n);b.setText(n+" Wörter");sizes.addView(b);
+        }
+        sizes.check(p.getInt("teacherWords",3));
+        sizes.setOnCheckedChangeListener((g,id)->active.setChecked(true));
+        box.addView(sizes);
+        TextView label=new TextView(c);box.addView(label);
+        SeekBar slider=new SeekBar(c);slider.setMax(15);
+        slider.setProgress(p.getInt("teacherPause",10)-5);
+        label.setText("Pause zwischen Gruppen · "+(slider.getProgress()+5)+" s");
+        slider.setOnSeekBarChangeListener(new SeekBar.OnSeekBarChangeListener(){
+            public void onProgressChanged(SeekBar s,int pos,boolean user){
+                label.setText("Pause zwischen Gruppen · "+(pos+5)+" s");
+                if(user)active.setChecked(true);
+            }
+            public void onStartTrackingTouch(SeekBar s){}
+            public void onStopTrackingTouch(SeekBar s){}
+        });
+        box.addView(slider);
+        TextView hint=new TextView(c);
+        hint.setText("Die Stimme sagt am Satzende „Punkt“, wenn ein Punkt steht. Bei DW „Satz“ wählen. Originalaufnahmen bleiben unverändert.");
+        box.addView(hint);
+        ScrollView scroll=new ScrollView(c);scroll.addView(box);
+        new AlertDialog.Builder(c).setTitle("Lehrer · in Gruppen diktieren").setView(scroll)
+            .setPositiveButton("Speichern",(d,i)->{
+                p.edit().putBoolean("teacher",active.isChecked()).putInt("teacherWords",sizes.getCheckedRadioButtonId())
+                    .putInt("teacherPause",slider.getProgress()+5).apply();
+                if(active.isChecked()&&onEnable!=null)onEnable.run();
+            }).setNegativeButton("Abbrechen",null).show();
+    }
+    static boolean belongs(String id,String session){
+        return id!=null&&session!=null&&!session.isEmpty()&&(id.equals(session)||id.startsWith(session+"#group:"));
+    }
+    // Only the final group owns the normal completion ID. A flush or stop cancels
+    // both speech and queued writing pauses, including during "Noch einmal".
+    static int dictate(Context c,TextToSpeech t,String text,int queue,String id){
+        if(!teacher(c))return t.speak(text,queue,null,id);
+        SharedPreferences p=prefs(c);
+        List<String> groups=com.deutschmeister.core.DictationText.teacherGroups(text,p.getInt("teacherWords",3));
+        if(groups.isEmpty())return TextToSpeech.ERROR;
+        long ms=1000L*com.deutschmeister.core.DictationText.teacherPause(p.getInt("teacherPause",10));
+        for(int i=0;i<groups.size();i++){
+            String key=id+"#group:"+i;
+            if((i>0&&t.playSilentUtterance(ms,TextToSpeech.QUEUE_ADD,key+":pause")==TextToSpeech.ERROR)
+                ||t.speak(groups.get(i),i==0?queue:TextToSpeech.QUEUE_ADD,null,
+                    i==groups.size()-1?id:key)==TextToSpeech.ERROR){
+                t.stop();return TextToSpeech.ERROR;
+            }
+        }
+        return TextToSpeech.SUCCESS;
+    }
     static void tempo(Context c){
         String[] labels=new String[31];
         for(int i=0;i<labels.length;i++)labels[i]=String.format(Locale.GERMANY,"%.2f×",.5+i*.05);
         new AlertDialog.Builder(c).setTitle("Sprechtempo").setSingleChoiceItems(labels,
             Math.round(speed(c)*20)-10,(d,i)->{prefs(c).edit().putFloat("speed",(i+10)/20f).apply();d.dismiss();})
+            .setNeutralButton("Lehrer",(d,i)->teacherDialog(c,null))
             .setNegativeButton("Zurück",null).show();
     }
     static void manage(Context c,TextToSpeech t,Runnable refresh){

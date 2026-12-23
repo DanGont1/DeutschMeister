@@ -142,6 +142,17 @@ private val lessons=listOf(Lesson("PARAPHRASE","B1–B2 · Umformulierungen"),Le
     val parts=remember(row,phoneRows){if(writing){VoiceRotation.dialogueParts(row[2])?:run{val words=row[2].trim().split(Regex("\\s+")).toTypedArray();DictationText.chunks(words,0,900).map{words.copyOfRange(it[0],it[1]).joinToString(" ")}}}else spoken}
     fun play(all:Boolean,once:Boolean=false){val count=if(once)1 else repeats;if(!canListen||busy||!audioReady||guide.breakLeft>0)return;if(guide.kind==module)guide.resume();busy=true;val token=++generation;job=scope.launch{try{
         if(phone){val wav=withContext(Dispatchers.IO){Files.createTempFile("dm-phone-exercise-",".wav")};try{status="Übung wird vorbereitet · danach ohne Unterbrechungen";runInterruptible(Dispatchers.IO){val report:(Int,Int)->Unit={i,n->scope.launch{if(generation==token&&busy)status="Audio vorbereiten · $i/$n"}};if(chosenExam!=null)ExamVoiceCatalog.render(chosenExam,phoneRows,wav)else SpeechSequence.render(phoneRows,sessionVoice,speed,wav,report)};repeat(count){i->status="Wiedergabe ${i+1}/$count · ${chosenExam?.label?:sessionVoice}";withTimeout(180000){Playback.play(wav,0,null,if(chosenExam==null&&sessionVoice.startsWith("Piper · "))1.0 else speed)};if(i+1<count)delay(1200)}}finally{runCatching{Files.deleteIfExists(wav)}}
+        }else if(TeacherAudio.enabled){
+            val roles=VoiceRotation.roleVoices(parts,sessionVoice,voices)
+            for(i in parts.indices){
+                if((!all&&i!=step)||parts[i].isBlank())continue
+                if(all)step=i
+                repeat(count){r->
+                    TeacherAudio.read(VoiceRotation.spoken(parts[i]),roles[i],speed){status="Satz ${i+1} · ${r+1}/$count · $it"}
+                    if(r+1<count)delay(1500)
+                }
+                if(all&&i<parts.lastIndex)delay(3000)
+            }
         }else{val chosen=if(all)parts else listOf(parts[step.coerceIn(0,parts.lastIndex)]);val roleVoices=VoiceRotation.roleVoices(parts,sessionVoice,voices);val prepared=mutableListOf<Pair<Path,String>>();try{for((i,text) in chosen.withIndex()){if(text.isNotBlank()){val wav=withContext(Dispatchers.IO){Files.createTempFile("dm-training-",".wav")};val v=roleVoices[if(all)i else step.coerceIn(0,roleVoices.lastIndex)];prepared.add(wav to v);status="Audio vorbereiten · ${i+1}/${chosen.size}";runInterruptible(Dispatchers.IO){WindowsSpeech.synthesize(VoiceRotation.spoken(text),v,wav,speed)}}};for((i,pair) in prepared.withIndex()){ensureActive();if(all)step=i;repeat(count){rr->status="Wiedergabe ${i+1}/${prepared.size} · ${rr+1}";withTimeout(180000){Playback.play(pair.first,0,null,if(pair.second.startsWith("Piper · "))1.0 else speed)};if(rr+1<count)delay(1500)};if(all&&i+1<prepared.size)delay(3000)}}finally{prepared.forEach{runCatching{Files.deleteIfExists(it.first)}}}}
         status="Fertig · Lösung anzeigen, wenn du bereit bist."
     }catch(e:CancellationException){throw e}catch(e:Exception){status="Audio: ${e.message}"}finally{if(generation==token)busy=false}}}
@@ -193,7 +204,7 @@ private val lessons=listOf(Lesson("PARAPHRASE","B1–B2 · Umformulierungen"),Le
     if(audioSettings&&canListen)AlertDialog(onDismissRequest={audioSettings=false},title={Text("Audio & Stimmen")},text={
         Column(Modifier.heightIn(max=420.dp).verticalScroll(rememberScrollState()),verticalArrangement=Arrangement.spacedBy(6.dp)){
     GermanVoicePicker(voice,voices,!busy,setVoice)
-    Tempo(!busy)
+    Tempo(!busy,teacherAvailable=!phone)
     Row(horizontalArrangement=Arrangement.spacedBy(8.dp)){
         OutlinedButton({repeats=if(repeats>=5)1 else repeats+1},enabled=!busy){Text("$repeats×")}
 
