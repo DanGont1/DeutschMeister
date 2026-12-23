@@ -71,6 +71,11 @@ private fun readPracticeText(file:File):String{
             if(item.audio!=null)Playback.play(item.audio.toPath(),0,null,Listening.speed)
             else{
                 require(voice.isNotBlank()){"Bitte deutsche Stimme auswählen"}
+                if(TeacherAudio.enabled){
+                    TeacherAudio.read(Practice.spoken(module,item.answer),voice,Listening.speed){status=it}
+                    status="Bereit"
+                    return@work
+                }
                 val wav=Files.createTempFile("dm-own-",".wav")
                 try{for(piece in Practice.spoken(module,item.answer).chunked(2500)){
                     runInterruptible(Dispatchers.IO){WindowsSpeech.synthesize(piece,voice,wav,1.0)}

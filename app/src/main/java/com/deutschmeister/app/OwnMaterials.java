@@ -318,7 +318,7 @@ public class OwnMaterials extends DialogFragment {
  }
  private void play(Practice.Item item){
   stop();try{if(item.isVideo()){video.setVideoPath(item.audio.getAbsolutePath());video.start();return;}if(item.audio!=null){player=new MediaPlayer();player.setDataSource(item.audio.getAbsolutePath());player.setOnPreparedListener(p->{if(player==p){p.start();try{p.setPlaybackParams(new android.media.PlaybackParams().setSpeed(Listening.speed(getActivity())));}catch(Exception e){status.setText("Tempo nicht verfügbar");}}});player.setOnErrorListener((p,w,e)->{status.setText("MP3 nicht abspielbar");return true;});player.prepareAsync();}
-   else if(ready&&Listening.apply(getActivity(),voice)){String s=Practice.spoken(module,item.answer);for(int i=0;i<s.length();i+=3000)voice.speak(s.substring(i,Math.min(i+3000,s.length())),TextToSpeech.QUEUE_ADD,null,"own"+i);}
+   else if(ready&&Listening.apply(getActivity(),voice)){String s=Practice.spoken(module,item.answer);for(int i=0;i<s.length();i+=3000)Listening.dictate(getActivity(),voice,s.substring(i,Math.min(i+3000,s.length())),TextToSpeech.QUEUE_ADD,"own"+i);}
    else status.setText("Deutsche Stimme fehlt oder lädt noch.");}catch(Exception e){status.setText(e.getMessage());}
  }
  private void stop(){if(video!=null)video.stopPlayback();if(player!=null){player.release();player=null;}if(voice!=null)voice.stop();}

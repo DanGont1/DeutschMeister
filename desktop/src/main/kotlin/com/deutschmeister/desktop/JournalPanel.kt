@@ -234,6 +234,11 @@ internal object JournalFiles {
             val expected=rows[index];val n=JournalStore.prefix(expected,typed)
             val sessionVoice=remember(index,voice,voices,Listening.revision){VoiceRotation.choose(voice,voices)}
             val replaySentence:()->Unit={busy=true;status="Audio vorbereiten …";job=scope.launch{var wav:Path?=null;try{
+                        if(TeacherAudio.enabled){
+                            TeacherAudio.read(expected,sessionVoice,speed.toDouble()){status=it}
+                            status="Bereit"
+                            return@launch
+                        }
                         val file=withContext(Dispatchers.IO){Files.createTempFile("dm-indexed-satz-",".wav")};wav=file
                         runInterruptible(Dispatchers.IO){WindowsSpeech.synthesize(expected,sessionVoice,file,speed.toDouble())}
                         Playback.play(file,0,null,if(sessionVoice.startsWith("Piper · "))1.0 else speed.toDouble());status="Bereit"

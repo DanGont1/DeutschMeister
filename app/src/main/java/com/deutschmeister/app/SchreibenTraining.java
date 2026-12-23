@@ -74,7 +74,7 @@ final class SchreibenTraining {
         tts.setOnUtteranceProgressListener(new UtteranceProgressListener(){
             @Override public void onStart(String id){}
             @Override public void onDone(String id){h.post(()->speechDone(id));}
-            @Override public void onError(String id){h.post(()->{if(active&&!paused&&id.equals(currentId))error("Sprachausgabe fehlgeschlagen. Andere Stimme wählen.");});}
+            @Override public void onError(String id){h.post(()->{if(active&&!paused&&Listening.belongs(id,currentId))error("Sprachausgabe fehlgeschlagen. Andere Stimme wählen.");});}
         });
     }
     private String module(){return new String[]{"FORUM","COMPLAINT","PRESENT"}[category];}
@@ -104,6 +104,7 @@ final class SchreibenTraining {
         repeatBtn=button(options,"",()->choose("Wiederholungen",new String[]{"1×","2×","3×","4×","5×"},repeatIndex,i->{repeatIndex=i;saveSettings();refreshSetup();}),false);
         pauseBtn=button(options,"",()->choose("Schreibpause",seconds(WRITING_PAUSES),pauseIndex,i->{pauseIndex=i;saveSettings();refreshSetup();}),false);
         repeatGapBtn=button(options,"",()->choose("Pause zwischen Wiederholungen",seconds(REPEAT_PAUSES),repeatGapIndex,i->{repeatGapIndex=i;saveSettings();refreshSetup();}),false);
+        button(options,"Lehrer · Schreibpausen",()->Listening.teacherDialog(host,null),false);
         button(options,"Stimmen verwalten",()->{if(!active)Listening.manage(host,tts,()->{voices.clear();voiceName="";initVoice(TextToSpeech.SUCCESS);});},false);
         voiceBtn=button(options,"Stimme wird geladen …",this::chooseVoice,false);
         label(options,"Offline ist Standard. Bei Online-Stimmen kann der Übungstext an den Sprachdienst übertragen werden.",12,SUB);
@@ -181,10 +182,10 @@ final class SchreibenTraining {
         currentId="extra_"+serial;
         progress.setText("↻ Abschnitt "+(target+1)+" / "+seq.parts.size());
         sessionStatus.setText("Noch einmal …");
-        if(tts.speak(seq.parts.get(target),TextToSpeech.QUEUE_FLUSH,null,currentId)==TextToSpeech.ERROR)
+        if(Listening.dictate(host,tts,seq.parts.get(target),TextToSpeech.QUEUE_FLUSH,currentId)==TextToSpeech.ERROR)
             sessionStatus.setText("Audio nicht verfügbar");
     }
-    private void speak(){if(!active||paused||closed)return;if(seq.finished()){finishSession();return;}replay=false;displayed=seq.index;pending=false;currentId="schreiben_"+(++serial);progress.setText((modeIndex==0?"Ganzer Text":"Abschnitt "+(seq.index+1)+" / "+seq.parts.size())+" · Wiederholung "+(seq.repeat+1)+" / "+seq.repeats);sessionStatus.setText("Audio läuft …");bar.setProgress(seq.done);if(tts.speak(seq.current(),TextToSpeech.QUEUE_FLUSH,(Bundle)null,currentId)==TextToSpeech.ERROR)error("Audio konnte nicht gestartet werden.");}
+    private void speak(){if(!active||paused||closed)return;if(seq.finished()){finishSession();return;}replay=false;displayed=seq.index;pending=false;currentId="schreiben_"+(++serial);progress.setText((modeIndex==0?"Ganzer Text":"Abschnitt "+(seq.index+1)+" / "+seq.parts.size())+" · Wiederholung "+(seq.repeat+1)+" / "+seq.repeats);sessionStatus.setText("Audio läuft …");bar.setProgress(seq.done);if(Listening.dictate(host,tts,seq.current(),TextToSpeech.QUEUE_FLUSH,currentId)==TextToSpeech.ERROR)error("Audio konnte nicht gestartet werden.");}
     private void speechDone(String id){
         if(replay&&id.equals(currentId)&&!closed&&!paused){
             currentId="";replay=false;

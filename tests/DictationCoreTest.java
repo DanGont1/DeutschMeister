@@ -34,6 +34,18 @@ public class DictationCoreTest {
       yes(partial.missing(article.length()));
       eq(partial.color(2100),InlineReview.ORIGINAL);
     }
+    eq(DictationText.teacherGroups("Ich habe heute mit meinem Chef gesprochen.",3),
+       List.of("Ich habe heute","mit meinem Chef","gesprochen. Punkt."));
+    eq(DictationText.teacherGroups("Das ist gut. Weiter geht es! Wirklich?",2),
+       List.of("Das ist","gut. Punkt.","Weiter geht","es!","Wirklich?"));
+    eq(DictationText.teacherGroups("Dr. Müller kommt am 10. Mai.",2),
+       List.of("Dr. Müller","kommt am","10. Mai. Punkt."));
+    eq(DictationText.teacherGroups("„Guten Morgen.“\nEs kostet 2,50 Euro",3),
+       List.of("„Guten Morgen.“ Punkt.","Es kostet 2,50","Euro"));
+    eq(DictationText.teacherGroups("Das ist z. B. möglich.",3),List.of("Das ist z.B.","möglich. Punkt."));
+    eq(DictationText.teacherGroups("Alles klar .",2),List.of("Alles klar. Punkt."));
+    eq(DictationText.teacherGroups("  ",2),List.of());
+    for(int sec=4;sec<=21;sec++)eq(DictationText.teacherPause(sec),Math.max(5,Math.min(20,sec)));
     java.io.File dir=java.nio.file.Files.createTempDirectory("dw-cards").toFile();
     Dw.Cards cards=new Dw.Cards(dir);
     String term="in Betracht ziehen";

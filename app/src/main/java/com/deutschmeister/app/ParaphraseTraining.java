@@ -71,7 +71,7 @@ final class ParaphraseTraining {
         tts.setOnUtteranceProgressListener(new UtteranceProgressListener(){
             @Override public void onStart(String id){}
             @Override public void onDone(String id){h.post(()->audioDone(id));}
-            @Override public void onError(String id){h.post(()->{if(!closed&&id.equals(currentId))audioError();});}
+            @Override public void onError(String id){h.post(()->{if(!closed&&Listening.belongs(id,currentId))audioError();});}
         });
     }
     private static JSONObject read(String s){try{return new JSONObject(s);}catch(Exception e){return new JSONObject();}}
@@ -91,6 +91,7 @@ final class ParaphraseTraining {
         if(guided)coordinator.attachLabel(text(shell,"",13,GOLD));
         text(options,"Geschwindigkeit",14,FG);speed=select(options,new String[]{"0,65×","0,75×","0,85×","1,00×","1,15×","1,30×","1,50×","1,70×","2,00×","0,50×"},speedIndex);
         text(options,"Deutsche Stimme · Stimme auswählen",14,FG);
+        button(options,"Lehrer · Schreibpausen",()->Listening.teacherDialog(host,null));
         button(options,"Stimmen verwalten",()->{if(!speaking)Listening.manage(host,tts,()->{savedVoice="";initVoice(TextToSpeech.SUCCESS);});});
         voicePick=select(options,new String[]{"Stimmen werden geladen …"},0);
         voicePick.setEnabled(false);
@@ -189,7 +190,7 @@ final class ParaphraseTraining {
         speaking=true;generation++;render();speak();
     }
     private void speak(){if(closed||!speaking)return;currentId="paraphrase_"+(++generation);String sentence=rows.get(index)[b1Audio?0:1];
-        if(tts.speak(sentence,TextToSpeech.QUEUE_FLUSH,null,currentId)==TextToSpeech.ERROR){audioError();return;}
+        if(Listening.dictate(host,tts,sentence,TextToSpeech.QUEUE_FLUSH,currentId)==TextToSpeech.ERROR){audioError();return;}
         if(guided)coordinator.startClock();status.setText("Audio läuft · hier oder auf Papier schreiben …");capture();render();
     }
     private void audioDone(String id){if(closed||!speaking||!id.equals(currentId))return;currentId="";if(--remaining>0){capture();final int gen=generation;status.setText("Wiederholung folgt …");h.postDelayed(()->{if(!closed&&speaking&&generation==gen)speak();},1500);return;}

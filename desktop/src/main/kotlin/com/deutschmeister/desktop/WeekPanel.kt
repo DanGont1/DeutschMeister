@@ -114,6 +114,10 @@ private val weekProgress=Preferences.userRoot().node("DeutschMeister/BerufWeek")
                         if(single&&i!=part)continue
                         ensureActive();part=i
                         status=if(single)"Satz ${i+1} / ${lines.size}" else "Wiedergabe …"
+                        if(TeacherAudio.enabled){
+                            TeacherAudio.read(VoiceRotation.spoken(lines[i]),chosen[i],Listening.speed){status="Satz ${i+1} · $it"}
+                            continue
+                        }
                         for(piece in VoiceRotation.spoken(lines[i]).chunked(2500)){
                             val file=Files.createTempFile("dm-week-",".wav")
                             try{

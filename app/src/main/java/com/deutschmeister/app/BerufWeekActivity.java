@@ -203,7 +203,7 @@ public final class BerufWeekActivity extends Activity {
             if(primary!=null)tts.setVoice(line.startsWith("B:")&&secondary!=null?secondary:primary);
 
             line=line.replaceFirst("^[AB]: *","");
-            for(int j=0;j<line.length();j+=3000)tts.speak(line.substring(j,Math.min(j+3000,line.length())),TextToSpeech.QUEUE_ADD,null,"week"+run+"_"+i+"_"+j);
+            for(int j=0;j<line.length();j+=3000)Listening.dictate(this,tts,line.substring(j,Math.min(j+3000,line.length())),TextToSpeech.QUEUE_ADD,"week"+run+"_"+i+"_"+j);
         }
     }
     private int audioRun;
