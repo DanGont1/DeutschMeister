@@ -162,10 +162,17 @@ private val weekProgress=Preferences.userRoot().node("DeutschMeister/BerufWeek")
                 Button({advance()}){Text("Zu den fünf Fragen →")}
                 return@Column
             }
-            OutlinedTextField(input,{input=it;w.edit();feedback=""},enabled=!checking,modifier=Modifier.fillMaxWidth(),
-                minLines=1,maxLines=10,label={Text("Deine Antwort")})
+            val editor=rememberReview(step,input,w.reference(),if(step==0)1 else 0)
+            ReviewField(editor,{input=it;w.edit();feedback=""},"Deine Antwort",enabled=!checking)
+            ReviewStatus(editor)
             Row(horizontalArrangement=Arrangement.spacedBy(6.dp)){
-                Button({w.check(input);feedback=w.feedback},enabled=!checking){Text("Antwort prüfen · Vergleich")}
+                Button({
+                    val ok=w.check(input)
+                    if(ok&&editor.expected.isNotBlank()&&!(w.question()&&w.track!=null)){
+                        editor.check()
+                        feedback=if(step==0)"" else "Wortvergleich mit dem Beispiel · Alternativen möglich"
+                    }else feedback=w.feedback
+                },enabled=!checking){Text("Antwort prüfen")}
                 if(w.aiAllowed())OutlinedButton({confirm=true},enabled=!checking&&input.isNotBlank()){Text("KI-Korrektur · Groq")}
                 TextButton({w.edit();feedback=""},enabled=!checking){Text("Erneut versuchen")}
             }

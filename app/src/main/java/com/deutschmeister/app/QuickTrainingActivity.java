@@ -497,7 +497,7 @@ public class QuickTrainingActivity extends Activity {
         input.addTextChangedListener(new TextWatcher(){
             public void beforeTextChanged(CharSequence s,int st,int cnt,int after){}
             public void onTextChanged(CharSequence s,int st,int before,int cnt){
-                if(!freeMode)updateLetters(s.toString());
+                if(!freeMode&&!questionEnded)updateLetters(s.toString());
                 // Do not beep on deletion, programmatic changes or pasted passages.
                 if(cnt==1 && before==0 && input!=null && input.hasFocus())typingTick();
                 // No scrolling on every character: doing so bounces on some OEM keyboards.
@@ -760,6 +760,10 @@ public class QuickTrainingActivity extends Activity {
         OfflineRomanianTranslator.afterAnswerInto(this,phraseForTranslation,
                 "",spokenRo,"Spruch");
         button("Weiter →",v->{questionIndex++;nextQuestion();});
+        if(!freeMode&&!timedOut&&input!=null){
+            painted.setVisibility(View.GONE);input.setEnabled(true);input.setTextColor(WHITE);
+            InlineEditor.check(input,expected,1);
+        }
         // Manual Weiter avoids advancing while a menu or settings screen is open.
     }
     /** A small coin flies from the answer area to the visible balance. */

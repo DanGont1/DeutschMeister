@@ -179,9 +179,11 @@ internal object JournalFiles {
             Text("Grammatik & Fehleranalyse",fontSize=19.sp);Text(v.explanation);if(!v.approved&&v.corrected.isNotBlank()){Text("KI-Entwurf · noch nicht freigegeben",color=MaterialTheme.colors.secondary);Text(v.corrected)}
             if(v.approved){Text("✓ Vollständiger Text · doppelt geprüft",color=Color(0xFF76DC93));var typed by remember{mutableStateOf(v.typed)};val n=JournalStore.prefix(v.corrected,typed)
                 Text("Gesamter korrigierter Text · Nachschreiben",fontSize=19.sp)
-                Text(buildAnnotatedString{withStyle(SpanStyle(color=Color(0xFF76DC93))){append(v.corrected.take(n))};if(n<v.corrected.length&&typed.length>n){withStyle(SpanStyle(color=Color(0xFFFF7979))){append(v.corrected[n])};append(v.corrected.drop(n+1))}else append(v.corrected.drop(n))},fontSize=21.sp)
-                OutlinedTextField(typed,{if(it.length<=32000){typed=it;runCatching{store.practiceFull(date,v.original,it)}.onFailure{status=it.message.orEmpty()}}},label={Text("Gesamten Text nachschreiben")},modifier=Modifier.fillMaxWidth(),minLines=1,enabled=!busy)
-                Text(if(typed.trimEnd()==v.corrected)"✓ Genau nachgeschrieben · gespeichert" else "$n / ${v.corrected.length} Zeichen richtig",color=Color(0xFF76DC93))
+                val full=rememberReview(v.original,typed,v.corrected)
+                if(full.review==null)Text(v.corrected,fontSize=21.sp)
+                ReviewField(full,{typed=it;runCatching{store.practiceFull(date,v.original,it)}.onFailure{status=it.message.orEmpty()}},"Gesamten Text nachschreiben",enabled=!busy)
+                Button({full.check()},enabled=!busy&&typed.isNotBlank()){Text("Prüfen")}
+                ReviewStatus(full)
             }
         }}
         if(versions.size>1)OutlinedButton({browse=versions.drop(1).map{v->"Original:\n${v.original}\n\nKorrektur:\n${v.corrected}\n\nAnalyse:\n${v.explanation}\n\nNachgeschrieben:\n${v.typed}"}},enabled=!busy){Text("Frühere Textfassungen (${versions.size-1})")}
@@ -245,13 +247,14 @@ internal object JournalFiles {
                 }
             }
             if(status.isNotBlank())Text(status,fontSize=13.sp)
-            if(!dictation)Column(Modifier.heightIn(max=100.dp).verticalScroll(rememberScrollState())){Text(expected,fontSize=21.sp)}
-            OutlinedTextField(typed,{typed=it},label={Text("Eigene Antwort")},modifier=Modifier.fillMaxWidth(),minLines=1,maxLines=5)
+            val editor=rememberReview(index,typed,expected)
+            if(!dictation&&editor.review==null)Column(Modifier.heightIn(max=100.dp).verticalScroll(rememberScrollState())){Text(expected,fontSize=21.sp)}
+            ReviewField(editor,{typed=it},"Eigene Antwort")
+            ReviewStatus(editor)
             Row{
-                Button({reveal=true},enabled=typed.isNotBlank()){Text("Prüfen")}
-                if(reveal)OutlinedButton({typed="";reveal=false;if(dictation)replaySentence()},enabled=!busy){Text("↻ Wiederholen")}
+                Button({editor.check()},enabled=typed.isNotBlank()){Text("Prüfen")}
+                if(editor.review!=null)OutlinedButton({editor.check();if(dictation)replaySentence()},enabled=!busy){Text("↻ Ab Anfang")}
             }
-            if(reveal)Column(Modifier.heightIn(max=180.dp).verticalScroll(rememberScrollState())){PracticeDiff(typed,expected,1)}
         }
     }
 }

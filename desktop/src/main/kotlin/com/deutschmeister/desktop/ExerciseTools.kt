@@ -8,6 +8,7 @@ import androidx.compose.runtime.*
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
 import com.deutschmeister.app.JournalAI
 import com.deutschmeister.core.ExerciseFeedback
 import com.deutschmeister.core.StudyLevel
@@ -20,9 +21,9 @@ internal fun feedbackColor(result:Int)=when(result){
 }
 
 /** The reference is revealed explicitly. Free answers are not exact-string graded as wrong. */
-@Composable internal fun AnswerFeedback(task:String,expected:String,typed:String,mode:Int,enabled:Boolean=true,showReference:Boolean=true,compact:Boolean=false,onRetry:(()->Unit)?=null,moreActions:@Composable RowScope.()->Unit={},details:@Composable ()->Unit={}){
+@Composable internal fun AnswerFeedback(task:String,expected:String,typed:String,mode:Int,enabled:Boolean=true,showReference:Boolean=true,compact:Boolean=false,editor:ReviewEditor?=null,onRetry:(()->Unit)?=null,moreActions:@Composable RowScope.()->Unit={},details:@Composable ()->Unit={}){
     val scope=rememberCoroutineScope()
-    var checked by remember(task,expected,typed){mutableStateOf(false)}
+    var checked by remember(task,expected,editor){mutableStateOf(false)}
     var consent by remember(task,expected,typed){mutableStateOf(false)}
     var result by remember(task,expected,typed){mutableStateOf<Array<String>?>(null)}
     var error by remember(task,expected,typed){mutableStateOf("")}
@@ -30,17 +31,17 @@ internal fun feedbackColor(result:Int)=when(result){
     var busy by remember(task,expected,typed){mutableStateOf(false)}
     DisposableEffect(task,expected,typed){onDispose{reviewJob?.cancel()}}
     Row(horizontalArrangement=Arrangement.spacedBy(8.dp)){
-        OutlinedButton({checked=true},enabled=enabled&&typed.isNotBlank()){Text("Antwort prüfen")}
+        OutlinedButton({checked=true;editor?.check()},enabled=enabled&&typed.isNotBlank()){Text("Antwort prüfen")}
         if(mode==0)OutlinedButton({consent=true},enabled=enabled&&!busy&&typed.isNotBlank()){Text(if(busy)"KI prüft …" else "Freie Antwort mit KI prüfen")}
-        if(checked&&onRetry!=null)OutlinedButton({checked=false;onRetry.invoke()},enabled=enabled){Text("↻ Wiederholen")}
+        if(checked&&onRetry!=null)OutlinedButton({checked=false;editor?.reset("");onRetry.invoke()},enabled=enabled){Text("↻ Wiederholen")}
         moreActions()
     }
     val feedbackScroll=rememberScrollState()
     Column(Modifier.fillMaxWidth().then(if(compact)Modifier.heightIn(max=145.dp).verticalScroll(feedbackScroll) else Modifier),verticalArrangement=Arrangement.spacedBy(3.dp)){
     if(checked){
-        var strict by remember(task,expected){mutableStateOf(false)}
-        if(mode==0&&showReference)TextButton({strict=!strict}){Text(if(strict)"Freie Antwort vergleichen" else "Wortgetreu prüfen")}
-        if(showReference)PracticeDiff(typed,expected,if(strict)1 else mode) else {
+        if(editor!=null){
+            if(mode==0)Text("Rot = Abweichung vom Beispiel. Andere Formulierungen können richtig sein.",fontSize=13.sp)
+        }else if(!showReference){
             val local=runCatching{when(mode){2,3->ExerciseFeedback.phone(typed,expected,mode==3);else->ExerciseFeedback.compare(typed,expected,mode==1)}}.getOrNull()
             if(local!=null)Text(ExerciseFeedback.label(local),color=feedbackColor(local)) else Text("Vergleich nicht verfügbar · Antwort bleibt erhalten.")
         }

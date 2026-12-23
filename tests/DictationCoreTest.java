@@ -6,6 +6,34 @@ public class DictationCoreTest {
   static void yes(boolean value){eq(value,true);}
   static String[] w(String x){return x.split("\\s+");}
   public static void main(String[] args) throws Exception {
+    {
+      String expected="Ich habe den Fehler.";
+      InlineReview review=new InlineReview("Ich habe den Fehlar.",expected,1);
+      eq(review.color(0),InlineReview.ORIGINAL);
+      eq(review.color(17),InlineReview.WRONG);
+      review.change(0,0,"i",true);
+      eq(review.color(0),InlineReview.WRONG);
+      for(int i=0;i<expected.length();i++){
+        review.change(i,0,expected.substring(i,i+1),true);
+        eq(review.color(i),InlineReview.RETYPED);
+        eq(review.complete(),i==expected.length()-1);
+      }
+      eq(review.text(),expected);
+      review.change(15,1,"",false);
+      yes(review.missing(15));
+      review.change(15,0,"h",true);
+      yes(review.complete());
+      InlineReview extra=new InlineReview("Die Türe ist zu.","Die Tür ist zu.",1);
+      extra.change(7,0," ",true);
+      eq(extra.text(),"Die Tür ist zu.");
+      eq(extra.color(8),InlineReview.ORIGINAL);
+      eq(new InlineReview("m ax","Max",2).color(0),InlineReview.ORIGINAL);
+      eq(new InlineReview("012 34","01234",3).color(3),InlineReview.ORIGINAL);
+      String article=(expected+" ").repeat(150);
+      InlineReview partial=new InlineReview(article,article+"Weiter.",1);
+      yes(partial.missing(article.length()));
+      eq(partial.color(2100),InlineReview.ORIGINAL);
+    }
     java.io.File dir=java.nio.file.Files.createTempDirectory("dw-cards").toFile();
     Dw.Cards cards=new Dw.Cards(dir);
     String term="in Betracht ziehen";

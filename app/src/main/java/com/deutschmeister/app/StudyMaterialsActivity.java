@@ -58,6 +58,28 @@ public final class StudyMaterialsActivity extends Activity {
     private void toast(String msg){runOnUiThread(()->Toast.makeText(this,msg,Toast.LENGTH_LONG).show());}
     private void closeStream(){if(exportStream!=null)try{exportStream.close();}catch(IOException ignored){}exportStream=null;}
     private final class Bridge {
+        private com.deutschmeister.core.InlineReview review;
+        @JavascriptInterface public synchronized String checkDraft(String text,String expected){
+            if(text==null||expected==null||text.length()>200000||expected.length()>200000)return "";
+            review=new com.deutschmeister.core.InlineReview(text,expected,1);
+            return marks();
+        }
+        @JavascriptInterface public synchronized String editDraft(int offset,int removed,String added,boolean overwrite){
+            if(review==null||offset<0||removed<0||offset>review.text().length()
+                ||removed>review.text().length()-offset||added==null
+                ||review.text().length()-removed+added.length()>200000)return "";
+            review.change(offset,removed,added,overwrite);
+            return marks();
+        }
+        private String marks(){
+            StringBuilder ink=new StringBuilder();
+            int len=review.text().length();
+            for(int i=0;i<len;i++){
+                boolean gap=review.mark(i);
+                ink.append((char)('1'+review.color(i)+(gap?3:0)));
+            }
+            return new org.json.JSONArray().put(review.text()).put(ink.toString()).put(review.status()).toString();
+        }
         @JavascriptInterface public void voices(){runOnUiThread(()->Listening.manage(StudyMaterialsActivity.this,tts,()->{}));}
         @JavascriptInterface public void tempo(){runOnUiThread(()->Listening.tempo(StudyMaterialsActivity.this));}
         @JavascriptInterface public void speak(String text){runOnUiThread(()->{if(voiceReady&&tts!=null&&Listening.apply(StudyMaterialsActivity.this,tts)){tts.stop();String[] parts=text.split("(?<=[.!?])\\s+");StringBuilder s=new StringBuilder();int n=0;for(String p:parts){if(s.length()+p.length()>3000&&s.length()>0){tts.speak(s.toString(),n++==0?TextToSpeech.QUEUE_FLUSH:TextToSpeech.QUEUE_ADD,null,"dm24_"+n);s.setLength(0);}while(p.length()>3000){if(s.length()>0){tts.speak(s.toString(),n++==0?TextToSpeech.QUEUE_FLUSH:TextToSpeech.QUEUE_ADD,null,"dm24_"+n);s.setLength(0);}tts.speak(p.substring(0,3000),n++==0?TextToSpeech.QUEUE_FLUSH:TextToSpeech.QUEUE_ADD,null,"dm24_"+n);p=p.substring(3000);}s.append(p).append(' ');}if(s.length()>0)tts.speak(s.toString(),n==0?TextToSpeech.QUEUE_FLUSH:TextToSpeech.QUEUE_ADD,null,"dm24_end");}else toast("Deutsche Offline-Stimme fehlt. Bitte Android-Sprachausgabe installieren.");});}

@@ -188,6 +188,7 @@ public final class VerifiedSentenceTrainingActivity extends Activity {
       result.setTextColor(ok?GREEN:GOLD);result.setVisibility(View.VISIBLE);
       if(current.translation.trim().isEmpty())OfflineRomanianTranslator.afterAnswer(this,current.sentence,"",result);
       button("Weiter →",v->next());
-      if(scroll!=null)scroll.post(()->scroll.smoothScrollTo(0,result.getBottom()));
+      if(!help){input.setEnabled(true);InlineEditor.check(input,current.sentence,1);}
+      else if(scroll!=null)scroll.post(()->scroll.smoothScrollTo(0,result.getBottom()));
     }
 }

@@ -129,9 +129,11 @@ public final class BerufWeekActivity extends Activity {
         answer.setGravity(Gravity.TOP|Gravity.START);FocusOptions.editor(answer,1);
         box.addView(answer);
         TextView feedback=label("");
-        btn("Antwort prüfen · Vergleich",()->{w.check(answer.getText().toString());feedback.setText(w.feedback);});
+        btn("Antwort prüfen · Vergleich",()->{if(w.check(answer.getText().toString())&&!w.reference().trim().isEmpty()&&!(w.question()&&w.track!=null)){
+            InlineEditor.check(answer,w.reference(),w.step==0?1:0);feedback.setText("");
+        }else feedback.setText(w.feedback);});
         if(w.aiAllowed())btn("KI-Korrektur · Groq",()->confirmAI(w,feedback));
-        btn("Noch einmal versuchen",()->{w.edit();feedback.setText("");answer.requestFocus();answer.selectAll();});
+        btn("Noch einmal versuchen",()->{w.edit();feedback.setText("");answer.requestFocus();answer.setSelection(0);});
         btn(w.step==16?"Abschließen":"Weiter →",()->{
             if(!w.reviewed){feedback.setText("Bitte zuerst die Antwort prüfen.");return;}
             w.next();

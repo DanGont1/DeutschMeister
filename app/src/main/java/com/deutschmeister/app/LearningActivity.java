@@ -372,6 +372,8 @@ public class LearningActivity extends Activity {
         String typed=input.getText().toString().trim();
         if(typed.isEmpty()){Toast.makeText(this,"Schreibe zuerst einen Satz.",Toast.LENGTH_SHORT).show();return;}
         feedback.setVisibility(View.VISIBLE);
+        promptText.setVisibility(View.GONE);input.setTextColor(Color.WHITE);
+        InlineEditor.check(input,model(),1);
         if(!correct(typed)){
             receivedHelp=true;
             int p=commonPrefix(typed,model());
@@ -382,7 +384,7 @@ public class LearningActivity extends Activity {
             refreshGuide();
             return;
         }
-        completed=true;input.setEnabled(false);
+        completed=true;
         if(phase==2){
             if(!receivedHelp){passes++;save(true);feedback.setText("✅ Ohne Hilfe geschafft! Die Wiederholung ist geplant.");}
             else{assisted++;save(false);feedback.setText("✓ Richtig, aber mit Hilfe. Der Satz kommt noch einmal.");}

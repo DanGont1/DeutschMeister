@@ -33,10 +33,12 @@ private fun cards()=Dw.Cards(File(System.getenv("LOCALAPPDATA")?:System.getPrope
             catch(e:Exception){result="Speichern fehlgeschlagen"}
         }
         Text(store.prompt(term))
-        OutlinedTextField(answer,{answer=it},label={Text("Wort oder Wendung")},modifier=Modifier.fillMaxWidth())
-        Button({result=Dw.check(answer,term)+"\nLösung · "+term}){Text("Antwort prüfen")}
+        val review=rememberReview(term,answer,term)
+        ReviewField(review,{answer=it},"Wort oder Wendung")
+        Button({review.check();result="checked"},enabled=answer.isNotBlank()){Text("Antwort prüfen")}
+        ReviewStatus(review)
         if(result.isNotEmpty()){
-            Text(result)
+            if(result!="checked")Text(result)
             WordExamples(term)
             Row{
                 OutlinedButton({rate(false)}){Text("Noch einmal")}
@@ -106,7 +108,8 @@ private fun cards()=Dw.Cards(File(System.getenv("LOCALAPPDATA")?:System.getPrope
     var duration by remember{mutableStateOf(0f)}
     var position by remember{mutableStateOf(0f)}
     var dragging by remember{mutableStateOf(false)}
-    var checked by remember{mutableStateOf(false)}
+    val editor=rememberReview(part,draft,if(part==0)data.script else portions[part-1])
+    val blanks=remember(data){if(data.generated)answers.indices.map{ReviewEditor(data.solution(it),2,answers[it])} else emptyList()}
     var words by remember{mutableStateOf(false)}
     var quiz by remember{mutableStateOf(false)}
     var speaking by remember{mutableStateOf(false)}
@@ -167,7 +170,7 @@ private fun cards()=Dw.Cards(File(System.getenv("LOCALAPPDATA")?:System.getPrope
                                     return@launch
                                 }
                                 if(wait<0){
-                                    revealed=true;checked=true
+                                    state="Audio beendet"
                                     state="Diktat beendet"
                                     return@launch
                                 }
@@ -203,7 +206,7 @@ private fun cards()=Dw.Cards(File(System.getenv("LOCALAPPDATA")?:System.getPrope
                 p.currentTimeProperty().addListener{_,_,at->if(!dragging&&at.toSeconds().isFinite())position=at.toSeconds().toFloat()}
                 p.setOnPlaying{playing=true}
                 p.setOnPaused{playing=false}
-                p.setOnEndOfMedia{revealed=true;checked=true;playing=false;p.stop()}
+                p.setOnEndOfMedia{state="Audio beendet";playing=false;p.stop()}
             }catch(e:Exception){state="Wiedergabe nicht verfügbar"}
         }
         onDispose{Platform.runLater{active=false;player?.dispose()}}
@@ -264,33 +267,37 @@ private fun cards()=Dw.Cards(File(System.getenv("LOCALAPPDATA")?:System.getPrope
             sentence=kotlin.math.round(it).toInt().coerceIn(lines.indices)
             },modifier=Modifier.weight(1f),valueRange=0f..lines.lastIndex.toFloat(),steps=lines.size-2)
         }
-        Row(Modifier.weight(1f).fillMaxWidth(),horizontalArrangement=Arrangement.spacedBy(16.dp)){
-            if(!quiz)OutlinedTextField(draft,{draft=it;checked=false},modifier=Modifier.weight(1f),minLines=1,maxLines=8,label={Text("Meine Mitschrift")})
-            else Column(Modifier.weight(1f).verticalScroll(rememberScrollState())){
-                Text(data.instruction())
-                answers.indices.forEach{i->
-                    if(data.generated){
-                        Text(data.prompt(i))
-                        OutlinedTextField(answers[i],{answers[i]=it},label={Text("Antwort")})
-                    }else Row(verticalAlignment=androidx.compose.ui.Alignment.CenterVertically){
-                        Checkbox(answers[i]=="Ja",{answers[i]=if(it)"Ja" else "Nein"})
-                        Text(data.prompt(i))
-                    }
+        if(!quiz){
+            ReviewField(editor,{draft=it},"Meine Mitschrift",Modifier.weight(1f,fill=false).fillMaxWidth(),maxLines=16)
+            ReviewStatus(editor)
+        }else Column(Modifier.weight(1f).verticalScroll(rememberScrollState())){
+            Text(data.instruction())
+            answers.indices.forEach{i->
+                if(data.generated){
+                    Text(data.prompt(i))
+                    ReviewField(blanks[i],{answers[i]=it},"Antwort")
+                    ReviewStatus(blanks[i])
+                }else Row(verticalAlignment=androidx.compose.ui.Alignment.CenterVertically){
+                    Checkbox(answers[i]=="Ja",{answers[i]=if(it)"Ja" else "Nein"})
+                    Text(data.prompt(i))
                 }
             }
-            if(revealed)Column(Modifier.weight(1f).verticalScroll(rememberScrollState())){
-                if(quiz&&feedback.isNotEmpty())Text(feedback,color=MaterialTheme.colors.primary)
-                if(!quiz&&checked&&draft.isNotBlank())PracticeDiff(draft,if(part==0)data.script else portions[part-1],1)
-                Text("Manuskript · Deutsche Welle",style=MaterialTheme.typography.h6)
-                SelectionContainer{Text(data.script)}
-            }
+            if(feedback.isNotEmpty())Text(feedback,color=MaterialTheme.colors.primary)
         }
+        if(revealed)AlertDialog(onDismissRequest={revealed=false},title={Text("Manuskript · Deutsche Welle")},
+            text={Column(Modifier.heightIn(max=420.dp).verticalScroll(rememberScrollState())){
+                SelectionContainer{Text(editor.expected)}
+            }},confirmButton={TextButton({revealed=false}){Text("Schließen")}})
         Row(horizontalArrangement=Arrangement.spacedBy(10.dp)){
             Button({
-                revealed=true
-                if(quiz)feedback=data.grade(answers) else checked=true
-            }){Text(if(quiz)"Test prüfen" else "Mitschrift prüfen")}
-            if(revealed&&!quiz)OutlinedButton({draft="";revealed=false;checked=false}){Text("↻ Neu schreiben")}
+                if(quiz){
+                    val grade=data.grade(answers)
+                    feedback=if(data.generated)grade.substringBefore("\n") else grade
+                    blanks.forEach{it.check(false)}
+                }else editor.check()
+            },enabled=quiz||draft.isNotBlank()){Text(if(quiz)"Test prüfen" else "Mitschrift prüfen")}
+            if(!quiz&&editor.review!=null)OutlinedButton({editor.check()}){Text("↻ Ab Anfang")}
+            TextButton({revealed=true}){Text("Manuskript")}
             if(words){
                 OutlinedTextField(term,{term=it;saved=""},singleLine=true,label={Text("Nicht verstanden · Wort oder Satz einfügen")},modifier=Modifier.weight(1f))
                 OutlinedButton({saved=runCatching{cards().add(term,data.script)}.getOrDefault("Speichern fehlgeschlagen")},enabled=term.isNotBlank()){Text("Im Wortschatz speichern")}
