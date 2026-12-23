@@ -21,7 +21,7 @@ function field(parent,label,value='',multi=false){el('label',label,parent);const
 if(multi){
  e.rows=1;
  const resize=()=>{e.style.height='auto';e.style.height=Math.min(260,e.scrollHeight+2)+'px';};
- e.addEventListener('input',resize);requestAnimationFrame(resize);
+ e.resizeDraft=resize;e.addEventListener('input',resize);requestAnimationFrame(resize);
 }
 return e;}
 function select(parent,label,options,value){el('label',label,parent);let e=el('select',null,parent);for(const [v,t] of options){let o=el('option',t,e);o.value=v;}e.value=value;return e;}
@@ -44,18 +44,22 @@ function home(){clear('DeutschMeister · B2–C1');el('p','Eigene Lernmaterialie
 function editor(existing){header(existing?'Material bearbeiten':'Neues Lernmaterial','editor');const m=existing||{id:uuid(),title:'',type:['hoeren','lesen','sprachbausteine','forum','beschwerde','video','wortschatz'].includes(filter)?filter:'sprachbausteine',level:level==='C1'?'C1':'B2',body:'',model:'',source:'',mediaName:'',questions:[]};let attached=m.media||null;const type=select(app,'Übungstyp',Object.entries(TYPES).filter(([k])=>!['forum_redemittel','beschwerde_redemittel','grammatik'].includes(k)),m.type);const lv=select(app,'Niveau',[['B2','B2'],['C1','C1']],m.level);const title=field(app,'Titel / Thema',m.title);const body=field(app,'Aufgabenstellung / Lückentext / Hörtranskript',m.body,true);const model=field(app,'Musterlösung / Übersetzung (optional)',m.model,true);const source=field(app,'Quelle / URL / Autor (optional, nur als Text)',m.source);let mediaInfo=el('p',attached?attached.name||m.mediaName||'Datei gespeichert':m.mediaName?'Datei fehlt: '+m.mediaName:'Keine Mediendatei',app,'muted');btn('MP3 / MP4 / Audio / Video anhängen',()=>chooseFile('audio/*,video/*,.mp3,.mp4,.m4a,.wav,.webm,.ogg',async f=>{if(f.size>MAXMEDIA)throw Error('Datei ist größer als 250 MiB.');if(!/^audio\/|^video\//.test(f.type)&&! /\.(mp3|mp4|m4a|wav|webm|ogg|aac|mov)$/i.test(f.name))throw Error('Bitte Audio- oder Videodatei wählen.');attached=f;mediaInfo.textContent=f.name+' · '+(f.size/1048576).toFixed(1)+' MiB';}));btn('Anhang entfernen',()=>{attached=null;mediaInfo.textContent='Keine Mediendatei';},app,'wide small');heading('Fragen & Lösungen');el('p','Für Prüfungsfragen: jede Antwort in eine eigene Zeile; richtige Antwort als Nummer ab 1. Für ein Diktat genügt der Hörtext; Audio ist optional.',app,'muted');let qs=el('div');function add(q={prompt:'',choices:['','',''],correct:0,explain:''}){let box=el('div',null,qs,'card');let p=field(box,'Frage / Satz mit ___',q.prompt,true),a=field(box,'Antworten (eine pro Zeile)',q.choices.join('\n'),true),correct=field(box,'Richtige Antwort (1, 2, 3 …)',String(q.correct+1)),ex=field(box,'Erklärung (optional)',q.explain,true);correct.inputMode='numeric';box.read=()=>({prompt:p.value,choices:a.value.split(/\r?\n/).map(x=>x.trim()).filter(Boolean),correct:Number(correct.value)-1,explain:ex.value});btn('Frage entfernen',()=>box.remove(),box,'wide small');}for(let q of m.questions||[])add(q);btn('+ Frage hinzufügen',()=>add());btn('Speichern',async()=>{const record=validate({id:m.id,title:title.value,type:type.value,level:lv.value,body:body.value,model:model.value,source:source.value,mediaName:attached?(attached.name||m.mediaName||'media'):'',questions:[...qs.children].map(x=>x.read())});if(record.type==='hoeren'&&!record.body&&!attached)throw Error('Für Hören bitte Hörtext oder Audio hinzufügen.');if(record.type==='video'&&!record.body&&!attached)throw Error('Bitte Video/Audio oder Text hinzufügen.');if(attached){record.media=attached;record.mediaType=attached.type||m.mediaType||guessType(record.mediaName);}await saveMany([record]);await reload();message('Material gespeichert.');home();});if(existing)btn('Material löschen',async()=>{if(!window.confirm('Dieses eigene Material wirklich löschen?'))return;await del(m.id);await reload();message('Material gelöscht.');home();});}
 function guessType(name){if(/\.mp3$/i.test(name))return 'audio/mpeg';if(/\.m4a$/i.test(name))return 'audio/mp4';if(/\.wav$/i.test(name))return 'audio/wav';if(/\.ogg$/i.test(name))return 'audio/ogg';if(/\.webm$/i.test(name))return 'video/webm';return 'video/mp4';}
 function player(m,parent=app){if(m.media){let mime=m.mediaType||m.media.type||guessType(m.mediaName);activeUrl=URL.createObjectURL(m.media);let tag=mime.startsWith('audio/')?'audio':'video';let p=el(tag,null,parent);p.controls=true;p.preload='metadata';p.src=activeUrl;p.onerror=()=>message('Dateiformat nicht abspielbar. MP3 oder MP4 (H.264/AAC) verwenden.',true);}else if(m.body){btn('🔊 Text anhören',()=>speak(m.body),parent);}else el('p','Keine Audiodatei / kein Hörtext vorhanden.',parent,'bad');}
-function practice(m){if(m.type==='hoeren'||m.type==='video'){header('Hören · Lernmodus','practice');el('p',m.level+' · Wähle Diktat oder Hörverstehen.',app,'muted');btn('Diktat · selbst schreiben',()=>cardPractice(m));if(m.questions?.length)btn('Hörverstehen · Prüfungsfragen',()=>quiz(m));return;}if(['forum_redemittel','beschwerde_redemittel','wortschatz','grammatik'].includes(m.type)&&m.model){cardPractice(m);return;}if(m.questions?.length){quiz(m);return;}header(m.title,'practice');el('p',m.level+' · '+TYPES[m.type],app,'muted');if(m.type==='video'||m.media)player(m);if(m.body&&m.type!=='hoeren')el('p',m.body);if(m.type==='hoeren')player(m);let draft=field(app,'Deine Antwort / Notizen',progress[m.id]?.draft||'',true);draft.oninput=()=>record(m.id,{draft:draft.value});if(m.model)reviewButton(draft,m.model,m.id);btn('Text / Musterlösung anzeigen',()=>{let b=el('div',null,app,'card');el('h3','Vergleiche selbst',b);el('p',m.model||(m.type==='hoeren'?m.body:'Keine Musterlösung hinterlegt.'),b);if(m.source)el('p','Quelle: '+m.source,b,'muted');});}
+function practice(m){if(m.type==='hoeren'||m.type==='video'){header('Hören · Lernmodus','practice');el('p',m.level+' · Wähle Diktat oder Hörverstehen.',app,'muted');btn('Diktat · selbst schreiben',()=>cardPractice(m));if(m.questions?.length)btn('Hörverstehen · Prüfungsfragen',()=>quiz(m));return;}if(['forum_redemittel','beschwerde_redemittel','wortschatz','grammatik'].includes(m.type)&&m.model){cardPractice(m);return;}if(m.questions?.length){quiz(m);return;}header(m.title,'practice');el('p',m.level+' · '+TYPES[m.type],app,'muted');if(m.type==='video'||m.media)player(m);if(m.body&&m.type!=='hoeren')el('p',m.body);if(m.type==='hoeren')player(m);let draft=field(app,'Deine Antwort / Notizen',progress[m.id]?.draft||'',true);draft.oninput=()=>{if(!draft.reviewing)record(m.id,{draft:draft.value})};if(m.model)reviewButton(draft,m.model,m.id);btn('Text / Musterlösung anzeigen',()=>{let b=el('div',null,app,'card');el('h3','Vergleiche selbst',b);el('p',m.model||(m.type==='hoeren'?m.body:'Keine Musterlösung hinterlegt.'),b);if(m.source)el('p','Quelle: '+m.source,b,'muted');});}
 function quiz(m){let index=0,score=0,answers=[],order=[];const listening=m.type==='hoeren'||m.type==='video';function draw(){header(m.title,'quiz');el('p',m.level+' · '+TYPES[m.type]+' · Frage '+(index+1)+' / '+m.questions.length,app,'muted');let bar=el('progress');bar.max=m.questions.length;bar.value=index;if(!listening&&m.body)el('p',m.body);let q=m.questions[index];heading(q.prompt);if(listening)player(m);order=q.choices.map((_,i)=>i);for(let i=order.length-1;i>0;i--){let j=Math.floor(Math.random()*(i+1));[order[i],order[j]]=[order[j],order[i]];}let box=el('div');for(let i of order)btn(q.choices[i],()=>{if(answers[index]!==undefined)return;answers[index]=i;if(i===q.correct)score++;if(listening){stop();index++;if(index===m.questions.length)finish();else draw();}else{for(let b of box.querySelectorAll('button'))b.disabled=true;el('p',i===q.correct?'Richtig!':'Nicht richtig.',app,i===q.correct?'good':'bad');el('p','Richtig: '+q.choices[q.correct],app,'good');if(q.explain)el('p',q.explain);btn(index+1===m.questions.length?'Ergebnis':'Weiter',()=>{index++;index===m.questions.length?finish():draw();});}},box,'wide choice');}
 function finish(){header(m.title,'result');heading(score+' / '+m.questions.length+' richtig');record(m.id,{score:score+' / '+m.questions.length});for(let i=0;i<m.questions.length;i++){let q=m.questions[i],box=el('div',null,app,'card');el('h3',q.prompt,box);el('p','Deine Antwort: '+q.choices[answers[i]],box,answers[i]===q.correct?'good':'bad');el('p','Richtig: '+q.choices[q.correct],box,'good');if(q.explain)el('p',q.explain,box);}if(listening&&m.body){heading('Hörtext');el('p',m.body);}if(m.model){heading('Musterlösung');el('p',m.model);}if(m.source)el('p','Quelle: '+m.source,app,'muted');btn('Wiederholen',()=>quiz(m));}draw();}
 function normalize(x){return x.normalize('NFC').trim().replace(/\s+/g,' ');}
 function reviewButton(a,expected,id){
- let ink,tip,previous='',overwrite=true;
+ let ink,tip,previous='',overwrite=true,attempt='',finished=false;
  function paint(raw){
   if(!raw){
    if(ink){ink.parentElement.classList.remove('rewrite');ink.hidden=true;}
    message('Vergleich nicht verfügbar. Dein Text bleibt erhalten.',true);return;
   }
-  const [text,codes,status]=JSON.parse(raw);
+  const [text,codes,status,complete]=JSON.parse(raw);
+  if(!a.reviewing){attempt=a.value;a.reviewing=true;}
+  if(complete!==finished){
+   finished=complete;record(id,{draft:complete?text:attempt,score:complete?'Richtig':'Wiederholen'});
+  }
   if(!ink){
    const wrap=document.createElement('div');a.before(wrap);wrap.className='rewrite';
    ink=el('div',null,wrap,'ink');ink.setAttribute('aria-hidden','true');wrap.append(a);
@@ -76,7 +80,7 @@ function reviewButton(a,expected,id){
    });
   }
   previous=text;
-  if(a.value!==text)a.value=text;
+  if(a.value!==text){a.value=text;a.resizeDraft?.();}
   ink.replaceChildren();
   for(let i=0,j;i<text.length;i=j){
    j=i+1;while(j<text.length&&codes[j]===codes[i])j++;
@@ -89,9 +93,9 @@ function reviewButton(a,expected,id){
  }
  btn('Prüfen',()=>{
   if(!a.value.trim()){message('Bitte zuerst schreiben.',true);return;}
-  stop();record(id,{draft:a.value,score:normalize(a.value)===normalize(expected)?'Richtig':'Wiederholen'});
+  stop();if(!a.reviewing)record(id,{draft:a.value,score:normalize(a.value)===normalize(expected)?'Richtig':'Wiederholen'});
   if(!android){message(normalize(a.value)===normalize(expected)?'Richtig':'Vergleiche mit der Vorlage');return;}
-  if(!ink||previous!==a.value)paint(DMAndroid.checkDraft(a.value,expected));
+  if(!ink||previous!==a.value)paint(DMAndroid.checkDraft(a.value,expected.replace(/\r\n?/g,'\n')));
   a.focus();a.setSelectionRange(0,0);a.scrollTop=0;
  });
 }
@@ -106,7 +110,7 @@ function cardPractice(m){
   const original=el('p','');
   btn('Vorlage anzeigen / verbergen',()=>{original.textContent=original.textContent?'':expected;});
  }else btn('Entwurf speichern',()=>record(m.id,{draft:a.value}));
- a.addEventListener('input',()=>record(m.id,{draft:a.value}));
+ a.addEventListener('input',()=>{if(!a.reviewing)record(m.id,{draft:a.value});});
 }
 // Portable, uncompressed ZIP (method 0). No remote libraries; imports only our own format.
 const CRC_TABLE=Uint32Array.from({length:256},(_,i)=>{let c=i;for(let j=0;j<8;j++)c=c&1?0xedb88320^(c>>>1):c>>>1;return c>>>0;});

@@ -15,21 +15,23 @@ import com.deutschmeister.core.InlineReview
 
 /** Keep selection and composition local. Draft stores receive only plain text. */
 internal class ReviewEditor(val expected:String,val mode:Int,initial:String){
+    var draft=initial
     var field by mutableStateOf(TextFieldValue(initial))
     var review by mutableStateOf<InlineReview?>(null)
     var revision by mutableStateOf(0)
     var overwrite by mutableStateOf(false)
     val focus=FocusRequester()
     fun reset(value:String){
+        draft=value
         field=TextFieldValue(value)
         review=null
         overwrite=false
     }
     fun check(requestFocus:Boolean=true){
         if(field.text.isBlank()||expected.isBlank())return
-        if(review==null)review=InlineReview(field.text,expected,mode)
+        if(review==null)review=InlineReview.guided(field.text,expected,mode)
         overwrite=true
-        field=TextFieldValue(field.text,TextRange(0))
+        field=TextFieldValue(requireNotNull(review).text(),TextRange(0))
         revision++
         if(requestFocus)focus.requestFocus()
     }
@@ -37,7 +39,7 @@ internal class ReviewEditor(val expected:String,val mode:Int,initial:String){
         val old=field.text
         if(next.text==old){field=next;return}
         val engine=review
-        if(engine==null){field=next;save(next.text);return}
+        if(engine==null){field=next;draft=next.text;save(draft);return}
         // Prefer the selection over a longest-prefix diff for repeated letters.
         val incoming=next.text
         var start=minOf(field.selection.min,next.selection.min,old.length,incoming.length)
@@ -53,13 +55,13 @@ internal class ReviewEditor(val expected:String,val mode:Int,initial:String){
             overwrite&&next.composition==null&&field.selection.collapsed&&start==field.selection.start)
         field=if(consumed==0)next else TextFieldValue(engine.text(),TextRange(to))
         revision++
-        if(old!=field.text)save(field.text)
+        if(engine.answer()!=draft){draft=engine.answer();save(draft)}
     }
 }
 
 @Composable internal fun rememberReview(key:Any?,text:String,expected:String,mode:Int=1):ReviewEditor{
     val editor=remember(key,expected,mode){ReviewEditor(expected,mode,text)}
-    if(text!=editor.field.text)editor.reset(text)
+    if(text!=editor.draft)editor.reset(text)
     return editor
 }
 

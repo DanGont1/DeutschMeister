@@ -129,7 +129,7 @@ public final class BerufWeekActivity extends Activity {
         answer.setGravity(Gravity.TOP|Gravity.START);FocusOptions.editor(answer,1);
         box.addView(answer);
         TextView feedback=label("");
-        btn("Antwort prüfen · Vergleich",()->{if(w.check(answer.getText().toString())&&!w.reference().trim().isEmpty()&&!(w.question()&&w.track!=null)){
+        btn("Antwort prüfen · Vergleich",()->{if(w.check(InlineEditor.answer(answer))&&!w.reference().trim().isEmpty()&&!(w.question()&&w.track!=null)){
             InlineEditor.check(answer,w.reference(),w.step==0?1:0);feedback.setText("");
         }else feedback.setText(w.feedback);});
         if(w.aiAllowed())btn("KI-Korrektur · Groq",()->confirmAI(w,feedback));
@@ -145,12 +145,12 @@ public final class BerufWeekActivity extends Activity {
         });
         answer.addTextChangedListener(new TextWatcher(){
             public void beforeTextChanged(CharSequence s,int a,int b,int c){}
-            public void onTextChanged(CharSequence s,int a,int b,int c){w.edit();feedback.setText("");}
+            public void onTextChanged(CharSequence s,int a,int b,int c){if(!InlineEditor.active(answer)){w.edit();feedback.setText("");}}
             public void afterTextChanged(Editable s){}
         });
     }
     private void confirmAI(BerufWeek w,TextView feedback){
-        String input=answer.getText().toString();
+        String input=InlineEditor.answer(answer);
         if(input.trim().isEmpty()){feedback.setText("Bitte zuerst antworten.");return;}
         new AlertDialog.Builder(this).setTitle("Online prüfen?")
             .setMessage("Aufgabe, Referenz, ggf. Transkript und Antwort an Groq senden? Nur freigegebene Texte. Kosten möglich.")
@@ -160,7 +160,7 @@ public final class BerufWeekActivity extends Activity {
                 new Thread(()->{
                     try{
                         String[] result=JournalAI.checkExercise(SatzKeyStore.load(this),task,ref,input);
-                        runOnUiThread(()->{if(token==generation&&input.equals(answer.getText().toString())){w.evaluation(result);feedback.setText(w.feedback);}});
+                        runOnUiThread(()->{if(token==generation&&input.equals(InlineEditor.answer(answer))){w.evaluation(result);feedback.setText(w.feedback);}});
                     }catch(Exception e){runOnUiThread(()->{if(token==generation)feedback.setText("KI: "+e.getMessage());});}
                 }).start();
             }).show();

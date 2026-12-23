@@ -10,7 +10,7 @@ import java.util.*;
 final class DwDialog extends Dialog {
     private final Activity host;
     private final GuidedLernplan plan;
-    private LinearLayout box,transport;
+    private LinearLayout box,transport,optionsPanel;
     private VideoView player;
     private int generation;
     private boolean done;
@@ -32,6 +32,9 @@ final class DwDialog extends Dialog {
     private int dp(int x){return Math.round(x*host.getResources().getDisplayMetrics().density);}
     private void clear(){
 
+        if(optionsPanel!=null)FocusOptions.close(optionsPanel);
+        optionsPanel=new LinearLayout(host);optionsPanel.setOrientation(LinearLayout.VERTICAL);
+        optionsPanel.setPadding(dp(12),dp(8),dp(12),dp(8));
         generation++;
         pauseMedia();finishSpeech=null;
         if(player!=null)player.stopPlayback();
@@ -50,7 +53,7 @@ final class DwDialog extends Dialog {
         setContentView(frame);
     }
     void pauseMedia(){stopSpeech();if(player!=null&&player.isPlaying())player.pause();}
-    @Override protected void onStop(){generation++;stopSpeech();if(speech!=null){speech.shutdown();speech=null;voiceReady=false;}if(player!=null)player.stopPlayback();super.onStop();}
+    @Override protected void onStop(){if(optionsPanel!=null)FocusOptions.close(optionsPanel);generation++;stopSpeech();if(speech!=null){speech.shutdown();speech=null;voiceReady=false;}if(player!=null)player.stopPlayback();super.onStop();}
     private TextView text(String s){
         TextView t=new TextView(host);t.setText(s);t.setTextColor(0xffe6eef7);
         t.setTextSize(17);t.setPadding(0,dp(8),0,dp(8));box.addView(t);return t;
@@ -63,6 +66,9 @@ final class DwDialog extends Dialog {
     private Button btn(String label,Runnable action){
         Button b=new Button(host);b.setText(label);b.setAllCaps(false);OwnMaterials.tint(b,label);
         b.setOnClickListener(v->action.run());box.addView(b,new LinearLayout.LayoutParams(-1,-2));return b;
+    }
+    private void option(View v){
+        box.removeView(v);optionsPanel.addView(v,new LinearLayout.LayoutParams(-1,-2));
     }
     private void info(String s){Toast.makeText(host,s,Toast.LENGTH_LONG).show();}
     void open(boolean practice){
@@ -174,23 +180,26 @@ final class DwDialog extends Dialog {
             }
             seek.postDelayed(this,450);
         }});
-        text("Satzweise · deutsche Stimme").setTextSize(13);
+        option(text("Satzweise · deutsche Stimme"));
         List<String> lines=Dw.sentences(script);
         if(lines.isEmpty())return;
         if(speech==null)speech=new android.speech.tts.TextToSpeech(host,result->host.runOnUiThread(()->{
             if(speech!=null&&result==0){voiceReady=speech.setLanguage(Locale.GERMANY)>=0;}
         }));
-        btn("Stimmen verwalten",()->{stopSpeech();Listening.manage(host,speech,()->hasVoice=false);});
-        btn("Lehrer · Schreibpausen",()->{stopSpeech();if(media.isPlaying()){media.pause();toggle.setText("▶ Weiter");}Listening.teacherDialog(host,null);});
-        btn("Sprechtempo",()->{stopSpeech();if(media.isPlaying()){media.pause();toggle.setText("▶ Weiter");}Listening.tempo(host);});
+        option(btn("Stimmen verwalten",()->{stopSpeech();Listening.manage(host,speech,()->hasVoice=false);}));
+        option(btn("Lehrer · Schreibpausen",()->{stopSpeech();if(media.isPlaying()){media.pause();toggle.setText("▶ Weiter");}Listening.teacherDialog(host,null);}));
+        option(btn("Sprechtempo",()->{stopSpeech();if(media.isPlaying()){media.pause();toggle.setText("▶ Weiter");}Listening.tempo(host);}));
         hasVoice=false;
         int[] index={0},repeat={2};
         LinearLayout row=new LinearLayout(host);box.addView(row);
         Button play=btn("Satz 1 / "+lines.size(),()->{}),times=btn("2×",()->{}),prev=btn("◀",()->{}),next=btn("▶",()->{});
-        for(Button b:new Button[]{prev,play,times,next}){
+        Button settings=btn("⚙",()->FocusOptions.show(host,"Einstellungen",optionsPanel));
+        settings.setContentDescription("Einstellungen");settings.setTextSize(22);
+        option(times);times.setText("Wiederholungen · 2×");
+        for(Button b:new Button[]{prev,play,next,settings}){
             box.removeView(b);b.setPadding(0,0,0,0);row.addView(b,new LinearLayout.LayoutParams(0,-2,b==play?2.5f:1f));
         }
-        times.setOnClickListener(v->{stopSpeech();repeat[0]=repeat[0]%4+1;times.setText(repeat[0]+"×");});
+        times.setOnClickListener(v->{stopSpeech();repeat[0]=repeat[0]%4+1;times.setText("Wiederholungen · "+repeat[0]+"×");});
         sentences=new SeekBar(host);
         sentences.setMax(lines.size()-1);
         box.addView(sentences);
@@ -207,7 +216,7 @@ final class DwDialog extends Dialog {
         box.removeView(again);
         LinearLayout more=new LinearLayout(host);box.addView(more);
         more.addView(again,new LinearLayout.LayoutParams(0,-2,1));
-        more.addView(auto,new LinearLayout.LayoutParams(0,-2,1));
+        optionsPanel.addView(auto,new LinearLayout.LayoutParams(-1,-2));
         if(host.getResources().getConfiguration().orientation!=android.content.res.Configuration.ORIENTATION_LANDSCAPE){
             for(View control:new View[]{row,sentences,more}){
                 box.removeView(control);
@@ -252,7 +261,7 @@ final class DwDialog extends Dialog {
         if(!topic&&parts.length>1){
             List<String> options=new ArrayList<>();options.add("Ganze Ausgabe");
             for(int i=1;i<=parts.length;i++)options.add("Meldung "+i);
-            scope.setAdapter(new ArrayAdapter<>(getContext(),android.R.layout.simple_spinner_dropdown_item,options));box.addView(scope);
+            scope.setAdapter(new ArrayAdapter<>(getContext(),android.R.layout.simple_spinner_dropdown_item,options));optionsPanel.addView(scope);
         }
         EditText draft=input("Meine Mitschrift",4);
         draft.setInputType(android.text.InputType.TYPE_CLASS_TEXT|android.text.InputType.TYPE_TEXT_FLAG_MULTI_LINE|android.text.InputType.TYPE_TEXT_FLAG_CAP_SENTENCES);
@@ -287,9 +296,12 @@ final class DwDialog extends Dialog {
             int pos=scope.getSelectedItemPosition();
             original.setText(original.length()==0?(pos>0?parts[pos-1]:data.script):"");
         });
+        int[] lastScope={0};
         scope.setOnItemSelectedListener(new AdapterView.OnItemSelectedListener(){
             public void onNothingSelected(AdapterView<?> parent){}
             public void onItemSelected(AdapterView<?> parent,View view,int position,long id){
+                if(position==lastScope[0])return;
+                lastScope[0]=position;
                 InlineEditor.reset(draft);original.setText("");
             }
         });
@@ -301,7 +313,7 @@ final class DwDialog extends Dialog {
             }else{
                 List<String> values=new ArrayList<>();
                 for(int i=0;i<blanks.size();i++){
-                    EditText b=blanks.get(i);values.add(b.getText().toString());
+                    EditText b=blanks.get(i);values.add(InlineEditor.answer(b));
                     InlineEditor.check(b,data.solution(i),2,false);
                 }
                 for(CheckBox b:checks)values.add(b.isChecked()?"Ja":"Nein");

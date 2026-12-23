@@ -46,6 +46,57 @@ public class DictationCoreTest {
     eq(DictationText.teacherGroups("Alles klar .",2),List.of("Alles klar. Punkt."));
     eq(DictationText.teacherGroups("  ",2),List.of());
     for(int sec=4;sec<=21;sec++)eq(DictationText.teacherPause(sec),Math.max(5,Math.min(20,sec)));
+    {
+      String attempt="Ich habe gesten mit mein Chef gesprochen";
+      String model="Ich habe gestern mit meinem Chef gesprochen.\nDanach ging ich nach Hause.";
+      InlineReview guide=InlineReview.guided(attempt,model,1);
+      eq(guide.text(),model);
+      eq(guide.answer(),attempt);
+      for(int i=0;i<model.length();i++){
+        boolean red=i==model.indexOf("rn")||i==model.indexOf("em Chef")||
+                    i==model.indexOf("em Chef")+1||i>=model.indexOf('.');
+        eq(guide.color(i),red?InlineReview.WRONG:InlineReview.ORIGINAL);
+      }
+      guide.change(0,0,"X",true);
+      eq(guide.color(0),InlineReview.WRONG);
+      for(int i=0;i<model.length();i++){
+        guide.change(i,0,model.substring(i,i+1),true);
+        eq(guide.color(i),InlineReview.RETYPED);
+        eq(guide.answer(),i==model.length()-1?model:attempt);
+      }
+      yes(guide.complete());
+      InlineReview letter=InlineReview.guided("Sehr geerte Damen und Herren","Sehr geehrte Damen und Herren,",0);
+      eq(letter.color(8),InlineReview.WRONG);
+      eq(letter.color(letter.text().length()-1),InlineReview.WRONG);
+      InlineReview forum=InlineReview.guided("Ich denke dass es hilft","Ich denke, dass es hilft.",0);
+      eq(forum.color(9),InlineReview.WRONG);
+      eq(forum.color(11),InlineReview.ORIGINAL);
+      eq(forum.color(24),InlineReview.WRONG);
+      InlineReview talk=InlineReview.guided("Guten Tag.","Guten Tag. Heute spreche ich über meine Arbeit.",0);
+      eq(talk.color(9),InlineReview.ORIGINAL);
+      eq(talk.color(11),InlineReview.WRONG);
+      InlineReview news=InlineReview.guided("Trump","Trump und Eisenkot. ".repeat(215),1);
+      eq(news.color(0),InlineReview.ORIGINAL);
+      eq(news.color(6),InlineReview.WRONG);
+      eq(news.color(4298),InlineReview.WRONG);
+      eq(news.text().length(),4300);
+      InlineReview keyboard=InlineReview.guided("Ic","Ich.",1);
+      eq(keyboard.change(0,0,"I",true),1);
+      eq(keyboard.change(0,1,"Ic",true),1);
+      eq(keyboard.text(),"Ich.");
+      eq(keyboard.color(1),InlineReview.RETYPED);
+      eq(keyboard.color(2),InlineReview.WRONG);
+      keyboard.change(1,1,"",true);
+      eq(keyboard.change(1,0,"c",true),0);
+      eq(keyboard.text(),"Ich.");
+      keyboard.change(2,0,"h.",true);
+      yes(keyboard.complete());
+      InlineReview umlaut=InlineReview.guided("Gruse","Grüße!",0);
+      eq(umlaut.color(2),InlineReview.WRONG);
+      eq(umlaut.color(3),InlineReview.WRONG);
+      eq(umlaut.color(4),InlineReview.ORIGINAL);
+      eq(umlaut.color(5),InlineReview.WRONG);
+    }
     java.io.File dir=java.nio.file.Files.createTempDirectory("dw-cards").toFile();
     Dw.Cards cards=new Dw.Cards(dir);
     String term="in Betracht ziehen";

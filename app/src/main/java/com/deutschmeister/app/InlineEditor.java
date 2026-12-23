@@ -12,9 +12,19 @@ final class InlineEditor implements TextWatcher {
     private final EditText field;
     private final TextView status;
     private InlineReview review;
+    private java.util.function.Consumer<String> save;
+    static boolean active(EditText field){
+        return field.getTag() instanceof InlineEditor&&((InlineEditor)field.getTag()).review!=null;
+    }
+    static String answer(EditText field){
+        return active(field)?((InlineEditor)field.getTag()).review.answer():field.getText().toString();
+    }
+    static void onAnswer(EditText field,java.util.function.Consumer<String> save){
+        if(active(field))((InlineEditor)field.getTag()).save=save;
+    }
     private String expected;
     private int mode,start,before,count;
-    private boolean adjusting,overwrite;
+    private boolean adjusting,overwrite,selection;
     private static final class Ink extends CharacterStyle implements UpdateAppearance,NoCopySpan {
         private final int color;
         private final boolean mark;
@@ -41,17 +51,26 @@ final class InlineEditor implements TextWatcher {
     static void reset(EditText field){
         if(field!=null&&field.getTag() instanceof InlineEditor){
             InlineEditor e=(InlineEditor)field.getTag();
-            e.review=null;e.clear(field.getText());e.status.setVisibility(View.GONE);
+            if(e.review!=null){
+                String draft=e.review.answer();
+                e.adjusting=true;
+                try{if(!draft.equals(field.getText().toString()))field.setText(draft);}
+                finally{e.adjusting=false;}
+            }
+            e.review=null;e.save=null;e.clear(field.getText());e.status.setVisibility(View.GONE);
         }
     }
     static void check(EditText field,String expected,int mode){check(field,expected,mode,true);}
     static void check(EditText field,String expected,int mode,boolean focus){
-        String value=field.getText().toString();
+        String value=answer(field);
         if(value.trim().isEmpty()){field.setError("Bitte zuerst schreiben.");return;}
         if(expected==null||expected.trim().isEmpty()){field.setError("Keine Referenz verfügbar.");return;}
         InlineEditor e=field.getTag() instanceof InlineEditor?(InlineEditor)field.getTag():new InlineEditor(field);
-        if(e.review==null||!expected.equals(e.expected)||mode!=e.mode||!value.equals(e.review.text())){
-            e.review=new InlineReview(value,expected,mode);
+        if(e.review==null||!expected.equals(e.expected)||mode!=e.mode){
+            e.review=InlineReview.guided(value,expected,mode);
+            e.adjusting=true;
+            try{field.setText(e.review.text());}
+            finally{e.adjusting=false;}
             e.expected=expected;e.mode=mode;
         }
         e.overwrite=true;e.draw(field.getText());
@@ -77,7 +96,9 @@ final class InlineEditor implements TextWatcher {
         }
         summary();
     }
-    public void beforeTextChanged(CharSequence s,int at,int removed,int added){}
+    public void beforeTextChanged(CharSequence s,int at,int removed,int added){
+        if(!adjusting)selection=field.hasSelection();
+    }
     public void onTextChanged(CharSequence s,int at,int removed,int added){
         if(review==null||adjusting)return;
         start=at;before=removed;count=added;
@@ -90,9 +111,11 @@ final class InlineEditor implements TextWatcher {
         adjusting=true;
         try{
             int pos=start+count;
-            int extra=review.change(start,before,s.subSequence(start,pos).toString(),overwrite);
+            boolean wasComplete=review.complete();
+            int extra=review.change(start,before,s.subSequence(start,pos).toString(),overwrite&&!selection);
             if(extra>0)s.delete(pos,pos+extra);
             draw(s);
+            if(save!=null&&wasComplete!=review.complete())save.accept(review.answer());
         }finally{adjusting=false;}
     }
 }

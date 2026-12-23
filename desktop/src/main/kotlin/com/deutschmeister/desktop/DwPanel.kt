@@ -1,5 +1,10 @@
 package com.deutschmeister.desktop
 
+import androidx.compose.foundation.VerticalScrollbar
+import androidx.compose.foundation.rememberScrollbarAdapter
+import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.rememberLazyListState
+import androidx.compose.ui.Alignment
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
@@ -239,7 +244,8 @@ private fun cards()=Dw.Cards(File(System.getenv("LOCALAPPDATA")?:System.getPrope
             Text(state,maxLines=2,modifier=Modifier.weight(1f))
         }
         Row(verticalAlignment=androidx.compose.ui.Alignment.CenterVertically){
-            Box(Modifier.weight(1f)){Tempo(!speaking&&!playing)}
+            Box(Modifier.weight(1f)){Tempo(!speaking&&!playing,teacherAvailable=false)}
+            TeacherButton(!speaking&&!playing,explicitLabel=true)
             if(topic)OutlinedButton({quiz=!quiz}){Text(if(quiz)"Mitschrift" else "Test")}
             OutlinedButton({words=!words}){Text("Nicht verstanden")}
         }
@@ -285,10 +291,21 @@ private fun cards()=Dw.Cards(File(System.getenv("LOCALAPPDATA")?:System.getPrope
             }
             if(feedback.isNotEmpty())Text(feedback,color=MaterialTheme.colors.primary)
         }
-        if(revealed)AlertDialog(onDismissRequest={revealed=false},title={Text("Manuskript · Deutsche Welle")},
-            text={Column(Modifier.heightIn(max=420.dp).verticalScroll(rememberScrollState())){
-                SelectionContainer{Text(editor.expected)}
-            }},confirmButton={TextButton({revealed=false}){Text("Schließen")}})
+        if(revealed){
+            val manuscript=remember(editor.expected){editor.expected.lines()}
+            val scroll=rememberLazyListState()
+            AlertDialog(onDismissRequest={revealed=false},title={Text("Manuskript · Deutsche Welle")},
+                text={
+                    Box(Modifier.fillMaxWidth().height(360.dp)){
+                        SelectionContainer{
+                            LazyColumn(Modifier.fillMaxSize().padding(end=16.dp),state=scroll){
+                                items(manuscript.size){line->Text(manuscript[line].ifEmpty{" "})}
+                            }
+                        }
+                        VerticalScrollbar(rememberScrollbarAdapter(scroll),Modifier.align(Alignment.CenterEnd).fillMaxHeight())
+                    }
+                },confirmButton={TextButton({revealed=false}){Text("Schließen")}})
+        }
         Row(horizontalArrangement=Arrangement.spacedBy(10.dp)){
             Button({
                 if(quiz){
