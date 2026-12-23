@@ -61,7 +61,7 @@ public final class StudyMaterialsActivity extends Activity {
         private com.deutschmeister.core.InlineReview review;
         @JavascriptInterface public synchronized String checkDraft(String text,String expected){
             if(text==null||expected==null||text.length()>200000||expected.length()>200000)return "";
-            review=new com.deutschmeister.core.InlineReview(text,expected,1);
+            review=com.deutschmeister.core.InlineReview.guided(text,expected,1);
             return marks();
         }
         @JavascriptInterface public synchronized String editDraft(int offset,int removed,String added,boolean overwrite){
@@ -78,7 +78,7 @@ public final class StudyMaterialsActivity extends Activity {
                 boolean gap=review.mark(i);
                 ink.append((char)('1'+review.color(i)+(gap?3:0)));
             }
-            return new org.json.JSONArray().put(review.text()).put(ink.toString()).put(review.status()).toString();
+            return new org.json.JSONArray().put(review.text()).put(ink.toString()).put(review.status()).put(review.complete()).toString();
         }
         @JavascriptInterface public void voices(){runOnUiThread(()->Listening.manage(StudyMaterialsActivity.this,tts,()->{}));}
         @JavascriptInterface public void tempo(){runOnUiThread(()->Listening.tempo(StudyMaterialsActivity.this));}

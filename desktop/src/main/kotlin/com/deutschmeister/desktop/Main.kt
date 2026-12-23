@@ -278,9 +278,9 @@ private fun chooseArchive():Path? {
                     if(track!=null)TextButton({digital=!digital}){Text(if(digital)"Papiertraining" else "Digital schreiben")}
                     TextButton({show=!show},enabled=track?.words?.isNotEmpty()==true){Text(if(show)"Korrektur verbergen" else "Hörtext / Korrektur anzeigen")}
                 }
+                val reference=remember(track,spell){track?.let{DictationText.format(it.words,spell,false)}.orEmpty()}
+                val editor=rememberReview(draftKey,answer,reference,if(listening)0 else 1)
                 if(digital&&track!=null){
-                    val reference=remember(track,spell){DictationText.format(track.words,spell,false)}
-                    val editor=rememberReview(draftKey,answer,reference,if(listening)0 else 1)
                     ReviewField(editor,{answer=it;Drafts.write(draftKey,it)},if(listening)"Eigene Antwort / Notizen" else "Eigene Mitschrift")
                     ReviewStatus(editor)
                     if(track.reviewed&&reference.isNotBlank())Button({show=false;editor.check()},enabled=answer.isNotBlank()){
@@ -292,11 +292,11 @@ private fun chooseArchive():Path? {
                     Text("${answer.trim().split(Regex("\\s+")).count{it.isNotBlank()}} Wörter · lokal gespeichert",fontSize=12.sp,color=Color.LightGray)
                 }
                 if(show&&track!=null){
-                    val expected=remember(track,spell){DictationText.format(track.words,spell,false)}
+                    val expected=reference
                     val textScroll=rememberScrollState()
                     Column((if(digital)Modifier.heightIn(max=190.dp) else Modifier.weight(1f)).fillMaxWidth().verticalScroll(textScroll),verticalArrangement=Arrangement.spacedBy(6.dp)){
                         if(!track.reviewed)Text("Ungeprüftes Transkript · keine sichere Bewertung",color=MaterialTheme.colors.secondary)
-                        if(digital&&listening&&track.reviewed)AnswerFeedback("Notiere die relevanten Informationen aus dem Hörtext.",expected,answer,0,!running,false)
+                        if(digital&&listening&&track.reviewed)AnswerFeedback("Notiere die relevanten Informationen aus dem Hörtext.",expected,answer,0,!running,false,editor=editor)
                         SelectionContainer{Text(expected,fontSize=18.sp,lineHeight=24.sp)}
                     }
                 }else if(!digital){Text("Hörtext verborgen · zuerst zuhören und schreiben.",color=Color.LightGray);Spacer(Modifier.weight(1f))}

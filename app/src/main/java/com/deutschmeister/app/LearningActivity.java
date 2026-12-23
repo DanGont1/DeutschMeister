@@ -369,7 +369,7 @@ public class LearningActivity extends Activity {
     }
     private void verify(){
         if(completed)return;
-        String typed=input.getText().toString().trim();
+        String typed=InlineEditor.answer(input).trim();
         if(typed.isEmpty()){Toast.makeText(this,"Schreibe zuerst einen Satz.",Toast.LENGTH_SHORT).show();return;}
         feedback.setVisibility(View.VISIBLE);
         promptText.setVisibility(View.GONE);input.setTextColor(Color.WHITE);

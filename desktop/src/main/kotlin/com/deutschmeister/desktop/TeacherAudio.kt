@@ -54,9 +54,11 @@ internal object TeacherAudio {
     }
 }
 
-@Composable internal fun TeacherButton(available:Boolean,onEnable:()->Unit={}){
+@Composable internal fun TeacherButton(available:Boolean,explicitLabel:Boolean=false,onEnable:()->Unit={}){
     var open by remember{mutableStateOf(false)}
-    TextButton({open=true},enabled=available){
+    if(explicitLabel)OutlinedButton({open=true},enabled=available){
+        Text(if(TeacherAudio.enabled)"Lehrer · ${TeacherAudio.words} W · ${TeacherAudio.seconds} s" else "Lehrer · Schreibpausen")
+    }else TextButton({open=true},enabled=available){
         Text(if(TeacherAudio.enabled)"Lehrer · ${TeacherAudio.words} W · ${TeacherAudio.seconds} s" else "Lehrer")
     }
     if(open){

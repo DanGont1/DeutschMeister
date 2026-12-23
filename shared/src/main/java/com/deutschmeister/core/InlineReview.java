@@ -2,7 +2,7 @@ package com.deutschmeister.core;
 
 import java.util.Arrays;
 
-/** Per-editor comparison. Offsets always refer to the learner's unmodified UTF-16 text. */
+/** Per-editor comparison. All offsets are UTF-16 positions in the visible editor. */
 public final class InlineReview {
     public static final int WRONG=-1, ORIGINAL=0, RETYPED=1;
     private static final int BLOCK=96;
@@ -21,10 +21,30 @@ public final class InlineReview {
         touched=new boolean[text.length()];
         align();
     }
+    // Project the first attempt onto the whole model. A missing character now
+    // has its own editable position, even beyond the end of a partial transcript.
+    private boolean[] originalMatches;
+    private String attempt;
+    public static InlineReview guided(String answer,String expected,int mode){
+        InlineReview source=new InlineReview(answer,expected,mode);
+        InlineReview view=new InlineReview(expected,expected,mode);
+        view.attempt=answer;
+        view.originalMatches=new boolean[view.reference.length()];
+        for(int i=0;i<answer.length();i++){
+            int pos=source.target[i];
+            if(pos>=0&&source.color(i)==ORIGINAL)view.originalMatches[pos]=true;
+        }
+        view.recount();
+        return view;
+    }
+    // Never submit the displayed model to grading, AI or autosave as a student's answer.
+    public String answer(){return attempt==null||complete()?text:attempt;}
     public String text(){return text;}
     public int color(int i){
         if(target[i]==-1 || target[i]>=0 && fold(text.charAt(i))!=reference.charAt(target[i]))return WRONG;
-        return touched[i]?RETYPED:ORIGINAL;
+        if(touched[i])return RETYPED;
+        if(originalMatches!=null&&target[i]>=0&&!originalMatches[target[i]])return WRONG;
+        return ORIGINAL;
     }
     public boolean missing(int offset){return gaps[offset]>0;}
     public boolean mark(int i){
@@ -34,6 +54,7 @@ public final class InlineReview {
     public boolean complete(){return errors==0 && remaining==0 && !reference.isEmpty();}
     public String status(){
         if(complete())return "✓ Alles grün";
+        if(originalMatches!=null)return "Rot: "+errors+" · Noch zu schreiben: "+remaining;
         int tail=gaps[text.length()];
         String result=errors==0?"Richtig":errors==tail?"Text unvollständig":"Abweichungen: "+(errors-tail);
         if(tail>0&&errors!=tail)result+=" · Ende fehlt";
@@ -56,12 +77,21 @@ public final class InlineReview {
         if(out.length()>0&&out.charAt(out.length()-1)==' ')out.setLength(out.length()-1);
         return out.toString();
     }
-    // Return the number of old code units consumed in overwrite mode. Explicit
-    // selections, paste, composition updates and deletion keep normal edit semantics.
+    // Return the additional old code units consumed in overwrite mode.
+    // The IME may resend a composing prefix plus its new suffix in one edit.
     public int change(int start,int removed,String added,boolean overwrite){
         int end=start+removed;
         if(start<0||removed<0||end>text.length())throw new IllegalArgumentException();
-        if(overwrite&&removed==0&&added.length()==1&&!Character.isSurrogate(added.charAt(0))
+        if(originalMatches!=null&&overwrite&&removed>0&&added.length()>removed
+                &&text.regionMatches(start,added,0,removed)){
+            return change(end,0,added.substring(removed),true);
+        }
+        if(originalMatches!=null&&overwrite&&removed==0&&start<text.length()&&!added.isEmpty()&&!missing(start)){
+            // A keyboard may commit several characters together. Replace exactly
+            // that many code points, without swallowing the next letter.
+            int units=added.codePointCount(0,added.length());
+            while(units-->0&&end<text.length())end+=Character.charCount(text.codePointAt(end));
+        }else if(overwrite&&removed==0&&added.length()==1&&!Character.isSurrogate(added.charAt(0))
                 &&start<text.length()&&!Character.isSurrogate(text.charAt(start))){
             char typed=fold(added.charAt(0));
             if(!missing(start)){
