@@ -101,12 +101,12 @@ final class Listening {
     static boolean belongs(String id,String session){
         return id!=null&&session!=null&&!session.isEmpty()&&(id.equals(session)||id.startsWith(session+"#group:"));
     }
-    // Only the final group owns the normal completion ID. A flush or stop cancels
+    // Only the final utterance owns the normal completion ID. A flush or stop cancels
     // both speech and queued writing pauses, including during "Noch einmal".
     static int dictate(Context c,TextToSpeech t,String text,int queue,String id){
         if(!teacher(c))return t.speak(text,queue,null,id);
         SharedPreferences p=prefs(c);
-        List<String> groups=com.deutschmeister.core.DictationText.teacherGroups(text,p.getInt("teacherWords",3));
+        List<String> groups=com.deutschmeister.core.DictationText.teacherPlayback(text,p.getInt("teacherWords",3));
         if(groups.isEmpty())return TextToSpeech.ERROR;
         long ms=1000L*com.deutschmeister.core.DictationText.teacherPause(p.getInt("teacherPause",10));
         for(int i=0;i<groups.size();i++){

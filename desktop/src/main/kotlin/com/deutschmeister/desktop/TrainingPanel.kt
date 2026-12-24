@@ -153,10 +153,7 @@ private val lessons=listOf(Lesson("PARAPHRASE","B1–B2 · Umformulierungen"),Le
             for(i in parts.indices){
                 if((!readAll&&i!=step)||parts[i].isBlank())continue
                 if(all)step=i
-                repeat(count){r->
-                    TeacherAudio.read(VoiceRotation.spoken(parts[i]),roles[i],speed){status="Satz ${i+1} · ${r+1}/$count · $it"}
-                    if(r+1<count)delay(1500)
-                }
+                TeacherAudio.read(VoiceRotation.spoken(parts[i]),roles[i],speed){status="Satz ${i+1} · $it"}
                 if(all&&i<parts.lastIndex)delay(3000)
             }
         }else{val chosen=if(readAll)parts else listOf(parts[step.coerceIn(0,parts.lastIndex)]);val roleVoices=VoiceRotation.sentenceVoices(parts,voice,voices,firstSentence);val prepared=mutableListOf<Pair<Path,String>>();try{for((i,text) in chosen.withIndex()){if(text.isNotBlank()){val wav=withContext(Dispatchers.IO){Files.createTempFile("dm-training-",".wav")};val v=roleVoices[if(readAll)i else step.coerceIn(0,roleVoices.lastIndex)];prepared.add(wav to v);status="Audio vorbereiten · ${i+1}/${chosen.size}";runInterruptible(Dispatchers.IO){WindowsSpeech.synthesize(VoiceRotation.spoken(text),v,wav,speed)}}};for((i,pair) in prepared.withIndex()){ensureActive();if(all)step=i;repeat(count){rr->status="Wiedergabe ${i+1}/${prepared.size} · ${rr+1}";withTimeout(180000){Playback.play(pair.first,0,null,if(pair.second.startsWith("Piper · "))1.0 else AzureSpeech.playback(pair.second,speed))};if(rr+1<count)delay(1500)};if(all&&i+1<prepared.size)delay(3000)}}finally{prepared.forEach{runCatching{Files.deleteIfExists(it.first)}}}}

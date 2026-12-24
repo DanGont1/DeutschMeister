@@ -30,7 +30,7 @@ internal object TeacherAudio {
     // One call is one normal playback for the caller's repeat/advance logic.
     // Prepare the next clip during the writing pause. Playback speed never scales the pause.
     suspend fun read(text:String,voice:String,speed:Double,report:(String)->Unit){
-        val groups=DictationText.teacherGroups(text,words)
+        val groups=DictationText.teacherPlayback(text,words)
         val pause=seconds
         val file=Files.createTempFile("dm-lehrer-",".wav")
         try{

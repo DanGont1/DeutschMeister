@@ -130,7 +130,7 @@ private fun cards()=Dw.Cards(File(System.getenv("LOCALAPPDATA")?:System.getPrope
         stopSentences()
         Platform.runLater{player?.pause()}
         sentence=n.coerceIn(lines.indices)
-        val count=if(once)1 else repeats
+        val count=if(once||TeacherAudio.enabled)1 else repeats
         val speed=Listening.speed
         speaking=true
         guide.resume()
