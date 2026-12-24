@@ -45,7 +45,28 @@ public class DictationCoreTest {
     eq(DictationText.teacherGroups("Das ist z. B. möglich.",3),List.of("Das ist z.B.","möglich. Punkt."));
     eq(DictationText.teacherGroups("Alles klar .",2),List.of("Alles klar. Punkt."));
     eq(DictationText.teacherGroups("  ",2),List.of());
-    for(int sec=4;sec<=21;sec++)eq(DictationText.teacherPause(sec),Math.max(5,Math.min(20,sec)));
+    for(int sec=0;sec<=31;sec++)eq(DictationText.teacherPause(sec),Math.max(1,Math.min(30,sec)));
+    {
+      String sentence="Ich habe heute mit meinem Chef gesprochen.";
+      eq(DictationText.teacherGroups(sentence,5),List.of("Ich habe heute mit meinem","Chef gesprochen. Punkt."));
+      eq(DictationText.teacherGroups(sentence,10),List.of(sentence+" Punkt."));
+      String longLine="Eins zwei drei vier fünf sechs sieben acht neun zehn elf zwölf dreizehn vierzehn fünfzehn sechzehn siebzehn.";
+      String[] wordsForTeacher=longLine.split(" ");
+      for(int size=1;size<=15;size++){
+        List<String> groups=DictationText.teacherGroups(longLine+" Und jetzt?",size);
+        int n=(wordsForTeacher.length+size-1)/size;
+        eq(groups.size(),n+(size==1?2:1));
+        for(int i=0;i<n;i++){
+          String part=String.join(" ",Arrays.copyOfRange(wordsForTeacher,i*size,Math.min((i+1)*size,17)));
+          eq(groups.get(i),part+(i==n-1?" Punkt.":""));
+        }
+      }
+      eq(DictationText.teacherGroups(longLine+" Und jetzt?",DictationText.WHOLE_SENTENCE),
+         List.of(longLine+" Punkt.","Und jetzt?"));
+      eq(DictationText.teacherSizeLabel(1),"1 Wort");
+      eq(DictationText.teacherSizeLabel(15),"15 Wörter");
+      eq(DictationText.teacherSizeLabel(DictationText.WHOLE_SENTENCE),"Ganzer Satz");
+    }
     {
       String attempt="Ich habe gesten mit mein Chef gesprochen";
       String model="Ich habe gestern mit meinem Chef gesprochen.\nDanach ging ich nach Hause.";

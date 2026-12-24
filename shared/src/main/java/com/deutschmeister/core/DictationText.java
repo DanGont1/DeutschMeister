@@ -22,9 +22,14 @@ public final class DictationText {
         if(w.matches("(?iu)[a-zäöü]\\.")&&i>0&&words[i-1].matches("(?iu)[a-zäöü]\\."))return false;
         return true;
     }
+    // Final position of the Lehrer selector after 1–15 words.
+    public static final int WHOLE_SENTENCE=16;
+    public static String teacherSizeLabel(int size){
+        return size==WHOLE_SENTENCE?"Ganzer Satz":size==1?"1 Wort":size+" Wörter";
+    }
     /** Speech only. Never change manuscript text, answer keys or sentence indices. */
     public static List<String> teacherGroups(String text,int size){
-        if(size!=2&&size!=3)throw new IllegalArgumentException("Group size");
+        if(size<1||size>WHOLE_SENTENCE)throw new IllegalArgumentException("Group size");
         List<String> result=new ArrayList<>();
         for(String line:text.split("[\\r\\n]+")){
             if(line.trim().isEmpty())continue;
@@ -34,8 +39,9 @@ public final class DictationText {
             String[] words=compact.split("[\\s\\p{Z}]+");
             for(int[] sentence:chunks(words,0,0)){
                 int end=sentence[1];
-                for(int i=sentence[0];i<end;i+=size){
-                    int next=Math.min(i+size,end);
+                int groupSize=size==WHOLE_SENTENCE?end-sentence[0]:size;
+                for(int i=sentence[0];i<end;i+=groupSize){
+                    int next=Math.min(i+groupSize,end);
                     String phrase=String.join(" ",Arrays.copyOfRange(words,i,next));
                     String last=bare(words[next-1]);
                     if(next==end&&last.endsWith(".")&&!last.endsWith("..")
@@ -48,7 +54,7 @@ public final class DictationText {
         }
         return result;
     }
-    public static int teacherPause(int seconds){return Math.max(5,Math.min(20,seconds));}
+    public static int teacherPause(int seconds){return Math.max(1,Math.min(30,seconds));}
     public static boolean speakerAt(String[] words,int i){
         if(i<0||i>=words.length)return false;
         if(i>0&&SPEAKER_PREFIX.matcher(words[i-1]).matches()&&words[i].matches("(?iu)(?:[AB]:|[0-9]+:?)"))return false;
