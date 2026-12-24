@@ -127,7 +127,7 @@ private fun chooseArchive():Path? {
         if(mode==modes[2]&&teacherPlan.isEmpty()){status="Deutsche Stimme auswählen.";return}
         if(chunks.isEmpty()){status="Kein Hörtext verfügbar.";return}
         if(finished){index=0;rep=0;show=false;finished=false;playhead=0f}
-        val sessionMode=mode;val seekable=sessionMode==modes[1];val sessionSpeed=speed;val sessionRepeats=if(once)1 else repeats;val sessionPause=pause;val sessionBetween=between;val sessionPadding=padding
+        val sessionMode=mode;val seekable=sessionMode==modes[1];val sessionSpeed=speed;val sessionRepeats=if(once||(sessionMode==modes[2]&&TeacherAudio.enabled))1 else repeats;val sessionPause=pause;val sessionBetween=between;val sessionPadding=padding
         if(rep>=sessionRepeats){rep=0;playhead=0f}
         running=true
         if(seekable)playbackControl=Playback.Control(playhead)

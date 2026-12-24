@@ -45,6 +45,12 @@ public class DictationCoreTest {
     eq(DictationText.teacherGroups("Das ist z. B. möglich.",3),List.of("Das ist z.B.","möglich. Punkt."));
     eq(DictationText.teacherGroups("Alles klar .",2),List.of("Alles klar. Punkt."));
     eq(DictationText.teacherGroups("  ",2),List.of());
+    eq(DictationText.teacherPlayback("Das ist gut. Weiter geht es! Wirklich?",2),
+       List.of("Das ist","gut. Punkt.","Das ist gut.","Weiter geht","es!","Weiter geht es!","Wirklich?","Wirklich?"));
+    eq(DictationText.teacherPlayback("Dr. Müller kommt am 10. Mai.",3),
+       List.of("Dr. Müller kommt","am 10. Mai. Punkt.","Dr. Müller kommt am 10. Mai."));
+    eq(DictationText.teacherPlayback("Alles klar.",DictationText.WHOLE_SENTENCE),List.of("Alles klar. Punkt."));
+    eq(DictationText.teacherPlayback("  ",5),List.of());
     for(int sec=0;sec<=31;sec++)eq(DictationText.teacherPause(sec),Math.max(1,Math.min(30,sec)));
     {
       String sentence="Ich habe heute mit meinem Chef gesprochen.";
@@ -55,6 +61,10 @@ public class DictationCoreTest {
       for(int size=1;size<=15;size++){
         List<String> groups=DictationText.teacherGroups(longLine+" Und jetzt?",size);
         int n=(wordsForTeacher.length+size-1)/size;
+        List<String> playback=DictationText.teacherPlayback(longLine,size);
+        eq(playback.size(),n+1);
+        eq(playback.subList(0,n),groups.subList(0,n));
+        eq(playback.get(n),longLine);
         eq(groups.size(),n+(size==1?2:1));
         for(int i=0;i<n;i++){
           String part=String.join(" ",Arrays.copyOfRange(wordsForTeacher,i*size,Math.min((i+1)*size,17)));

@@ -147,7 +147,7 @@ final class DwDialog extends Dialog {
                 if(!current.equals(id))return;
                 host.runOnUiThread(()->{
                     if(token!=speechToken)return;
-                    int wait=cursor.afterPlayback(repeat[0],automatic,oneShot);
+                    int wait=cursor.afterPlayback(Listening.teacher(host)?1:repeat[0],automatic,oneShot);
                     if(wait==Dw.Sequence.HOLD){
                         stopSpeech();
                         return;

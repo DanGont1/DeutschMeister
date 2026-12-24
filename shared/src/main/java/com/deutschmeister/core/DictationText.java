@@ -29,6 +29,13 @@ public final class DictationText {
     }
     /** Speech only. Never change manuscript text, answer keys or sentence indices. */
     public static List<String> teacherGroups(String text,int size){
+        return teacherGroups(text,size,false);
+    }
+    /** The player pauses between entries. Finish each grouped sentence with one natural reading. */
+    public static List<String> teacherPlayback(String text,int size){
+        return teacherGroups(text,size,size!=WHOLE_SENTENCE);
+    }
+    private static List<String> teacherGroups(String text,int size,boolean recap){
         if(size<1||size>WHOLE_SENTENCE)throw new IllegalArgumentException("Group size");
         List<String> result=new ArrayList<>();
         for(String line:text.split("[\\r\\n]+")){
@@ -50,6 +57,7 @@ public final class DictationText {
                     }
                     result.add(phrase);
                 }
+                if(recap)result.add(String.join(" ",Arrays.copyOfRange(words,sentence[0],end)));
             }
         }
         return result;

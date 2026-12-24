@@ -185,7 +185,9 @@ final class ParaphraseTraining {
         autoStartPending=false;
         speedIndex=speed.getSelectedItemPosition();repeatIndex=repetitions.getSelectedItemPosition();
         p.edit().putInt("paraphrase_speed",speedIndex).putInt("paraphrase_repeat",repeatIndex).apply();
-        if(remaining<=0||b1Audio!=simple)remaining=simple?1:repeatIndex+1;b1Audio=simple;
+        if(Listening.teacher(host))remaining=1;
+        else if(remaining<=0||b1Audio!=simple)remaining=simple?1:repeatIndex+1;
+        b1Audio=simple;
         if(tts.setSpeechRate(RATES[speedIndex])!=TextToSpeech.SUCCESS){status.setText("Geschwindigkeit nicht verfügbar.");return;}
         speaking=true;generation++;render();speak();
     }
