@@ -1,6 +1,7 @@
 package com.deutschmeister.app;
 
 import android.app.AlertDialog;
+import com.deutschmeister.core.DictationText;
 import android.content.Context;
 import android.content.SharedPreferences;
 import android.speech.tts.TextToSpeech;
@@ -55,21 +56,31 @@ final class Listening {
         CheckBox active=new CheckBox(c);
         active.setText("Schreibpausen aktiv");
         active.setChecked(teacher(c));box.addView(active);
-        RadioGroup sizes=new RadioGroup(c);
-        for(int n=2;n<=3;n++){
-            RadioButton b=new RadioButton(c);
-            b.setId(n);b.setText(n+" Wörter");sizes.addView(b);
-        }
-        sizes.check(p.getInt("teacherWords",3));
-        sizes.setOnCheckedChangeListener((g,id)->active.setChecked(true));
+        TextView groupLabel=new TextView(c);box.addView(groupLabel);
+        SeekBar sizes=new SeekBar(c);
+        sizes.setMax(DictationText.WHOLE_SENTENCE-1);
+        sizes.setProgress(p.getInt("teacherWords",3)-1);
+        String prefix="Wörter pro Abschnitt · ";
+        groupLabel.setText(prefix+DictationText.teacherSizeLabel(sizes.getProgress()+1));
+        sizes.setContentDescription("1 bis 15 Wörter oder ganzer Satz");
+        sizes.setOnSeekBarChangeListener(new SeekBar.OnSeekBarChangeListener(){
+            public void onProgressChanged(SeekBar s,int pos,boolean user){
+                groupLabel.setText(prefix+DictationText.teacherSizeLabel(pos+1));
+                if(user)active.setChecked(true);
+            }
+            public void onStartTrackingTouch(SeekBar s){}
+            public void onStopTrackingTouch(SeekBar s){}
+        });
         box.addView(sizes);
+        TextView range=new TextView(c);range.setText("1–15 Wörter · ganz rechts: Ganzer Satz");
+        box.addView(range);
         TextView label=new TextView(c);box.addView(label);
-        SeekBar slider=new SeekBar(c);slider.setMax(15);
-        slider.setProgress(p.getInt("teacherPause",10)-5);
-        label.setText("Pause zwischen Gruppen · "+(slider.getProgress()+5)+" s");
+        SeekBar slider=new SeekBar(c);slider.setMax(29);
+        slider.setProgress(p.getInt("teacherPause",10)-1);
+        label.setText("Pause zwischen Gruppen · "+(slider.getProgress()+1)+" s");
         slider.setOnSeekBarChangeListener(new SeekBar.OnSeekBarChangeListener(){
             public void onProgressChanged(SeekBar s,int pos,boolean user){
-                label.setText("Pause zwischen Gruppen · "+(pos+5)+" s");
+                label.setText("Pause zwischen Gruppen · "+(pos+1)+" s");
                 if(user)active.setChecked(true);
             }
             public void onStartTrackingTouch(SeekBar s){}
@@ -82,8 +93,8 @@ final class Listening {
         ScrollView scroll=new ScrollView(c);scroll.addView(box);
         new AlertDialog.Builder(c).setTitle("Lehrer · in Gruppen diktieren").setView(scroll)
             .setPositiveButton("Speichern",(d,i)->{
-                p.edit().putBoolean("teacher",active.isChecked()).putInt("teacherWords",sizes.getCheckedRadioButtonId())
-                    .putInt("teacherPause",slider.getProgress()+5).apply();
+                p.edit().putBoolean("teacher",active.isChecked()).putInt("teacherWords",sizes.getProgress()+1)
+                    .putInt("teacherPause",slider.getProgress()+1).apply();
                 if(active.isChecked()&&onEnable!=null)onEnable.run();
             }).setNegativeButton("Abbrechen",null).show();
     }

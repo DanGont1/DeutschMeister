@@ -14,7 +14,7 @@ internal object TeacherAudio {
     private val prefs=java.util.prefs.Preferences.userRoot().node("DeutschMeister/Desktop/Listening")
     var enabled by mutableStateOf(prefs.getBoolean("teacher",false))
         private set
-    var words by mutableStateOf(prefs.getInt("teacherWords",3).coerceIn(2,3))
+    var words by mutableStateOf(prefs.getInt("teacherWords",3).coerceIn(1,DictationText.WHOLE_SENTENCE))
         private set
     var seconds by mutableStateOf(DictationText.teacherPause(prefs.getInt("teacherPause",10)))
         private set
@@ -57,10 +57,11 @@ internal object TeacherAudio {
 
 @Composable internal fun TeacherButton(available:Boolean,explicitLabel:Boolean=false,onEnable:()->Unit={}){
     var open by remember{mutableStateOf(false)}
+    val group=if(TeacherAudio.words==DictationText.WHOLE_SENTENCE)"Ganzer Satz" else "${TeacherAudio.words} W"
     if(explicitLabel)OutlinedButton({open=true},enabled=available){
-        Text(if(TeacherAudio.enabled)"Lehrer · ${TeacherAudio.words} W · ${TeacherAudio.seconds} s" else "Lehrer · Schreibpausen")
+        Text(if(TeacherAudio.enabled)"Lehrer · $group · ${TeacherAudio.seconds} s" else "Lehrer · Schreibpausen")
     }else TextButton({open=true},enabled=available){
-        Text(if(TeacherAudio.enabled)"Lehrer · ${TeacherAudio.words} W · ${TeacherAudio.seconds} s" else "Lehrer")
+        Text(if(TeacherAudio.enabled)"Lehrer · $group · ${TeacherAudio.seconds} s" else "Lehrer")
     }
     if(open){
         var on by remember{mutableStateOf(TeacherAudio.enabled)}
@@ -72,11 +73,12 @@ internal object TeacherAudio {
                     Switch(checked=on,onCheckedChange={on=it})
                     Text("  Schreibpausen aktiv")
                 }
-                Row(horizontalArrangement=Arrangement.spacedBy(12.dp)){
-                    for(n in 2..3)OutlinedButton({size=n;on=true}){Text((if(n==size)"✓ " else "")+"$n Wörter")}
-                }
+                Text("Wörter pro Abschnitt · "+DictationText.teacherSizeLabel(size))
+                Slider(size.toFloat(),{size=it.roundToInt();on=true},
+                    valueRange=1f..DictationText.WHOLE_SENTENCE.toFloat(),steps=DictationText.WHOLE_SENTENCE-2)
+                Text("1–15 Wörter · ganz rechts: Ganzer Satz",style=MaterialTheme.typography.caption)
                 Text("Pause zwischen Gruppen · $pause s")
-                Slider(pause.toFloat(),{pause=it.roundToInt();on=true},valueRange=5f..20f,steps=14)
+                Slider(pause.toFloat(),{pause=it.roundToInt();on=true},valueRange=1f..30f,steps=28)
                 Text("Die Stimme sagt am Satzende „Punkt“, wenn ein Punkt steht. Bei DW „▶ Satz“ wählen. Originalaufnahmen bleiben unverändert.")
             }
         },confirmButton={TextButton({TeacherAudio.save(on,size,pause);if(on)onEnable();open=false}){Text("Speichern")}},
