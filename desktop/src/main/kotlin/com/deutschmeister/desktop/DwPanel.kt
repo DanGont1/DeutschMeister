@@ -14,9 +14,8 @@ import androidx.compose.runtime.*
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
 import com.deutschmeister.core.Dw
-import javafx.application.Platform
-import javafx.scene.media.*
-import javafx.util.Duration
+import com.deutschmeister.core.BerufDiktat
+import com.deutschmeister.core.DiktatProgress
 import kotlinx.coroutines.*
 import java.io.File
 
@@ -54,82 +53,102 @@ private fun cards()=Dw.Cards(File(System.getenv("LOCALAPPDATA")?:System.getPrope
 }
 
 @Composable internal fun DwPanel(guide:DesktopGuide,voice:String,voices:List<String>,selectVoice:(String)->Unit,exit:()->Unit){
-    var section by remember{mutableStateOf(-1)}
-    var rows by remember{mutableStateOf(emptyList<Dw>())}
-    var index by remember{mutableStateOf(0)}
+    val store=remember{DiktatProgress(File(System.getenv("LOCALAPPDATA")?:System.getProperty("user.home"),"DeutschMeister"))}
+    var level by remember{mutableStateOf(-1)}
+    var topic by remember{mutableStateOf(-1)}
+    var session by remember{mutableStateOf<DiktatProgress.Session?>(null)}
     var error by remember{mutableStateOf(false)}
-    LaunchedEffect(section){
-        if(section>=0)try{
-            rows=withContext(Dispatchers.IO){Dw.list(section)}
+    fun open(id:Int){
+        try{
+            val next=store.open(id)
+            level=BerufDiktat.level(id)
+            topic=BerufDiktat.topic(id)
+            session=next
+            error=false
         }catch(e:Exception){error=true}
     }
-    Column(Modifier.fillMaxSize(),verticalArrangement=Arrangement.spacedBy(12.dp)){
-        Row(horizontalArrangement=Arrangement.spacedBy(12.dp)){
+    val current=session
+    Column(Modifier.fillMaxSize(),verticalArrangement=Arrangement.spacedBy(6.dp)){
+        Row(verticalAlignment=Alignment.CenterVertically,horizontalArrangement=Arrangement.spacedBy(10.dp)){
             OutlinedButton({
-                if(section<0)exit() else {section=-1;rows=emptyList();index=0;error=false}
-            }){Text(if(section<0)"← Lernbereich" else "← Diktat")}
-            if(section==0&&rows.isNotEmpty())OutlinedButton({rows=emptyList();index=0;section=1}){Text("Weiter · Alltagsdeutsch →")}
-            if(index+1<rows.size)OutlinedButton({index++}){Text(if(section==1)"Nächstes Thema →" else "Ältere Ausgabe →")}
+                error=false
+                when{
+                    current!=null -> session=null
+                    topic>=0 -> topic=-1
+                    level>=0 -> level=-1
+                    else -> exit()
+                }
+            }){Text(when{current!=null->"← Texte";topic>=0->"← Themen";level>=0->"← Niveau";else->"← Lernbereich"})}
+            Text(when{
+                current!=null -> BerufDiktat.title(current.id)
+                topic>=0 -> BerufDiktat.LEVELS[level]+" · "+BerufDiktat.TOPICS[topic]
+                level>=0 -> "Berufsdiktat · "+BerufDiktat.LEVELS[level]
+                else -> "Berufsdiktat · Niveau wählen"
+            },modifier=Modifier.weight(1f),style=MaterialTheme.typography.h6)
+            if(current!=null&&current.id%BerufDiktat.COUNT<BerufDiktat.COUNT-1)
+                OutlinedButton({open(current.id+1)}){Text("Nächster Text →")}
         }
-        if(section<0){
-            Text("Diktat · B2 Beruf",style=MaterialTheme.typography.h5)
-            Dw.sections.forEachIndexed{i,name->
-                Button({section=i},modifier=Modifier.fillMaxWidth().height(64.dp),
-                    colors=ButtonDefaults.buttonColors(backgroundColor=androidx.compose.ui.graphics.Color(if(i==0)0xFF205665 else 0xFF255B48),contentColor=androidx.compose.ui.graphics.Color.White)){
-                    Text(name)
+        if(error)Text("Mitschrift konnte nicht geladen werden.",color=MaterialTheme.colors.error)
+        if(current!=null)key(current){BerufPlayer(current,guide,voice,voices,selectVoice)}
+        else key(level,topic){
+            val last=remember{store.last()}
+            Column(Modifier.fillMaxWidth().verticalScroll(rememberScrollState()),verticalArrangement=Arrangement.spacedBy(6.dp)){
+                if(level<0){
+                    if(last>=0)Button({open(last)},modifier=Modifier.fillMaxWidth()){Text("▶ Fortsetzen · "+BerufDiktat.title(last))}
+                    BerufDiktat.LEVELS.forEachIndexed{i,name->
+                        OutlinedButton({level=i},modifier=Modifier.fillMaxWidth().height(54.dp)){Text("$name · 10 Themen · 250 Texte")}
+                    }
+                }else if(topic<0){
+                    BerufDiktat.TOPICS.forEachIndexed{i,name->
+                        OutlinedButton({topic=i},modifier=Modifier.fillMaxWidth()){Text("$name · 25 Texte")}
+                    }
+                }else repeat(BerufDiktat.COUNT){i->
+                    val id=BerufDiktat.id(level,topic,i)
+                    val mark=remember(id){if(store.started(id))" · Fortsetzen" else ""}
+                    OutlinedButton({open(id)},modifier=Modifier.fillMaxWidth()){Text(BerufDiktat.title(id)+mark)}
                 }
             }
-        }else if(rows.isEmpty())Text(if(error)"DW nicht erreichbar. Bitte Verbindung prüfen." else "Lade aktuelle Ausgabe …")
-        else key(rows[index]){DwPlayer(rows[index],section==1,guide,voice,voices,selectVoice)}
+        }
     }
 }
 
-@Composable private fun DwPlayer(item:Dw,topic:Boolean,guide:DesktopGuide,voice:String,voices:List<String>,selectVoice:(String)->Unit){
-    var lesson by remember{mutableStateOf<Dw.Lesson?>(null)}
-    var state by remember{mutableStateOf("Lade …")}
+@Composable private fun BerufPlayer(session:DiktatProgress.Session,guide:DesktopGuide,voice:String,voices:List<String>,selectVoice:(String)->Unit){
+    var state by remember{mutableStateOf("Bereit")}
     var revealed by remember{mutableStateOf(false)}
-    var draft by remember{mutableStateOf("")}
-    var feedback by remember{mutableStateOf("")}
+    var draft by remember{mutableStateOf(session.draft)}
     var term by remember{mutableStateOf("")}
     var saved by remember{mutableStateOf("")}
-    var ready by remember{mutableStateOf(false)}
-    var playing by remember{mutableStateOf(false)}
-    var player by remember{mutableStateOf<MediaPlayer?>(null)}
-    LaunchedEffect(item){
-        try{lesson=withContext(Dispatchers.IO){item.lesson(topic)};state="Verbinde mit DW …"}
-        catch(e:Exception){state="Beitrag nicht verfügbar."}
-    }
-    Text(item.title,style=MaterialTheme.typography.h6)
-    if(lesson==null){Text(state);return}
-    val data=lesson!!
-    val portions=remember{Dw.portions(data.script)}
-    var part by remember{mutableStateOf(0)}
-    val answers=remember{mutableStateListOf<String>().apply{repeat(data.test.size){add(if(data.generated)"" else "Nein")}}}
     val scope=rememberCoroutineScope()
     var job by remember{mutableStateOf<Job?>(null)}
-    val lines=remember{Dw.sentences(data.script)}
-    var sentence by remember{mutableStateOf(0)}
-    var repeats by remember{mutableStateOf(2)}
-    var duration by remember{mutableStateOf(0f)}
-    var position by remember{mutableStateOf(0f)}
-    var dragging by remember{mutableStateOf(false)}
-    val editor=rememberReview(part,draft,if(part==0)data.script else portions[part-1])
-    val blanks=remember(data){if(data.generated)answers.indices.map{ReviewEditor(data.solution(it),2,answers[it])} else emptyList()}
+    val lines=remember{Dw.sentences(session.script)}
+    var sentence by remember{mutableStateOf(session.sentence)}
+    var repeats by remember{mutableStateOf(session.repeats)}
+    var automatic by remember{mutableStateOf(session.automatic)}
+    val editor=rememberReview(session.id,draft,session.script)
     var words by remember{mutableStateOf(false)}
-    var quiz by remember{mutableStateOf(false)}
     var speaking by remember{mutableStateOf(false)}
-    var automatic by remember{mutableStateOf(false)}
+    var failed by remember{mutableStateOf(false)}
+    fun persist(){
+        session.sentence=sentence
+        session.draft=draft
+        session.repeats=repeats
+        session.automatic=automatic
+        failed=!session.save()
+    }
+    LaunchedEffect(session){
+        editor.field=editor.field.copy(selection=androidx.compose.ui.text.TextRange(draft.length))
+        if(draft.isNotEmpty()||sentence>0)persist()
+    }
     fun stopSentences(){
         job?.cancel();job=null
         speaking=false
-        state="DW"
+        state="Bereit"
     }
     fun speak(n:Int,once:Boolean=false){
         if(lines.isEmpty())return
         val old=job
         stopSentences()
-        Platform.runLater{player?.pause()}
-        sentence=n.coerceIn(lines.indices)
+        sentence=n.coerceIn(lines.indices);persist()
         val count=if(once||TeacherAudio.enabled)1 else repeats
         val speed=Listening.speed
         speaking=true
@@ -145,7 +164,7 @@ private fun cards()=Dw.Cards(File(System.getenv("LOCALAPPDATA")?:System.getPrope
                 if(options.isEmpty()){state="Keine deutsche Stimme · Audio & Stimmen";return@launch}
                 val sequence=Dw.Sequence(lines.size,sentence)
                 while(isActive){
-                    sentence=sequence.index
+                    sentence=sequence.index;persist()
                     val line=lines[sentence]
                     val number=sentence+1
                     state="Satz $number · Vorbereitung …"
@@ -191,100 +210,41 @@ private fun cards()=Dw.Cards(File(System.getenv("LOCALAPPDATA")?:System.getPrope
             finally{if(isActive)speaking=false}
         }
     }
-    DisposableEffect(item){
-        var active=true
-        Platform.runLater {
-            if(active)try{
-                val p=MediaPlayer(Media(item.media))
-                player=p
-                p.setOnError{state="Medienfehler";playing=false}
-                p.setOnReady{ready=true;state="DW";duration=p.totalDuration.toSeconds().toFloat().takeIf{it.isFinite()}?:0f}
-                p.currentTimeProperty().addListener{_,_,at->if(!dragging&&at.toSeconds().isFinite())position=at.toSeconds().toFloat()}
-                p.setOnPlaying{playing=true}
-                p.setOnPaused{playing=false}
-                p.setOnEndOfMedia{state="Audio beendet";playing=false;p.stop()}
-            }catch(e:Exception){state="Wiedergabe nicht verfügbar"}
-        }
-        onDispose{Platform.runLater{active=false;player?.dispose()}}
-    }
     Column(Modifier.fillMaxSize(),verticalArrangement=Arrangement.spacedBy(3.dp)){
-        Row(horizontalArrangement=Arrangement.spacedBy(10.dp)){
-            Button({
-                stopSentences();if(!playing)guide.resume()
-                Platform.runLater{if(playing)player?.pause() else player?.apply{rate=Listening.speed;play()}}
-            },enabled=ready){Text(if(playing)"Ⅱ Pause" else "▶ DW")}
-            OutlinedButton({stopSentences();Platform.runLater{player?.let{
-                it.seek(Duration.seconds((it.currentTime.toSeconds()-5).coerceAtLeast(0.0)))
-            }}},enabled=ready){Text("↶ 5 s")}
-            if(!topic&&portions.size>1){
-                var expanded by remember{mutableStateOf(false)}
-                Box{
-                    OutlinedButton({expanded=true}){Text(if(part==0)"Ganze Ausgabe ▾" else "Meldung $part ▾")}
-                    DropdownMenu(expanded,{expanded=false}){
-                        for(i in 0..portions.size)DropdownMenuItem({part=i;expanded=false}){Text(if(i==0)"Ganze Ausgabe" else "Meldung $i")}
-                    }
-                }
-            }
-        }
+
+        if(failed)Text("Nicht gespeichert! Bitte freien Speicher prüfen.",color=MaterialTheme.colors.error)
         Row(horizontalArrangement=Arrangement.spacedBy(8.dp)){
             GermanVoicePicker(voice,voices,true,selectVoice){
                 stopSentences()
-                Platform.runLater{player?.pause()}
             }
             Text(state,maxLines=2,modifier=Modifier.weight(1f))
         }
         Row(verticalAlignment=androidx.compose.ui.Alignment.CenterVertically){
-            Box(Modifier.weight(1f)){Tempo(!speaking&&!playing,teacherAvailable=false)}
-            TeacherButton(!speaking&&!playing,explicitLabel=true)
-            if(topic)OutlinedButton({quiz=!quiz}){Text(if(quiz)"Mitschrift" else "Test")}
+            Box(Modifier.weight(1f)){Tempo(!speaking,teacherAvailable=false)}
+            TeacherButton(!speaking,explicitLabel=true)
             OutlinedButton({words=!words}){Text("Nicht verstanden")}
-        }
-        Row(verticalAlignment=androidx.compose.ui.Alignment.CenterVertically,horizontalArrangement=Arrangement.spacedBy(8.dp)){
-            Text("DW · "+Dw.time(position.toInt()))
-            Slider(position.coerceIn(0f,duration.coerceAtLeast(1f)),{
-                if(!dragging&&speaking)stopSentences();dragging=true;position=it
-            },modifier=Modifier.weight(1f),enabled=duration>0f,valueRange=0f..duration.coerceAtLeast(1f),onValueChangeFinished={
-                val at=position.toDouble()
-                Platform.runLater{player?.seek(Duration.seconds(at));dragging=false}
-            })
-            Text(Dw.time(duration.toInt()))
         }
         Row(horizontalArrangement=Arrangement.spacedBy(6.dp)){
             OutlinedButton({speak(sentence-1)},enabled=sentence>0){Text("◀")}
             Button({if(speaking)stopSentences() else speak(sentence)}){Text((if(speaking)"Ⅱ Satz " else "▶ Satz ")+(sentence+1)+" / "+lines.size)}
             OutlinedButton({speak(sentence,true)}){Text("↻ Noch einmal")}
             OutlinedButton({speak(sentence+1)},enabled=sentence<lines.lastIndex){Text("Weiter ▶")}
-            OutlinedButton({repeats=repeats%4+1},enabled=!speaking){Text("$repeats×")}
-            OutlinedButton({automatic=!automatic},enabled=!speaking){Text(if(automatic)"Auto" else "Manuell")}
+            OutlinedButton({repeats=repeats%4+1;persist()},enabled=!speaking){Text("$repeats×")}
+            OutlinedButton({automatic=!automatic;persist()},enabled=!speaking){Text(if(automatic)"Auto" else "Manuell")}
         }
         if(lines.size>1)Row(verticalAlignment=androidx.compose.ui.Alignment.CenterVertically){
             Text("Satz ${sentence+1} / ${lines.size}")
             Slider(sentence.toFloat(),{
             stopSentences()
-            sentence=kotlin.math.round(it).toInt().coerceIn(lines.indices)
+            sentence=kotlin.math.round(it).toInt().coerceIn(lines.indices);persist()
             },modifier=Modifier.weight(1f),valueRange=0f..lines.lastIndex.toFloat(),steps=lines.size-2)
         }
-        if(!quiz){
-            ReviewField(editor,{draft=it},"Meine Mitschrift",Modifier.weight(1f,fill=false).fillMaxWidth(),maxLines=16)
-            ReviewStatus(editor)
-        }else Column(Modifier.weight(1f).verticalScroll(rememberScrollState())){
-            Text(data.instruction())
-            answers.indices.forEach{i->
-                if(data.generated){
-                    Text(data.prompt(i))
-                    ReviewField(blanks[i],{answers[i]=it},"Antwort")
-                    ReviewStatus(blanks[i])
-                }else Row(verticalAlignment=androidx.compose.ui.Alignment.CenterVertically){
-                    Checkbox(answers[i]=="Ja",{answers[i]=if(it)"Ja" else "Nein"})
-                    Text(data.prompt(i))
-                }
-            }
-            if(feedback.isNotEmpty())Text(feedback,color=MaterialTheme.colors.primary)
-        }
+        ReviewField(editor,{draft=it;persist()},"Meine Mitschrift",Modifier.weight(1f,fill=false).fillMaxWidth(),maxLines=16)
+        ReviewStatus(editor)
         if(revealed){
             val manuscript=remember(editor.expected){editor.expected.lines()}
             val scroll=rememberLazyListState()
-            AlertDialog(onDismissRequest={revealed=false},title={Text("Manuskript · Deutsche Welle")},
+            AlertDialog(onDismissRequest={revealed=false},title={Text("Manuskript · Berufsdiktat")},
                 text={
                     Box(Modifier.fillMaxWidth().height(360.dp)){
                         SelectionContainer{
@@ -297,18 +257,12 @@ private fun cards()=Dw.Cards(File(System.getenv("LOCALAPPDATA")?:System.getPrope
                 },confirmButton={TextButton({revealed=false}){Text("Schließen")}})
         }
         Row(horizontalArrangement=Arrangement.spacedBy(10.dp)){
-            Button({
-                if(quiz){
-                    val grade=data.grade(answers)
-                    feedback=if(data.generated)grade.substringBefore("\n") else grade
-                    blanks.forEach{it.check(false)}
-                }else editor.check()
-            },enabled=quiz||draft.isNotBlank()){Text(if(quiz)"Test prüfen" else "Mitschrift prüfen")}
-            if(!quiz&&editor.review!=null)OutlinedButton({editor.check()}){Text("↻ Ab Anfang")}
+            Button({editor.check()},enabled=draft.isNotBlank()){Text("Mitschrift prüfen")}
+            if(editor.review!=null)OutlinedButton({editor.check()}){Text("↻ Ab Anfang")}
             TextButton({revealed=true}){Text("Manuskript")}
             if(words){
                 OutlinedTextField(term,{term=it;saved=""},singleLine=true,label={Text("Nicht verstanden · Wort oder Satz einfügen")},modifier=Modifier.weight(1f))
-                OutlinedButton({saved=runCatching{cards().add(term,data.script)}.getOrDefault("Speichern fehlgeschlagen")},enabled=term.isNotBlank()){Text("Im Wortschatz speichern")}
+                OutlinedButton({saved=runCatching{cards().add(term,session.script)}.getOrDefault("Speichern fehlgeschlagen")},enabled=term.isNotBlank()){Text("Im Wortschatz speichern")}
             }
         }
         if(saved.isNotEmpty())Text(saved)
