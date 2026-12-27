@@ -7,6 +7,45 @@ public class DictationCoreTest {
   static String[] w(String x){return x.split("\\s+");}
   public static void main(String[] args) throws Exception {
     {
+      Set<String> scripts=new HashSet<>();
+      for(int l=0;l<4;l++)for(int t=0;t<10;t++)for(int n=0;n<25;n++){
+        int id=BerufDiktat.id(l,t,n);
+        eq(BerufDiktat.level(id),l);
+        eq(BerufDiktat.topic(id),t);
+        String script=BerufDiktat.script(id);
+        yes(scripts.add(script));
+        yes(!script.contains("@")&&!script.contains("|"));
+        eq(Dw.sentences(script).size(),10);
+        eq(new HashSet<>(Dw.sentences(script)).size(),10);
+        yes(BerufDiktat.title(id).startsWith(BerufDiktat.LEVELS[l]));
+        if(l>0)yes(script.length()>BerufDiktat.script(BerufDiktat.id(0,t,n)).length());
+      }
+      eq(scripts.size(),1000);
+      java.io.File home=java.nio.file.Files.createTempDirectory("diktat-test").toFile();
+      try{
+        DiktatProgress store=new DiktatProgress(home);
+        eq(store.last(),-1);
+        var first=store.open(0);
+        first.draft="Änderung\nStraße, fünfundzwanzig €";first.sentence=8;
+        first.automatic=true;first.repeats=3;
+        yes(first.save());
+        first.draft+=".";yes(first.save());
+        var other=store.open(999);
+        eq(other.draft,"");other.draft="Dienstschluss";yes(other.save());
+        var restart=new DiktatProgress(home);
+        eq(restart.last(),999);
+        eq(restart.open(999).draft,other.draft);
+        var resume=restart.open(0);
+        eq(resume.draft,first.draft);eq(resume.sentence,8);
+        eq(resume.script,first.script);yes(resume.automatic);eq(resume.repeats,3);
+        yes(resume.save());eq(new DiktatProgress(home).last(),0);
+      }finally{
+        try(var paths=java.nio.file.Files.walk(home.toPath())){
+          paths.sorted(Comparator.reverseOrder()).forEach(path->path.toFile().delete());
+        }
+      }
+    }
+    {
       String expected="Ich habe den Fehler.";
       InlineReview review=new InlineReview("Ich habe den Fehlar.",expected,1);
       eq(review.color(0),InlineReview.ORIGINAL);

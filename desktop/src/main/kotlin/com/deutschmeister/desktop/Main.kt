@@ -307,7 +307,7 @@ private fun chooseArchive():Path? {
     if(enginesOpen)AlertDialog(onDismissRequest={if(!previewBusy)enginesOpen=false},title={Text("Audio & Stimmen")},text={Column(Modifier.heightIn(max=480.dp).verticalScroll(rememberScrollState()),verticalArrangement=Arrangement.spacedBy(8.dp)){
         Text(if(NativeAudio.ffmpeg()!=null)"FFmpeg integriert · Tonhöhe bleibt beim Tempo erhalten." else "FFmpeg im Paket fehlt. Bitte DeutschMeister aktualisieren. Ohne FFmpeg ist Tempo 1,00× verfügbar.")
         if(NativeAudio.ffmpeg()==null)OutlinedButton({chooseEngineFile("FFmpeg auswählen","ffmpeg.exe")?.let{p->runCatching{NativeAudio.setFfmpeg(p)}.onSuccess{enginesOpen=false;status="FFmpeg ausgewählt."}.onFailure{enginesOpen=false;updateMessage=it.message}}}){Text("ffmpeg.exe auswählen")}
-        Text("Die gewählte Stimme liest Lerntexte und DW-Sätze. Originalaufnahmen bleiben unverändert.")
+        Text("Die gewählte Stimme liest Lerntexte und Berufsdiktate. Originalaufnahmen bleiben unverändert.")
         Tempo(!previewBusy&&!running)
         GermanVoicePicker(voice,allVoices,!previewBusy&&!running,::selectVoice)
 
