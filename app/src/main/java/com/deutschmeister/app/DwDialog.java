@@ -17,6 +17,7 @@ final class DwDialog extends Dialog {
 
     private boolean done;
 
+    private StudioDialog studio;
     private Dw.Cards cards;
 
     DwDialog(Activity host,GuidedLernplan plan){
@@ -54,8 +55,8 @@ final class DwDialog extends Dialog {
         frame.addView(scroll,new LinearLayout.LayoutParams(-1,0,1));
         setContentView(frame);
     }
-    void pauseMedia(){stopSpeech();}
-    @Override protected void onStop(){if(optionsPanel!=null)FocusOptions.close(optionsPanel);stopSpeech();if(speech!=null){speech.shutdown();speech=null;voiceReady=false;}super.onStop();}
+    void pauseMedia(){if(studio!=null)studio.silence();stopSpeech();}
+    @Override protected void onStop(){if(studio!=null)studio.dismiss();if(optionsPanel!=null)FocusOptions.close(optionsPanel);stopSpeech();if(speech!=null){speech.shutdown();speech=null;voiceReady=false;}super.onStop();}
     private TextView text(String s){
         TextView t=new TextView(host);t.setText(s);t.setTextColor(0xffe6eef7);
         t.setTextSize(17);t.setPadding(0,dp(8),0,dp(8));box.addView(t);return t;
@@ -122,6 +123,11 @@ final class DwDialog extends Dialog {
         warning.setTextColor(0xffff8888);warning.setVisibility(View.GONE);
         if(store.started(id))saveProgress();
         automatic=current.automatic;
+        btn("Satz für Satz · Mit Lehrer üben",()->{
+            stopSpeech();
+            studio=StudioDialog.open(host,"DIKTAT",BerufDiktat.title(id),current.script,null,
+                Listening.speed(host),()->{if(plan!=null)plan.startClock();});
+        });
         controls(current.script);
         EditText draft=input("Meine Mitschrift",1);
         draft.setText(current.draft);draft.setSelection(draft.length());

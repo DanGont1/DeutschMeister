@@ -210,7 +210,13 @@ private fun cards()=Dw.Cards(File(System.getenv("LOCALAPPDATA")?:System.getPrope
             finally{if(isActive)speaking=false}
         }
     }
+    var studio by remember{mutableStateOf(false)}
+    if(studio){
+        StudioPanel("DIKTAT",BerufDiktat.title(session.id),session.script,guide,voice,voices,selectVoice,Modifier.fillMaxSize()){studio=false}
+        return
+    }
     Column(Modifier.fillMaxSize(),verticalArrangement=Arrangement.spacedBy(3.dp)){
+        Button({stopSentences();studio=true}){Text("Satz für Satz · Mit Lehrer üben")}
 
         if(failed)Text("Nicht gespeichert! Bitte freien Speicher prüfen.",color=MaterialTheme.colors.error)
         Row(horizontalArrangement=Arrangement.spacedBy(8.dp)){
