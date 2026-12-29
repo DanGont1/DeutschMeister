@@ -67,13 +67,13 @@ final class TelefonTraining {
     private Spinner spinner(String[] choices,int selection){Spinner s=new Spinner(activity);ArrayAdapter<String> adapter=new ArrayAdapter<String>(activity,android.R.layout.simple_spinner_item,choices){@Override public View getView(int p,View v,android.view.ViewGroup g){TextView t=(TextView)super.getView(p,v,g);t.setTextColor(FG);t.setPadding(dp(6),dp(9),dp(6),dp(9));return t;}};adapter.setDropDownViewResource(android.R.layout.simple_spinner_dropdown_item);s.setAdapter(adapter);s.setSelection(Math.max(0,Math.min(choices.length-1,selection)));root.addView(s,new LinearLayout.LayoutParams(-1,-2));return s;}
     private CheckBox box(String s){CheckBox b=new CheckBox(activity);b.setText(s);b.setTextColor(FG);root.addView(b,new LinearLayout.LayoutParams(-1,-2));return b;}
     private void build(){
-        LinearLayout shell=new LinearLayout(activity);shell.setOrientation(LinearLayout.VERTICAL);shell.setBackgroundColor(BG);shell.setPadding(dp(12),dp(8),dp(12),dp(8));shell.setOnApplyWindowInsetsListener((v,i)->{v.setPadding(dp(12)+i.getSystemWindowInsetLeft(),dp(8)+i.getSystemWindowInsetTop(),dp(12)+i.getSystemWindowInsetRight(),dp(8)+i.getSystemWindowInsetBottom());return i;});dialog.setContentView(shell);shell.setFocusableInTouchMode(true);shell.requestFocus();root=shell;
+        LinearLayout shell=new LinearLayout(activity);shell.setOrientation(LinearLayout.VERTICAL);shell.setBackgroundColor(BG);shell.setPadding(dp(12),dp(8),dp(12),dp(8));shell.setOnApplyWindowInsetsListener((v,i)->{v.setPadding(dp(12)+i.getSystemWindowInsetLeft(),dp(8)+i.getSystemWindowInsetTop(),dp(12)+i.getSystemWindowInsetRight(),dp(8)+i.getSystemWindowInsetBottom());return i;});dialog.setContentView(shell);Design.bind(dialog.getWindow());shell.setFocusableInTouchMode(true);shell.requestFocus();root=shell;
         LinearLayout options=new LinearLayout(activity);options.setOrientation(LinearLayout.VERTICAL);options.setPadding(dp(12),0,dp(12),dp(8));
         LinearLayout top=row();
         btn(top,guidedMode()?"← Lernplan":"← Lernbereich",()->{if(guidedMode()){if(playing)userStop();activity.guided().returnToPlan();}else dialog.dismiss();},true);
         btn(top,"⚙ Einstellungen",()->FocusOptions.show(activity,"Telefontraining · Einstellungen",options),true);
         Button material=btn(top,"+ Material",()->OwnMaterials.open(activity,activity.learningRoute().name(),selectedMode==TelefonExercise.NAME?"NAME":selectedMode==TelefonExercise.NUMBER||selectedMode==TelefonExercise.BATCH?"PHONE":"NOTES"),true);material.setTextSize(12);
-        screenTitle=label("Telefontraining",19,GOLD);screenTitle.setTypeface(null,Typeface.BOLD);
+        screenTitle=Design.coach(label("Telefontraining",19,GOLD));screenTitle.setTypeface(null,Typeface.BOLD);
         timerLabel=label("",13,GOLD);
         if(guidedMode())activity.guided().attachLabel(timerLabel);
         root=options;

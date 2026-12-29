@@ -32,7 +32,7 @@ private class PortraitPainter: StudioPortrait(){
         target.drawPath(p,Color(argb))
     }
 }
-@Composable private fun StudioBanner(night:Boolean,phase:Int,talking:Boolean,modifier:Modifier){
+@Composable internal fun StudioBanner(night:Boolean,phase:Int,talking:Boolean,modifier:Modifier){
     val portrait=remember{PortraitPainter()}
     val landscape=remember{
         runCatching{SentenceStudio::class.java.getResourceAsStream("/studio.jpg")!!.use{
@@ -118,7 +118,7 @@ private class PortraitPainter: StudioPortrait(){
                 Row(verticalAlignment=Alignment.CenterVertically){
                     TextButton({stop();exit()}){Text("← Klassisch")}
                     Text(title,fontFamily=FontFamily.Serif,fontSize=23.sp,modifier=Modifier.weight(1f),maxLines=2)
-                    TextButton({if(!model.theme((model.theme()+1)%3))alert="Design konnte nicht gespeichert werden";revision++}){
+                    TextButton({if(!model.theme((model.theme()+1)%3))alert="Design konnte nicht gespeichert werden" else MeisterDesign.mode=model.theme();revision++}){
                         Text("Design · "+SentenceStudio.THEMES[model.theme()])
                     }
                     TextButton({stop();settings=true}){Text("Einstellungen")}

@@ -90,13 +90,13 @@ final class SchreibenTraining {
     private void build(){
         shell=vertical();shell.setBackgroundColor(BG);shell.setPadding(dp(12),dp(8),dp(12),dp(8));
         shell.setOnApplyWindowInsetsListener((v,i)->{v.setPadding(dp(12)+i.getSystemWindowInsetLeft(),dp(8)+i.getSystemWindowInsetTop(),dp(12)+i.getSystemWindowInsetRight(),dp(8)+i.getSystemWindowInsetBottom());return i;});
-        dialog.setContentView(shell);shell.setFocusableInTouchMode(true);shell.requestFocus();shell.requestApplyInsets();
+        dialog.setContentView(shell);Design.bind(dialog.getWindow());shell.setFocusableInTouchMode(true);shell.requestFocus();shell.requestApplyInsets();
         setup=vertical();shell.addView(setup,new LinearLayout.LayoutParams(-1,0,1));
         LinearLayout options=vertical();options.setPadding(dp(12),0,dp(12),dp(8));
         LinearLayout top=row(setup);
         button(top,guidedMode()?"← Lernplan":"← Lernbereich",()->{if(guidedMode()){if(active&&!paused)togglePause();host.guided().returnToPlan();}else close();},true);
         OwnMaterials.button(top,host,host.learningRoute().name(),module());button(top,"⚙ Einstellungen",()->FocusOptions.show(host,"Audio & Stimmen",options),true);
-        label(setup,SchreibenMaterial.TITLES[category],19,GOLD).setTypeface(null,Typeface.BOLD);
+        Design.coach(label(setup,SchreibenMaterial.TITLES[category],19,GOLD)).setTypeface(null,Typeface.BOLD);
         if(guidedMode())host.guided().attachLabel(label(setup,"",13,GOLD));
         stats=label(options,"",13,SUB);
         button(options,"+ Eigene Aufgabe hinzufügen",()->ExerciseTools.add(host,host.learningRoute().name(),module(),()->{entries=loadEntries();selected=entries.length-1;saveSettings();refreshSetup();FocusOptions.close(options);}),false);
@@ -112,7 +112,7 @@ final class SchreibenTraining {
         LinearLayout content=vertical();scroll(setup,content);
         LinearLayout selectRow=row(content);select=button(selectRow,"Text auswählen ▾",this::chooseText,true);
         button(selectRow,"Nächster ▶",()->move(1),true).setVisibility(guidedMode()?View.GONE:View.VISIBLE);
-        title=label(content,"",17,GOLD);title.setTypeface(null,Typeface.BOLD);
+        title=Design.coach(label(content,"",17,GOLD));title.setTypeface(null,Typeface.BOLD);
         button(content,"Satz für Satz · Mit Lehrer üben",()->{
             SchreibenMaterial.Entry item=entries[selected];
             studio=StudioDialog.open(host,module(),SchreibenMaterial.TITLES[category]+" · "+item.title,

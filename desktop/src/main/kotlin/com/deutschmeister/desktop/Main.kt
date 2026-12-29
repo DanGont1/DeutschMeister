@@ -35,7 +35,7 @@ fun main() {
                 if (logo != null) runCatching { window.setIconImage(javax.imageio.ImageIO.read(logo)) }
             }
 
-            MaterialTheme(colors=darkColors(primary=Color(0xFF80CBC4),secondary=Color(0xFFFFC76B),background=Color(0xFF121923),surface=Color(0xFF1E2A36))) { Surface(Modifier.fillMaxSize()) { App { exitApplication(); javafx.application.Platform.exit() } } }
+            MeisterTheme { Surface(Modifier.fillMaxSize(),color=MaterialTheme.colors.background) { App { exitApplication(); javafx.application.Platform.exit() } } }
         }
     }
 }
@@ -168,10 +168,30 @@ private fun chooseArchive():Path? {
     LaunchedEffect(Unit){getVoices();val last=DesktopState.lastArchive();if(last.isNotEmpty()&&Files.isRegularFile(Path.of(last)))load(Path.of(last))}
     Column(Modifier.fillMaxSize().padding(20.dp)) {
         val dwOnly=!trainingOpen&&!databaseOpen&&levelFilter==StudyLevel.BERUF&&!listening
+        var settings by remember{mutableStateOf(false)}
         if(!dwOnly){
-        Row(verticalAlignment=Alignment.CenterVertically){Column(Modifier.weight(1f)){Text("DeutschMeister",fontSize=29.sp,color=MaterialTheme.colors.primary);Text("Windows · ${DesktopUpdate.version}",color=Color.LightGray)};if(!trainingOpen&&levelFilter==StudyLevel.ALL){Button(onClick={chooseArchive()?.let{load(it)}},enabled=!loading){Text("Backup / ZIP öffnen")};Spacer(Modifier.width(8.dp));OutlinedButton({trashOpen=true}){Text("Papierkorb")};Spacer(Modifier.width(8.dp))};OutlinedButton({checkUpdate(true)},enabled=!updateBusy&&!running){Text(if(updateBusy)"Update …" else "Update prüfen")}}
-        Spacer(Modifier.height(8.dp));Row(horizontalArrangement=Arrangement.spacedBy(8.dp)){if(!trainingOpen && levelFilter!=StudyLevel.ALL) MaterialButton(levelFilter,if(listening)"HOEREN" else "DIKTAT",voice,!running,library?.archive,voiceList); OutlinedButton({enginesOpen=true},enabled=!running){Text("Audio & Stimmen")};if(!trainingOpen)Button({stop();guide.leave();trainingOpen=true}){Text("← Lernbereich")};OutlinedButton({databaseOpen=false;guide.leave();trainingOpen=false;listening=false;chooseLevel(StudyLevel.ALL)}){Text("Audio-Bibliothek")};OutlinedButton({stop();guide.leave();databaseOpen=true},enabled=!databaseOpen){Text("Meine Datenbank")}};Divider();Spacer(Modifier.height(8.dp))
+            Row(Modifier.fillMaxWidth(),horizontalArrangement=Arrangement.spacedBy(10.dp),verticalAlignment=Alignment.CenterVertically){
+                if(!trainingOpen||databaseOpen)StudioBanner(!MaterialTheme.colors.isLight,0,false,Modifier.width(74.dp).height(40.dp))
+                Text("DeutschMeister",fontSize=25.sp,color=MaterialTheme.colors.primary,modifier=Modifier.weight(1f))
+                if(!trainingOpen && levelFilter!=StudyLevel.ALL) MaterialButton(levelFilter,if(listening)"HOEREN" else "DIKTAT",voice,!running,library?.archive,voiceList)
+                if(!trainingOpen)Button({stop();guide.leave();trainingOpen=true}){Text("← Lernbereich")}
+                OutlinedButton({settings=true}){Text("⚙ Einstellungen")}
+            }
+            Divider();Spacer(Modifier.height(8.dp))
         }
+        if(settings)AlertDialog(onDismissRequest={settings=false},title={Text("Einstellungen · Windows "+DesktopUpdate.version)},
+            text={Column(Modifier.verticalScroll(rememberScrollState()),verticalArrangement=Arrangement.spacedBy(6.dp)){
+                DesignSettings()
+                Divider()
+                OutlinedButton({settings=false;enginesOpen=true},enabled=!running){Text("Audio & Stimmen")}
+                OutlinedButton({settings=false;databaseOpen=false;guide.leave();trainingOpen=false;listening=false;chooseLevel(StudyLevel.ALL)}){Text("Audio-Bibliothek")}
+                OutlinedButton({settings=false;stop();guide.leave();databaseOpen=true},enabled=!databaseOpen){Text("Meine Datenbank")}
+                if(!trainingOpen&&levelFilter==StudyLevel.ALL){
+                    Button({settings=false;chooseArchive()?.let{load(it)}},enabled=!loading){Text("Backup / ZIP öffnen")}
+                    OutlinedButton({settings=false;trashOpen=true}){Text("Papierkorb")}
+                }
+                OutlinedButton({settings=false;checkUpdate(true)},enabled=!updateBusy&&!running){Text(if(updateBusy)"Update …" else "Update prüfen")}
+            }},confirmButton={TextButton({settings=false}){Text("Fertig")}})
         if(guide.kind!=null){
             Text("Lernplan · ${guide.title} · ${clock(guide.elapsed)} / ${clock(guide.target)}",color=MaterialTheme.colors.secondary,fontSize=18.sp)
             Row(horizontalArrangement=Arrangement.spacedBy(8.dp)){
@@ -221,7 +241,7 @@ private fun chooseArchive():Path? {
                     OutlinedButton({settingsMenu=true},enabled=!running){Text(String.format(java.util.Locale.GERMANY,"Tempo %.2f× · Einstellungen ▾",speed))}
                     OutlinedButton({skip()},enabled=track!=null&&!running){Text("Nächster Track →")}
                 }
-                Text("${levelFilter.shortTitle()} · ${eligible.size} Tracks · "+if(track==null)"" else "${track.words.size} Wörter · ${if(track.timing!=null)"Zeitmarken" else "ohne Zeitmarken"}",color=Color.LightGray,fontSize=13.sp)
+                Text("${levelFilter.shortTitle()} · ${eligible.size} Tracks · "+if(track==null)"" else "${track.words.size} Wörter · ${if(track.timing!=null)"Zeitmarken" else "ohne Zeitmarken"}",color=MaterialTheme.colors.onSurface.copy(alpha=.78f),fontSize=13.sp)
                 if(trackMenu)AlertDialog(onDismissRequest={trackMenu=false},title={Text("Track auswählen · ${eligible.size}")},
                     text={Column(Modifier.fillMaxWidth().height(440.dp)){
                         OutlinedTextField(filter,{filter=it},label={Text("Tracks suchen")},singleLine=true,modifier=Modifier.fillMaxWidth())
@@ -261,7 +281,7 @@ private fun chooseArchive():Path? {
                     fun audioClock(ms:Long)=clock((ms.coerceAtLeast(0)+999)/1000)
                     Text("Audio verbleibend  ${audioClock((sourceMs*(1f-playhead)).toLong())} / ${audioClock(sourceMs)}",fontSize=20.sp,color=MaterialTheme.colors.secondary)
                     Slider(value=playhead,onValueChange={dragging=true;playhead=it.coerceIn(0f,0.999f)},onValueChangeFinished={playbackControl?.seek(playhead);dragging=false;if(!running&&finished){finished=false;index=0;rep=0}},enabled=sourceMs>0,modifier=Modifier.fillMaxWidth())
-                    Row(horizontalArrangement=Arrangement.spacedBy(8.dp)){Text(audioClock((sourceMs*playhead).toLong()),color=Color.LightGray,modifier=Modifier.weight(1f));listOf(-10,10).forEach{delta->OutlinedButton({playhead=(playhead+delta*1000f/sourceMs).coerceIn(0f,0.999f);playbackControl?.seek(playhead);if(!running&&finished){finished=false;index=0;rep=0}},enabled=sourceMs>0){Text(if(delta<0)"↶ 10 s" else "10 s ↷")}}}
+                    Row(horizontalArrangement=Arrangement.spacedBy(8.dp)){Text(audioClock((sourceMs*playhead).toLong()),color=MaterialTheme.colors.onSurface.copy(alpha=.78f),modifier=Modifier.weight(1f));listOf(-10,10).forEach{delta->OutlinedButton({playhead=(playhead+delta*1000f/sourceMs).coerceIn(0f,0.999f);playbackControl?.seek(playhead);if(!running&&finished){finished=false;index=0;rep=0}},enabled=sourceMs>0){Text(if(delta<0)"↶ 10 s" else "10 s ↷")}}}
                 }else if(chunks.isNotEmpty()){
                     Row(verticalAlignment=Alignment.CenterVertically){
                         Text("Satz ${index+1} / ${chunks.size}")
@@ -290,7 +310,7 @@ private fun chooseArchive():Path? {
                         if(!running && answer.isNotBlank()){
                             OutlinedButton({Drafts.write(draftKey+"_previous",answer);answer="";Drafts.write(draftKey,"");reset();start()}){Text("↻ Wiederholen")}
                         }
-                    Text("${answer.trim().split(Regex("\\s+")).count{it.isNotBlank()}} Wörter · lokal gespeichert",fontSize=12.sp,color=Color.LightGray)
+                    Text("${answer.trim().split(Regex("\\s+")).count{it.isNotBlank()}} Wörter · lokal gespeichert",fontSize=12.sp,color=MaterialTheme.colors.onSurface.copy(alpha=.78f))
                 }
                 if(show&&track!=null){
                     val expected=reference
@@ -300,9 +320,9 @@ private fun chooseArchive():Path? {
                         if(digital&&listening&&track.reviewed)AnswerFeedback("Notiere die relevanten Informationen aus dem Hörtext.",expected,answer,0,!running,false,editor=editor)
                         SelectionContainer{Text(expected,fontSize=18.sp,lineHeight=24.sp)}
                     }
-                }else if(!digital){Text("Hörtext verborgen · zuerst zuhören und schreiben.",color=Color.LightGray);Spacer(Modifier.weight(1f))}
+                }else if(!digital){Text("Hörtext verborgen · zuerst zuhören und schreiben.",color=MaterialTheme.colors.onSurface.copy(alpha=.78f));Spacer(Modifier.weight(1f))}
         }
-        Divider();Text("Gesamttext-Journal v3 · Groq DPAPI · Pocket DE · lokale Bibliothek",color=Color.LightGray,fontSize=12.sp)
+        Divider();Text("Gesamttext-Journal v3 · Groq DPAPI · Pocket DE · lokale Bibliothek",color=MaterialTheme.colors.onSurface.copy(alpha=.78f),fontSize=12.sp)
     }
     if(enginesOpen)AlertDialog(onDismissRequest={if(!previewBusy)enginesOpen=false},title={Text("Audio & Stimmen")},text={Column(Modifier.heightIn(max=480.dp).verticalScroll(rememberScrollState()),verticalArrangement=Arrangement.spacedBy(8.dp)){
         Text(if(NativeAudio.ffmpeg()!=null)"FFmpeg integriert · Tonhöhe bleibt beim Tempo erhalten." else "FFmpeg im Paket fehlt. Bitte DeutschMeister aktualisieren. Ohne FFmpeg ist Tempo 1,00× verfügbar.")

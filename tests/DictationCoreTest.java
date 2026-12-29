@@ -9,6 +9,24 @@ public class DictationCoreTest {
     {
       java.io.File dir=java.nio.file.Files.createTempDirectory("studio").toFile();
       try{
+        LearningOverview view=new LearningOverview(java.time.LocalDate.of(2026,12,29));
+        view.add("BERUF","guided2_2026-12-29_DIKTAT_ms",190000);
+        view.add("BERUF","log_2026-12-29_DIKTAT_min",3);
+        view.add("A1_A2","log_2026-12-29_DIKTAT_min",2);
+        view.add("","seconds_A1_A2_2026-12-28_FORUM",60);
+        view.add("","seconds_2026-11-29_FORUM",120);
+        view.add("","seconds_2026-12-30_FORUM",600);
+        eq(view.minutes(0),5L);eq(view.minutes(1),1L);eq(view.activeDays(),2);
+        eq(view.monthMinutes(),6L);eq(view.xp(),8L);
+        LearningOverview streak=new LearningOverview(java.time.LocalDate.of(2026,12,29));
+        for(int i=1;i<=20;i++){
+          streak.add("",String.format(Locale.ROOT,"seconds_2026-12-%02d_WORDS",i),60);
+          if(i==5)eq(streak.medal(),"Bronze");
+          if(i==10)eq(streak.medal(),"Silber");
+          if(i==20)eq(streak.medal(),"Gold");
+        }
+        eq(SentenceStudio.readTheme(dir),2);yes(SentenceStudio.saveTheme(dir,0));
+        yes(!SentenceStudio.saveTheme(dir,3));eq(SentenceStudio.readTheme(dir),0);
         String script="Ich finde, dass das hilft. Vielen Dank!";
         SentenceStudio a=new SentenceStudio(dir,"FORUM",script);
         eq(a.count(),2);eq(a.level(),1);eq(a.xp(),0);
@@ -22,9 +40,9 @@ public class DictationCoreTest {
         a.edit(a.expected());a.act();eq(a.state(),SentenceStudio.RIGHT);eq(a.xp(),10);
         a.act();eq(a.index(),1);eq(a.draft(),"");a.edit("Vielen");
         a=new SentenceStudio(dir,"FORUM",script);eq(a.index(),1);eq(a.draft(),"Vielen");
-        a.edit("Vielen Dank!");a.act();a.act();eq(a.xp(),25);
+        a.edit("Vielen Dank!");a.act();a.act();eq(a.xp(),25);view.readStudio(dir);eq(view.xp(),33L);
         eq(a.state(),SentenceStudio.DONE);eq(a.assembled(),script);
-        a.act();a.edit(a.expected());a.act();eq(a.xp(),25);
+        a.act();a.edit(a.expected());a.act();eq(a.xp(),25);view.readStudio(dir);eq(view.xp(),33L);
         for(String module:List.of("DIKTAT","COMPLAINT","PRESENT")){
           SentenceStudio b=new SentenceStudio(dir,module,script);
           eq(b.xp(),0);eq(b.theme(),1);eq(b.index(),0);

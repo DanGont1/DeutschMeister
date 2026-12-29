@@ -177,7 +177,7 @@ internal object JournalFiles {
             if(v.original!=text)Text("Gespeicherte frühere Fassung · neue Änderungen noch nicht geprüft",color=MaterialTheme.colors.secondary)
             Text("Originaltext · unverändert",fontSize=19.sp);Text(v.original)
             Text("Grammatik & Fehleranalyse",fontSize=19.sp);Text(v.explanation);if(!v.approved&&v.corrected.isNotBlank()){Text("KI-Entwurf · noch nicht freigegeben",color=MaterialTheme.colors.secondary);Text(v.corrected)}
-            if(v.approved){Text("✓ Vollständiger Text · doppelt geprüft",color=Color(0xFF76DC93));var typed by remember{mutableStateOf(v.typed)};val n=JournalStore.prefix(v.corrected,typed)
+            if(v.approved){Text("✓ Vollständiger Text · doppelt geprüft",color=MaterialTheme.colors.primary);var typed by remember{mutableStateOf(v.typed)};val n=JournalStore.prefix(v.corrected,typed)
                 Text("Gesamter korrigierter Text · Nachschreiben",fontSize=19.sp)
                 val full=rememberReview(v.original,typed,v.corrected)
                 if(full.review==null)Text(v.corrected,fontSize=21.sp)

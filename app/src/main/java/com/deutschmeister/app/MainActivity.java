@@ -112,14 +112,24 @@ public class MainActivity extends Activity {
     private void stopVoice(){if(tts!=null)tts.stop();}
     private void openDiktat(String module,String level){stopVoice();Intent i=new Intent(this,DiktatActivity.class);i.putExtra("dm_module",module);i.putExtra("dm_level",level);startActivity(i);}
     private Button colorButton(String title,int color,View.OnClickListener action){Button b=button(title,action);b.setBackground(shape(color));return b;}
-    private void showHome(){inSession=false;quizActive=false;adaptive=false;b2Menu=false;stopVoice();screen();atHome=true;activeLearningLevel=null;label("DeutschMeister",30,GOLD,true);label("Willkommen! Wähle deinen Lernbereich.",17,MUTED,false);
-        for(com.deutschmeister.core.StudyLevel level:com.deutschmeister.core.StudyLevel.categories())colorButton(level.title,level.accent(),v->showLevel(level)).setMinHeight(dp(78));
-        colorButton("Mein Lerntagebuch · KI-Sprachtrainer",0xff9a5c32,v->startActivity(new Intent(this,JournalActivity.class))).setMinHeight(dp(78));
+    private void showHome(){inSession=false;quizActive=false;adaptive=false;b2Menu=false;stopVoice();screen();atHome=true;activeLearningLevel=null;
+        label("DeutschMeister",25,GOLD,true);
+        button("⚙ Einstellungen",v->new AlertDialog.Builder(this).setTitle("Einstellungen")
+            .setItems(new String[]{"Design & Training","Bibliothek & Einstellungen","App-Update prüfen"},(dialog,index)->{
+                if(index==0)startActivity(new Intent(this,SettingsActivity.class));
+                else if(index==1)showLibrary();
+                else if(appUpdate!=null)appUpdate.check(true);
+            }).show());
+        Design.dashboard(this,root);
+        com.deutschmeister.core.StudyLevel last=Design.last();
+        if(last!=com.deutschmeister.core.StudyLevel.UNKNOWN)button("Weiterlernen · "+last.shortTitle(),v->showLevel(last));
+        label("Lernbereiche",19,GOLD,true);
+        for(com.deutschmeister.core.StudyLevel level:com.deutschmeister.core.StudyLevel.categories())colorButton(level.title,level.accent(),v->showLevel(level)).setMinHeight(dp(56));
+        colorButton("Mein Lerntagebuch · KI-Sprachtrainer",0xff9a5c32,v->startActivity(new Intent(this,JournalActivity.class))).setMinHeight(dp(56));
         colorButton("Meine Datenbank · Bestand / KI / Backup",0xff385d68,v->startActivity(new Intent(this,JournalActivity.class).putExtra("library",true)));
-        label("Verwaltung",17,MUTED,true);colorButton("Bibliothek & Einstellungen",0xff36465d,v->showLibrary());colorButton("App-Update prüfen",0xff3d5965,v->{if(appUpdate!=null)appUpdate.check(true);});
     }
     private void levelButton(com.deutschmeister.core.StudyLevel level,String id,String title,View.OnClickListener action){colorButton(title,com.deutschmeister.core.StudyLevel.moduleAccent(id),v->{if(level.supports(id))action.onClick(v);else if(java.util.Arrays.asList(com.deutschmeister.core.Practice.IDS).contains(id))OwnMaterials.open(this,level.name(),id);else new AlertDialog.Builder(this).setTitle(title).setMessage("Für diesen Lernbereich sind noch keine geprüften Materialien vorhanden. Sie werden bei der Bibliotheksanalyse ergänzt. Andere Niveaus werden nicht beigemischt.").setPositiveButton("OK",null).show();});}
-    private void showLevel(com.deutschmeister.core.StudyLevel level){inSession=false;quizActive=false;adaptive=false;b2Menu=false;stopVoice();screen();activeLearningLevel=level;levelPage=true;button("← Start",v->showHome());label(level.title,26,GOLD,true);
+    private void showLevel(com.deutschmeister.core.StudyLevel level){inSession=false;quizActive=false;adaptive=false;b2Menu=false;stopVoice();screen();activeLearningLevel=level;levelPage=true;button("← Start",v->showHome());label(level.title,26,GOLD,true);Design.rememberLevel(level);Design.hero(this,root,100);
         // DM_PRACTICE_V3
         button("+ Material hinzufügen",v->OwnMaterials.choose(this,level.name()));
         android.content.SharedPreferences lp=getSharedPreferences(level.planStore(),MODE_PRIVATE);String stage=lp.getString("guided2_stage","idle");boolean resume=java.time.LocalDate.now().toString().equals(lp.getString("guided2_date",""))&&!stage.equals("idle")&&!stage.equals("done");String id=level.name();
@@ -489,8 +499,9 @@ public class MainActivity extends Activity {
     }
     private void showRedemittel(){screen();button("← Bibliothek",v->showLibrary());label("B2-Beruf · Redemittel",25,GOLD,true);try{JSONArray a=asset("library_b2.json").getJSONArray("units");for(int i=0;i<a.length();i++){JSONObject j=a.getJSONObject(i);label(j.optString("title"),20,GOLD,true);label(j.optString("structure"),19,TEXT,true);label(j.optString("example"),17,MUTED,false);}}catch(Exception e){label("Bibliothek konnte nicht gelesen werden.",17,RED,false);}}
     @Override public void onBackPressed(){if(quizActive)exitQuiz();else if(inSession)exitSession();else if(atHome)super.onBackPressed();else if(levelPage)showHome();else returnToLearning();}
-    @Override protected void onResume(){super.onResume();if(levelPage&&activeLearningLevel!=null&&!inSession&&!quizActive)showLevel(activeLearningLevel);}
+    private boolean homePaused;
+    @Override protected void onResume(){super.onResume();if(atHome&&homePaused)showHome();homePaused=false;if(levelPage&&activeLearningLevel!=null&&!inSession&&!quizActive)showLevel(activeLearningLevel);}
     private DwDialog dwLesson;
-    @Override protected void onPause(){if(dwLesson!=null)dwLesson.pauseMedia();stopVoice();super.onPause();}
+    @Override protected void onPause(){if(dwLesson!=null)dwLesson.pauseMedia();stopVoice();super.onPause();homePaused=atHome;}
     @Override protected void onDestroy(){if(dwLesson!=null)dwLesson.dismiss();if(tts!=null){tts.stop();tts.shutdown();}if(database!=null)database.close();super.onDestroy();}
 }

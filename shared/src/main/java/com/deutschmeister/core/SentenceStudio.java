@@ -28,9 +28,7 @@ public final class SentenceStudio {
             load(f,p);
             xp+=number(p,"points");
         }
-        Properties options=new Properties();
-        load(new File(root,"theme"),options);
-        theme=Math.min(2,Integer.parseInt(options.getProperty("mode","2")));
+        theme=readTheme(home);
         pos=Math.min(lines.size()-1,number(data,"index"));
         state=number(data,"state");
         assisted=Boolean.parseBoolean(data.getProperty("assisted"));
@@ -58,11 +56,25 @@ public final class SentenceStudio {
         failed=!write(file,data);
     }
     public boolean failed(){return failed;}
+    public static int readTheme(File home){
+        Properties options=new Properties();
+        try{
+            load(new File(new File(home,"Satzstudio"),"theme"),options);
+            int i=Integer.parseInt(options.getProperty("mode","2"));
+            return i>=0&&i<THEMES.length?i:2;
+        }catch(IOException|IllegalArgumentException ex){return 2;}
+    }
+    public static boolean saveTheme(File home,int mode){
+        File folder=new File(home,"Satzstudio");
+        if(mode<0||mode>=THEMES.length||(!folder.isDirectory()&&!folder.mkdirs()))return false;
+        Properties p=new Properties();p.setProperty("mode",Integer.toString(mode));
+        return write(new File(folder,"theme"),p);
+    }
     public int theme(){return theme;}
     public boolean theme(int mode){
         if(mode<0||mode>=THEMES.length)return false;
-        Properties p=new Properties();p.setProperty("mode",Integer.toString(mode));
-        theme=mode;return write(new File(root,"theme"),p);
+        if(!saveTheme(root.getParentFile(),mode))return false;
+        theme=mode;return true;
     }
     public int index(){return pos;}
     public int count(){return lines.size();}

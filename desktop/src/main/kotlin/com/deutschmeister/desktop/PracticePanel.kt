@@ -20,10 +20,11 @@ import java.awt.FileDialog
 import java.awt.Frame
 
 @Composable internal fun PracticeDiff(typed:String,expected:String,mode:Int){
-    val body=remember(typed,expected,mode){
+    val palette=MaterialTheme.colors
+    val body=remember(typed,expected,mode,palette.isLight){
         buildAnnotatedString {
             for(part in Practice.diff(typed,expected,mode)){
-                val c=if(part.color>0)Color(0xFF76DC93) else if(part.color<0)Color(0xFFFF7979) else Color(0xFFFFC76B)
+                val c=if(part.color>0)palette.primary else if(part.color<0)palette.error else palette.secondary
                 withStyle(SpanStyle(color=c)){append(part.text)}
             }
         }
@@ -92,7 +93,7 @@ private fun readPracticeText(file:File):String{
         }
         AlertDialog(onDismissRequest={if(!busy)open=false},title={Text(level.title+" · "+if(module.isEmpty())"Material" else Practice.label(module))},text={
             Column(Modifier.fillMaxWidth().heightIn(max=480.dp).verticalScroll(rememberScrollState()),verticalArrangement=Arrangement.spacedBy(5.dp)){
-                if(status.isNotBlank())Text(status,color=Color(0xFFFFC76B))
+                if(status.isNotBlank())Text(status,color=MaterialTheme.colors.secondary)
                 val item=current
                 if(admin){
                     PublisherPanel(archive,module,busy, { task -> work { status=withContext(Dispatchers.IO){task()} } }, {admin=false;status=""})

@@ -83,7 +83,7 @@ final class ParaphraseTraining {
     private void build(){
         LinearLayout shell=col();shell.setBackgroundColor(BG);shell.setPadding(dp(14),dp(10),dp(14),dp(10));
         shell.setOnApplyWindowInsetsListener((v,i)->{v.setPadding(dp(14)+i.getSystemWindowInsetLeft(),dp(10)+i.getSystemWindowInsetTop(),dp(14)+i.getSystemWindowInsetRight(),dp(10)+i.getSystemWindowInsetBottom());return i;});
-        dialog.setContentView(shell);shell.setFocusableInTouchMode(true);shell.requestFocus();
+        dialog.setContentView(shell);Design.bind(dialog.getWindow());shell.setFocusableInTouchMode(true);shell.requestFocus();
         LinearLayout options=col();options.setPadding(dp(12),0,dp(12),dp(8));
         LinearLayout header=col();header.setOrientation(LinearLayout.HORIZONTAL);shell.addView(header,new LinearLayout.LayoutParams(-1,-2));
         Button back=button(header,guided?"← Lernplan":"← Lernbereich",dialog::dismiss);back.setLayoutParams(new LinearLayout.LayoutParams(0,-2,1));
@@ -99,7 +99,7 @@ final class ParaphraseTraining {
         text(options,"Wiederholungen",14,FG);repetitions=select(options,new String[]{"1×","2×","3×"},repeatIndex);
         Button own=new Button(host);own.setText("+ Eigene Aufgabe hinzufügen");own.setAllCaps(false);options.addView(own);own.setOnClickListener(v->ExerciseTools.add(host,professional?"BERUF":"B1_B2",professional?"PROFESSIONAL":"PARAPHRASE",()->{rows=library.rows(professional);render();FocusOptions.close(options);}));
         ScrollView scroll=new ScrollView(host);scroll.setFillViewport(true);shell.addView(scroll,new LinearLayout.LayoutParams(-1,0,1));LinearLayout body=col();scroll.addView(body);
-        title=text(body,"",17,GOLD);title.setMaxLines(2);
+        title=Design.coach(text(body,"",17,GOLD));title.setMaxLines(2);
         text(body,"Höre den "+targetLabel()+"-Satz und formuliere ihn um.",15,FG);
         LinearLayout playback=col();playback.setOrientation(LinearLayout.HORIZONTAL);body.addView(playback,new LinearLayout.LayoutParams(-1,-2));
         play=button(playback,"▶ Anhören",()->startAudio(false));play.setLayoutParams(new LinearLayout.LayoutParams(0,-2,1));
