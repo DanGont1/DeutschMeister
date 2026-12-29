@@ -171,6 +171,11 @@ private val lessons=listOf(Lesson("PARAPHRASE","B1–B2 · Umformulierungen"),Le
         }
     }
 
+    var studio by remember{mutableStateOf(false)}
+    if(writing&&studio){
+        key(row[2]){StudioPanel(module,lessons.first{it.id==module}.title+" · "+row[0],row[2],guide,voice,voices,setVoice,modifier.fillMaxWidth()){studio=false}}
+        return
+    }
     Column(modifier.fillMaxWidth().verticalScroll(rememberScrollState()),verticalArrangement=Arrangement.spacedBy(4.dp)){
     Row(Modifier.fillMaxWidth(),verticalAlignment=androidx.compose.ui.Alignment.CenterVertically,horizontalArrangement=Arrangement.spacedBy(6.dp)){
         Text(lessons.first{it.id==module}.title,fontSize=21.sp,modifier=Modifier.weight(1f))
@@ -190,6 +195,7 @@ private val lessons=listOf(Lesson("PARAPHRASE","B1–B2 · Umformulierungen"),Le
         }},confirmButton={TextButton({taskMenu=false}){Text("Schließen")}})
     }
     if(writing){
+        Button({stop();studio=true},modifier=Modifier.fillMaxWidth()){Text("Satz für Satz · Mit Lehrer üben")}
         Column(Modifier.heightIn(max=104.dp).verticalScroll(rememberScrollState()),verticalArrangement=Arrangement.spacedBy(2.dp)){
             Text(row[0],fontSize=18.sp);Text(row[1],fontSize=14.sp)
         }

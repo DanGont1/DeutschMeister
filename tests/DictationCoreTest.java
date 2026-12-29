@@ -7,6 +7,45 @@ public class DictationCoreTest {
   static String[] w(String x){return x.split("\\s+");}
   public static void main(String[] args) throws Exception {
     {
+      java.io.File dir=java.nio.file.Files.createTempDirectory("studio").toFile();
+      try{
+        String script="Ich finde, dass das hilft. Vielen Dank!";
+        SentenceStudio a=new SentenceStudio(dir,"FORUM",script);
+        eq(a.count(),2);eq(a.level(),1);eq(a.xp(),0);
+        a.edit("Ich finde dass das hilft.");a.act();
+        eq(a.state(),SentenceStudio.RETRY);
+        eq(a.feedback().color(9),InlineReview.WRONG);
+        yes(a.help().contains("Komma"));yes(a.theme(1));
+        a=new SentenceStudio(dir,"FORUM",script);
+        eq(a.state(),SentenceStudio.RETRY);eq(a.draft(),"Ich finde dass das hilft.");
+        eq(a.correctionOffset(),9);a.correct();eq(a.state(),SentenceStudio.IDLE);
+        a.edit(a.expected());a.act();eq(a.state(),SentenceStudio.RIGHT);eq(a.xp(),10);
+        a.act();eq(a.index(),1);eq(a.draft(),"");a.edit("Vielen");
+        a=new SentenceStudio(dir,"FORUM",script);eq(a.index(),1);eq(a.draft(),"Vielen");
+        a.edit("Vielen Dank!");a.act();a.act();eq(a.xp(),25);
+        eq(a.state(),SentenceStudio.DONE);eq(a.assembled(),script);
+        a.act();a.edit(a.expected());a.act();eq(a.xp(),25);
+        for(String module:List.of("DIKTAT","COMPLAINT","PRESENT")){
+          SentenceStudio b=new SentenceStudio(dir,module,script);
+          eq(b.xp(),0);eq(b.theme(),1);eq(b.index(),0);
+          b.edit("Ich finde, dass das hilft");b.act();yes(b.help().contains("Punkt"));
+        }
+        for(int i=0;i<9;i++){
+          SentenceStudio c=new SentenceStudio(dir,"FORUM","Guten Tag Nummer "+i+"!");
+          c.edit(c.expected());c.act();yes(!c.failed());
+        }
+        eq(new SentenceStudio(dir,"FORUM",script).level(),2);
+        for(int cat=0;cat<3;cat++)for(String[] row:com.deutschmeister.app.SharedStudy.writing(cat)){
+          SentenceStudio m=new SentenceStudio(dir,"PRESENT",row[2]);
+          yes(m.count()>0);yes(!m.expected().isEmpty());
+        }
+      }finally{
+        try(var paths=java.nio.file.Files.walk(dir.toPath())){
+          paths.sorted(Comparator.reverseOrder()).forEach(path->path.toFile().delete());
+        }
+      }
+    }
+    {
       Set<String> scripts=new HashSet<>();
       for(int l=0;l<4;l++)for(int t=0;t<10;t++)for(int n=0;n<25;n++){
         int id=BerufDiktat.id(l,t,n);
