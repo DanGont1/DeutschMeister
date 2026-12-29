@@ -14,10 +14,10 @@ import com.deutschmeister.core.ExerciseFeedback
 import com.deutschmeister.core.StudyLevel
 import kotlinx.coroutines.*
 
-internal fun feedbackColor(result:Int)=when(result){
-    ExerciseFeedback.CORRECT->Color(0xFF76DC93)
-    ExerciseFeedback.DIFFERENT->Color(0xFFFF7979)
-    else->Color(0xFFFFC76B)
+@Composable internal fun feedbackColor(result:Int)=when(result){
+    ExerciseFeedback.CORRECT->MaterialTheme.colors.primary
+    ExerciseFeedback.DIFFERENT->MaterialTheme.colors.error
+    else->MaterialTheme.colors.secondary
 }
 
 /** The reference is revealed explicitly. Free answers are not exact-string graded as wrong. */
@@ -46,8 +46,8 @@ internal fun feedbackColor(result:Int)=when(result){
             if(local!=null)Text(ExerciseFeedback.label(local),color=feedbackColor(local)) else Text("Vergleich nicht verfügbar · Antwort bleibt erhalten.")
         }
     }
-    result?.let{r->val color=when(r[0]){"correct"->Color(0xFF76DC93);"needs_correction"->Color(0xFFFF7979);else->Color(0xFFFFC76B)};Text(when(r[0]){"correct"->"✓ KI: Richtig";"needs_correction"->"KI: Korrektur";else->"KI: Unsicher"},color=color);Text(r[2],color=color);if(r[1].isNotBlank())Text(r[1])}
-    if(error.isNotBlank())Text(error,color=Color(0xFFFFC76B))
+    result?.let{r->val color=when(r[0]){"correct"->MaterialTheme.colors.primary;"needs_correction"->MaterialTheme.colors.error;else->MaterialTheme.colors.secondary};Text(when(r[0]){"correct"->"✓ KI: Richtig";"needs_correction"->"KI: Korrektur";else->"KI: Unsicher"},color=color);Text(r[2],color=color);if(r[1].isNotBlank())Text(r[1])}
+    if(error.isNotBlank())Text(error,color=MaterialTheme.colors.secondary)
     details()
     }
     if(consent)AlertDialog(onDismissRequest={consent=false},title={Text("Antwort online prüfen?")},text={Text("Aufgabe, Musterlösung und deine Antwort werden an Groq übertragen. Nur mit deiner Zustimmung; API-Limits/Kosten sind möglich.")},confirmButton={TextButton({consent=false;busy=true;error="";reviewJob=scope.launch{try{result=withContext(Dispatchers.IO){JournalAI.checkExercise(JournalFiles.loadKey(),task,expected,typed)}}catch(e:CancellationException){throw e}catch(e:Exception){error="KI nicht verfügbar: ${e.message} · Antwort bleibt gespeichert."}finally{busy=false}}}){Text("Prüfen")}},dismissButton={TextButton({consent=false}){Text("Abbrechen")}})
@@ -61,7 +61,7 @@ internal fun feedbackColor(result:Int)=when(result){
             OutlinedTextField(prompt,{prompt=it},label={Text("Aufgabe / Ausgangssatz")},modifier=Modifier.fillMaxWidth(),minLines=2)
             OutlinedTextField(solution,{solution=it},label={Text("Musterlösung auf Deutsch")},modifier=Modifier.fillMaxWidth(),minLines=3)
             OutlinedTextField(note,{note=it},label={Text("Erklärung / Notiz (optional)")},modifier=Modifier.fillMaxWidth(),minLines=2)
-            if(error.isNotBlank())Text(error,color=Color(0xFFFF7979))
+            if(error.isNotBlank())Text(error,color=MaterialTheme.colors.error)
         }
     },confirmButton={TextButton({saving=true;scope.launch{try{withContext(Dispatchers.IO){JournalFiles.store.addExercise(route.name,module,prompt,solution,note)};onSaved()}catch(e:CancellationException){throw e}catch(e:Exception){error=e.message.orEmpty()}finally{saving=false}}},enabled=!saving&&prompt.isNotBlank()&&solution.isNotBlank()){Text(if(saving)"Speichern …" else "Speichern")}},dismissButton={TextButton(onDismiss,enabled=!saving){Text("Abbrechen")}})
 }

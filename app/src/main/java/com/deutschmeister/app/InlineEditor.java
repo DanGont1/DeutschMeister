@@ -30,7 +30,7 @@ final class InlineEditor implements TextWatcher {
         private final boolean mark;
         Ink(int color,boolean mark){this.color=color;this.mark=mark;}
         @Override public void updateDrawState(TextPaint paint){
-            paint.setColor(color);
+            paint.setColor(color<0?Design.red():color>0?Design.green():Design.ink());
             if(mark){paint.bgColor=0x77c33535;paint.setUnderlineText(true);}
         }
     }
@@ -91,7 +91,7 @@ final class InlineEditor implements TextWatcher {
             int color=review.color(i),end=i+1;
             boolean mark=review.mark(i);
             while(end<s.length()&&review.color(end)==color&&review.mark(end)==mark)end++;
-            s.setSpan(new Ink(color<0?0xffff7777:color>0?0xff72e69a:Color.WHITE,mark),i,end,flags);
+            s.setSpan(new Ink(color,mark),i,end,flags);
             i=end;
         }
         summary();

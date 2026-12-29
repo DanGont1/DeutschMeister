@@ -53,7 +53,7 @@ final class DwDialog extends Dialog {
         transport=new LinearLayout(host);transport.setOrientation(LinearLayout.VERTICAL);
         frame.addView(transport,new LinearLayout.LayoutParams(-1,-2));
         frame.addView(scroll,new LinearLayout.LayoutParams(-1,0,1));
-        setContentView(frame);
+        setContentView(frame);Design.bind(getWindow());
     }
     void pauseMedia(){if(studio!=null)studio.silence();stopSpeech();}
     @Override protected void onStop(){if(studio!=null)studio.dismiss();if(optionsPanel!=null)FocusOptions.close(optionsPanel);stopSpeech();if(speech!=null){speech.shutdown();speech=null;voiceReady=false;}super.onStop();}
@@ -118,7 +118,7 @@ final class DwDialog extends Dialog {
         try{current=store.open(id);}catch(Exception e){info("Mitschrift konnte nicht geladen werden.");return;}
         clear();session=current;
         btn("← Texte",()->texts(BerufDiktat.level(id),BerufDiktat.topic(id)));
-        text(BerufDiktat.title(id)).setTextColor(0xffffca76);
+        Design.coach(text(BerufDiktat.title(id))).setTextColor(0xffffca76);
         warning=text("Nicht gespeichert! Bitte freien Speicher prüfen.");
         warning.setTextColor(0xffff8888);warning.setVisibility(View.GONE);
         if(store.started(id))saveProgress();

@@ -54,6 +54,7 @@ public class SettingsActivity extends Activity {
         LinearLayout pane=new LinearLayout(this);pane.setOrientation(LinearLayout.VERTICAL);pane.setPadding(dp(20),dp(28),dp(20),dp(30));
         scroll.addView(pane);setContentView(scroll);
         text(pane,"⚙ Einstellungen",27,GOLD,true);
+        Design.settings(this,pane);
         text(pane,"TRAININGSOPTIONEN",14,GOLD,true);
         toggle(pane,"🔔 Signaltöne in den letzten 5 Sekunden","sound",true);
         toggle(pane,"🗣 Deutsches Lob vorlesen (Offline-Stimme)","voice",true);

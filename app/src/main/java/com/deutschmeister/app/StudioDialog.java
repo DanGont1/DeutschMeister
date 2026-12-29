@@ -113,6 +113,7 @@ final class StudioDialog extends Dialog {
         button(top,"Design · "+SentenceStudio.THEMES[lesson.theme()],()->{
             silence();
             if(!lesson.theme((lesson.theme()+1)%3))Toast.makeText(host,"Design wurde nicht gespeichert.",Toast.LENGTH_SHORT).show();
+            else Design.refresh(host);
             build();
         },false);
         label(title,23,ink).setTypeface(Typeface.SERIF,Typeface.BOLD);

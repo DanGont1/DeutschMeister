@@ -65,9 +65,9 @@ internal class ReviewEditor(val expected:String,val mode:Int,initial:String){
     return editor
 }
 
-private fun colors(engine:InlineReview):VisualTransformation{
+private fun colors(engine:InlineReview,palette:Colors):VisualTransformation{
     val value=engine.text()
-    val red=Color(0xFFFF7777)
+    val red=palette.error
     val annotated=buildAnnotatedString{
         append(value)
         var i=0
@@ -78,8 +78,8 @@ private fun colors(engine:InlineReview):VisualTransformation{
             while(!gap&&end<value.length&&engine.color(end)==color&&!engine.mark(end))end++
             addStyle(SpanStyle(color=when(color){
                 InlineReview.WRONG->red
-                InlineReview.RETYPED->Color(0xFF72E69A)
-                else->Color.White
+                InlineReview.RETYPED->palette.primary
+                else->palette.onSurface
             },textDecoration=if(gap)TextDecoration.Underline else null,
                 background=if(gap)Color(0x66D74444) else Color.Unspecified),i,end)
             i=end
@@ -93,7 +93,8 @@ private fun colors(engine:InlineReview):VisualTransformation{
 @Composable internal fun ReviewField(editor:ReviewEditor,save:(String)->Unit,label:String,
     modifier:Modifier=Modifier.fillMaxWidth(),maxLines:Int=9,enabled:Boolean=true){
     val engine=editor.review
-    val style=remember(engine,editor.revision){if(engine==null)VisualTransformation.None else colors(engine)}
+    val palette=MaterialTheme.colors
+    val style=remember(engine,editor.revision,palette.isLight){if(engine==null)VisualTransformation.None else colors(engine,palette)}
     OutlinedTextField(value=editor.field,onValueChange={editor.update(it,save)},
         label={Text(label)},modifier=modifier.focusRequester(editor.focus),
         enabled=enabled,minLines=1,maxLines=maxLines,visualTransformation=style)
@@ -104,7 +105,7 @@ private fun colors(engine:InlineReview):VisualTransformation{
     val summary=remember(engine,editor.revision){engine.status()}
     Row(verticalAlignment=androidx.compose.ui.Alignment.CenterVertically){
         Text(summary,modifier=Modifier.weight(1f),fontSize=13.sp,
-            color=if(engine.complete())Color(0xFF72E69A) else Color.White)
+            color=if(engine.complete())MaterialTheme.colors.primary else MaterialTheme.colors.onSurface)
         TextButton({editor.overwrite=!editor.overwrite;editor.focus.requestFocus()}){
             Text(if(editor.overwrite)"Überschreiben ✓" else "Einfügen ✓")
         }

@@ -105,7 +105,7 @@ public class ColorFeedback {
 
             result.setSpan(
                     new ForegroundColorSpan(
-                            matched[i] ? GREEN : RED
+                            matched[i] ? Design.green() : Design.red()
                     ),
                     start,
                     end,

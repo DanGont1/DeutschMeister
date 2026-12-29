@@ -34,7 +34,9 @@ public final class StudyMaterialsActivity extends Activity {
         WebSettings settings=web.getSettings();settings.setJavaScriptEnabled(true);settings.setDomStorageEnabled(true);settings.setAllowFileAccess(false);settings.setAllowContentAccess(true);settings.setMediaPlaybackRequiresUserGesture(true);settings.setMixedContentMode(WebSettings.MIXED_CONTENT_NEVER_ALLOW);
         web.addJavascriptInterface(new Bridge(),"DMAndroid");
         web.setWebViewClient(new WebViewClient(){
-            @Override public void onPageFinished(WebView v,String url){String cat=getIntent().getStringExtra("dm_category");if(cat!=null&&Arrays.asList("all","hoeren","lesen","sprachbausteine","forum","beschwerde").contains(cat))v.evaluateJavascript("if(window.dmSelectCategory)window.dmSelectCategory("+org.json.JSONObject.quote(cat)+");",null);}
+            @Override public void onPageFinished(WebView v,String url){
+                if(!Design.isNight())v.evaluateJavascript("(()=>{const s=document.createElement('style');s.textContent=':root{color-scheme:light;--bg:#f5ecd9;--panel:#fff8ec;--text:#143b40;--muted:#4c6567;--gold:#894c15;--green:#116b62;--red:#ad3229}.card{background:var(--panel);border-color:#b9c9be}.rewrite textarea{caret-color:var(--text)}.ink span[style*=\"255, 255, 255\"]{color:var(--text)!important}.ink span[style*=\"255, 119, 119\"]{color:var(--red)!important;background:#f8ddd8!important}.ink span[style*=\"114, 230, 154\"]{color:var(--green)!important}';document.head.appendChild(s)})()",null);
+                String cat=getIntent().getStringExtra("dm_category");if(cat!=null&&Arrays.asList("all","hoeren","lesen","sprachbausteine","forum","beschwerde").contains(cat))v.evaluateJavascript("if(window.dmSelectCategory)window.dmSelectCategory("+org.json.JSONObject.quote(cat)+");",null);}
 
             @Override public boolean shouldOverrideUrlLoading(WebView v,WebResourceRequest r){return !r.getUrl().toString().equals(ORIGIN+"/study.html");}
             @Override public WebResourceResponse shouldInterceptRequest(WebView v,WebResourceRequest r){

@@ -28,7 +28,7 @@ private val lessons=listOf(Lesson("PARAPHRASE","B1–B2 · Umformulierungen"),Le
 @Composable internal fun TrainingPanel(voices:List<String>,voice:String,setVoice:(String)->Unit,category:StudyLevel?,setCategory:(StudyLevel?)->Unit,guide:DesktopGuide,tracks:List<Track>,archive:Path?,openAudio:(StudyLevel,Boolean)->Unit){
     var module by remember(category){mutableStateOf("")}
     val route=category?:StudyLevel.BERUF
-    val accent=androidx.compose.ui.graphics.Color(route.accent())
+    val accent=MaterialTheme.colors.primary
     fun open(id:String){if(id=="DIKTAT"||id=="DTB"||id=="HOEREN")openAudio(route,id!="DIKTAT")else module=id}
     LaunchedEffect(guide.request,category){val id=guide.request;if(id!=null&&category==guide.route){guide.consume();open(id)}}
     if(route==StudyLevel.BERUF&&module.startsWith("WEEK")){
@@ -41,14 +41,14 @@ private val lessons=listOf(Lesson("PARAPHRASE","B1–B2 · Umformulierungen"),Le
         if(category==null&&(module=="JOURNAL"||module=="LIBRARY")){
             JournalPanel(module=="LIBRARY",tracks,archive,guide){module=""}
         }else if(category==null){
-            Text("Willkommen! Wähle deinen Lernbereich.",fontSize=24.sp)
-            StudyLevel.categories().forEach{l->Button({setCategory(l)},colors=ButtonDefaults.buttonColors(backgroundColor=androidx.compose.ui.graphics.Color(l.accent()),contentColor=androidx.compose.ui.graphics.Color.White),modifier=Modifier.fillMaxWidth().height(78.dp)){Text(l.title,fontSize=21.sp)}}
-            Button({module="JOURNAL"},colors=ButtonDefaults.buttonColors(backgroundColor=Color(0xFF9A5C32),contentColor=Color.White),modifier=Modifier.fillMaxWidth().height(78.dp)){Text("Mein Lerntagebuch · KI-Sprachtrainer",fontSize=21.sp)}
-            Button({module="LIBRARY"},colors=ButtonDefaults.buttonColors(backgroundColor=Color(0xFF385D68),contentColor=Color.White),modifier=Modifier.fillMaxWidth().height(60.dp)){Text("Meine Datenbank · Bestand / KI / Backup",fontSize=19.sp)}
+            MeisterHome{studyPrefs.put("lastArea",it.name);setCategory(it)}
+            OutlinedButton({module="JOURNAL"},modifier=Modifier.fillMaxWidth().heightIn(min=50.dp)){Text("Mein Lerntagebuch · KI-Sprachtrainer")}
+            OutlinedButton({module="LIBRARY"},modifier=Modifier.fillMaxWidth().heightIn(min=50.dp)){Text("Meine Datenbank · Bestand / KI / Backup")}
         }else{
             Row(horizontalArrangement=Arrangement.spacedBy(8.dp)){
                 OutlinedButton({guide.leave();if(module.isNotEmpty())module="" else setCategory(null)}){Text(if(module.isNotEmpty())"← Lernbereich" else "← Start")}
                 MaterialButton(route,if(module=="PLAN")"" else module,voice,archive=archive,voices=voices)
+                StudioBanner(!MaterialTheme.colors.isLight,0,false,Modifier.width(if(focusLesson)74.dp else 175.dp).height(if(focusLesson)40.dp else 74.dp))
                 Text(category.title,fontSize=if(focusLesson)16.sp else 24.sp,modifier=Modifier.weight(1f))
 
             }
@@ -69,17 +69,17 @@ private val lessons=listOf(Lesson("PARAPHRASE","B1–B2 · Umformulierungen"),Le
                 else LessonPanel(module,voice,voices,route,guide,setVoice,Modifier.weight(1f))}
             }else{
                 val hasProgress=guide.hasProgress(route)
-                Button({module="PLAN"},colors=ButtonDefaults.buttonColors(backgroundColor=accent,contentColor=androidx.compose.ui.graphics.Color.White),modifier=Modifier.fillMaxWidth()){Text(if(hasProgress)"▶ Lernplan fortsetzen" else "▶ Lernplan starten")}
+                Button({module="PLAN"},colors=ButtonDefaults.buttonColors(backgroundColor=accent,contentColor=MaterialTheme.colors.onPrimary),modifier=Modifier.fillMaxWidth()){Text(if(hasProgress)"▶ Lernplan fortsetzen" else "▶ Lernplan starten")}
                 DailyProgress(route,LocalDate.now(),guide)
                 DailyProgress(route,LocalDate.now().minusDays(1),guide)
                 Text("Hören & Sprechen",fontSize=20.sp)
                 Row(Modifier.fillMaxWidth(),horizontalArrangement=Arrangement.spacedBy(8.dp)){
-                    Button({openAudio(category,false)},modifier=Modifier.weight(1f),colors=ButtonDefaults.buttonColors(backgroundColor=androidx.compose.ui.graphics.Color(StudyLevel.moduleAccent("DIKTAT")),contentColor=androidx.compose.ui.graphics.Color.White)){Text("Diktat")}
-                    Button({openAudio(category,true)},modifier=Modifier.weight(1f),colors=ButtonDefaults.buttonColors(backgroundColor=androidx.compose.ui.graphics.Color(StudyLevel.moduleAccent("HOEREN")),contentColor=androidx.compose.ui.graphics.Color.White)){Text("Hören")}
+                    Button({openAudio(category,false)},modifier=Modifier.weight(1f),colors=ButtonDefaults.buttonColors(backgroundColor=accent,contentColor=MaterialTheme.colors.onPrimary)){Text("Diktat")}
+                    Button({openAudio(category,true)},modifier=Modifier.weight(1f),colors=ButtonDefaults.buttonColors(backgroundColor=accent,contentColor=MaterialTheme.colors.onPrimary)){Text("Hören")}
                 }
                 listOf(listOf("NAME","PHONE","NOTES","PRESENT"),listOf("WORDS","GRAMMAR","SENTENCE",if(route==StudyLevel.BERUF)"PROFESSIONAL" else "PARAPHRASE","FORUM","COMPLAINT")).forEachIndexed{section,ids->
                     if(section==1)Text("Sprache & Schreiben",fontSize=20.sp)
-                    ids.chunked(2).forEach{pair->Row(Modifier.fillMaxWidth(),horizontalArrangement=Arrangement.spacedBy(8.dp)){pair.forEach{id->val lesson=lessons.first{it.id==id};val color=androidx.compose.ui.graphics.Color(StudyLevel.moduleAccent(id));Button({open(id)},colors=ButtonDefaults.buttonColors(backgroundColor=color,contentColor=androidx.compose.ui.graphics.Color.White),modifier=Modifier.weight(1f)){Text((if(id=="PARAPHRASE"||id=="PROFESSIONAL")"Synonyme & Umformulierungen" else lesson.title)+(if(route.supports(id))"" else " · folgt"))}};if(pair.size==1)Spacer(Modifier.weight(1f))}}
+                    ids.chunked(2).forEach{pair->Row(Modifier.fillMaxWidth(),horizontalArrangement=Arrangement.spacedBy(8.dp)){pair.forEach{id->val lesson=lessons.first{it.id==id};val color=accent;Button({open(id)},colors=ButtonDefaults.buttonColors(backgroundColor=color,contentColor=MaterialTheme.colors.onPrimary),modifier=Modifier.weight(1f)){Text((if(id=="PARAPHRASE"||id=="PROFESSIONAL")"Synonyme & Umformulierungen" else lesson.title)+(if(route.supports(id))"" else " · folgt"))}};if(pair.size==1)Spacer(Modifier.weight(1f))}}
                 }
                 OutlinedButton({open("KI_SATZ")}){Text("Geprüfte KI-Sätze · Diktat / Nachschreiben")};if(route==StudyLevel.BERUF){OutlinedButton({openAudio(route,true)}){Text("Prüfung · Hörmaterialien")}}
             }

@@ -84,7 +84,7 @@ public class OwnMaterials extends DialogFragment {
   });
   frame.addView(back,new LinearLayout.LayoutParams(-1,-2));
   frame.addView(sc,new LinearLayout.LayoutParams(-1,0,1));
-  page.setContentView(frame);
+  page.setContentView(frame);Design.bind(page.getWindow());
   page.getWindow().setSoftInputMode(android.view.WindowManager.LayoutParams.SOFT_INPUT_ADJUST_RESIZE);
   if(saved==null&&getArguments().getBoolean("library"))library();else form();
   return page;

@@ -79,6 +79,7 @@ private fun cards()=Dw.Cards(File(System.getenv("LOCALAPPDATA")?:System.getPrope
                     else -> exit()
                 }
             }){Text(when{current!=null->"← Texte";topic>=0->"← Themen";level>=0->"← Niveau";else->"← Lernbereich"})}
+            StudioBanner(!MaterialTheme.colors.isLight,0,false,Modifier.width(74.dp).height(40.dp))
             Text(when{
                 current!=null -> BerufDiktat.title(current.id)
                 topic>=0 -> BerufDiktat.LEVELS[level]+" · "+BerufDiktat.TOPICS[topic]
